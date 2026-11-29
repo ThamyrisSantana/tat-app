@@ -1,18 +1,28 @@
 package br.vendas.app.ui.purchases
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -31,11 +41,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -54,26 +72,29 @@ import br.vendas.app.domain.PlannedInstallment
 import br.vendas.app.domain.Product
 import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
-import br.vendas.app.ui.common.DateField
+import br.vendas.app.ui.common.DateChip
 import br.vendas.app.ui.common.ErrorBox
 import br.vendas.app.ui.common.formatFull
+import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.common.LoadingBox
 import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.UserMessages
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
+import br.vendas.app.ui.design.CardShape
+import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
+import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
-import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
-import br.vendas.app.ui.design.SectionHeader
 import br.vendas.app.ui.design.SegmentedChoice
 import br.vendas.app.ui.design.Stepper
+import br.vendas.app.ui.design.TextLink
 import br.vendas.app.ui.navigation.NewPurchaseRoute
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -289,95 +310,129 @@ fun NewPurchaseScreen(
         }
     }
 
+    var showNotes by rememberSaveable { mutableStateOf(false) }
+    val colors = AppTheme.colors
+
     Column(Modifier.fillMaxSize()) {
         val customer = viewModel.customer
-        ScreenHeader("Nova venda", subtitle = customer?.name, onBack = onBack)
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircleIconButton(AppIcons.Close, "Fechar sem salvar", onBack)
+            Text(
+                "Nova venda",
+                style = AppTheme.type.pageTitle,
+                color = colors.ink,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            Spacer(Modifier.width(44.dp))
+        }
         when {
             viewModel.loadError != null -> ErrorBox(viewModel.loadError!!, viewModel::load)
             viewModel.loading -> LoadingBox()
-            else -> Column(
-                Modifier
-                    .fillMaxSize()
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Panel {
-                    if (customer == null) {
-                        Text("Cliente", style = MaterialTheme.typography.labelLarge, color = AppTheme.colors.muted)
-                        PrimaryButton(
-                            "Escolher cliente",
-                            onClick = { pickingCustomer = true },
-                            icon = AppIcons.Person,
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        )
-                    } else {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+            else -> {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    // Who and when.
+                    Row(
+                        Modifier.fillMaxWidth().clip(CardShape).background(colors.card).padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (customer == null) {
+                            PrimaryButton("Escolher cliente", onClick = { pickingCustomer = true }, icon = AppIcons.Person, modifier = Modifier.weight(1f))
+                        } else {
                             Avatar(customer.name)
                             Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                                Text("Cliente", style = MaterialTheme.typography.labelLarge, color = AppTheme.colors.muted)
-                                Text(customer.name, style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.ink)
+                                Text("Cliente", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.muted)
+                                Text(customer.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            if (viewModel.canChangeCustomer) {
-                                TextButton(onClick = { pickingCustomer = true }) { Text("Trocar", color = AppTheme.colors.inverseCard) }
-                            }
+                            if (viewModel.canChangeCustomer) TextLink("Trocar", onClick = { pickingCustomer = true })
+                        }
+                        Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(32.dp).background(colors.divider))
+                        DateChip(viewModel.purchaseDate, onDateChange = { viewModel.purchaseDate = it }, contentDescription = "Data da compra")
+                    }
+
+                    // What.
+                    Panel(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 12.dp)) {
+                        viewModel.cart.forEach { item ->
+                            CartRow(item, viewModel::changeQuantity)
+                            RowDivider()
+                        }
+                        Row(
+                            Modifier
+                                .padding(top = 10.dp)
+                                .fillMaxWidth()
+                                .heightIn(min = 44.dp)
+                                .clip(PillShape)
+                                .dashedBorder(colors.fieldBorder)
+                                .clickable { picking = true },
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(AppIcons.Plus, contentDescription = null, tint = colors.inverseCard, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Adicionar produto", style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = colors.inverseCard)
                         }
                     }
-                    DateField(
-                        label = "Data da compra",
-                        date = viewModel.purchaseDate,
-                        onDateChange = { viewModel.purchaseDate = it },
-                        modifier = Modifier.padding(top = 16.dp),
-                    )
-                }
 
-                Panel(contentPadding = PaddingValues(vertical = 16.dp)) {
-                    SectionHeader("Produtos", modifier = Modifier.padding(horizontal = 20.dp))
-                    viewModel.cart.forEachIndexed { index, item ->
-                        if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
-                        CartRow(item, viewModel::changeQuantity)
+                    // How.
+                    Panel(contentPadding = PaddingValues(14.dp)) {
+                        Text("Pagamento", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = colors.muted)
+                        SegmentedChoice(
+                            options = listOf(false to "À vista", true to "A prazo"),
+                            selected = viewModel.onInstallments,
+                            onSelect = { viewModel.onInstallments = it },
+                            modifier = Modifier.padding(top = 12.dp),
+                        )
+                        if (viewModel.onInstallments) InstallmentOptions(viewModel)
                     }
-                    SecondaryButton(
-                        "Adicionar produto",
-                        onClick = { picking = true },
-                        icon = AppIcons.Plus,
-                        modifier = Modifier.padding(start = 16.dp, top = 8.dp),
-                    )
-                    RowDivider(Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Total", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        Text(viewModel.total.format(), style = MaterialTheme.typography.headlineSmall, color = AppTheme.colors.ink)
+
+                    if (showNotes || viewModel.notes.isNotEmpty()) {
+                        OutlinedTextField(
+                            shape = FieldShape,
+                            colors = fieldColors(),
+                            value = viewModel.notes,
+                            onValueChange = { viewModel.notes = it },
+                            label = { Text("Observações") },
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        TextLink("+ Adicionar observação", onClick = { showNotes = true })
                     }
+                    viewModel.saveError?.let { Text(it, color = colors.dangerText) }
+                    Spacer(Modifier.height(8.dp))
                 }
 
-                Panel {
-                    SectionHeader("Pagamento")
-                    SegmentedChoice(
-                        options = listOf(false to "À vista", true to "A prazo"),
-                        selected = viewModel.onInstallments,
-                        onSelect = { viewModel.onInstallments = it },
-                        modifier = Modifier.padding(top = 12.dp),
+                // Total and save, always in view.
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .shadow(16.dp, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), ambientColor = colors.ink, spotColor = colors.ink)
+                        .background(colors.card, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .imePadding()
+                        .navigationBarsPadding()
+                        .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Total", style = MaterialTheme.typography.bodySmall, color = colors.muted)
+                        Text(viewModel.total.format(), style = MaterialTheme.typography.headlineSmall, color = colors.ink)
+                    }
+                    PrimaryButton(
+                        text = "Salvar venda",
+                        onClick = viewModel::save,
+                        enabled = !viewModel.saving,
                     )
-                    if (viewModel.onInstallments) InstallmentOptions(viewModel)
                 }
-
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    value = viewModel.notes,
-                    onValueChange = { viewModel.notes = it },
-                    label = { Text("Observações") },
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                viewModel.saveError?.let { Text(it, color = AppTheme.colors.dangerText) }
-                PrimaryButton(
-                    text = "Salvar venda",
-                    onClick = viewModel::save,
-                    enabled = !viewModel.saving,
-                    modifier = Modifier.fillMaxWidth(),
-                )
             }
         }
     }
@@ -583,8 +638,13 @@ private fun CartRow(item: CartItem, onChange: (CartItem, Int) -> Unit) {
 
 @Composable
 private fun InstallmentOptions(viewModel: NewPurchaseViewModel) {
+    val plan = viewModel.plan
+    val colors = AppTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
-        Text("Parcelas", style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(planSummary(plan), style = MaterialTheme.typography.titleSmall, color = colors.ink)
+            Text("Parcelas", style = MaterialTheme.typography.bodySmall, color = colors.muted)
+        }
         Stepper(
             value = "${viewModel.installmentCount}x",
             onDecrease = { viewModel.installmentCount-- },
@@ -595,25 +655,48 @@ private fun InstallmentOptions(viewModel: NewPurchaseViewModel) {
             increaseLabel = "Mais parcelas",
         )
     }
-    DateField(
-        label = "1º vencimento",
-        date = viewModel.firstDueDate,
-        onDateChange = { viewModel.customFirstDueDate = it },
-        modifier = Modifier.padding(top = 8.dp),
-    )
-    val plan = viewModel.plan
+    Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("1º vencimento", style = MaterialTheme.typography.bodySmall, color = colors.muted, modifier = Modifier.weight(1f))
+        DateChip(viewModel.firstDueDate, onDateChange = { viewModel.customFirstDueDate = it }, contentDescription = "1º vencimento")
+    }
     if (plan.isNotEmpty()) {
-        Column(Modifier.padding(top = 16.dp)) {
-            Text("Simulação", style = MaterialTheme.typography.labelLarge, color = AppTheme.colors.muted)
-            plan.forEach {
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                    Text("${it.number}/${plan.size}", color = AppTheme.colors.muted, modifier = Modifier.weight(0.6f))
-                    Text(it.dueDate.formatFull(), color = AppTheme.colors.ink, modifier = Modifier.weight(1.2f))
-                    Text(it.amount.format(), color = AppTheme.colors.ink)
-                }
-            }
+        FlowRow(
+            Modifier.padding(top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            plan.take(3).forEach { PlanChip("${it.number}ª · ${it.dueDate.formatShort()} · ${it.amount.format()}") }
+            if (plan.size > 3) PlanChip("+ ${plan.size - 3} parcelas")
         }
     }
+}
+
+@Composable
+private fun PlanChip(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+        color = AppTheme.colors.infoText,
+        modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(AppTheme.colors.infoBg).padding(horizontal = 9.dp, vertical = 5.dp),
+    )
+}
+
+/** "3x de R$ 70,00", or "1x de R$ 70,02 + 2x de R$ 70,00" when the first one carries the cents. */
+private fun planSummary(plan: List<br.vendas.app.domain.PlannedInstallment>): String {
+    if (plan.isEmpty()) return "Parcelas"
+    val first = plan.first().amount
+    val rest = plan.drop(1).map { it.amount }.distinct()
+    return if (rest.isEmpty() || rest == listOf(first)) "${plan.size}x de ${first.format()}"
+    else "1x de ${first.format()} + ${plan.size - 1}x de ${rest.first().format()}"
+}
+
+/** A dashed rounded outline, like the "Adicionar produto" button of the design. */
+private fun Modifier.dashedBorder(color: androidx.compose.ui.graphics.Color): Modifier = drawBehind {
+    val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+        width = 1.5.dp.toPx(),
+        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
+    )
+    drawRoundRect(color = color, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2), style = stroke)
 }
 
 /**

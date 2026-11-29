@@ -1,16 +1,25 @@
 package br.vendas.app.ui.purchases
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,12 +32,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import br.vendas.app.data.SalesRepository
@@ -42,27 +55,24 @@ import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.PurchaseSource
 import br.vendas.app.domain.today
 import br.vendas.app.ui.common.AutoLoader
-import br.vendas.app.ui.common.EmptyBox
-import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatFull
+import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.friendlyError
-import br.vendas.app.ui.customers.PurchaseStatusPill
+import br.vendas.app.ui.common.LoadStateContent
+import br.vendas.app.ui.common.UserMessages
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
+import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.design.PrimaryButton
-import br.vendas.app.ui.design.ProgressLine
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.SectionHeader
-import br.vendas.app.ui.design.StatusPill
-import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.navigation.PurchaseRoute
 import br.vendas.app.ui.payments.PaymentContext
-import br.vendas.app.ui.payments.PaymentSheet
 import br.vendas.app.ui.payments.paymentRegisteredMessage
-import br.vendas.app.ui.common.UserMessages
+import br.vendas.app.ui.payments.PaymentSheet
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -158,46 +168,18 @@ fun PurchaseDetailScreen(
         LoadStateContent(state, onRetry = viewModel.loader::retry) { detail ->
             val purchase = detail.purchase
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 40.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item { Summary(detail) }
-                item {
-                    // Same height for both buttons, even when a label wraps with a large font.
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                    ) {
-                        if (purchase.openAmount > Money.ZERO) {
-                            PrimaryButton(
-                                "Registrar pagamento",
-                                onClick = { viewModel.openPayment(detail, installment = null) },
-                                icon = AppIcons.Cash,
-                                enabled = !viewModel.busy,
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                        }
-                        SecondaryButton(
-                            "Comprovante",
-                            onClick = { onOpenReceipt(purchase.id) },
-                            icon = AppIcons.Receipt,
-                            modifier = Modifier.fillMaxHeight().then(
-                                if (purchase.openAmount > Money.ZERO) Modifier else Modifier.weight(1f),
-                            ),
-                        )
-                    }
-                }
+                item { Items(detail) }
                 viewModel.error?.takeIf { viewModel.paymentContext == null }?.let { message ->
                     item { Text(message, color = AppTheme.colors.dangerText) }
                 }
                 if (purchase.installments.isNotEmpty()) {
+                    item { SectionHeader("Parcelas") }
                     item {
-                        Panel(contentPadding = PaddingValues(vertical = 16.dp)) {
-                            SectionHeader(
-                                "Parcelas",
-                                subtitle = "${purchase.installmentCount}x de ${purchase.installmentAmount?.format()}",
-                                modifier = Modifier.padding(horizontal = 20.dp),
-                            )
+                        Panel(contentPadding = PaddingValues(vertical = 4.dp)) {
                             purchase.installments.forEachIndexed { index, installment ->
                                 if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
                                 InstallmentRow(
@@ -209,10 +191,34 @@ fun PurchaseDetailScreen(
                             }
                         }
                     }
+                }
+                item {
+                    // Same height for both buttons, even when a label wraps with a large font.
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    ) {
+                        SecondaryButton(
+                            "Comprovante",
+                            onClick = { onOpenReceipt(purchase.id) },
+                            icon = AppIcons.Receipt,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                        if (purchase.openAmount > Money.ZERO && !purchase.isCanceled) {
+                            PrimaryButton(
+                                "Outro valor",
+                                onClick = { viewModel.openPayment(detail, installment = null) },
+                                enabled = !viewModel.busy,
+                                dark = true,
+                                modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 46.dp),
+                            )
+                        }
+                    }
+                }
+                if (detail.payments.isNotEmpty()) {
+                    item { SectionHeader("Pagamentos desta compra") }
                     item {
-                        Panel(contentPadding = PaddingValues(vertical = 16.dp)) {
-                            SectionHeader("Pagamentos desta compra", modifier = Modifier.padding(horizontal = 20.dp))
-                            if (detail.payments.isEmpty()) EmptyBox("Nenhum pagamento ainda.")
+                        Panel(contentPadding = PaddingValues(vertical = 4.dp)) {
                             val installmentIds = purchase.installments.map { it.id }.toSet()
                             detail.payments.forEachIndexed { index, payment ->
                                 if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
@@ -231,7 +237,7 @@ fun PurchaseDetailScreen(
                                     },
                                     trailing = {
                                         IconButton(onClick = { paymentToDelete = payment }, enabled = !viewModel.busy) {
-                                            Icon(AppIcons.Trash, contentDescription = "Remover pagamento", tint = AppTheme.colors.faint)
+                                            Icon(AppIcons.Trash, contentDescription = "Remover pagamento", tint = AppTheme.colors.faint, modifier = Modifier.size(20.dp))
                                         }
                                     },
                                 )
@@ -245,7 +251,7 @@ fun PurchaseDetailScreen(
                             onClick = { confirmCancel = true },
                             enabled = !viewModel.busy,
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Cancelar compra", color = AppTheme.colors.dangerText) }
+                        ) { Text("Cancelar compra", color = AppTheme.colors.dangerText, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp)) }
                     }
                 }
             }
@@ -293,93 +299,122 @@ fun PurchaseDetailScreen(
     }
 }
 
+/** Violet card: who bought, when and how, the total and one bar per installment. */
 @Composable
 private fun Summary(detail: PurchaseDetail) {
     val purchase = detail.purchase
     val today = today()
-    Panel {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(detail.customer.name, style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.ink)
-                Text("Compra em ${purchase.purchaseDate.formatFull()}", style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted)
+    val colors = AppTheme.colors
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(colors.inverseCard).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(detail.customer.name, style = MaterialTheme.typography.titleSmall, color = colors.onInverseCard)
+                Text(
+                    buildString {
+                        append(purchase.purchaseDate.formatShort())
+                        append(if (purchase.paymentType == PaymentType.CASH) " · À vista" else " · A prazo em ${purchase.installmentCount}x")
+                        if (purchase.source == PurchaseSource.WHATSAPP) append(" · via WhatsApp")
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onInverseMuted,
+                )
             }
-            PurchaseStatusPill(purchase, today)
+            Text(purchase.total.format(), style = MaterialTheme.typography.headlineSmall, color = colors.onInverseCard)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 10.dp)) {
-            StatusPill(
-                if (purchase.paymentType == PaymentType.CASH) "À vista" else "${purchase.installmentCount}x de ${purchase.installmentAmount?.format()}",
-                Tone.NEUTRAL,
-            )
-            if (purchase.source == PurchaseSource.WHATSAPP) StatusPill("Via WhatsApp", Tone.INFO)
+        if (purchase.installments.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                purchase.installments.forEach { installment ->
+                    val color = when {
+                        installment.isPaid -> colors.successSolid
+                        installment.isOverdue(today) && !purchase.isCanceled -> colors.gold
+                        else -> Color.White.copy(alpha = 0.35f)
+                    }
+                    Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(color))
+                }
+            }
         }
-        purchase.canceledAt?.let {
-            Text("Cancelada em ${it.formatFull()}", color = AppTheme.colors.dangerText, modifier = Modifier.padding(top = 8.dp))
-        }
+        val paidCount = purchase.installments.count { it.isPaid }
+        Text(
+            when {
+                purchase.isCanceled -> purchase.canceledAt?.let { "Compra cancelada em ${it.formatFull()}" } ?: "Compra cancelada"
+                purchase.openAmount == Money.ZERO -> if (purchase.paymentType == PaymentType.CASH) "Paga à vista" else "Todas as parcelas pagas · compra quitada"
+                else -> "$paidCount de ${purchase.installmentCount} parcelas pagas · faltam ${purchase.openAmount.format()}"
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = Color(0xFFF1EDFF),
+        )
+    }
+}
 
-        Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+@Composable
+private fun Items(detail: PurchaseDetail) {
+    val purchase = detail.purchase
+    val colors = AppTheme.colors
+    Panel {
+        Text("Itens", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = colors.muted)
+        Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             purchase.items.forEach { item ->
                 Row(Modifier.fillMaxWidth()) {
-                    Column(Modifier.weight(1f)) {
-                        Text("${item.quantity}x ${item.productName}", style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.ink)
-                        Text("${item.unitPrice.format()} cada", style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted)
-                    }
-                    Text(item.subtotal.format(), style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.ink)
+                    Text("${item.quantity}× ${item.productName}", style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp), color = colors.ink, modifier = Modifier.weight(1f))
+                    Text(item.subtotal.format(), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp), color = colors.ink)
                 }
             }
             RowDivider()
             Row(Modifier.fillMaxWidth()) {
-                Text("Total", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(purchase.total.format(), style = MaterialTheme.typography.titleMedium)
+                Text("Total", style = MaterialTheme.typography.titleSmall, color = colors.ink, modifier = Modifier.weight(1f))
+                Text(purchase.total.format(), style = MaterialTheme.typography.titleSmall, color = colors.ink)
             }
-        }
-        if (purchase.paymentType == PaymentType.INSTALLMENTS && !purchase.isCanceled) {
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                Text("Pago ${purchase.paidAmount.format()}", style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted, modifier = Modifier.weight(1f))
-                Text("Falta ${purchase.openAmount.format()}", style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.ink)
-            }
-            ProgressLine(
-                purchase.paidAmount.cents.toFloat() / purchase.total.cents.coerceAtLeast(1),
-                modifier = Modifier.padding(top = 6.dp),
-            )
         }
         purchase.notes?.let {
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.muted, modifier = Modifier.padding(top = 12.dp))
+            Text(it, style = MaterialTheme.typography.bodySmall, color = colors.muted, modifier = Modifier.padding(top = 10.dp))
         }
     }
 }
 
 @Composable
 private fun InstallmentRow(installment: Installment, count: Int, enabled: Boolean, onPay: () -> Unit) {
+    val colors = AppTheme.colors
     val overdue = installment.isOverdue(today())
-    ListRow(
-        title = "${installment.number}/$count · ${installment.amount.format()}",
-        subtitle = when {
-            installment.isPaid -> "Paga em ${installment.paidAt?.formatFull() ?: "-"}"
-            installment.isPartiallyPaid -> "Pago ${installment.paidAmount.format()} · falta ${installment.remaining.format()} · vence ${installment.dueDate.formatFull()}"
-            overdue -> "Venceu em ${installment.dueDate.formatFull()}"
-            else -> "Vence em ${installment.dueDate.formatFull()}"
-        },
-        trailing = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    val (chipBg, chipFg, statusColor) = when {
+        installment.isPaid -> Triple(colors.successBg, colors.successText, colors.successText)
+        overdue -> Triple(colors.dangerBg, colors.dangerText, colors.dangerText)
+        else -> Triple(colors.sunken, colors.inkSoft, colors.muted)
+    }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(36.dp).clip(CircleShape).background(chipBg), contentAlignment = Alignment.Center) {
+            Text("${installment.number}/$count", style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), color = chipFg)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(installment.amount.format(), style = MaterialTheme.typography.titleSmall, color = colors.ink)
+            Text(
                 when {
-                    installment.isPaid -> StatusPill("Paga", Tone.SUCCESS)
-                    else -> {
-                        StatusPill(
-                            when {
-                                overdue -> "Atrasada"
-                                installment.isPartiallyPaid -> "Parcial"
-                                else -> "A vencer"
-                            },
-                            when {
-                                overdue -> Tone.DANGER
-                                installment.isPartiallyPaid -> Tone.WARNING
-                                else -> Tone.INFO
-                            },
-                        )
-                        TextButton(onClick = onPay, enabled = enabled) { Text("Pagar", color = AppTheme.colors.inverseCard) }
-                    }
-                }
+                    installment.isPaid -> "Paga · vencia ${installment.dueDate.formatShort()}"
+                    installment.isPartiallyPaid -> "Pago ${installment.paidAmount.format()} · falta ${installment.remaining.format()}"
+                    overdue -> "Atrasada · venceu ${installment.dueDate.formatShort()}"
+                    else -> "Vence ${installment.dueDate.formatShort()}"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = statusColor,
+            )
+        }
+        if (!installment.isPaid) {
+            Row(
+                Modifier
+                    .heightIn(min = 40.dp)
+                    .clip(PillShape)
+                    .background(if (enabled) colors.infoBg else colors.sunken)
+                    .clickable(enabled = enabled, onClick = onPay)
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(AppIcons.Check, contentDescription = null, tint = colors.infoText, modifier = Modifier.size(16.dp))
+                Text("Marcar paga", style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = colors.infoText)
             }
-        },
-    )
+        }
+    }
 }

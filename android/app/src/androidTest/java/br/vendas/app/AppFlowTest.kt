@@ -70,12 +70,13 @@ class AppFlowTest {
     @Test
     fun receiptListsItemsAndInstallmentValue() {
         openCustomer("Ana Lima")
-        scrollList().performScrollToNode(hasText("2x Caneca, 1x Boné"))
-        compose.onNodeWithText("2x Caneca, 1x Boné").performClick()
+        compose.onNodeWithText("Compras", substring = true).performClick()
+        scrollList().performScrollToNode(hasText("2x Caneca + 1 item"))
+        compose.onNodeWithText("2x Caneca + 1 item").performClick()
         compose.onNodeWithText("Comprovante").performClick()
 
-        waitForText("COMPROVANTE DE COMPRA")
-        compose.onNodeWithText("Parcelado em 2x").assertIsDisplayed()
+        waitForText("Comprovante de compra")
+        compose.onNodeWithText("PAGAMENTO · A PRAZO EM 2X").assertIsDisplayed()
         compose.onNodeWithText("Este comprovante não é documento fiscal.").performScrollTo().assertIsDisplayed()
     }
 
