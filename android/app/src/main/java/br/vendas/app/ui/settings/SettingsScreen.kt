@@ -105,7 +105,7 @@ fun SettingsScreen(
                 PrimaryButton("Salvar", onClick = viewModel::save, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             }
             Panel {
-                SectionHeader("Sobre", subtitle = "Vendas ${BuildConfig.VERSION_NAME}")
+                SectionHeader("Sobre", subtitle = "TAT: vendas a prazo e cobrança · versão ${BuildConfig.VERSION_NAME}")
                 if (onSignOut != null) {
                     TextButton(onClick = onSignOut, modifier = Modifier.padding(top = 8.dp)) {
                         Text("Sair da conta", color = AppTheme.colors.dangerText, style = MaterialTheme.typography.labelLarge)

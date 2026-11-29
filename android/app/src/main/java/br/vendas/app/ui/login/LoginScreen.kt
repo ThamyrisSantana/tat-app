@@ -73,7 +73,12 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Vendas", style = MaterialTheme.typography.headlineLarge)
+            Text("TAT", style = MaterialTheme.typography.headlineLarge)
+            Text(
+                "Vendas a prazo e cobrança",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 4.dp),
+            )
             Text(
                 "Entre com o e-mail e a senha da loja",
                 style = MaterialTheme.typography.bodyMedium,
