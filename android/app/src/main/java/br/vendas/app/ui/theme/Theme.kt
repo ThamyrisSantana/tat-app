@@ -148,19 +148,19 @@ data class AppTypography(
 )
 
 private val TatTypography = AppTypography(
-    screenTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.02).em),
-    pageTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
-    sectionTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
+    screenTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.02).em),
+    pageTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
+    sectionTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp),
     heroAmount = TextStyle(
         fontFamily = Sora,
         fontWeight = FontWeight.Bold,
-        fontSize = 38.sp,
-        lineHeight = 42.sp,
+        fontSize = 32.sp,
+        lineHeight = 38.sp,
         letterSpacing = (-0.02).em,
         fontFeatureSettings = "tnum",
     ),
-    amount = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp, fontFeatureSettings = "tnum"),
-    overline = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 18.sp),
+    amount = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp, fontFeatureSettings = "tnum"),
+    overline = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
 )
 
 val LocalAppTypography = staticCompositionLocalOf { TatTypography }
@@ -183,31 +183,31 @@ private val AppShapes = Shapes(
 )
 
 /** Numbers line up in columns (tabular figures). */
-private fun style(family: FontFamily, weight: FontWeight, size: Int, line: Int, spacing: Double = 0.0) = TextStyle(
+private fun style(family: FontFamily, weight: FontWeight, size: Number, line: Int, spacing: Double = 0.0) = TextStyle(
     fontFamily = family,
     fontWeight = weight,
-    fontSize = size.sp,
+    fontSize = size.toFloat().sp,
     lineHeight = line.sp,
     letterSpacing = spacing.sp,
     fontFeatureSettings = "tnum",
 )
 
 private val AppTypographyScale = Typography(
-    displayLarge = style(Sora, FontWeight.Bold, 48, 54, -1.0),
-    displayMedium = style(Sora, FontWeight.Bold, 42, 48, -0.8),
-    displaySmall = style(Sora, FontWeight.Bold, 38, 42, -0.8),
-    headlineLarge = style(Sora, FontWeight.Bold, 32, 38, -0.6),
-    headlineMedium = style(Sora, FontWeight.Bold, 28, 34, -0.5),
-    headlineSmall = style(Sora, FontWeight.Bold, 24, 30, -0.4),
-    titleLarge = style(Sora, FontWeight.SemiBold, 20, 26),
-    titleMedium = style(Inter, FontWeight.SemiBold, 17, 24),
-    titleSmall = style(Inter, FontWeight.SemiBold, 15, 20),
-    bodyLarge = style(Inter, FontWeight.Normal, 16, 24),
-    bodyMedium = style(Inter, FontWeight.Normal, 14, 20),
-    bodySmall = style(Inter, FontWeight.Normal, 13, 18),
-    labelLarge = style(Inter, FontWeight.SemiBold, 15, 20),
-    labelMedium = style(Inter, FontWeight.SemiBold, 12, 16),
-    labelSmall = style(Inter, FontWeight.SemiBold, 11, 14),
+    displayLarge = style(Sora, FontWeight.SemiBold, 40, 46, -0.8),
+    displayMedium = style(Sora, FontWeight.SemiBold, 36, 42, -0.6),
+    displaySmall = style(Sora, FontWeight.SemiBold, 32, 38, -0.6),
+    headlineLarge = style(Sora, FontWeight.SemiBold, 26, 32, -0.4),
+    headlineMedium = style(Sora, FontWeight.SemiBold, 22, 28, -0.3),
+    headlineSmall = style(Sora, FontWeight.SemiBold, 20, 26, -0.2),
+    titleLarge = style(Sora, FontWeight.SemiBold, 17, 22),
+    titleMedium = style(Inter, FontWeight.SemiBold, 15, 22),
+    titleSmall = style(Inter, FontWeight.SemiBold, 14, 20),
+    bodyLarge = style(Inter, FontWeight.Normal, 15, 22),
+    bodyMedium = style(Inter, FontWeight.Normal, 13, 18),
+    bodySmall = style(Inter, FontWeight.Normal, 12, 16),
+    labelLarge = style(Inter, FontWeight.SemiBold, 14, 20),
+    labelMedium = style(Inter, FontWeight.SemiBold, 11, 14),
+    labelSmall = style(Inter, FontWeight.Medium, 10.5, 14),
 )
 
 /** Always the light look of the brand, whatever the phone's dark mode. */

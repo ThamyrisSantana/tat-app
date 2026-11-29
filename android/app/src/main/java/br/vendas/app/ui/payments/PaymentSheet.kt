@@ -162,7 +162,7 @@ fun PaymentSheet(
         ) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Registrar pagamento", style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp), color = AppTheme.colors.ink)
+                    Text("Registrar pagamento", style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp), color = AppTheme.colors.ink)
                     Text(
                         "${context.customerName} · em aberto ${context.openAmount.format()}",
                         style = MaterialTheme.typography.bodyMedium,
@@ -184,7 +184,7 @@ fun PaymentSheet(
                 label = { Text("Valor recebido") },
                 prefix = { Text("R$ ", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.muted) },
                 // Big amount, in the brand's display font.
-                textStyle = AppTheme.type.heroAmount.copy(color = AppTheme.colors.ink, fontSize = 34.sp, lineHeight = 40.sp),
+                textStyle = AppTheme.type.heroAmount.copy(color = AppTheme.colors.ink, fontSize = 28.sp, lineHeight = 34.sp),
                 singleLine = true,
                 isError = amountText.isNotBlank() && amount == null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

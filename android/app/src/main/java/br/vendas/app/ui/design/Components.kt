@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -289,7 +291,12 @@ fun HeroCard(
                     }
                 }
             }
-            Text(amount, style = AppTheme.type.heroAmount, color = colors.onInverseCard, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            BasicText(
+                amount,
+                style = AppTheme.type.heroAmount.copy(color = colors.onInverseCard),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 32.sp, stepSize = 1.sp),
+            )
             caption?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onInverseMuted) }
             if (progress != null) {
                 Box(Modifier.fillMaxWidth().height(8.dp).clip(PillShape).background(colors.onInverseCard.copy(alpha = 0.3f))) {
@@ -369,12 +376,12 @@ fun KpiTile(
                 }
             }
         }
-        Text(
+        // Shrinks to fit instead of cutting the amount ("R$ 1.08…").
+        BasicText(
             value,
-            style = MaterialTheme.typography.headlineSmall,
-            color = valueColor ?: foreground,
+            style = MaterialTheme.typography.headlineSmall.copy(color = valueColor ?: foreground),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(minFontSize = 13.sp, maxFontSize = 20.sp, stepSize = 1.sp),
         )
         caption?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
