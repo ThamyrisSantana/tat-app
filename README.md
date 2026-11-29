@@ -62,7 +62,7 @@ Without Supabase settings the app runs in **demo mode**: sample customers and pu
 ## Connecting to Supabase
 
 1. Create a project at [supabase.com](https://supabase.com) (region South America, São Paulo).
-2. Open **SQL Editor** and run each file in `supabase/migrations/` in name order, one at a time: `20261125000000_initial_schema.sql`, `20261126000000_flexible_payments.sql`, then `20261127000000_per_seller_data.sql`.
+2. Open **SQL Editor** and run each file in `supabase/migrations/` in name order, one at a time: `20261125000000_initial_schema.sql`, `20261126000000_flexible_payments.sql`, `20261127000000_per_seller_data.sql`, then `20261129000000_drop_single_column_foreign_keys.sql`.
 3. In **Authentication → Users**, add one user (e-mail and password) per seller, with **Auto Confirm User** checked. Each seller sees only her own customers, products, sales and payments. There is no sign-up screen in the app.
 4. In **Authentication → Sign In / Providers**, turn off **Allow new users to sign up**, so accounts exist only when you create them.
 5. In **Project Settings → API Keys**, copy the project URL and the `anon` public key (tab **Legacy API keys**) into `android/local.properties`:
@@ -75,6 +75,8 @@ Without Supabase settings the app runs in **demo mode**: sample customers and pu
 6. Build again. The app now asks for the e-mail and password.
 
 **Projects created before 2026-11-27** ran only the first two migrations: run `20261127000000_per_seller_data.sql` once in the SQL Editor. The data that already exists goes to the oldest account in **Authentication → Users**.
+
+**Projects that ran `20261127000000_per_seller_data.sql`** must also run `20261129000000_drop_single_column_foreign_keys.sql`: without it Supabase refuses to download sales and payments (error PGRST201) and the app shows no customers.
 
 `local.properties` is not committed. The public key is safe in the app because every table is protected by row level security:
 

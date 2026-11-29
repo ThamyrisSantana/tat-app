@@ -8,6 +8,7 @@ const dir = fileURLToPath(new URL('../migrations/', import.meta.url));
 const m1 = readFileSync(dir + '20261125000000_initial_schema.sql', 'utf8');
 const m2 = readFileSync(dir + '20261126000000_flexible_payments.sql', 'utf8');
 const m3 = readFileSync(dir + '20261127000000_per_seller_data.sql', 'utf8');
+const m4 = readFileSync(dir + '20261129000000_drop_single_column_foreign_keys.sql', 'utf8');
 
 const SUPABASE = `
 create schema auth;
@@ -53,7 +54,16 @@ async function fails(db, sql, params) {
   await db.exec('reset role');
 
   await db.exec(m3);
-  ok(true, 'migration runs on a project with data');
+  await db.exec(m4);
+  ok(true, 'migrations run on a project with data');
+
+  // PostgREST refuses an embed when two foreign keys link the same pair of tables.
+  const pairs = await rows(db, `
+    select conrelid::regclass::text child, confrelid::regclass::text parent, count(*)::int n
+    from pg_constraint join pg_class p on p.oid = confrelid
+    where contype = 'f' and connamespace = 'public'::regnamespace and p.relnamespace = 'public'::regnamespace
+    group by 1, 2 having count(*) > 1`);
+  ok(pairs.length === 0, 'one foreign key per pair of tables (PostgREST embeds work)' + (pairs.length ? ': ' + JSON.stringify(pairs) : ''));
 
   const owners = await rows(db, `
     select 'customers' t, owner_id from customers union all select 'products', owner_id from products
@@ -118,6 +128,13 @@ async function fails(db, sql, params) {
   ok(bp.owner_id === B && items.every(i => i.owner_id === B), 'bot sale belongs to the customer\'s seller');
   ok((await fails(db, `select create_purchase($1, $2::jsonb, 1)`, [cb.id, JSON.stringify([{ product_id: p.id, quantity: 1 }])]))?.includes('Invalid product'),
     'bot cannot mix sellers\' products');
+
+  // The composite keys still do the work of the dropped single-column ones.
+  await db.query(`delete from purchases where id = $1`, [botPurchase]);
+  ok((await rows(db, `select 1 from purchase_items where purchase_id = $1 union all select 1 from installments where purchase_id = $1`, [botPurchase])).length === 0,
+    'deleting a sale still deletes its items and installments');
+  ok((await fails(db, `insert into purchases (customer_id, owner_id, payment_type, installment_count, total_amount) values (gen_random_uuid(), $1, 'cash', 1, 10)`, [B]))?.includes('foreign key'),
+    'a sale cannot point to a customer that does not exist');
   await db.close();
 }
 
@@ -128,6 +145,7 @@ async function fails(db, sql, params) {
   await db.exec(m1);
   await db.exec(m2);
   await db.exec(m3);
+  await db.exec(m4);
   ok(true, 'migrations run on an empty project without users');
   await db.exec(`insert into auth.users (id) values ('${A}')`);
   await as(db, 'authenticated', A);
