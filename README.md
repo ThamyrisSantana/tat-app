@@ -1,4 +1,4 @@
-# TAT: vendas a prazo e cobrança
+# TAT
 
 Android app for self-employed sellers to track customers, their purchases and the installments they still owe, and to collect payments over WhatsApp. A WhatsApp bot that registers purchases from a message is planned as phase 2.
 
@@ -6,12 +6,7 @@ The interface is in Portuguese (pt-BR).
 
 ## Name
 
-| Where | Text | Why |
-|---|---|---|
-| Under the launcher icon | TAT Vendas | Short enough not to be cut off; says what the app is for. |
-| Login screen and Ajustes → Sobre | TAT · Vendas a prazo e cobrança | The brand plus what it does. |
-| Play Store title (30 characters at most) | TAT: Vendas a Prazo e Cobrança | Exactly 30 characters, with the words sellers search for. |
-| Play Store short description (80 at most) | Controle vendas fiado e parceladas, receba no prazo e cobre pelo WhatsApp. | |
+The app is called **TAT** everywhere: under the launcher icon, in app info and as the Play Store title. The brand line, shown on the login screen, is "Você cuida das clientes. O TAT cuida do negócio."
 
 The package name stays `br.vendas.app`: changing it would make Android treat the app as a different one, and installed copies would not update.
 
