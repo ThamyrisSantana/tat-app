@@ -16,37 +16,44 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import br.vendas.app.R
 
 /**
- * TAT brand colors: cream canvas, warm white cards, forest green ("Verde Mata")
- * as the main color, with corn yellow and burnt tomato as accents. Text is a
- * warm dark brown. Status tones pair a tinted background with a strong text.
+ * TAT brand colors: violet as the main color, orange as the accent, a deep
+ * navy for text and dark buttons, on a soft lilac-gray canvas with white cards.
+ * Status tones pair a tinted background with a strong text.
  */
 @Immutable
 data class AppColors(
     val canvas: Color,
     val card: Color,
+    /** Card outlines; the same as the card, since cards stand out on the canvas by color alone. */
     val cardBorder: Color,
-    /** Borders of text fields and outlined buttons: a step stronger than cards. */
+    /** Borders of text fields and outlined chips. */
     val fieldBorder: Color,
     /** Lines between rows inside a card. */
     val divider: Color,
-    /** Recessed areas inside a card (segmented control, summaries). */
+    /** Recessed areas (segmented control track, small boxes inside cards). */
     val sunken: Color,
     val ink: Color,
+    /** Strong secondary text. */
+    val inkSoft: Color,
     val muted: Color,
     val faint: Color,
     val track: Color,
-    /** The brand green: hero cards, main buttons, selected states. */
+    /** The brand violet: hero cards, main buttons, selected states. */
     val inverseCard: Color,
     val onInverseCard: Color,
-    /** Secondary text on the green. */
+    /** Secondary text on the violet. */
     val onInverseMuted: Color,
     val brandDark: Color,
+    /** Orange accent. */
     val gold: Color,
     val tomato: Color,
+    /** Soft orange-pink for highlights on violet. */
+    val peachLight: Color,
     val dangerSolid: Color,
     val onDangerSolid: Color,
     val dangerBg: Color,
@@ -55,73 +62,74 @@ data class AppColors(
     val warningText: Color,
     val successBg: Color,
     val successText: Color,
+    val successSolid: Color,
     val infoBg: Color,
     val infoText: Color,
     val neutralBg: Color,
     val neutralText: Color,
-    /** Avatar tone: soft terracotta. */
     val peachBg: Color,
     val peachText: Color,
     val snackbar: Color,
     val onSnackbar: Color,
     val snackbarAction: Color,
+    /** Navigation bar: deep navy pill; unselected items in lavender. */
+    val navBar: Color,
+    val navInactive: Color,
 )
 
 private val TatColors = AppColors(
-    canvas = Color(0xFFF6F0E6),
-    card = Color(0xFFFFFDF9),
-    cardBorder = Color(0xFFE8DFD1),
-    fieldBorder = Color(0xFFD8CCBA),
-    divider = Color(0xFFEFE7DA),
-    sunken = Color(0xFFF1E8D9),
-    ink = Color(0xFF3B2C26),
-    muted = Color(0xFF6B5A52),
-    faint = Color(0xFF8C7B71),
-    track = Color(0xFFE8DFD1),
-    inverseCard = Color(0xFF294E43),
+    canvas = Color(0xFFF4F3F8),
+    card = Color(0xFFFFFFFF),
+    cardBorder = Color(0xFFFFFFFF),
+    fieldBorder = Color(0xFFE3E0EE),
+    divider = Color(0xFFEFEDF5),
+    sunken = Color(0xFFF4F3F8),
+    ink = Color(0xFF15112B),
+    inkSoft = Color(0xFF4A4560),
+    muted = Color(0xFF6B6680),
+    faint = Color(0xFF8E89A3),
+    track = Color(0xFFE3E0EE),
+    inverseCard = Color(0xFF6A3CF5),
     onInverseCard = Color(0xFFFFFFFF),
-    onInverseMuted = Color(0xFFD6E6DE),
-    brandDark = Color(0xFF1E3B32),
-    gold = Color(0xFFE3B44F),
-    tomato = Color(0xFFD75B3E),
-    dangerSolid = Color(0xFFB4472E),
+    onInverseMuted = Color(0xFFE4DCFF),
+    brandDark = Color(0xFF4F2BD9),
+    gold = Color(0xFFFF7A2F),
+    tomato = Color(0xFFFF7A2F),
+    peachLight = Color(0xFFFFD3B8),
+    dangerSolid = Color(0xFFB42318),
     onDangerSolid = Color(0xFFFFFFFF),
-    dangerBg = Color(0xFFF8DDD3),
-    // Darker than the solid so it passes 4.5:1 on cards and on dangerBg.
-    dangerText = Color(0xFFA3402A),
-    warningBg = Color(0xFFF7E6BE),
-    warningText = Color(0xFF4A3500),
-    successBg = Color(0xFFCFE3D9),
-    successText = Color(0xFF294E43),
-    infoBg = Color(0xFFDCEAE3),
-    infoText = Color(0xFF1E3B32),
-    neutralBg = Color(0xFFF1E8D9),
-    neutralText = Color(0xFF6B5A52),
-    peachBg = Color(0xFFF8DDD3),
-    peachText = Color(0xFF5A1E10),
-    snackbar = Color(0xFF362A25),
-    onSnackbar = Color(0xFFF4EBDD),
-    snackbarAction = Color(0xFFA9CFC0),
+    dangerBg = Color(0xFFFDECEA),
+    dangerText = Color(0xFFB42318),
+    warningBg = Color(0xFFFFF0E5),
+    warningText = Color(0xFF9A3F07),
+    successBg = Color(0xFFE3F7EF),
+    successText = Color(0xFF0B7A55),
+    successSolid = Color(0xFF12B886),
+    infoBg = Color(0xFFECE8FF),
+    infoText = Color(0xFF4F2BD9),
+    neutralBg = Color(0xFFF0EFF4),
+    neutralText = Color(0xFF4A4560),
+    peachBg = Color(0xFFFDECEA),
+    peachText = Color(0xFFB42318),
+    snackbar = Color(0xFF15112B),
+    onSnackbar = Color(0xFFFFFFFF),
+    snackbarAction = Color(0xFFC9B8FF),
+    navBar = Color(0xFF15112B),
+    navInactive = Color(0xFFC9C3E3),
 )
 
 val LocalAppColors = staticCompositionLocalOf { TatColors }
 
-private fun manrope(weight: Int) =
-    Font(R.font.manrope, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
+private fun variable(resource: Int, weight: Int) =
+    Font(resource, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
 
-/** Body, numbers and controls. */
-val Manrope = FontFamily(manrope(400), manrope(500), manrope(600), manrope(700), manrope(800))
+/** Body text, labels and controls. */
+val Inter = FontFamily(variable(R.font.inter, 400), variable(R.font.inter, 500), variable(R.font.inter, 600), variable(R.font.inter, 700))
 
-/** Titles: a soft serif with personality. Optical size set for headline sizes. */
-val Fraunces = FontFamily(
-    Font(
-        R.font.fraunces,
-        FontWeight.Normal,
-        variationSettings = FontVariation.Settings(FontVariation.weight(400), FontVariation.Setting("opsz", 36f)),
-    ),
-)
+/** Titles and amounts. */
+val Sora = FontFamily(variable(R.font.sora, 600), variable(R.font.sora, 700))
 
-/** The handwritten touch ("Feito com carinho..."). */
+/** The handwritten note on the receipt. */
 val Caveat = FontFamily(
     Font(R.font.caveat, FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
 )
@@ -129,38 +137,35 @@ val Caveat = FontFamily(
 /** Brand text styles beyond Material's scale. */
 @Immutable
 data class AppTypography(
-    /** Screen titles, in green. */
+    /** Main screen titles ("Clientes"). */
     val screenTitle: TextStyle,
-    /** Titles of screens opened from another (under the back arrow). */
+    /** Centered title of pages opened from another, between the round buttons. */
     val pageTitle: TextStyle,
-    /** Card and section titles. */
+    /** Section titles ("Parcelas atrasadas"). */
     val sectionTitle: TextStyle,
-    /** Big amount on the green hero cards. */
+    /** Big amount on the violet hero card. */
     val heroAmount: TextStyle,
-    /** Small upper-case labels over values. */
+    /** Amounts in lists and cards. */
+    val amount: TextStyle,
+    /** Small label over a value ("Total devido"). */
     val overline: TextStyle,
     val handwritten: TextStyle,
 )
 
 private val TatTypography = AppTypography(
-    screenTitle = TextStyle(fontFamily = Fraunces, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = (-0.4).sp),
-    pageTitle = TextStyle(fontFamily = Fraunces, fontSize = 28.sp, lineHeight = 34.sp),
-    sectionTitle = TextStyle(fontFamily = Fraunces, fontSize = 20.sp, lineHeight = 26.sp),
+    screenTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.02).em),
+    pageTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
+    sectionTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
     heroAmount = TextStyle(
-        fontFamily = Manrope,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 34.sp,
-        lineHeight = 40.sp,
-        letterSpacing = (-1).sp,
+        fontFamily = Sora,
+        fontWeight = FontWeight.Bold,
+        fontSize = 38.sp,
+        lineHeight = 42.sp,
+        letterSpacing = (-0.02).em,
         fontFeatureSettings = "tnum",
     ),
-    overline = TextStyle(
-        fontFamily = Manrope,
-        fontWeight = FontWeight.Bold,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.8.sp,
-    ),
+    amount = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp, fontFeatureSettings = "tnum"),
+    overline = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 18.sp),
     handwritten = TextStyle(fontFamily = Caveat, fontWeight = FontWeight.Medium, fontSize = 21.sp, lineHeight = 24.sp),
 )
 
@@ -176,16 +181,16 @@ object AppTheme {
 }
 
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(24.dp),
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
-/** Numbers line up in columns (tabular figures), as in the design. */
-private fun style(weight: FontWeight, size: Int, line: Int, spacing: Double = 0.0) = TextStyle(
-    fontFamily = Manrope,
+/** Numbers line up in columns (tabular figures). */
+private fun style(family: FontFamily, weight: FontWeight, size: Int, line: Int, spacing: Double = 0.0) = TextStyle(
+    fontFamily = family,
     fontWeight = weight,
     fontSize = size.sp,
     lineHeight = line.sp,
@@ -194,24 +199,24 @@ private fun style(weight: FontWeight, size: Int, line: Int, spacing: Double = 0.
 )
 
 private val AppTypographyScale = Typography(
-    displayLarge = style(FontWeight.ExtraBold, 48, 56, -1.4),
-    displayMedium = style(FontWeight.ExtraBold, 42, 50, -1.2),
-    displaySmall = style(FontWeight.ExtraBold, 38, 46, -1.1),
-    headlineLarge = TextStyle(fontFamily = Fraunces, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = (-0.4).sp),
-    headlineMedium = TextStyle(fontFamily = Fraunces, fontSize = 28.sp, lineHeight = 34.sp),
-    headlineSmall = style(FontWeight.ExtraBold, 26, 32, -0.6),
-    titleLarge = style(FontWeight.Bold, 20, 26),
-    titleMedium = style(FontWeight.Bold, 17, 24),
-    titleSmall = style(FontWeight.Bold, 15, 20),
-    bodyLarge = style(FontWeight.Medium, 16, 24),
-    bodyMedium = style(FontWeight.Medium, 14, 20),
-    bodySmall = style(FontWeight.Medium, 13, 18),
-    labelLarge = style(FontWeight.Bold, 15, 20),
-    labelMedium = style(FontWeight.Bold, 12, 16),
-    labelSmall = style(FontWeight.Bold, 11, 14),
+    displayLarge = style(Sora, FontWeight.Bold, 48, 54, -1.0),
+    displayMedium = style(Sora, FontWeight.Bold, 42, 48, -0.8),
+    displaySmall = style(Sora, FontWeight.Bold, 38, 42, -0.8),
+    headlineLarge = style(Sora, FontWeight.Bold, 32, 38, -0.6),
+    headlineMedium = style(Sora, FontWeight.Bold, 28, 34, -0.5),
+    headlineSmall = style(Sora, FontWeight.Bold, 24, 30, -0.4),
+    titleLarge = style(Sora, FontWeight.SemiBold, 20, 26),
+    titleMedium = style(Inter, FontWeight.SemiBold, 17, 24),
+    titleSmall = style(Inter, FontWeight.SemiBold, 15, 20),
+    bodyLarge = style(Inter, FontWeight.Normal, 16, 24),
+    bodyMedium = style(Inter, FontWeight.Normal, 14, 20),
+    bodySmall = style(Inter, FontWeight.Normal, 13, 18),
+    labelLarge = style(Inter, FontWeight.SemiBold, 15, 20),
+    labelMedium = style(Inter, FontWeight.SemiBold, 12, 16),
+    labelSmall = style(Inter, FontWeight.SemiBold, 11, 14),
 )
 
-/** Always the light cream look of the brand, whatever the phone's dark mode. */
+/** Always the light look of the brand, whatever the phone's dark mode. */
 @Composable
 fun VendasTheme(content: @Composable () -> Unit) {
     val app = TatColors
@@ -223,30 +228,30 @@ fun VendasTheme(content: @Composable () -> Unit) {
         secondary = app.inverseCard,
         secondaryContainer = app.infoBg,
         onSecondaryContainer = app.brandDark,
-        tertiary = app.tomato,
+        tertiary = app.gold,
         tertiaryContainer = app.warningBg,
         onTertiaryContainer = app.warningText,
         background = app.canvas,
         onBackground = app.ink,
         surface = app.card,
         onSurface = app.ink,
-        surfaceVariant = app.sunken,
+        surfaceVariant = app.neutralBg,
         onSurfaceVariant = app.muted,
         surfaceContainerLowest = app.card,
         surfaceContainerLow = app.card,
         surfaceContainer = app.card,
-        surfaceContainerHigh = app.canvas,
-        surfaceContainerHighest = app.sunken,
+        surfaceContainerHigh = app.card,
+        surfaceContainerHighest = app.neutralBg,
         outline = app.fieldBorder,
-        outlineVariant = app.cardBorder,
+        outlineVariant = app.divider,
         error = app.dangerSolid,
         onError = app.onDangerSolid,
         errorContainer = app.dangerBg,
-        onErrorContainer = app.peachText,
+        onErrorContainer = app.dangerText,
         inverseSurface = app.snackbar,
         inverseOnSurface = app.onSnackbar,
         inversePrimary = app.snackbarAction,
-        scrim = Color(0x993B2C26),
+        scrim = Color(0x9915112B),
     )
     CompositionLocalProvider(LocalAppColors provides app, LocalAppTypography provides TatTypography) {
         MaterialTheme(colorScheme = scheme, shapes = AppShapes, typography = AppTypographyScale, content = content)

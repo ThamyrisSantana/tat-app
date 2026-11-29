@@ -7,15 +7,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -28,36 +31,36 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavDestination
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.toRoute
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.AuthState
@@ -65,10 +68,10 @@ import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SyncStatus
 import br.vendas.app.di.AppConfig
 import br.vendas.app.domain.SHOP_ZONE
+import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.common.LoadingBox
 import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.UserMessages
-import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.customers.CustomerDetailScreen
 import br.vendas.app.ui.customers.CustomerFormScreen
 import br.vendas.app.ui.customers.CustomerListScreen
@@ -96,11 +99,11 @@ import br.vendas.app.ui.reports.ReportsScreen
 import br.vendas.app.ui.settings.SettingsScreen
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
-import kotlin.reflect.KClass
 
 @HiltViewModel
 class RootViewModel @Inject constructor(
@@ -309,58 +312,55 @@ private fun NavDestination?.isOn(route: KClass<*>): Boolean = this?.hasRoute(rou
 private fun NewSaleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ExtendedFloatingActionButton(
         onClick = onClick,
-        icon = { Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(21.dp)) },
+        icon = { Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(22.dp)) },
         text = { Text("Nova venda", style = MaterialTheme.typography.labelLarge) },
-        shape = RoundedCornerShape(16.dp),
+        shape = PillShape,
         containerColor = AppTheme.colors.inverseCard,
         contentColor = AppTheme.colors.onInverseCard,
-        modifier = modifier.padding(bottom = 14.dp),
+        modifier = modifier.padding(bottom = 12.dp),
     )
 }
 
-/** Light bar along the bottom: every section shows its icon and name; the current one sits in a green pill. */
+/** Floating deep-navy pill with every section's icon and name; the current one sits on a white pill. */
 @Composable
 private fun NavBar(destination: NavDestination?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier) {
     val colors = AppTheme.colors
-    Column(modifier.fillMaxWidth().background(colors.card)) {
-        HorizontalDivider(thickness = 1.dp, color = colors.cardBorder)
-        Row(
-            Modifier.navigationBarsPadding().fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TOP_LEVEL.forEach { item ->
-                val selected = destination.isOn(item.routeClass)
-                val tint = if (selected) colors.brandDark else colors.muted
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { onSelect(item) }
-                        .clearAndSetSemantics {
-                            contentDescription = item.label
-                            role = Role.Tab
-                            this.selected = selected
-                        }
-                        .padding(vertical = 2.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Box(
-                        Modifier
-                            .size(width = 56.dp, height = 30.dp)
-                            .clip(PillShape)
-                            .background(if (selected) colors.infoBg else Color.Transparent),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(item.icon, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
-                    }
-                    Text(
-                        item.label,
-                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.5.sp, lineHeight = 14.sp),
-                        color = tint,
-                        maxLines = 1,
-                    )
-                }
+    Row(
+        modifier
+            .navigationBarsPadding()
+            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
+            .fillMaxWidth()
+            .height(68.dp)
+            .shadow(16.dp, PillShape, ambientColor = colors.navBar, spotColor = colors.navBar)
+            .clip(PillShape)
+            .background(colors.navBar)
+            .padding(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        TOP_LEVEL.forEach { item ->
+            val selected = destination.isOn(item.routeClass)
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(PillShape)
+                    .background(if (selected) colors.card else Color.Transparent)
+                    .clickable { onSelect(item) }
+                    .clearAndSetSemantics {
+                        contentDescription = item.label
+                        role = Role.Tab
+                        this.selected = selected
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+            ) {
+                Icon(item.icon, contentDescription = null, tint = if (selected) colors.inverseCard else colors.navInactive, modifier = Modifier.size(22.dp))
+                Text(
+                    item.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) colors.ink else colors.navInactive,
+                    maxLines = 1,
+                )
             }
         }
     }
