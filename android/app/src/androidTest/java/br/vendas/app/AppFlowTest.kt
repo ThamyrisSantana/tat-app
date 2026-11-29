@@ -174,9 +174,10 @@ class AppFlowTest {
 
     @Test
     fun receivablesShowTotalsByMonth() {
-        compose.onNodeWithContentDescription("A receber").performClick()
-        waitForText("Total a receber")
-        compose.onNodeWithText("Previsão de recebimento").assertIsDisplayed()
+        waitForText("Vence em 7 dias")
+        compose.onNodeWithText("Vence em 7 dias").performClick()
+        waitForText("Previsão de recebimento")
+        compose.onNodeWithText("Total a receber").assertIsDisplayed()
     }
 
     private fun openCustomer(name: String) {

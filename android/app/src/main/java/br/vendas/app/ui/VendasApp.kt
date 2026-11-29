@@ -145,7 +145,6 @@ private data class TopLevel(val route: Any, val routeClass: KClass<*>, val label
 private val TOP_LEVEL = listOf(
     TopLevel(DashboardRoute, DashboardRoute::class, "Início", AppIcons.Home),
     TopLevel(CustomersRoute(), CustomersRoute::class, "Clientes", AppIcons.Customers),
-    TopLevel(ReceivablesRoute, ReceivablesRoute::class, "A receber", AppIcons.CalendarCheck),
     TopLevel(ReportsRoute, ReportsRoute::class, "Relatórios", AppIcons.BarChart),
     TopLevel(ProductsRoute, ProductsRoute::class, "Produtos", AppIcons.Tag),
 )
@@ -200,7 +199,7 @@ private fun MainNavigation(root: RootViewModel) {
                     DashboardScreen(
                         onOpenCustomer = { navController.navigate(CustomerRoute(it)) },
                         onOpenOverdueCustomers = { navController.navigate(CustomersRoute(overdueOnly = true)) },
-                        onOpenReceivables = { navController.navigateTopLevel(ReceivablesRoute) },
+                        onOpenReceivables = { navController.navigate(ReceivablesRoute) },
                         onOpenReports = { navController.navigateTopLevel(ReportsRoute) },
                         onOpenSettings = { navController.navigate(SettingsRoute) },
                     )
@@ -214,7 +213,10 @@ private fun MainNavigation(root: RootViewModel) {
                     )
                 }
                 screen<ReceivablesRoute> {
-                    ReceivablesScreen(onOpenCustomer = { navController.navigate(CustomerRoute(it)) })
+                    ReceivablesScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenCustomer = { navController.navigate(CustomerRoute(it)) },
+                    )
                 }
                 screen<ReportsRoute> {
                     ReportsScreen(onOpenCustomer = { navController.navigate(CustomerRoute(it)) })

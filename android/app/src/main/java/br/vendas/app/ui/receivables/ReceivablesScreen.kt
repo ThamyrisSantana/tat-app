@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -91,12 +92,16 @@ class ReceivablesViewModel @Inject constructor(repository: SalesRepository) : Vi
 }
 
 @Composable
-fun ReceivablesScreen(onOpenCustomer: (String) -> Unit, viewModel: ReceivablesViewModel = hiltViewModel()) {
+fun ReceivablesScreen(
+    onBack: () -> Unit,
+    onOpenCustomer: (String) -> Unit,
+    viewModel: ReceivablesViewModel = hiltViewModel(),
+) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
     var expanded by rememberSaveable { mutableStateOf<String?>(YearMonth.from(today()).toString()) }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("A receber", subtitle = "Parcelas em aberto, mês a mês")
+        ScreenHeader("A receber", subtitle = "Parcelas em aberto, mês a mês", onBack = onBack)
         LoadStateContent(state, onRetry = viewModel.loader::retry) { data ->
             val summary = data.summary
             val currentMonth = YearMonth.from(today())
@@ -104,7 +109,7 @@ fun ReceivablesScreen(onOpenCustomer: (String) -> Unit, viewModel: ReceivablesVi
             val openCount = summary.months.sumOf { it.installmentCount } + summary.overdueCount
             val customerCount = (data.overdue + data.months.flatMap { it.second }).map { it.customerId }.distinct().size
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item {
@@ -222,10 +227,10 @@ private fun MonthPanel(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(month.month.longName(), style = AppTheme.type.sectionTitle.copy(fontSize = 18.sp, lineHeight = 24.sp), color = colors.ink)
+                Text(month.month.longName(), style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(plural(month.installmentCount, "parcela", "parcelas"), style = MaterialTheme.typography.bodySmall, color = colors.muted)
             }
-            Text(month.amount.format(), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold), color = colors.ink)
+            Text(month.amount.format(), style = AppTheme.type.amount, color = colors.ink)
             Icon(
                 if (expanded) AppIcons.ChevronUp else AppIcons.ChevronDown,
                 contentDescription = if (expanded) "Recolher" else "Expandir",
