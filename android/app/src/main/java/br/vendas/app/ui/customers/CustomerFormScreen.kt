@@ -1,49 +1,66 @@
 package br.vendas.app.ui.customers
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import br.vendas.app.ui.navigation.CustomerFormRoute
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.domain.CustomerInput
 import br.vendas.app.domain.PhoneNumbers
-import br.vendas.app.ui.common.LoadingBox
 import br.vendas.app.ui.common.friendlyError
+import br.vendas.app.ui.common.LoadingBox
+import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.Avatar
+import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.design.FieldShape
-import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
-import br.vendas.app.ui.design.ScreenHeader
+import br.vendas.app.ui.navigation.CustomerFormRoute
 import br.vendas.app.ui.theme.AppTheme
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class CustomerFormViewModel @Inject constructor(
@@ -148,11 +165,20 @@ fun CustomerFormScreen(
     }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(
-            if (customerId == null) "Novo cliente" else "Editar cliente",
-            subtitle = "Nome e WhatsApp são obrigatórios",
-            onBack = onBack,
-        )
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircleIconButton(AppIcons.Close, "Fechar sem salvar", onBack)
+            Text(
+                if (customerId == null) "Novo cliente" else "Editar cliente",
+                style = AppTheme.type.pageTitle,
+                color = AppTheme.colors.ink,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            Spacer(Modifier.width(44.dp))
+        }
         if (viewModel.loading) {
             LoadingBox()
             return@Column
@@ -162,9 +188,24 @@ fun CustomerFormScreen(
                 .fillMaxSize()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(horizontal = 20.dp),
         ) {
-            Panel {
+            Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (viewModel.name.isBlank()) {
+                    Box(Modifier.size(72.dp).clip(CircleShape).background(AppTheme.colors.infoBg), contentAlignment = Alignment.Center) {
+                        Icon(AppIcons.Person, contentDescription = null, tint = AppTheme.colors.infoText, modifier = Modifier.size(30.dp))
+                    }
+                } else {
+                    Avatar(viewModel.name, size = 72.dp)
+                }
+                Text(
+                    "As iniciais aparecem na lista de clientes",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppTheme.colors.muted,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     shape = FieldShape,
                     colors = fieldColors(),
@@ -185,7 +226,9 @@ fun CustomerFormScreen(
                     label = { Text("WhatsApp com DDD *") },
                     placeholder = { Text("11 99999-8888") },
                     isError = viewModel.phoneError != null,
-                    supportingText = viewModel.phoneError?.let { { Text(it) } },
+                    supportingText = {
+                        Text(viewModel.phoneError ?: "É por este número que você envia as cobranças. Cada cliente tem um número diferente.")
+                    },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -205,10 +248,10 @@ fun CustomerFormScreen(
                 Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp))
             }
             PrimaryButton(
-                text = "Salvar",
+                text = if (customerId == null) "Salvar cliente" else "Salvar",
                 onClick = viewModel::save,
                 enabled = !viewModel.saving,
-                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 56.dp),
             )
             if (customerId != null) {
                 TextButton(

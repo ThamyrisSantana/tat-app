@@ -76,7 +76,7 @@ import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.navigation.ReceiptRoute
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.ui.theme.Caveat
-import br.vendas.app.ui.theme.Manrope
+import br.vendas.app.ui.theme.Inter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -189,7 +189,7 @@ private val PaperGreen = Color(0xFF294E43)
 private val LONG_DATE = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("pt-BR"))
 
 private fun paperStyle(size: Double, weight: FontWeight = FontWeight.Medium, spacing: Double = 0.0) = TextStyle(
-    fontFamily = Manrope,
+    fontFamily = Inter,
     fontWeight = weight,
     fontSize = size.sp,
     lineHeight = (size * 1.4).sp,
@@ -216,7 +216,7 @@ fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Box(Modifier.fillMaxWidth().padding(bottom = 10.dp), contentAlignment = Alignment.Center) {
-                    BrandLogo(height = 50.dp, withTagline = true)
+                    BrandLogo(height = 50.dp)
                 }
                 Text(
                     "COMPROVANTE DE COMPRA",

@@ -35,16 +35,16 @@ class AppFlowTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun dashboardHighlightsLateCustomers() {
-        waitForText("2 clientes com pagamento atrasado")
-        // Most overdue first: Pedro owes R$ 60,00 late, Ana R$ 42,50.
-        compose.onNodeWithText("Pedro Alves, Ana Lima").assertIsDisplayed()
+    fun dashboardListsLateInstallments() {
+        waitForText("Parcelas atrasadas")
+        compose.onAllNodesWithText("Pedro Alves")[0].assertIsDisplayed()
+        compose.onAllNodesWithText("Ana Lima")[0].assertIsDisplayed()
     }
 
     @Test
-    fun overdueAlertOpensOnlyLateCustomers() {
-        waitForText("2 clientes com pagamento atrasado")
-        compose.onNodeWithText("Ver clientes atrasados").performClick()
+    fun lateTileOpensOnlyLateCustomers() {
+        waitForText("parcelas vencidas")
+        compose.onNodeWithText("parcelas vencidas", substring = true).performClick()
 
         waitForText("Pedro Alves")
         compose.onNodeWithText("Ana Lima").assertIsDisplayed()
@@ -64,7 +64,7 @@ class AppFlowTest {
 
         // The balance tile shows exactly what is left: 85,00 - 50,00.
         waitForText("R$ 35,00", exact = true)
-        assertTrue(compose.onAllNodesWithText("Pagamento atrasado", substring = true).fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodesWithText("Atrasado há", substring = true).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
@@ -84,7 +84,7 @@ class AppFlowTest {
         openNewCustomerForm()
         compose.onNodeWithText("Nome *").performTextInput("Carla Dias")
         compose.onNodeWithText("WhatsApp com DDD *").performTextInput("(21) 97777-6666")
-        compose.onNodeWithText("Salvar").performClick()
+        compose.onNodeWithText("Salvar cliente").performClick()
 
         waitForText("Este número de WhatsApp já é do cliente Ana Lima.")
     }
@@ -94,7 +94,7 @@ class AppFlowTest {
         openNewCustomerForm()
         compose.onNodeWithText("Nome *").performTextInput("Carla Dias")
         compose.onNodeWithText("WhatsApp com DDD *").performTextInput("31 91234-5678")
-        compose.onNodeWithText("Salvar").performClick()
+        compose.onNodeWithText("Salvar cliente").performClick()
 
         waitForText("WhatsApp (31) 91234-5678")
     }
@@ -102,7 +102,7 @@ class AppFlowTest {
     @Test
     fun purchaseInInstallmentsShowsThePlanAndUpdatesTheBalance() {
         openCustomer("Ana Lima")
-        compose.onNodeWithText("Compra").performClick()
+        compose.onNodeWithText("Nova compra").performClick()
         compose.onNodeWithText("Adicionar produto").performClick()
         compose.onNodeWithText("Camiseta").performClick()
         compose.onNodeWithText("A prazo").performClick()
@@ -151,7 +151,7 @@ class AppFlowTest {
     @Test
     fun productMissingFromThePickerCanBeCreatedAndAdded() {
         openCustomer("Ana Lima")
-        compose.onNodeWithText("Compra").performClick()
+        compose.onNodeWithText("Nova compra").performClick()
         compose.onNodeWithText("Adicionar produto").performClick()
         compose.onNodeWithText("Buscar").performTextInput("blusa")
         compose.onNodeWithText("Nenhum produto encontrado.").assertIsDisplayed()
@@ -189,7 +189,7 @@ class AppFlowTest {
         compose.onNodeWithContentDescription("Clientes").performClick()
         waitForText("Novo cliente")
         compose.onNodeWithText("Novo cliente").performClick()
-        waitForText("Nome e WhatsApp são obrigatórios")
+        waitForText("As iniciais aparecem na lista de clientes")
     }
 
     private fun scrollList(): SemanticsNodeInteraction = compose.onAllNodes(hasScrollAction())[0]
