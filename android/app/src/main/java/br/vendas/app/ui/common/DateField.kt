@@ -44,21 +44,7 @@ fun DateField(label: String, date: LocalDate, onDateChange: (LocalDate) -> Unit,
             modifier = Modifier.padding(top = 6.dp),
         )
     }
-    if (open) {
-        val pickerState = rememberDatePickerState(initialSelectedDateMillis = date.toPickerMillis())
-        DatePickerDialog(
-            onDismissRequest = { open = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let { onDateChange(localDateFromPickerMillis(it)) }
-                    open = false
-                }) { Text("OK") }
-            },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("Cancelar") } },
-        ) {
-            DatePicker(state = pickerState)
-        }
-    }
+    if (open) CalendarDialog(date, onDateChange, onDismiss = { open = false })
 }
 
 /** A compact pill with a calendar icon and the date ("20/05"); tapping it opens a calendar. */
@@ -86,19 +72,38 @@ fun DateChip(
         androidx.compose.material3.Icon(AppIcons.Calendar, contentDescription = null, tint = AppTheme.colors.inverseCard, modifier = Modifier.size(16.dp))
         Text(date.formatShort(), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = AppTheme.colors.ink)
     }
-    if (open) {
+    if (open) CalendarDialog(date, onDateChange, onDismiss = { open = false })
+}
+
+/**
+ * Material's calendar dialog with text sizes it was laid out for. The app's big
+ * Sora headline is wider and taller than the dialog allows, which cut off the
+ * year and squeezed the last week out of the calendar.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CalendarDialog(date: LocalDate, onDateChange: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+    val base = MaterialTheme.typography
+    val typography = base.copy(
+        headlineLarge = base.bodyLarge.copy(fontSize = 26.sp, lineHeight = 32.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        titleSmall = base.titleSmall.copy(fontSize = 14.sp),
+        labelLarge = base.labelLarge.copy(fontSize = 14.sp),
+        bodyLarge = base.bodyLarge.copy(fontSize = 15.sp),
+    )
+    MaterialTheme(colorScheme = MaterialTheme.colorScheme, shapes = MaterialTheme.shapes, typography = typography) {
         val pickerState = rememberDatePickerState(initialSelectedDateMillis = date.toPickerMillis())
         DatePickerDialog(
-            onDismissRequest = { open = false },
+            onDismissRequest = onDismiss,
             confirmButton = {
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { onDateChange(localDateFromPickerMillis(it)) }
-                    open = false
+                    onDismiss()
                 }) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
         ) {
-            DatePicker(state = pickerState)
+            // Calendar only: switching to typed input and back stuttered and left the calendar half drawn.
+            DatePicker(state = pickerState, showModeToggle = false)
         }
     }
 }
