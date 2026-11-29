@@ -140,3 +140,9 @@ Until a release key is configured, the release build is signed with the debug ke
    release.keyAlias=vendas
    release.keyPassword=<key password>
    ```
+
+## Design
+
+The look follows the TAT brand: cream canvas, forest green (#294E43), corn yellow and burnt tomato accents, titles in Fraunces, text and numbers in Manrope, and a handwritten touch in Caveat. Colors, fonts and text styles live in `ui/theme/Theme.kt`; shared pieces (cards, buttons, chips, hero card, icons) in `ui/design/`.
+
+`design/` holds the brand sources: the logo SVGs (`design/brand/`, turned into Android vectors by `design/svg2vd.mjs`), the launcher icon artwork and script, and the fonts' licenses (`design/fonts/`, SIL Open Font License 1.1). The app is always light, whatever the phone's dark mode.

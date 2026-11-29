@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
@@ -29,6 +30,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -39,18 +41,23 @@ import br.vendas.app.ui.theme.AppTheme
 data class Bar(val label: String, val value: Long, val valueLabel: String, val highlighted: Boolean = false)
 
 /**
- * Vertical bars with rounded tops, highlighted bar in ink and the others in a
- * light tone, like the reference "Trend" chart. Tapping a bar calls [onBarClick].
+ * Vertical bars with rounded tops: the highlighted bar in green, the others in a
+ * warm light tone. Tapping a bar calls [onBarClick]. The colors can be swapped to
+ * draw it on the green hero card.
  */
 @Composable
 fun BarChart(
     bars: List<Bar>,
     modifier: Modifier = Modifier,
-    chartHeight: Dp = 160.dp,
+    chartHeight: Dp = 110.dp,
     onBarClick: ((Int) -> Unit)? = null,
+    highlightColor: Color = AppTheme.colors.inverseCard,
+    barColor: Color = AppTheme.colors.cardBorder,
+    highlightTextColor: Color = AppTheme.colors.inverseCard,
+    textColor: Color = AppTheme.colors.muted,
+    showValues: Boolean = true,
 ) {
     val max = (bars.maxOfOrNull { it.value } ?: 0L).coerceAtLeast(1L)
-    val colors = AppTheme.colors
     Row(
         modifier.fillMaxWidth().semantics {
             contentDescription = bars.joinToString { "${it.label}: ${it.valueLabel}" }
@@ -65,28 +72,31 @@ fun BarChart(
                     .then(if (onBarClick != null) Modifier.clickable { onBarClick(index) } else Modifier),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    bar.valueLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (bar.highlighted) colors.ink else colors.faint,
-                    maxLines = 1,
-                    overflow = TextOverflow.Clip,
-                    textAlign = TextAlign.Center,
-                )
+                if (showValues) {
+                    Text(
+                        bar.valueLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (bar.highlighted) highlightTextColor else textColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Clip,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Box(Modifier.height(chartHeight).fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.BottomCenter) {
                     val fraction = bar.value.toFloat() / max
                     Box(
                         Modifier
-                            .fillMaxWidth(0.72f)
-                            .fillMaxHeight(fraction.coerceAtLeast(if (bar.value > 0) 0.03f else 0.015f))
-                            .clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp, bottomStart = 4.dp, bottomEnd = 4.dp))
-                            .background(if (bar.highlighted) colors.ink else colors.track),
+                            .widthIn(max = 34.dp)
+                            .fillMaxWidth()
+                            .fillMaxHeight(fraction.coerceAtLeast(if (bar.value > 0) 0.04f else 0.03f))
+                            .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 3.dp, bottomEnd = 3.dp))
+                            .background(if (bar.highlighted) highlightColor else barColor),
                     )
                 }
                 Text(
                     bar.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (bar.highlighted) colors.ink else colors.muted,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (bar.highlighted) highlightTextColor else textColor,
                     modifier = Modifier.padding(top = 6.dp),
                     maxLines = 1,
                 )
@@ -131,7 +141,7 @@ fun DonutChart(
 @Composable
 fun Legend(color: Color, label: String, value: String, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+        Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(color))
         Spacer(Modifier.width(8.dp))
         Column {
             Text(label, style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted)
@@ -152,13 +162,13 @@ fun RankedBar(
 ) {
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("$rank", style = MaterialTheme.typography.labelLarge, color = AppTheme.colors.faint, modifier = Modifier.width(22.dp))
+            Text("$rank", style = AppTheme.type.sectionTitle, color = AppTheme.colors.faint, modifier = Modifier.width(22.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, color = AppTheme.colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted)
             }
             Text(value, style = MaterialTheme.typography.titleSmall, color = AppTheme.colors.ink)
         }
-        ProgressLine(fraction, Modifier.padding(start = 22.dp, top = 8.dp), height = 6.dp)
+        ProgressLine(fraction, Modifier.padding(start = 22.dp, top = 8.dp), color = AppTheme.colors.tomato, height = 6.dp)
     }
 }

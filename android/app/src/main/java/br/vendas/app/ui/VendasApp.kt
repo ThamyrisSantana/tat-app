@@ -16,12 +16,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -38,14 +34,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -76,7 +74,6 @@ import br.vendas.app.ui.customers.CustomerFormScreen
 import br.vendas.app.ui.customers.CustomerListScreen
 import br.vendas.app.ui.dashboard.DashboardScreen
 import br.vendas.app.ui.design.AppIcons
-import br.vendas.app.ui.design.CardShape
 import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.login.LoginScreen
 import br.vendas.app.ui.navigation.CustomerFormRoute
@@ -143,11 +140,11 @@ class RootViewModel @Inject constructor(
 private data class TopLevel(val route: Any, val routeClass: KClass<*>, val label: String, val icon: ImageVector)
 
 private val TOP_LEVEL = listOf(
-    TopLevel(DashboardRoute, DashboardRoute::class, "Início", Icons.Filled.Home),
-    TopLevel(CustomersRoute(), CustomersRoute::class, "Clientes", Icons.Filled.Person),
-    TopLevel(ReceivablesRoute, ReceivablesRoute::class, "A receber", AppIcons.Wallet),
+    TopLevel(DashboardRoute, DashboardRoute::class, "Início", AppIcons.Home),
+    TopLevel(CustomersRoute(), CustomersRoute::class, "Clientes", AppIcons.Customers),
+    TopLevel(ReceivablesRoute, ReceivablesRoute::class, "A receber", AppIcons.CalendarCheck),
     TopLevel(ReportsRoute, ReportsRoute::class, "Relatórios", AppIcons.BarChart),
-    TopLevel(ProductsRoute, ProductsRoute::class, "Produtos", Icons.Filled.ShoppingCart),
+    TopLevel(ProductsRoute, ProductsRoute::class, "Produtos", AppIcons.Tag),
 )
 
 @Composable
@@ -277,14 +274,14 @@ private fun MainNavigation(root: RootViewModel) {
                 SnackbarHost(snackbarHostState) { data ->
                     Snackbar(
                         snackbarData = data,
-                        shape = CardShape,
-                        containerColor = AppTheme.colors.inverseCard,
-                        contentColor = AppTheme.colors.onInverseCard,
-                        actionColor = AppTheme.colors.onInverseCard,
+                        shape = RoundedCornerShape(12.dp),
+                        containerColor = AppTheme.colors.snackbar,
+                        contentColor = AppTheme.colors.onSnackbar,
+                        actionColor = AppTheme.colors.snackbarAction,
                     )
                 }
                 if (showNavBar) {
-                    FloatingNavBar(
+                    NavBar(
                         destination = destination,
                         onSelect = { navController.navigateTopLevel(it.route) },
                     )
@@ -312,57 +309,55 @@ private fun NavDestination?.isOn(route: KClass<*>): Boolean = this?.hasRoute(rou
 private fun NewSaleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ExtendedFloatingActionButton(
         onClick = onClick,
-        icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+        icon = { Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(21.dp)) },
         text = { Text("Nova venda", style = MaterialTheme.typography.labelLarge) },
-        shape = PillShape,
+        shape = RoundedCornerShape(16.dp),
         containerColor = AppTheme.colors.inverseCard,
         contentColor = AppTheme.colors.onInverseCard,
-        modifier = modifier,
+        modifier = modifier.padding(bottom = 14.dp),
     )
 }
 
-/** Dark floating bar; the current section is a light pill with its name. */
+/** Light bar along the bottom: every section shows its icon and name; the current one sits in a green pill. */
 @Composable
-private fun FloatingNavBar(destination: NavDestination?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier) {
+private fun NavBar(destination: NavDestination?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier) {
     val colors = AppTheme.colors
-    Row(
-        modifier
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .fillMaxWidth()
-            .shadow(12.dp, PillShape)
-            .clip(PillShape)
-            .background(colors.inverseCard)
-            .padding(6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TOP_LEVEL.forEach { item ->
-            val selected = destination.isOn(item.routeClass)
-            Row(
-                Modifier
-                    .clip(PillShape)
-                    .background(if (selected) colors.onInverseCard else Color.Transparent)
-                    .clickable { onSelect(item) }
-                    .semantics {
-                        role = Role.Tab
-                        this.selected = selected
+    Column(modifier.fillMaxWidth().background(colors.card)) {
+        HorizontalDivider(thickness = 1.dp, color = colors.cardBorder)
+        Row(
+            Modifier.navigationBarsPadding().fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TOP_LEVEL.forEach { item ->
+                val selected = destination.isOn(item.routeClass)
+                val tint = if (selected) colors.brandDark else colors.muted
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onSelect(item) }
+                        .clearAndSetSemantics {
+                            contentDescription = item.label
+                            role = Role.Tab
+                            this.selected = selected
+                        }
+                        .padding(vertical = 2.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .size(width = 56.dp, height = 30.dp)
+                            .clip(PillShape)
+                            .background(if (selected) colors.infoBg else Color.Transparent),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(item.icon, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
                     }
-                    .padding(horizontal = if (selected) 14.dp else 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    item.icon,
-                    contentDescription = item.label,
-                    tint = if (selected) colors.inverseCard else colors.onInverseCard.copy(alpha = 0.65f),
-                    modifier = Modifier.size(20.dp),
-                )
-                if (selected) {
                     Text(
                         item.label,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.inverseCard,
-                        modifier = Modifier.padding(start = 6.dp),
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.5.sp, lineHeight = 14.sp),
+                        color = tint,
                         maxLines = 1,
                     )
                 }

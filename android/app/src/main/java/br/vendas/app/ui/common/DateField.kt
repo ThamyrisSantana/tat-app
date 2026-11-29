@@ -1,9 +1,8 @@
 package br.vendas.app.ui.common
 
+import br.vendas.app.ui.design.AppIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,7 +31,7 @@ fun DateField(label: String, date: LocalDate, onDateChange: (LocalDate) -> Unit,
         SecondaryButton(
             text = date.formatFull(),
             onClick = { open = true },
-            icon = Icons.Filled.DateRange,
+            icon = AppIcons.Calendar,
             modifier = Modifier.padding(top = 6.dp),
         )
     }
