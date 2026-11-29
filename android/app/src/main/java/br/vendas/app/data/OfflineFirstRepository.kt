@@ -141,7 +141,10 @@ class OfflineFirstRepository @Inject constructor(
         }
 
         val now = System.currentTimeMillis()
-        if (!force && !belongsToSomeoneElse && now - lastAttemptMs < STALE_AFTER_MS) return@withLock
+        // Without a saved copy there is nothing to show, so always try again: skipping
+        // would show an empty list instead of the error that stopped the last attempt.
+        val hasCopy = saved != null && !belongsToSomeoneElse
+        if (!force && hasCopy && now - lastAttemptMs < STALE_AFTER_MS) return@withLock
         lastAttemptMs = now
 
         val lastSynced = if (belongsToSomeoneElse) null else saved?.lastSyncedAt?.let(Instant::parse)
