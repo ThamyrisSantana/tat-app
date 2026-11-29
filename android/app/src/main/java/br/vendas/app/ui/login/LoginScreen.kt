@@ -6,16 +6,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -32,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -96,20 +100,26 @@ class LoginViewModel @Inject constructor(private val auth: AuthGateway) : ViewMo
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
     var showPassword by remember { mutableStateOf(false) }
     val colors = AppTheme.colors
     LightStatusBarIcons()
-    BoxWithConstraints(Modifier.fillMaxSize().background(colors.inverseCard)) {
+    // The keyboard shrinks the screen; the form then scrolls into view above it.
+    BoxWithConstraints(Modifier.fillMaxSize().background(colors.inverseCard).imePadding()) {
+        val scroll = rememberScrollState()
+        val keyboardOpen = WindowInsets.isImeVisible
+        LaunchedEffect(keyboardOpen, scroll.maxValue) {
+            if (keyboardOpen) scroll.animateScrollTo(scroll.maxValue)
+        }
         BrandWatermark(Modifier.align(Alignment.TopEnd).offset(x = 150.dp, y = (-90).dp), size = 420.dp, alpha = 0.12f)
         // Fills the screen so the white sheet sits at the bottom, and scrolls when the keyboard is open.
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .heightIn(min = maxHeight)
-                .imePadding(),
+                .verticalScroll(scroll)
+                .heightIn(min = maxHeight),
         ) {
             Column(
                 Modifier.statusBarsPadding().padding(start = 28.dp, end = 28.dp, top = 56.dp, bottom = 32.dp),
@@ -123,7 +133,7 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
                         append("Você cuida\ndas clientes.\n")
                         withStyle(SpanStyle(color = colors.peachLight)) { append("O TAT cuida\ndo negócio.") }
                     },
-                    style = AppTheme.type.heroAmount.copy(fontSize = 38.sp, lineHeight = 41.sp),
+                    style = AppTheme.type.heroAmount.copy(fontSize = 32.sp, lineHeight = 36.sp),
                     color = colors.onInverseCard,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -143,7 +153,7 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
                     .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text("Entrar", style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp), color = colors.ink)
+                Text("Entrar", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), color = colors.ink)
                 OutlinedTextField(
                     shape = FieldShape,
                     colors = fieldColors(),
