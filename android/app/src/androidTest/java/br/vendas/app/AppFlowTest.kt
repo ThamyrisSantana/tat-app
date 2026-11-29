@@ -166,7 +166,7 @@ class AppFlowTest {
     @Test
     fun reportsShowSalesAndTopProducts() {
         compose.onNodeWithContentDescription("Relatórios").performClick()
-        waitForText("Vendas por mês")
+        waitForText("Vendido no mês")
         scrollList().performScrollToNode(hasText("Produtos mais vendidos"))
         compose.onNodeWithText("Produtos mais vendidos").assertIsDisplayed()
     }

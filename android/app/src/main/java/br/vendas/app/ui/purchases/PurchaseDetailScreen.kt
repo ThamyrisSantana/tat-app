@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -233,7 +231,7 @@ fun PurchaseDetailScreen(
                                     },
                                     trailing = {
                                         IconButton(onClick = { paymentToDelete = payment }, enabled = !viewModel.busy) {
-                                            Icon(Icons.Filled.Delete, contentDescription = "Remover pagamento", tint = AppTheme.colors.faint)
+                                            Icon(AppIcons.Trash, contentDescription = "Remover pagamento", tint = AppTheme.colors.faint)
                                         }
                                     },
                                 )
@@ -378,7 +376,7 @@ private fun InstallmentRow(installment: Installment, count: Int, enabled: Boolea
                                 else -> Tone.INFO
                             },
                         )
-                        TextButton(onClick = onPay, enabled = enabled) { Text("Pagar", color = AppTheme.colors.ink) }
+                        TextButton(onClick = onPay, enabled = enabled) { Text("Pagar", color = AppTheme.colors.inverseCard) }
                     }
                 }
             }

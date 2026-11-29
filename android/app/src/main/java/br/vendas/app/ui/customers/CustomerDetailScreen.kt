@@ -12,14 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +31,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -58,7 +57,6 @@ import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.EmptyBox
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
-import br.vendas.app.ui.common.compactName
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.friendlyError
@@ -68,6 +66,8 @@ import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CardShape
 import br.vendas.app.ui.design.CircleIconButton
+import br.vendas.app.ui.design.HeroCard
+import br.vendas.app.ui.design.IconAction
 import br.vendas.app.ui.design.KpiRow
 import br.vendas.app.ui.design.KpiTile
 import br.vendas.app.ui.design.ListRow
@@ -75,11 +75,9 @@ import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.ProgressLine
 import br.vendas.app.ui.design.RowDivider
-import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.SectionHeader
 import br.vendas.app.ui.design.StatusPill
-import br.vendas.app.ui.design.TileStyle
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.navigation.CustomerRoute
 import br.vendas.app.ui.payments.PaymentContext
@@ -165,21 +163,25 @@ fun CustomerDetailScreen(
     viewModel: CustomerDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
-    val title = (state as? LoadState.Ready)?.data?.customer?.name ?: "Cliente"
     var paymentToDelete by remember { mutableStateOf<Payment?>(null) }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(title, onBack = onBack) {
-            CircleIconButton(Icons.Filled.Edit, "Editar cliente", onEdit)
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(start = 8.dp, end = 8.dp, top = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconAction(AppIcons.Back, "Voltar", onBack)
+            Spacer(Modifier.weight(1f))
+            IconAction(AppIcons.Edit, "Editar cliente", onEdit)
         }
         LoadStateContent(state, onRetry = viewModel.loader::retry) { detail ->
             LazyColumn(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 40.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                item { ProfileCard(detail) }
+                item { ProfileHeader(detail) }
                 if (detail.balance.isOverdue) item { OverdueBanner(detail.balance) }
-                item { BalanceTiles(detail) }
+                item { BalanceCards(detail) }
                 item {
                     // Same height for both buttons, even when a label wraps with a large font.
                     Row(
@@ -189,11 +191,16 @@ fun CustomerDetailScreen(
                         PrimaryButton(
                             text = "Registrar pagamento",
                             onClick = viewModel::openSheet,
-                            icon = AppIcons.Cash,
+                            icon = AppIcons.Check,
                             enabled = detail.balance.openAmount > Money.ZERO,
+                            modifier = Modifier.weight(1.5f).fillMaxHeight(),
+                        )
+                        SecondaryButton(
+                            "Compra",
+                            onClick = onNewPurchase,
+                            icon = AppIcons.Plus,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
-                        SecondaryButton("Compra", onClick = onNewPurchase, icon = Icons.Filled.Add, modifier = Modifier.fillMaxHeight())
                     }
                 }
                 viewModel.error?.takeIf { !viewModel.sheetOpen }?.let { message ->
@@ -231,27 +238,39 @@ fun CustomerDetailScreen(
     }
 }
 
+/** Avatar, name in the serif, WhatsApp number and a button to charge or talk on WhatsApp. */
 @Composable
-private fun ProfileCard(detail: CustomerDetail) {
+private fun ProfileHeader(detail: CustomerDetail) {
     val context = LocalContext.current
-    Panel {
+    val owes = detail.balance.openAmount > Money.ZERO
+    Column(Modifier.padding(horizontal = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Avatar(detail.customer.name, size = 52.dp, tone = if (detail.balance.isOverdue) Tone.DANGER else null)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(detail.customer.name, style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.ink)
-                Text("WhatsApp ${PhoneNumbers.format(detail.customer.phone)}", style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted)
+                Text(
+                    detail.customer.name,
+                    style = AppTheme.type.pageTitle,
+                    color = AppTheme.colors.inverseCard,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    "WhatsApp ${PhoneNumbers.format(detail.customer.phone)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppTheme.colors.muted,
+                )
             }
+            Spacer(Modifier.width(8.dp))
+            CircleIconButton(
+                AppIcons.Chat,
+                if (owes) "Cobrar no WhatsApp" else "Conversar no WhatsApp",
+                onClick = { openWhatsApp(context, detail.customer.phone, if (owes) chargeMessage(detail) else "") },
+            )
         }
         detail.customer.notes?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.muted, modifier = Modifier.padding(top = 12.dp))
-        }
-        if (detail.balance.openAmount > Money.ZERO) {
-            SecondaryButton(
-                text = "Cobrar no WhatsApp",
-                onClick = { openWhatsApp(context, detail.customer.phone, chargeMessage(detail)) },
-                modifier = Modifier.padding(top = 14.dp).fillMaxWidth(),
-            )
         }
     }
 }
@@ -268,7 +287,7 @@ private fun OverdueBanner(balance: CustomerBalance) {
             .padding(18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Warning, contentDescription = null, tint = colors.onDangerSolid)
+        Icon(AppIcons.Warning, contentDescription = null, tint = colors.onDangerSolid)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -286,38 +305,29 @@ private fun OverdueBanner(balance: CustomerBalance) {
 }
 
 @Composable
-private fun BalanceTiles(detail: CustomerDetail) {
+private fun BalanceCards(detail: CustomerDetail) {
     val balance = detail.balance
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        KpiRow {
-            KpiTile(
-                label = "Total devido",
-                value = balance.openAmount.format(),
-                caption = balance.nextDueDate?.let { "Próx. venc. ${it.formatShort()}" } ?: "Nada em aberto",
-                style = if (balance.isOverdue) TileStyle.DANGER else TileStyle.DARK,
-                modifier = Modifier.weight(1f),
-            )
-            KpiTile(
-                label = "Parcela do mês",
-                value = balance.monthlyDue?.amount?.format() ?: "—",
-                caption = balance.monthlyDue?.month?.compactName() ?: "Sem parcelas",
-                icon = AppIcons.Wallet,
-                modifier = Modifier.weight(1f),
-            )
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        HeroCard(
+            label = "Total devido",
+            amount = balance.openAmount.format(),
+            caption = when {
+                balance.nextDueDate == null -> "Nada em aberto"
+                else -> "Próximo vencimento ${balance.nextDueDate.formatShort()}" +
+                    (balance.monthlyDue?.let { " · parcela de ${it.amount.format()}" } ?: "")
+            },
+        )
         KpiRow {
             KpiTile(
                 label = "Total comprado",
                 value = detail.totalBought.format(),
                 caption = plural(detail.purchases.count { !it.isCanceled }, "compra", "compras"),
-                icon = AppIcons.BarChart,
                 modifier = Modifier.weight(1f),
             )
             KpiTile(
                 label = "Total pago",
                 value = detail.payments.map { it.amount }.sum().format(),
-                caption = plural(detail.payments.size, "pagamento", "pagamentos"),
-                icon = AppIcons.Cash,
+                caption = if (detail.payments.isEmpty()) "nenhum" else plural(detail.payments.size, "pagamento", "pagamentos"),
                 modifier = Modifier.weight(1f),
             )
         }
@@ -356,7 +366,7 @@ private fun PurchasesPanel(purchases: List<Purchase>, onOpen: (String) -> Unit) 
                     ProgressLine(
                         fraction,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                        color = if (purchase.installments.any { it.isOverdue(today) }) AppTheme.colors.dangerSolid else AppTheme.colors.ink,
+                        color = if (purchase.installments.any { it.isOverdue(today) }) AppTheme.colors.dangerSolid else AppTheme.colors.inverseCard,
                         height = 6.dp,
                     )
                 }
@@ -404,7 +414,7 @@ private fun PaymentsPanel(payments: List<Payment>, onDelete: (Payment) -> Unit) 
                 },
                 trailing = {
                     IconButton(onClick = { onDelete(payment) }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Remover pagamento", tint = AppTheme.colors.faint)
+                        Icon(AppIcons.Trash, contentDescription = "Remover pagamento", tint = AppTheme.colors.faint)
                     }
                 },
             )

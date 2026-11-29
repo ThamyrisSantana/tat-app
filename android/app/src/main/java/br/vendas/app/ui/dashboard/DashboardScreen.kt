@@ -4,11 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,7 +18,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -33,7 +38,6 @@ import br.vendas.app.domain.Reports
 import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
 import br.vendas.app.ui.common.AutoLoader
-import br.vendas.app.ui.common.EmptyBox
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatCompact
 import br.vendas.app.ui.common.formatLong
@@ -41,24 +45,27 @@ import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.longName
 import br.vendas.app.ui.common.plural
 import br.vendas.app.ui.common.shortName
+import br.vendas.app.ui.design.AmountWithPill
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.Bar
 import br.vendas.app.ui.design.BarChart
+import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.CircleIconButton
+import br.vendas.app.ui.design.HeroCard
 import br.vendas.app.ui.design.KpiRow
 import br.vendas.app.ui.design.KpiTile
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.OverdueAlert
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.RowDivider
-import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SectionHeader
-import br.vendas.app.ui.design.StatusPill
-import br.vendas.app.ui.design.TileStyle
+import br.vendas.app.ui.design.TextLink
 import br.vendas.app.ui.design.Tone
+import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
 
@@ -74,6 +81,8 @@ data class DashboardData(
     val monthName: String,
     /** Customers who still owe something. */
     val customerCount: Int,
+    /** Installments not yet fully paid, of any due date. */
+    val openInstallments: Int,
     val lastMonths: List<MonthlySales>,
     val upcoming: List<OpenInstallment>,
 )
@@ -102,6 +111,7 @@ class DashboardViewModel @Inject constructor(
             paymentsThisMonth = snapshot.payments.count { YearMonth.from(it.paidOn) == month },
             monthName = month.longName().substringBefore(" de ").lowercase(),
             customerCount = balances.count { it.openAmount > Money.ZERO },
+            openInstallments = snapshot.openInstallmentsDueUntil(LocalDate.MAX).size,
             lastMonths = Reports.salesByMonth(snapshot.purchases, Reports.monthsUpTo(month, 6)),
             upcoming = snapshot.openInstallmentsDueUntil(today.plusDays(7)).filterNot { it.installment.isOverdue(today) },
         )
@@ -138,18 +148,31 @@ fun DashboardScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(
-            title = if (settings.name.isBlank()) "Olá!" else "Olá, ${settings.name}",
-            subtitle = today().formatLong(),
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 12.dp, top = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircleIconButton(Icons.Filled.Settings, "Ajustes", onOpenSettings)
+            BrandLogo()
+            Spacer(Modifier.weight(1f))
+            CircleIconButton(AppIcons.Settings, "Ajustes", onOpenSettings)
+        }
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 18.dp)) {
+            Text(
+                if (settings.name.isBlank()) "Olá!" else "Olá, ${settings.name}",
+                style = AppTheme.type.screenTitle,
+                color = AppTheme.colors.inverseCard,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(today().formatLong(), style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.muted)
         }
         LoadStateContent(state, onRetry = viewModel.loader::retry) { data ->
             PullToRefreshBox(isRefreshing = viewModel.refreshing, onRefresh = viewModel::refresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     // Room at the bottom for the "Nova venda" button and the navigation bar.
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 190.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 190.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     if (data.overdueCustomers.isNotEmpty()) {
                         item {
@@ -162,48 +185,49 @@ fun DashboardScreen(
                         }
                     }
                     item {
-                        KpiRow {
-                            KpiTile(
-                                label = "A receber",
-                                value = data.totalOpen.format(),
-                                caption = "de ${plural(data.customerCount, "cliente", "clientes")}",
-                                style = TileStyle.DARK,
-                                icon = AppIcons.Wallet,
-                                onClick = onOpenReceivables,
-                                modifier = Modifier.weight(1f),
-                            )
-                            KpiTile(
-                                label = "Atrasado",
-                                value = data.overdueTotal.format(),
-                                caption = "de ${plural(data.overdueCustomers.size, "cliente", "clientes")}",
-                                icon = br.vendas.app.ui.design.AppIcons.Receipt,
-                                onClick = onOpenOverdueCustomers,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
+                        val received = data.receivedThisMonth.cents
+                        val open = data.totalOpen.cents
+                        HeroCard(
+                            label = "A receber",
+                            amount = data.totalOpen.format(),
+                            caption = plural(data.openInstallments, "parcela em aberto", "parcelas em aberto") + " · " +
+                                plural(data.customerCount, "cliente", "clientes"),
+                            actionLabel = "Ver parcelas",
+                            onClick = onOpenReceivables,
+                            // Share of this month's money already received.
+                            progress = if (received + open == 0L) 0f else received.toFloat() / (received + open),
+                            progressCaption = "Recebido em ${data.monthName}: ${data.receivedThisMonth.format()}",
+                        )
                     }
                     item {
                         KpiRow {
                             KpiTile(
-                                label = "Vendas em ${data.monthName}",
+                                label = "Atrasado",
+                                value = data.overdueTotal.format(),
+                                caption = if (data.overdueCustomers.isEmpty()) "nenhuma"
+                                else plural(data.overdueCustomers.size, "cliente", "clientes"),
+                                valueColor = if (data.overdueCustomers.isEmpty()) null else AppTheme.colors.dangerText,
+                                onClick = onOpenOverdueCustomers,
+                                modifier = Modifier.weight(1f),
+                            )
+                            KpiTile(
+                                label = "Vendas ${data.monthName.take(3)}.",
                                 value = data.soldThisMonth.format(),
                                 caption = plural(data.salesThisMonth, "venda", "vendas"),
-                                icon = AppIcons.BarChart,
                                 onClick = onOpenReports,
                                 modifier = Modifier.weight(1f),
                             )
                             KpiTile(
-                                label = "Recebido em ${data.monthName}",
+                                label = "Recebido",
                                 value = data.receivedThisMonth.format(),
                                 caption = plural(data.paymentsThisMonth, "pagamento", "pagamentos"),
-                                icon = AppIcons.Cash,
                                 modifier = Modifier.weight(1f),
                             )
                         }
                     }
                     item {
                         Panel {
-                            SectionHeader("Vendas", subtitle = "Últimos 6 meses")
+                            SectionHeader("Vendas", action = { TextLink("Últimos 6 meses", onOpenReports) })
                             BarChart(
                                 bars = data.lastMonths.mapIndexed { index, month ->
                                     Bar(
@@ -214,33 +238,30 @@ fun DashboardScreen(
                                     )
                                 },
                                 onBarClick = { onOpenReports() },
-                                modifier = Modifier.padding(top = 16.dp),
+                                modifier = Modifier.padding(top = 14.dp),
                             )
                         }
                     }
                     item {
-                        Panel(contentPadding = PaddingValues(vertical = 16.dp)) {
+                        Panel(contentPadding = PaddingValues(top = 18.dp, bottom = 6.dp)) {
                             SectionHeader(
-                                "Vencem nos próximos 7 dias",
-                                subtitle = "Parcelas em aberto",
-                                modifier = Modifier.padding(horizontal = 20.dp),
+                                "Próximos vencimentos",
+                                subtitle = if (data.upcoming.isEmpty()) "Nada vence nos próximos 7 dias." else "Nos próximos 7 dias",
+                                modifier = Modifier.padding(horizontal = 18.dp).padding(bottom = 6.dp),
                             )
-                            if (data.upcoming.isEmpty()) {
-                                EmptyBox("Nada vence nos próximos dias.")
-                            }
-                            data.upcoming.forEachIndexed { index, item ->
-                                if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
+                            data.upcoming.forEach { item ->
+                                RowDivider(Modifier.padding(horizontal = 18.dp))
+                                val installment = item.installment
                                 ListRow(
                                     title = item.customerName,
-                                    subtitle = "Parcela ${item.installment.number}/${item.installmentCount} · vence ${item.installment.dueDate.formatShort()}",
+                                    subtitle = "Parcela ${installment.number}/${item.installmentCount}" +
+                                        if (installment.isPartiallyPaid) " · pagou ${installment.paidAmount.format()}" else "",
                                     leading = { Avatar(item.customerName) },
                                     trailing = {
-                                        Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
-                                            Text(item.installment.remaining.format(), style = MaterialTheme.typography.titleSmall)
-                                            if (item.installment.isPartiallyPaid) StatusPill("Parcial", Tone.WARNING)
-                                        }
+                                        AmountWithPill(installment.remaining.format(), installment.dueDate.formatShort(), Tone.WARNING)
                                     },
                                     onClick = { onOpenCustomer(item.customerId) },
+                                    modifier = Modifier.padding(horizontal = 2.dp),
                                 )
                             }
                         }

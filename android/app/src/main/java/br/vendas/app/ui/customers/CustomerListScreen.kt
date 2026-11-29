@@ -3,36 +3,37 @@ package br.vendas.app.ui.customers
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import br.vendas.app.data.SalesRepository
@@ -43,17 +44,16 @@ import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
 import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.EmptyBox
-import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatShort
-import br.vendas.app.ui.design.AccentStrip
+import br.vendas.app.ui.common.LoadStateContent
+import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
-import br.vendas.app.ui.design.CardShape
 import br.vendas.app.ui.design.fieldColors
+import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.OverdueAlert
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PillTabs
-import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.StatusPill
@@ -69,7 +69,14 @@ enum class CustomerFilter(val label: String) {
     ALL("Todos"),
     OVERDUE("Atrasados"),
     ON_TIME("Em dia"),
-    SETTLED("Quitados"),
+    SETTLED("Quitados");
+
+    fun accepts(customer: CustomerBalance): Boolean = when (this) {
+        ALL -> true
+        OVERDUE -> customer.isOverdue
+        ON_TIME -> !customer.isOverdue && customer.openAmount > Money.ZERO
+        SETTLED -> customer.openAmount == Money.ZERO
+    }
 }
 
 @HiltViewModel
@@ -113,20 +120,19 @@ fun CustomerListScreen(
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            val count = (state as? br.vendas.app.ui.common.LoadState.Ready)?.data?.size
-            ScreenHeader("Clientes", subtitle = count?.let { "$it cadastrados" }, onBack = onBack)
+            val ready = (state as? br.vendas.app.ui.common.LoadState.Ready)?.data
+            ScreenHeader(
+                "Clientes",
+                subtitle = ready?.let { list ->
+                    "${list.size} cadastrados · ${list.map { it.openAmount }.sum().format()} em aberto"
+                },
+                onBack = onBack,
+            )
             LoadStateContent(state, onRetry = viewModel.loader::retry) { all ->
                 val overdue = all.filter { it.isOverdue }.sortedByDescending { it.overdueAmount }
                 val visible = all
                     .filter { matches(it, query) }
-                    .filter {
-                        when (filter) {
-                            CustomerFilter.ALL -> true
-                            CustomerFilter.OVERDUE -> it.isOverdue
-                            CustomerFilter.ON_TIME -> !it.isOverdue && it.openAmount > Money.ZERO
-                            CustomerFilter.SETTLED -> it.openAmount == Money.ZERO
-                        }
-                    }
+                    .filter { filter.accepts(it) }
                     // Late customers always come first: they need attention.
                     .sortedWith(compareByDescending<CustomerBalance> { it.isOverdue }.thenBy { it.name.lowercase() })
 
@@ -150,29 +156,29 @@ fun CustomerListScreen(
                                 value = query,
                                 onValueChange = { query = it },
                                 placeholder = { Text("Buscar por nome ou número") },
-                                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                                leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
                                 singleLine = true,
-                                shape = CardShape,
+                                shape = FieldShape,
                                 colors = fieldColors(),
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
                         item {
                             PillTabs(
-                                options = CustomerFilter.entries.map {
-                                    it to if (it == CustomerFilter.OVERDUE) "${it.label} (${overdue.size})" else it.label
+                                options = CustomerFilter.entries.map { option ->
+                                    option to "${option.label} · ${all.count { option.accepts(it) }}"
                                 },
                                 selected = filter,
                                 onSelect = { filter = it },
                             )
                         }
                         item {
-                            Panel(contentPadding = PaddingValues(vertical = 6.dp)) {
+                            Panel(contentPadding = PaddingValues(0.dp)) {
                                 if (visible.isEmpty()) {
                                     EmptyBox(if (all.isEmpty()) "Nenhum cliente cadastrado ainda." else "Nenhum cliente encontrado.")
                                 }
                                 visible.forEachIndexed { index, customer ->
-                                    if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
+                                    if (index > 0) RowDivider()
                                     CustomerRow(customer, today, onClick = { onOpenCustomer(customer.customerId) })
                                 }
                             }
@@ -181,11 +187,15 @@ fun CustomerListScreen(
                 }
             }
         }
-        PrimaryButton(
-            text = "Novo cliente",
+        ExtendedFloatingActionButton(
             onClick = onNewCustomer,
-            icon = Icons.Filled.Add,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 108.dp),
+            icon = { Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(21.dp)) },
+            text = { Text("Novo cliente", style = MaterialTheme.typography.labelLarge) },
+            shape = RoundedCornerShape(16.dp),
+            containerColor = AppTheme.colors.inverseCard,
+            contentColor = AppTheme.colors.onInverseCard,
+            // Above the navigation bar.
+            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 16.dp, bottom = 90.dp),
         )
     }
 }
@@ -196,15 +206,9 @@ private fun CustomerRow(customer: CustomerBalance, today: java.time.LocalDate, o
     ListRow(
         title = customer.name,
         subtitle = PhoneNumbers.format(customer.phone),
-        leading = {
-            androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
-                AccentStrip(if (customer.isOverdue) colors.dangerSolid else Color.Transparent)
-                Spacer(Modifier.width(8.dp))
-                Avatar(customer.name, tone = if (customer.isOverdue) Tone.DANGER else null)
-            }
-        },
+        leading = { Avatar(customer.name, tone = if (customer.isOverdue) Tone.DANGER else null) },
         trailing = {
-            Column(horizontalAlignment = Alignment.End) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
                     if (customer.openAmount > Money.ZERO) customer.openAmount.format() else "—",
                     style = MaterialTheme.typography.titleSmall,
@@ -214,7 +218,7 @@ private fun CustomerRow(customer: CustomerBalance, today: java.time.LocalDate, o
                     customer.isOverdue -> StatusPill("Atrasado há ${customer.daysOverdue(today)} dias", Tone.DANGER)
                     customer.openAmount > Money.ZERO -> StatusPill(
                         customer.nextDueDate?.let { "Vence ${it.formatShort()}" } ?: "Em dia",
-                        Tone.INFO,
+                        Tone.WARNING,
                     )
                     else -> StatusPill("Quitado", Tone.SUCCESS)
                 }

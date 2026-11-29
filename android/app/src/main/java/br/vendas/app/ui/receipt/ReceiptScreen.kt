@@ -8,23 +8,22 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,28 +33,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import br.vendas.app.data.SalesRepository
@@ -67,19 +65,25 @@ import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.today
 import br.vendas.app.ui.common.AutoLoader
-import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatFull
+import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.BrandLogo
+import br.vendas.app.ui.design.BrandShapes
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.navigation.ReceiptRoute
 import br.vendas.app.ui.theme.AppTheme
+import br.vendas.app.ui.theme.Caveat
+import br.vendas.app.ui.theme.Manrope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import javax.inject.Inject
 
 data class ReceiptData(val purchase: Purchase, val customer: Customer)
@@ -159,7 +163,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                     )
                     PrimaryButton(
                         text = "Compartilhar",
-                        icon = Icons.Filled.Share,
+                        icon = AppIcons.Share,
                         onClick = {
                             scope.launch {
                                 val bitmap = capture()
@@ -175,138 +179,150 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
     }
 }
 
-private val Paper = Color(0xFFFFFFFF)
-private val PaperInk = Color(0xFF151515)
-private val PaperMuted = Color(0xFF6B6B6B)
-private val PaperLine = Color(0xFFCFCFCF)
-private val Mono = FontFamily.Monospace
+// Fixed paper colors, so the image looks the same on every phone.
+private val Paper = Color(0xFFFCF8F1)
+private val PaperBox = Color(0xFFF1E8D9)
+private val PaperInk = Color(0xFF3B2C26)
+private val PaperMuted = Color(0xFF6B5A52)
+private val PaperLine = Color(0xFFD8CCBA)
+private val PaperGreen = Color(0xFF294E43)
+private val LONG_DATE = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("pt-BR"))
+
+private fun paperStyle(size: Double, weight: FontWeight = FontWeight.Medium, spacing: Double = 0.0) = TextStyle(
+    fontFamily = Manrope,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = (size * 1.4).sp,
+    letterSpacing = spacing.sp,
+    fontFeatureSettings = "tnum",
+)
 
 /**
- * The receipt itself, drawn with fixed paper colors so the image looks the same
- * in light and dark mode.
+ * The receipt itself, in the TAT look: brand logo, the shop's name, the customer,
+ * the items, the payment terms and a thank-you note in handwriting.
  */
 @Composable
 fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier: Modifier = Modifier) {
     val number = purchase.id.replace("-", "").take(8).uppercase()
-    Column(modifier.fillMaxWidth().background(Color(0xFFF2F1EE))) {
+    Column(modifier.fillMaxWidth().background(Color(0xFFF6F0E6))) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-                .background(Paper)
-                .padding(horizontal = 22.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .background(Paper),
         ) {
-            Text(
-                shop.displayName,
-                style = MaterialTheme.typography.titleLarge,
-                color = PaperInk,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (shop.phone.isNotBlank()) {
-                PaperText("WhatsApp ${PhoneNumbers.format(shop.phone)}", center = true, muted = true)
-            }
-            Text(
-                "COMPROVANTE DE COMPRA",
-                style = TextStyle(fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 1.5.sp),
-                color = PaperInk,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            )
-            DashedLine()
-            Pair("Nº", number).let { (label, value) -> PaperRow(label, value) }
-            PaperRow("Data da compra", purchase.purchaseDate.formatFull())
-            PaperRow("Emitido em", today().formatFull())
-            PaperRow("Cliente", customer.name)
-            PaperRow("WhatsApp", PhoneNumbers.format(customer.phone))
-            DashedLine()
-
-            Row(Modifier.fillMaxWidth()) {
-                PaperHeader("QTD", Modifier.width(36.dp))
-                PaperHeader("ITEM", Modifier.weight(1f))
-                PaperHeader("UNIT.", Modifier.width(78.dp), end = true)
-                PaperHeader("TOTAL", Modifier.width(84.dp), end = true)
-            }
-            purchase.items.forEach { item ->
-                Row(Modifier.fillMaxWidth()) {
-                    PaperCell("${item.quantity}", Modifier.width(36.dp))
-                    PaperCell(item.productName, Modifier.weight(1f))
-                    PaperCell(item.unitPrice.format(), Modifier.width(78.dp), end = true)
-                    PaperCell(item.subtotal.format(), Modifier.width(84.dp), end = true)
+            Column(
+                Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(Modifier.fillMaxWidth().padding(bottom = 10.dp), contentAlignment = Alignment.Center) {
+                    BrandLogo(height = 50.dp, withTagline = true)
                 }
-            }
-            DashedLine()
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("TOTAL", style = TextStyle(fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 16.sp), color = PaperInk, modifier = Modifier.weight(1f))
-                Text(purchase.total.format(), style = MaterialTheme.typography.headlineSmall, color = PaperInk)
-            }
+                Text(
+                    "COMPROVANTE DE COMPRA",
+                    style = paperStyle(14.0, FontWeight.ExtraBold, 0.7),
+                    color = PaperGreen,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                PaperText("${shop.displayName} · ${purchase.purchaseDate.format(LONG_DATE)}", center = true)
+                if (shop.phone.isNotBlank()) {
+                    PaperText("WhatsApp ${PhoneNumbers.format(shop.phone)}", center = true, muted = true)
+                }
 
-            DashedLine()
-            if (purchase.paymentType == PaymentType.CASH) {
-                PaperRow("Pagamento", "À vista")
-            } else {
-                PaperRow("Pagamento", "Parcelado em ${purchase.installmentCount}x")
-                PaperRow("Valor da parcela", purchase.installmentAmount?.format().orEmpty())
-                Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    purchase.installments.forEach { installment ->
-                        Row(Modifier.fillMaxWidth()) {
-                            PaperCell("${installment.number}/${purchase.installmentCount}", Modifier.width(44.dp))
-                            PaperCell("vence ${installment.dueDate.formatFull()}", Modifier.weight(1f))
-                            PaperCell(installment.amount.format(), Modifier.width(84.dp), end = true)
+                PaperBox(Modifier.padding(top = 8.dp)) {
+                    Text("Cliente", style = paperStyle(11.5), color = PaperMuted)
+                    Text(customer.name, style = paperStyle(13.0, FontWeight.SemiBold), color = PaperInk)
+                    Text(PhoneNumbers.format(customer.phone), style = paperStyle(13.0), color = PaperInk)
+                    Text("Nº $number · emitido em ${today().formatFull()}", style = paperStyle(11.5), color = PaperMuted)
+                }
+
+                Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 10.dp)) {
+                    Text("PRODUTO", style = paperStyle(11.5, FontWeight.ExtraBold, 0.5), color = PaperInk, modifier = Modifier.weight(1f))
+                    Text("VALOR", style = paperStyle(11.5, FontWeight.ExtraBold, 0.5), color = PaperInk)
+                }
+                purchase.items.forEach { item ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text("${item.quantity}× ${item.productName}", style = paperStyle(12.5), color = PaperInk)
+                            if (item.quantity > 1) Text("${item.unitPrice.format()} cada", style = paperStyle(11.5), color = PaperMuted)
+                        }
+                        Text(item.subtotal.format(), style = paperStyle(12.5), color = PaperInk)
+                    }
+                }
+                DashedLine(Modifier.padding(vertical = 6.dp))
+                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("TOTAL", style = paperStyle(13.0, FontWeight.ExtraBold), color = PaperInk, modifier = Modifier.weight(1f))
+                    Text(purchase.total.format(), style = paperStyle(19.0, FontWeight.ExtraBold), color = PaperGreen)
+                }
+
+                PaperBox(Modifier.padding(top = 8.dp)) {
+                    Text("CONDIÇÕES DE PAGAMENTO", style = paperStyle(11.5, FontWeight.ExtraBold, 0.5), color = PaperGreen)
+                    if (purchase.paymentType == PaymentType.CASH) {
+                        PaperRow("Pagamento", "À vista")
+                    } else {
+                        PaperRow("Pagamento", "Parcelado em ${purchase.installmentCount}x")
+                        PaperRow("Valor da parcela", purchase.installmentAmount?.format().orEmpty())
+                        purchase.installments.forEach { installment ->
+                            PaperRow(
+                                "${installment.number}/${purchase.installmentCount} · vence ${installment.dueDate.formatFull()}",
+                                installment.amount.format(),
+                            )
+                        }
+                        if (!purchase.isCanceled) {
+                            PaperRow("Já pago", purchase.paidAmount.format(), strong = true)
+                            PaperRow("Em aberto", purchase.openAmount.format())
                         }
                     }
                 }
-                if (!purchase.isCanceled) {
-                    PaperRow("Pago até hoje", purchase.paidAmount.format())
-                    PaperRow("Em aberto", purchase.openAmount.format())
+                if (purchase.isCanceled) {
+                    Text(
+                        "COMPRA CANCELADA",
+                        style = paperStyle(13.0, FontWeight.ExtraBold, 0.7),
+                        color = Color(0xFFA3402A),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                    )
                 }
-            }
-            if (purchase.isCanceled) PaperText("COMPRA CANCELADA", center = true)
 
-            DashedLine()
-            PaperText("Obrigado pela preferência!", center = true)
-            PaperText("Este comprovante não é documento fiscal.", center = true, muted = true)
+                Text(
+                    "Obrigada pela confiança! Volte sempre!",
+                    style = TextStyle(fontFamily = Caveat, fontWeight = FontWeight.Medium, fontSize = 22.sp, lineHeight = 26.sp),
+                    color = PaperGreen,
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp),
+                )
+                PaperText("Este comprovante não é documento fiscal.", center = true, muted = true)
+            }
+            BrandShapes(Modifier.padding(top = 8.dp))
         }
         ZigZagEdge()
     }
 }
 
+/** A recessed rounded box on the paper. */
 @Composable
-private fun PaperRow(label: String, value: String) {
+private fun PaperBox(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(PaperBox).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun PaperRow(label: String, value: String, strong: Boolean = false) {
+    val weight = if (strong) FontWeight.Bold else FontWeight.Medium
     Row(Modifier.fillMaxWidth()) {
-        Text(label, style = TextStyle(fontFamily = Mono, fontSize = 12.sp), color = PaperMuted, modifier = Modifier.weight(1f))
-        Text(value, style = TextStyle(fontFamily = Mono, fontSize = 12.sp, fontWeight = FontWeight.SemiBold), color = PaperInk, textAlign = TextAlign.End)
+        Text(label, style = paperStyle(12.5, weight), color = if (strong) PaperGreen else PaperInk, modifier = Modifier.weight(1f))
+        Text(value, style = paperStyle(12.5, weight), color = if (strong) PaperGreen else PaperInk, textAlign = TextAlign.End)
     }
-}
-
-@Composable
-private fun PaperHeader(text: String, modifier: Modifier, end: Boolean = false) {
-    Text(
-        text,
-        style = TextStyle(fontFamily = Mono, fontSize = 11.sp, fontWeight = FontWeight.Bold),
-        color = PaperMuted,
-        textAlign = if (end) TextAlign.End else TextAlign.Start,
-        modifier = modifier,
-    )
-}
-
-@Composable
-private fun PaperCell(text: String, modifier: Modifier, end: Boolean = false) {
-    Text(
-        text,
-        style = TextStyle(fontFamily = Mono, fontSize = 12.sp),
-        color = PaperInk,
-        textAlign = if (end) TextAlign.End else TextAlign.Start,
-        modifier = modifier,
-    )
 }
 
 @Composable
 private fun PaperText(text: String, center: Boolean = false, muted: Boolean = false) {
     Text(
         text,
-        style = TextStyle(fontFamily = Mono, fontSize = 12.sp),
+        style = paperStyle(12.5),
         color = if (muted) PaperMuted else PaperInk,
         textAlign = if (center) TextAlign.Center else TextAlign.Start,
         modifier = Modifier.fillMaxWidth(),
@@ -314,13 +330,13 @@ private fun PaperText(text: String, center: Boolean = false, muted: Boolean = fa
 }
 
 @Composable
-private fun DashedLine() {
-    Canvas(Modifier.fillMaxWidth().height(1.dp)) {
+private fun DashedLine(modifier: Modifier = Modifier) {
+    Canvas(modifier.fillMaxWidth().height(1.5.dp)) {
         drawLine(
             color = PaperLine,
             start = Offset(0f, 0f),
             end = Offset(size.width, 0f),
-            strokeWidth = 1.dp.toPx(),
+            strokeWidth = 1.5.dp.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)),
         )
     }

@@ -3,23 +3,18 @@ package br.vendas.app.ui.purchases
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,8 +23,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -60,22 +56,24 @@ import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
 import br.vendas.app.ui.common.DateField
 import br.vendas.app.ui.common.ErrorBox
+import br.vendas.app.ui.common.formatFull
+import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.common.LoadingBox
 import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.UserMessages
-import br.vendas.app.ui.common.formatFull
-import br.vendas.app.ui.common.friendlyError
+import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.design.FieldShape
-import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
-import br.vendas.app.ui.design.PillTabs
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.SectionHeader
+import br.vendas.app.ui.design.SegmentedChoice
+import br.vendas.app.ui.design.Stepper
 import br.vendas.app.ui.navigation.NewPurchaseRoute
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -311,7 +309,7 @@ fun NewPurchaseScreen(
                         PrimaryButton(
                             "Escolher cliente",
                             onClick = { pickingCustomer = true },
-                            icon = Icons.Filled.Person,
+                            icon = AppIcons.Person,
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         )
                     } else {
@@ -322,7 +320,7 @@ fun NewPurchaseScreen(
                                 Text(customer.name, style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.ink)
                             }
                             if (viewModel.canChangeCustomer) {
-                                TextButton(onClick = { pickingCustomer = true }) { Text("Trocar", color = AppTheme.colors.ink) }
+                                TextButton(onClick = { pickingCustomer = true }) { Text("Trocar", color = AppTheme.colors.inverseCard) }
                             }
                         }
                     }
@@ -343,7 +341,7 @@ fun NewPurchaseScreen(
                     SecondaryButton(
                         "Adicionar produto",
                         onClick = { picking = true },
-                        icon = Icons.Filled.Add,
+                        icon = AppIcons.Plus,
                         modifier = Modifier.padding(start = 16.dp, top = 8.dp),
                     )
                     RowDivider(Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
@@ -355,7 +353,7 @@ fun NewPurchaseScreen(
 
                 Panel {
                     SectionHeader("Pagamento")
-                    PillTabs(
+                    SegmentedChoice(
                         options = listOf(false to "À vista", true to "A prazo"),
                         selected = viewModel.onInstallments,
                         onSelect = { viewModel.onInstallments = it },
@@ -468,10 +466,10 @@ private fun CustomerPicker(
                         value = query,
                         onValueChange = { query = it },
                         placeholder = { Text("Nome ou número") },
-                        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                        leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, contentDescription = "Limpar") }
+                                IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = "Limpar") }
                             }
                         },
                         singleLine = true,
@@ -508,7 +506,7 @@ private fun CustomerPicker(
                         } else {
                             "Novo cliente"
                         },
-                        icon = Icons.Filled.Add,
+                        icon = AppIcons.Plus,
                         onClick = ::startCreating,
                         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                     )
@@ -560,7 +558,7 @@ private fun CustomerPicker(
                     Text("Voltar", color = AppTheme.colors.muted)
                 }
             } else {
-                TextButton(onClick = onDismiss) { Text("Fechar", color = AppTheme.colors.ink) }
+                TextButton(onClick = onDismiss) { Text("Fechar", color = AppTheme.colors.inverseCard) }
             }
         },
     )
@@ -572,11 +570,13 @@ private fun CartRow(item: CartItem, onChange: (CartItem, Int) -> Unit) {
         title = item.product.name,
         subtitle = "${item.product.price.format()} cada · ${item.subtotal.format()}",
         trailing = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { onChange(item, -1) }) { Text("−", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.ink) }
-                Text("${item.quantity}", style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.ink)
-                TextButton(onClick = { onChange(item, +1) }) { Text("+", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.ink) }
-            }
+            Stepper(
+                value = "${item.quantity}",
+                onDecrease = { onChange(item, -1) },
+                onIncrease = { onChange(item, +1) },
+                decreaseLabel = "Diminuir quantidade",
+                increaseLabel = "Aumentar quantidade",
+            )
         },
     )
 }
@@ -584,16 +584,16 @@ private fun CartRow(item: CartItem, onChange: (CartItem, Int) -> Unit) {
 @Composable
 private fun InstallmentOptions(viewModel: NewPurchaseViewModel) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
-        Text("Parcelas", style = MaterialTheme.typography.bodyLarge, color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
-        TextButton(
-            onClick = { viewModel.installmentCount-- },
-            enabled = viewModel.installmentCount > InstallmentPlan.MIN_INSTALLMENTS,
-        ) { Text("−", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.ink) }
-        Text("${viewModel.installmentCount}x", style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.ink)
-        TextButton(
-            onClick = { viewModel.installmentCount++ },
-            enabled = viewModel.installmentCount < InstallmentPlan.MAX_INSTALLMENTS,
-        ) { Text("+", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.ink) }
+        Text("Parcelas", style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
+        Stepper(
+            value = "${viewModel.installmentCount}x",
+            onDecrease = { viewModel.installmentCount-- },
+            onIncrease = { viewModel.installmentCount++ },
+            canDecrease = viewModel.installmentCount > InstallmentPlan.MIN_INSTALLMENTS,
+            canIncrease = viewModel.installmentCount < InstallmentPlan.MAX_INSTALLMENTS,
+            decreaseLabel = "Menos parcelas",
+            increaseLabel = "Mais parcelas",
+        )
     }
     DateField(
         label = "1º vencimento",
@@ -669,10 +669,10 @@ private fun ProductPicker(
                         value = query,
                         onValueChange = { query = it },
                         placeholder = { Text("Buscar") },
-                        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                        leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, contentDescription = "Limpar") }
+                                IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = "Limpar") }
                             }
                         },
                         singleLine = true,
@@ -700,7 +700,7 @@ private fun ProductPicker(
                         } else {
                             "Novo produto"
                         },
-                        icon = Icons.Filled.Add,
+                        icon = AppIcons.Plus,
                         onClick = ::startCreating,
                         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                     )
@@ -751,7 +751,7 @@ private fun ProductPicker(
                     Text("Voltar", color = AppTheme.colors.muted)
                 }
             } else {
-                TextButton(onClick = onDismiss) { Text("Fechar", color = AppTheme.colors.ink) }
+                TextButton(onClick = onDismiss) { Text("Fechar", color = AppTheme.colors.inverseCard) }
             }
         },
     )

@@ -1,12 +1,16 @@
 package br.vendas.app.ui.payments
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -14,17 +18,20 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SalesSnapshot
 import br.vendas.app.domain.AllocationCandidate
@@ -33,12 +40,13 @@ import br.vendas.app.domain.PaymentAllocator
 import br.vendas.app.domain.PaymentExceedsOpenAmountException
 import br.vendas.app.domain.sum
 import br.vendas.app.ui.common.DateField
-import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.formatShort
+import br.vendas.app.ui.common.UserMessage
+import br.vendas.app.ui.design.ButtonShape
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.Overline
 import br.vendas.app.ui.design.Panel
-import br.vendas.app.ui.design.PillTabs
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.theme.AppTheme
 import java.time.LocalDate
@@ -142,7 +150,11 @@ fun PaymentSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Column {
-                Text("Registrar pagamento", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.ink)
+                Text(
+                    "Registrar pagamento",
+                    style = AppTheme.type.pageTitle.copy(fontSize = 26.sp, lineHeight = 32.sp),
+                    color = AppTheme.colors.inverseCard,
+                )
                 Text(
                     "${context.customerName} · em aberto ${context.openAmount.format()}",
                     style = MaterialTheme.typography.bodyMedium,
@@ -151,12 +163,7 @@ fun PaymentSheet(
             }
 
             if (context.suggestions.isNotEmpty()) {
-                PillTabs(
-                    options = context.suggestions.map { (label, value) -> value to "$label ${value.format()}" },
-                    selected = amount ?: Money(-1),
-                    onSelect = { amountText = it.toInputText() },
-                    wrap = true,
-                )
+                SuggestionCards(context.suggestions, selected = amount, onSelect = { amountText = it.toInputText() })
             }
 
             OutlinedTextField(
@@ -165,8 +172,8 @@ fun PaymentSheet(
                 value = amountText,
                 onValueChange = { amountText = it },
                 label = { Text("Valor recebido") },
-                prefix = { Text("R$ ", style = MaterialTheme.typography.headlineSmall) },
-                textStyle = MaterialTheme.typography.headlineSmall.copy(color = AppTheme.colors.ink),
+                prefix = { Text("R$ ", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.muted) },
+                textStyle = AppTheme.type.heroAmount.copy(color = AppTheme.colors.inverseCard, fontSize = 30.sp, lineHeight = 38.sp),
                 singleLine = true,
                 isError = amountText.isNotBlank() && amount == null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -176,7 +183,7 @@ fun PaymentSheet(
             DateField(label = "Data do pagamento", date = paidOn, onDateChange = { paidOn = it })
 
             Panel(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
-                Text("Como o valor será aplicado", style = MaterialTheme.typography.labelLarge, color = AppTheme.colors.muted)
+                Overline("Como o valor será aplicado")
                 when {
                     preview == null -> Text(
                         "Digite o valor. Ele quita as parcelas mais antigas primeiro; valor a mais vai para a próxima, valor a menos deixa a parcela parcialmente paga.",
@@ -202,7 +209,7 @@ fun PaymentSheet(
                                 )
                                 Text(
                                     if (settles) "Quita a parcela" else "Faltarão ${(candidate.remaining - allocation.amount).format()}",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                                     color = if (settles) AppTheme.colors.successText else AppTheme.colors.warningText,
                                 )
                             }
@@ -230,6 +237,42 @@ fun PaymentSheet(
                 enabled = !busy && preview?.isSuccess == true,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
             )
+        }
+    }
+}
+
+/** Two cards side by side ("Próxima parcela", "Tudo em aberto"); the chosen one turns green. */
+@Composable
+private fun SuggestionCards(suggestions: List<Pair<String, Money>>, selected: Money?, onSelect: (Money) -> Unit) {
+    val colors = AppTheme.colors
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        maxItemsInEachRow = 2,
+    ) {
+        suggestions.forEach { (label, value) ->
+            val isSelected = value == selected
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(ButtonShape)
+                    .background(if (isSelected) colors.inverseCard else colors.card)
+                    .border(1.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, ButtonShape)
+                    .clickable { onSelect(value) }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    label.replaceFirstChar { it.uppercase() },
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (isSelected) colors.onInverseMuted else colors.muted,
+                )
+                Text(
+                    value.format(),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                    color = if (isSelected) colors.onInverseCard else colors.ink,
+                )
+            }
         }
     }
 }

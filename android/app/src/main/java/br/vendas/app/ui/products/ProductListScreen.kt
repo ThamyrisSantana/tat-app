@@ -1,5 +1,6 @@
 package br.vendas.app.ui.products
 
+import br.vendas.app.ui.design.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -150,7 +149,7 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
                 viewModel.clearError()
                 draft = ProductDraft(null, "", "", active = true)
             },
-            icon = Icons.Filled.Add,
+            icon = AppIcons.Plus,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 108.dp),
         )
     }
@@ -232,7 +231,7 @@ private fun ProductDialog(
                 (error ?: serverError)?.let { Text(it, color = AppTheme.colors.dangerText, modifier = Modifier.padding(top = 8.dp)) }
             }
         },
-        confirmButton = { TextButton(onClick = ::save, enabled = !saving) { Text("Salvar", color = AppTheme.colors.ink) } },
+        confirmButton = { TextButton(onClick = ::save, enabled = !saving) { Text("Salvar", color = AppTheme.colors.inverseCard) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar", color = AppTheme.colors.muted) } },
     )
 }
