@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TAT symbol: two linked arcs (violet and orange), from the design's Symbol component. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path android:pathData="M18,60A21,21 0,0 0,60 60" android:strokeColor="#6A3CF5" android:strokeWidth="18" />
+    <path android:fillColor="#6A3CF5" android:pathData="M9,60a9,9 0,1 0,18 0a9,9 0,1 0,-18 0Z" />
+    <path android:pathData="M60,60A21,21 0,0 1,102 60" android:strokeColor="#FF7A2F" android:strokeWidth="18" />
+    <path android:fillColor="#FF7A2F" android:pathData="M93,60a9,9 0,1 0,18 0a9,9 0,1 0,-18 0Z" />
+    <path android:fillColor="#6A3CF5" android:pathData="M8,30a10,10 0,1 0,20 0a10,10 0,1 0,-20 0Z" />
+    <path android:fillColor="#FF7A2F" android:pathData="M92,90a10,10 0,1 0,20 0a10,10 0,1 0,-20 0Z" />
+</vector>

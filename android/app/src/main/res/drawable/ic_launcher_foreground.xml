@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon: the TAT symbol in white and orange, sized to the 66dp safe zone of the 108dp canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.5" android:scaleY="0.5" android:translateX="24" android:translateY="24">
+        <path android:pathData="M18,60A21,21 0,0 0,60 60" android:strokeColor="#FFFFFF" android:strokeWidth="18" />
+        <path android:fillColor="#FFFFFF" android:pathData="M9,60a9,9 0,1 0,18 0a9,9 0,1 0,-18 0Z" />
+        <path android:pathData="M60,60A21,21 0,0 1,102 60" android:strokeColor="#FF7A2F" android:strokeWidth="18" />
+        <path android:fillColor="#FF7A2F" android:pathData="M93,60a9,9 0,1 0,18 0a9,9 0,1 0,-18 0Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M8,30a10,10 0,1 0,20 0a10,10 0,1 0,-20 0Z" />
+        <path android:fillColor="#FF7A2F" android:pathData="M92,90a10,10 0,1 0,20 0a10,10 0,1 0,-20 0Z" />
+    </group>
+</vector>
