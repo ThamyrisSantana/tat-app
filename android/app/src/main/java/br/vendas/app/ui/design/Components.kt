@@ -168,32 +168,6 @@ fun BrandWatermark(modifier: Modifier = Modifier, size: Dp = 170.dp, alpha: Floa
     )
 }
 
-/** "Feito com carinho para seu negócio." in handwriting, over the brand's colored shapes. */
-@Composable
-fun BrandFooter(modifier: Modifier = Modifier, showShapes: Boolean = true) {
-    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            "Feito com carinho para seu negócio.",
-            style = AppTheme.type.handwritten,
-            color = AppTheme.colors.inverseCard,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = 6.dp),
-        )
-        if (showShapes) BrandShapes()
-    }
-}
-
-/** The row of colored shapes that closes the receipt. */
-@Composable
-fun BrandShapes(modifier: Modifier = Modifier) {
-    Image(
-        painterResource(R.drawable.tat_shapes),
-        contentDescription = null,
-        contentScale = ContentScale.FillWidth,
-        modifier = modifier.fillMaxWidth(),
-    )
-}
-
 /** A round white icon button (back, edit, settings). */
 @Composable
 fun CircleIconButton(

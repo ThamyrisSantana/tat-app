@@ -4,17 +4,25 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -25,8 +33,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -39,13 +50,13 @@ import br.vendas.app.domain.Money
 import br.vendas.app.domain.PaymentAllocator
 import br.vendas.app.domain.PaymentExceedsOpenAmountException
 import br.vendas.app.domain.sum
-import br.vendas.app.ui.common.DateField
+import br.vendas.app.ui.common.DateChip
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.UserMessage
-import br.vendas.app.ui.design.ButtonShape
+import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.design.FieldShape
-import br.vendas.app.ui.design.Overline
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.theme.AppTheme
@@ -149,17 +160,16 @@ fun PaymentSheet(
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Column {
-                Text(
-                    "Registrar pagamento",
-                    style = AppTheme.type.pageTitle.copy(fontSize = 26.sp, lineHeight = 32.sp),
-                    color = AppTheme.colors.inverseCard,
-                )
-                Text(
-                    "${context.customerName} · em aberto ${context.openAmount.format()}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AppTheme.colors.muted,
-                )
+            Row(verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Registrar pagamento", style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp), color = AppTheme.colors.ink)
+                    Text(
+                        "${context.customerName} · em aberto ${context.openAmount.format()}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = AppTheme.colors.muted,
+                    )
+                }
+                CircleIconButton(AppIcons.Close, "Fechar", onDismiss)
             }
 
             if (context.suggestions.isNotEmpty()) {
@@ -167,23 +177,32 @@ fun PaymentSheet(
             }
 
             OutlinedTextField(
-                shape = FieldShape,
-                colors = fieldColors(),
+                shape = RoundedCornerShape(20.dp),
+                colors = fieldColors().copy(unfocusedIndicatorColor = AppTheme.colors.card),
                 value = amountText,
                 onValueChange = { amountText = it },
                 label = { Text("Valor recebido") },
                 prefix = { Text("R$ ", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.muted) },
-                textStyle = AppTheme.type.heroAmount.copy(color = AppTheme.colors.inverseCard, fontSize = 30.sp, lineHeight = 38.sp),
+                // Big amount, in the brand's display font.
+                textStyle = AppTheme.type.heroAmount.copy(color = AppTheme.colors.ink, fontSize = 34.sp, lineHeight = 40.sp),
                 singleLine = true,
                 isError = amountText.isNotBlank() && amount == null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            DateField(label = "Data do pagamento", date = paidOn, onDateChange = { paidOn = it })
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Data do pagamento", style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp), color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
+                DateChip(paidOn, onDateChange = { paidOn = it }, contentDescription = "Data do pagamento", background = AppTheme.colors.card)
+            }
 
             Panel(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
-                Overline("Como o valor será aplicado")
+                Text(
+                    "COMO O VALOR SERÁ APLICADO",
+                    style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.5.sp),
+                    color = AppTheme.colors.muted,
+                    modifier = Modifier.clearAndSetSemantics { contentDescription = "Como o valor será aplicado" },
+                )
                 when {
                     preview == null -> Text(
                         "Digite o valor. Ele quita as parcelas mais antigas primeiro; valor a mais vai para a próxima, valor a menos deixa a parcela parcialmente paga.",
@@ -200,7 +219,19 @@ fun PaymentSheet(
                     else -> preview.getOrThrow().forEach { allocation ->
                         val candidate = context.candidates.first { it.installmentId == allocation.installmentId }
                         val settles = allocation.amount >= candidate.remaining
-                        Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                Modifier.size(24.dp).clip(CircleShape).background(if (settles) AppTheme.colors.successBg else AppTheme.colors.warningBg),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    AppIcons.Check,
+                                    contentDescription = null,
+                                    tint = if (settles) AppTheme.colors.successText else AppTheme.colors.warningText,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            }
+                            Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     context.labels[allocation.installmentId].orEmpty().replaceFirstChar { it.uppercase() },
@@ -249,16 +280,17 @@ private fun SuggestionCards(suggestions: List<Pair<String, Money>>, selected: Mo
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        maxItemsInEachRow = 2,
+        maxItemsInEachRow = 3,
     ) {
         suggestions.forEach { (label, value) ->
             val isSelected = value == selected
             Column(
                 Modifier
                     .weight(1f)
-                    .clip(ButtonShape)
+                    .heightIn(min = 68.dp)
+                    .clip(RoundedCornerShape(18.dp))
                     .background(if (isSelected) colors.inverseCard else colors.card)
-                    .border(1.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, ButtonShape)
+                    .border(1.5.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, RoundedCornerShape(18.dp))
                     .clickable { onSelect(value) }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
@@ -269,7 +301,7 @@ private fun SuggestionCards(suggestions: List<Pair<String, Money>>, selected: Mo
                 )
                 Text(
                     value.format(),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                    style = AppTheme.type.amount.copy(fontWeight = FontWeight.Bold),
                     color = if (isSelected) colors.onInverseCard else colors.ink,
                 )
             }

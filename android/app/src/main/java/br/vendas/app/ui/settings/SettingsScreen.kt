@@ -39,7 +39,6 @@ import br.vendas.app.data.SettingsRepository
 import br.vendas.app.data.ShopSettings
 import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.ui.design.AppIcons
-import br.vendas.app.ui.design.BrandFooter
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.design.FieldShape
@@ -165,8 +164,6 @@ fun SettingsScreen(
                     )
                 }
             }
-            Spacer(Modifier.weight(1f))
-            BrandFooter(showShapes = false, modifier = Modifier.padding(top = 12.dp))
         }
     }
 }

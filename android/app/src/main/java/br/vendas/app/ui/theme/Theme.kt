@@ -129,10 +129,6 @@ val Inter = FontFamily(variable(R.font.inter, 400), variable(R.font.inter, 500),
 /** Titles and amounts. */
 val Sora = FontFamily(variable(R.font.sora, 600), variable(R.font.sora, 700))
 
-/** The handwritten note on the receipt. */
-val Caveat = FontFamily(
-    Font(R.font.caveat, FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
-)
 
 /** Brand text styles beyond Material's scale. */
 @Immutable
@@ -149,7 +145,6 @@ data class AppTypography(
     val amount: TextStyle,
     /** Small label over a value ("Total devido"). */
     val overline: TextStyle,
-    val handwritten: TextStyle,
 )
 
 private val TatTypography = AppTypography(
@@ -166,7 +161,6 @@ private val TatTypography = AppTypography(
     ),
     amount = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp, fontFeatureSettings = "tnum"),
     overline = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 18.sp),
-    handwritten = TextStyle(fontFamily = Caveat, fontWeight = FontWeight.Medium, fontSize = 21.sp, lineHeight = 24.sp),
 )
 
 val LocalAppTypography = staticCompositionLocalOf { TatTypography }

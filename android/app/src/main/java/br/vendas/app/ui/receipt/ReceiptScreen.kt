@@ -17,9 +17,13 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,6 +48,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.TextStyle
@@ -66,24 +71,23 @@ import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.today
 import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.formatFull
+import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
-import br.vendas.app.ui.design.BrandShapes
+import br.vendas.app.ui.design.BrandWatermark
+import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.ScreenHeader
-import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.navigation.ReceiptRoute
 import br.vendas.app.ui.theme.AppTheme
-import br.vendas.app.ui.theme.Caveat
 import br.vendas.app.ui.theme.Inter
+import br.vendas.app.ui.theme.Sora
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import javax.inject.Inject
 
 data class ReceiptData(val purchase: Purchase, val customer: Customer)
@@ -127,8 +131,8 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
 
     suspend fun capture(): Bitmap = layer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
 
-    Column(Modifier.fillMaxSize()) {
-        ScreenHeader("Comprovante", subtitle = "Baixe ou compartilhe a imagem", onBack = onBack)
+    Column(Modifier.fillMaxSize().background(Color(0xFFE9E7F1))) {
+        ScreenHeader("Comprovante", onBack = onBack)
         LoadStateContent(state, onRetry = viewModel.loader::retry) { data ->
             Column(Modifier.fillMaxSize()) {
                 Box(
@@ -150,20 +154,10 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                     Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    SecondaryButton(
-                        text = "Baixar",
-                        icon = AppIcons.Download,
-                        onClick = {
-                            scope.launch {
-                                pendingBitmap = capture()
-                                saveLauncher.launch(fileName(data))
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
                     PrimaryButton(
-                        text = "Compartilhar",
+                        text = "Enviar comprovante",
                         icon = AppIcons.Share,
+                        dark = true,
                         onClick = {
                             scope.launch {
                                 val bitmap = capture()
@@ -171,7 +165,18 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                                 share(context, uri)
                             }
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).heightIn(min = 54.dp),
+                    )
+                    CircleIconButton(
+                        AppIcons.Download,
+                        "Salvar como imagem",
+                        onClick = {
+                            scope.launch {
+                                pendingBitmap = capture()
+                                saveLauncher.launch(fileName(data))
+                            }
+                        },
+                        modifier = Modifier.size(54.dp),
                     )
                 }
             }
@@ -179,154 +184,140 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
     }
 }
 
-// Fixed paper colors, so the image looks the same on every phone.
-private val Paper = Color(0xFFFCF8F1)
-private val PaperBox = Color(0xFFF1E8D9)
-private val PaperInk = Color(0xFF3B2C26)
-private val PaperMuted = Color(0xFF6B5A52)
-private val PaperLine = Color(0xFFD8CCBA)
-private val PaperGreen = Color(0xFF294E43)
-private val LONG_DATE = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("pt-BR"))
+/// Fixed colors, so the image looks the same on every phone.
+private val Paper = Color(0xFFFFFFFF)
+private val PaperBox = Color(0xFFF4F3F8)
+private val PaperInk = Color(0xFF15112B)
+private val PaperSoft = Color(0xFF4A4560)
+private val PaperMuted = Color(0xFF6B6680)
+private val PaperLine = Color(0xFFDAD6E6)
+private val PaperViolet = Color(0xFF6A3CF5)
+private val PaperGreen = Color(0xFF0B7A55)
 
-private fun paperStyle(size: Double, weight: FontWeight = FontWeight.Medium, spacing: Double = 0.0) = TextStyle(
-    fontFamily = Inter,
+private fun paperStyle(size: Double, weight: FontWeight = FontWeight.Normal, family: FontFamily = Inter, spacing: Double = 0.0) = TextStyle(
+    fontFamily = family,
     fontWeight = weight,
     fontSize = size.sp,
-    lineHeight = (size * 1.4).sp,
+    lineHeight = (size * 1.35).sp,
     letterSpacing = spacing.sp,
     fontFeatureSettings = "tnum",
 )
 
 /**
- * The receipt itself, in the TAT look: brand logo, the shop's name, the customer,
- * the items, the payment terms and a thank-you note in handwriting.
+ * The receipt itself: the TAT mark and the shop, the customer, the items, the
+ * payment terms and a thank-you band in the brand violet.
  */
 @Composable
 fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier: Modifier = Modifier) {
     val number = purchase.id.replace("-", "").take(8).uppercase()
-    Column(modifier.fillMaxWidth().background(Color(0xFFF6F0E6))) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Paper)) {
         Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-                .background(Paper),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BrandLogo(height = 34.dp)
+                Spacer(Modifier.width(8.dp))
+                Text("TAT", style = paperStyle(22.0, FontWeight.Bold, Sora, -0.2), color = PaperInk, modifier = Modifier.weight(1f))
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(shop.displayName, style = paperStyle(11.0), color = PaperMuted, textAlign = TextAlign.End)
+                    if (shop.phone.isNotBlank()) {
+                        Text("WhatsApp ${PhoneNumbers.format(shop.phone)}", style = paperStyle(11.0), color = PaperMuted, textAlign = TextAlign.End)
+                    }
+                    Text("Nº $number", style = paperStyle(11.0), color = PaperMuted, textAlign = TextAlign.End)
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Comprovante de compra", style = paperStyle(18.0, FontWeight.SemiBold, Sora), color = PaperViolet)
+                Text(
+                    "Compra em ${purchase.purchaseDate.formatFull()} · emitido em ${today().formatFull()}",
+                    style = paperStyle(12.0),
+                    color = PaperMuted,
+                )
+            }
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(PaperBox).padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Cliente", style = paperStyle(11.0), color = PaperMuted)
+                    Text(customer.name, style = paperStyle(14.0, FontWeight.SemiBold), color = PaperInk)
+                }
+                Text(PhoneNumbers.format(customer.phone), style = paperStyle(13.0), color = PaperSoft)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                purchase.items.forEach { item ->
+                    Row(Modifier.fillMaxWidth()) {
+                        Column(Modifier.weight(1f)) {
+                            Text("${item.quantity}× ${item.productName}", style = paperStyle(13.0), color = PaperInk)
+                            if (item.quantity > 1) Text("${item.unitPrice.format()} cada", style = paperStyle(11.0), color = PaperMuted)
+                        }
+                        Text(item.subtotal.format(), style = paperStyle(13.0), color = PaperInk)
+                    }
+                }
+            }
+            Column {
+                DashedLine()
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Total", style = paperStyle(13.0, FontWeight.SemiBold), color = PaperInk, modifier = Modifier.weight(1f))
+                    Text(purchase.total.format(), style = paperStyle(22.0, FontWeight.Bold, Sora), color = PaperInk)
+                }
+            }
             Column(
-                Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 28.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(PaperBox).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Box(Modifier.fillMaxWidth().padding(bottom = 10.dp), contentAlignment = Alignment.Center) {
-                    BrandLogo(height = 50.dp)
-                }
                 Text(
-                    "COMPROVANTE DE COMPRA",
-                    style = paperStyle(14.0, FontWeight.ExtraBold, 0.7),
-                    color = PaperGreen,
+                    if (purchase.paymentType == PaymentType.CASH) "PAGAMENTO · À VISTA" else "PAGAMENTO · A PRAZO EM ${purchase.installmentCount}X",
+                    style = paperStyle(11.0, FontWeight.SemiBold, spacing = 0.5),
+                    color = PaperViolet,
+                )
+                if (purchase.paymentType == PaymentType.INSTALLMENTS) {
+                    val today = today()
+                    purchase.installments.forEach { installment ->
+                        val verb = if (installment.dueDate.isBefore(today)) "venceu" else "vence"
+                        PaperRow(
+                            "${installment.number}/${purchase.installmentCount} · $verb ${installment.dueDate.formatShort()}",
+                            if (installment.isPaid) "Paga · ${installment.amount.format()}" else installment.amount.format(),
+                            green = installment.isPaid,
+                        )
+                    }
+                    if (!purchase.isCanceled) {
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(PaperLine))
+                        PaperRow("Já pago", purchase.paidAmount.format(), green = true, strong = true)
+                        PaperRow("Em aberto", purchase.openAmount.format(), strong = true)
+                    }
+                } else {
+                    PaperRow("Valor pago", purchase.total.format(), green = true, strong = true)
+                }
+            }
+            if (purchase.isCanceled) {
+                Text(
+                    "COMPRA CANCELADA",
+                    style = paperStyle(13.0, FontWeight.Bold, spacing = 0.7),
+                    color = Color(0xFFB42318),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                PaperText("${shop.displayName} · ${purchase.purchaseDate.format(LONG_DATE)}", center = true)
-                if (shop.phone.isNotBlank()) {
-                    PaperText("WhatsApp ${PhoneNumbers.format(shop.phone)}", center = true, muted = true)
-                }
-
-                PaperBox(Modifier.padding(top = 8.dp)) {
-                    Text("Cliente", style = paperStyle(11.5), color = PaperMuted)
-                    Text(customer.name, style = paperStyle(13.0, FontWeight.SemiBold), color = PaperInk)
-                    Text(PhoneNumbers.format(customer.phone), style = paperStyle(13.0), color = PaperInk)
-                    Text("Nº $number · emitido em ${today().formatFull()}", style = paperStyle(11.5), color = PaperMuted)
-                }
-
-                Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 10.dp)) {
-                    Text("PRODUTO", style = paperStyle(11.5, FontWeight.ExtraBold, 0.5), color = PaperInk, modifier = Modifier.weight(1f))
-                    Text("VALOR", style = paperStyle(11.5, FontWeight.ExtraBold, 0.5), color = PaperInk)
-                }
-                purchase.items.forEach { item ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
-                        Column(Modifier.weight(1f)) {
-                            Text("${item.quantity}× ${item.productName}", style = paperStyle(12.5), color = PaperInk)
-                            if (item.quantity > 1) Text("${item.unitPrice.format()} cada", style = paperStyle(11.5), color = PaperMuted)
-                        }
-                        Text(item.subtotal.format(), style = paperStyle(12.5), color = PaperInk)
-                    }
-                }
-                DashedLine(Modifier.padding(vertical = 6.dp))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("TOTAL", style = paperStyle(13.0, FontWeight.ExtraBold), color = PaperInk, modifier = Modifier.weight(1f))
-                    Text(purchase.total.format(), style = paperStyle(19.0, FontWeight.ExtraBold), color = PaperGreen)
-                }
-
-                PaperBox(Modifier.padding(top = 8.dp)) {
-                    Text("CONDIÇÕES DE PAGAMENTO", style = paperStyle(11.5, FontWeight.ExtraBold, 0.5), color = PaperGreen)
-                    if (purchase.paymentType == PaymentType.CASH) {
-                        PaperRow("Pagamento", "À vista")
-                    } else {
-                        PaperRow("Pagamento", "Parcelado em ${purchase.installmentCount}x")
-                        PaperRow("Valor da parcela", purchase.installmentAmount?.format().orEmpty())
-                        purchase.installments.forEach { installment ->
-                            PaperRow(
-                                "${installment.number}/${purchase.installmentCount} · vence ${installment.dueDate.formatFull()}",
-                                installment.amount.format(),
-                            )
-                        }
-                        if (!purchase.isCanceled) {
-                            PaperRow("Já pago", purchase.paidAmount.format(), strong = true)
-                            PaperRow("Em aberto", purchase.openAmount.format())
-                        }
-                    }
-                }
-                if (purchase.isCanceled) {
-                    Text(
-                        "COMPRA CANCELADA",
-                        style = paperStyle(13.0, FontWeight.ExtraBold, 0.7),
-                        color = Color(0xFFA3402A),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                    )
-                }
-
-                Text(
-                    "Obrigada pela confiança! Volte sempre!",
-                    style = TextStyle(fontFamily = Caveat, fontWeight = FontWeight.Medium, fontSize = 22.sp, lineHeight = 26.sp),
-                    color = PaperGreen,
-                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp),
-                )
-                PaperText("Este comprovante não é documento fiscal.", center = true, muted = true)
             }
-            BrandShapes(Modifier.padding(top = 8.dp))
         }
-        ZigZagEdge()
+        Box(Modifier.padding(top = 14.dp).fillMaxWidth().background(PaperViolet)) {
+            BrandWatermark(Modifier.align(Alignment.CenterEnd).offset(x = 20.dp), size = 80.dp, alpha = 0.2f)
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Obrigada pela confiança. Volte sempre!", style = paperStyle(14.0, FontWeight.SemiBold, Sora), color = Color.White)
+                Text("Este comprovante não é documento fiscal.", style = paperStyle(11.0), color = Color(0xFFE4DCFF))
+            }
+        }
     }
 }
 
-/** A recessed rounded box on the paper. */
 @Composable
-private fun PaperBox(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(PaperBox).padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp),
-        content = content,
-    )
-}
-
-@Composable
-private fun PaperRow(label: String, value: String, strong: Boolean = false) {
-    val weight = if (strong) FontWeight.Bold else FontWeight.Medium
+private fun PaperRow(label: String, value: String, green: Boolean = false, strong: Boolean = false) {
+    val weight = if (strong || green) FontWeight.SemiBold else FontWeight.Normal
     Row(Modifier.fillMaxWidth()) {
-        Text(label, style = paperStyle(12.5, weight), color = if (strong) PaperGreen else PaperInk, modifier = Modifier.weight(1f))
-        Text(value, style = paperStyle(12.5, weight), color = if (strong) PaperGreen else PaperInk, textAlign = TextAlign.End)
+        Text(label, style = paperStyle(13.0, if (strong) FontWeight.SemiBold else FontWeight.Normal), color = if (green && strong) PaperGreen else PaperInk, modifier = Modifier.weight(1f))
+        Text(value, style = paperStyle(13.0, weight), color = if (green) PaperGreen else PaperInk, textAlign = TextAlign.End)
     }
-}
-
-@Composable
-private fun PaperText(text: String, center: Boolean = false, muted: Boolean = false) {
-    Text(
-        text,
-        style = paperStyle(12.5),
-        color = if (muted) PaperMuted else PaperInk,
-        textAlign = if (center) TextAlign.Center else TextAlign.Start,
-        modifier = Modifier.fillMaxWidth(),
-    )
 }
 
 @Composable
@@ -339,25 +330,6 @@ private fun DashedLine(modifier: Modifier = Modifier) {
             strokeWidth = 1.5.dp.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)),
         )
-    }
-}
-
-/** Torn-paper bottom edge. */
-@Composable
-private fun ZigZagEdge() {
-    Canvas(Modifier.fillMaxWidth().height(12.dp)) {
-        val tooth = 14.dp.toPx()
-        val path = Path().apply {
-            moveTo(0f, 0f)
-            var x = 0f
-            while (x < size.width) {
-                lineTo(x + tooth / 2, size.height)
-                lineTo((x + tooth).coerceAtMost(size.width), 0f)
-                x += tooth
-            }
-            close()
-        }
-        drawPath(path, Paper)
     }
 }
 
