@@ -419,6 +419,8 @@ fun PrimaryButton(
     enabled: Boolean = true,
     danger: Boolean = false,
     dark: Boolean = false,
+    /** Smaller, for actions inside list rows ("Cobrar"). */
+    compact: Boolean = false,
 ) {
     val colors = AppTheme.colors
     Button(
@@ -435,14 +437,19 @@ fun PrimaryButton(
             disabledContainerColor = colors.fieldBorder,
             disabledContentColor = colors.faint,
         ),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-        modifier = modifier.heightIn(min = 52.dp),
+        contentPadding = if (compact) PaddingValues(horizontal = 14.dp, vertical = 6.dp) else PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+        modifier = modifier.heightIn(min = if (compact) 36.dp else 52.dp),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        Text(
+            text,
+            style = if (compact) MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp) else MaterialTheme.typography.labelLarge,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+        )
     }
 }
 
@@ -562,8 +569,10 @@ fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 40.dp, tone: 
         Tone.NEUTRAL -> colors.neutralBg to colors.neutralText
         Tone.INFO, null -> colors.infoBg to colors.infoText
     }
-    val initials = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    // Letters only: "Thamyris2 (filha)" gives "TF", not "T(".
+    val initials = name.split(Regex("[^\\p{L}]+")).filter { it.isNotEmpty() }
         .let { parts -> (parts.firstOrNull()?.take(1).orEmpty() + (if (parts.size > 1) parts.last().take(1) else "")).uppercase() }
+        .ifEmpty { name.trim().take(1).uppercase() }
     Box(modifier.size(size).clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
         Text(
             initials,

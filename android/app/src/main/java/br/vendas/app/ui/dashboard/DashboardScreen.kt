@@ -224,7 +224,7 @@ fun DashboardScreen(
                                                 openWhatsApp(context, data.phones[item.customerId].orEmpty(), chargeMessage(item))
                                             },
                                             dark = true,
-                                            modifier = Modifier.height(36.dp),
+                                            compact = true,
                                         )
                                     },
                                     onClick = { onOpenCustomer(item.customerId) },
