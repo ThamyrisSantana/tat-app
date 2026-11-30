@@ -40,8 +40,8 @@ android {
         applicationId = "br.vendas.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 17
-        versionName = "0.6.2"
+        versionCode = 18
+        versionName = "0.6.3"
 
         testInstrumentationRunner = "br.vendas.app.HiltTestRunner"
 
