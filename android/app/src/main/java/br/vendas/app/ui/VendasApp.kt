@@ -1,5 +1,11 @@
 package br.vendas.app.ui
 
+import br.vendas.app.ui.common.formatShort
+import java.time.format.FormatStyle
+import androidx.annotation.StringRes
+import br.vendas.app.ui.common.AppText
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import br.vendas.app.ui.products.ProductListViewModel
 import br.vendas.app.ui.design.AddButton
 import androidx.compose.animation.EnterTransition
@@ -138,7 +144,7 @@ class RootViewModel @Inject constructor(
                 undo()
                 message.undoneText
             } catch (e: Exception) {
-                "Não foi possível desfazer: ${friendlyError(e)}"
+                AppText.get(R.string.undo_failed, friendlyError(e))
             }
             result?.let { userMessages.show(UserMessage(it)) }
         }
@@ -168,13 +174,13 @@ class RootViewModel @Inject constructor(
     }
 }
 
-private data class TopLevel(val route: Any, val routeClass: KClass<*>, val label: String, val icon: ImageVector)
+private data class TopLevel(val route: Any, val routeClass: KClass<*>, @StringRes val label: Int, val icon: ImageVector)
 
 private val TOP_LEVEL = listOf(
-    TopLevel(DashboardRoute, DashboardRoute::class, "Início", AppIcons.Home),
-    TopLevel(CustomersRoute(), CustomersRoute::class, "Clientes", AppIcons.Customers),
-    TopLevel(ReportsRoute, ReportsRoute::class, "Relatórios", AppIcons.BarChart),
-    TopLevel(ProductsRoute, ProductsRoute::class, "Produtos", AppIcons.Tag),
+    TopLevel(DashboardRoute, DashboardRoute::class, R.string.nav_home, AppIcons.Home),
+    TopLevel(CustomersRoute(), CustomersRoute::class, R.string.nav_customers, AppIcons.Customers),
+    TopLevel(ReportsRoute, ReportsRoute::class, R.string.nav_reports, AppIcons.BarChart),
+    TopLevel(ProductsRoute, ProductsRoute::class, R.string.nav_products, AppIcons.Tag),
 )
 
 @Composable
@@ -204,12 +210,13 @@ private fun MainNavigation(root: RootViewModel) {
     val signOut: (() -> Unit)? = if (root.isDemo) null else root::signOut
     val snackbarHostState = remember { SnackbarHostState() }
 
+    val undoLabel = stringResource(R.string.action_undo)
     LaunchedEffect(Unit) {
         // A new message replaces the one on screen.
         root.messages.collectLatest { message ->
             val result = snackbarHostState.showSnackbar(
                 message = message.text,
-                actionLabel = if (message.undo != null) "Desfazer" else null,
+                actionLabel = if (message.undo != null) undoLabel else null,
                 duration = if (message.undo != null) SnackbarDuration.Long else SnackbarDuration.Short,
             )
             if (result == SnackbarResult.ActionPerformed) root.undo(message)
@@ -316,14 +323,14 @@ private fun MainNavigation(root: RootViewModel) {
                 val productsViewModel = backStack
                     ?.takeIf { destination.isOn(ProductsRoute::class) }
                     ?.let { hiltViewModel<ProductListViewModel>(it) }
-                val addAction: Pair<String, () -> Unit>? = when {
-                    destination.isOn(DashboardRoute::class) -> "Nova venda" to { navController.navigate(NewPurchaseRoute()) }
-                    showNavBar && destination.isOn(CustomersRoute::class) -> "Novo cliente" to { navController.navigate(CustomerFormRoute()) }
-                    productsViewModel != null -> "Novo produto" to productsViewModel::startNew
+                val addAction: Pair<Int, () -> Unit>? = when {
+                    destination.isOn(DashboardRoute::class) -> R.string.add_sale to { navController.navigate(NewPurchaseRoute()) }
+                    showNavBar && destination.isOn(CustomersRoute::class) -> R.string.add_customer to { navController.navigate(CustomerFormRoute()) }
+                    productsViewModel != null -> R.string.add_product to productsViewModel::startNew
                     else -> null
                 }
                 addAction?.let { (text, onClick) ->
-                    AddButton(text, onClick, Modifier.align(Alignment.End).padding(end = 16.dp, bottom = 12.dp))
+                    AddButton(stringResource(text), onClick, Modifier.align(Alignment.End).padding(end = 16.dp, bottom = 12.dp))
                 }
                 SnackbarHost(snackbarHostState) { data ->
                     Snackbar(
@@ -376,6 +383,7 @@ private fun NavBar(destination: NavDestination?, onSelect: (TopLevel) -> Unit, m
     ) {
         TOP_LEVEL.forEach { item ->
             val selected = destination.isOn(item.routeClass)
+            val label = stringResource(item.label)
             Column(
                 Modifier
                     .weight(1f)
@@ -384,7 +392,7 @@ private fun NavBar(destination: NavDestination?, onSelect: (TopLevel) -> Unit, m
                     .background(if (selected) colors.card else Color.Transparent)
                     .clickable { onSelect(item) }
                     .clearAndSetSemantics {
-                        contentDescription = item.label
+                        contentDescription = label
                         role = Role.Tab
                         this.selected = selected
                     },
@@ -393,7 +401,7 @@ private fun NavBar(destination: NavDestination?, onSelect: (TopLevel) -> Unit, m
             ) {
                 Icon(item.icon, contentDescription = null, tint = if (selected) colors.inverseCard else colors.navInactive, modifier = Modifier.size(22.dp))
                 Text(
-                    item.label,
+                    label,
                     style = MaterialTheme.typography.labelSmall,
                     color = if (selected) colors.ink else colors.navInactive,
                     maxLines = 1,
@@ -411,16 +419,21 @@ private fun NavHostController.navigateTopLevel(route: Any) {
     }
 }
 
-private val TIME = DateTimeFormatter.ofPattern("dd/MM 'às' HH:mm")
-
 @Composable
 private fun StatusBanners(isDemo: Boolean, syncStatus: SyncStatus) {
     val colors = AppTheme.colors
     val message = when {
-        isDemo -> "Modo demonstração: dados de exemplo, apagados ao fechar o app."
+        isDemo -> stringResource(R.string.banner_demo)
         syncStatus.offline -> syncStatus.lastSyncedAt
-            ?.let { "Sem internet. Mostrando dados salvos em ${it.atZone(SHOP_ZONE).format(TIME)}." }
-            ?: "Sem internet."
+            ?.atZone(SHOP_ZONE)
+            ?.let {
+                stringResource(
+                    R.string.banner_offline_since,
+                    it.toLocalDate().formatShort(),
+                    it.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)),
+                )
+            }
+            ?: stringResource(R.string.banner_offline)
         else -> null
     } ?: return
     val (background, foreground) = if (isDemo) colors.warningBg to colors.warningText else colors.dangerSolid to colors.onDangerSolid

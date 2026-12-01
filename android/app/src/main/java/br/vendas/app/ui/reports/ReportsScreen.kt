@@ -1,5 +1,11 @@
 package br.vendas.app.ui.reports
 
+import androidx.compose.ui.platform.LocalLocale
+import java.util.Locale
+import java.time.format.TextStyle
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,7 +52,6 @@ import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.formatCompact
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.longName
-import br.vendas.app.ui.common.plural
 import br.vendas.app.ui.common.shortName
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
@@ -102,7 +107,7 @@ fun ReportsScreen(
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("Relatórios", subtitle = "Como foi o seu mês")
+        ScreenHeader(stringResource(R.string.nav_reports), subtitle = stringResource(R.string.reports_subtitle))
         LoadStateContent(state, onRetry = viewModel.loader::retry) { snapshot ->
             val month = viewModel.month
             val report = remember(snapshot, month) {
@@ -123,10 +128,14 @@ fun ReportsScreen(
                 item { MonthSelector(viewModel) }
                 item {
                     HeroCard(
-                        label = "Vendido no mês",
+                        label = stringResource(R.string.reports_sold_in_month),
                         amount = report.total.format(),
-                        caption = if (report.purchaseCount == 0) "nenhuma venda"
-                        else plural(report.purchaseCount, "venda", "vendas") + " · " + plural(report.customerCount, "cliente", "clientes"),
+                        caption = if (report.purchaseCount == 0) stringResource(R.string.reports_no_sales)
+                        else stringResource(
+                            R.string.two_parts,
+                            pluralStringResource(R.plurals.sales_count, report.purchaseCount, report.purchaseCount),
+                            pluralStringResource(R.plurals.customers_count, report.customerCount, report.customerCount),
+                        ),
                     ) {
                         BarChart(
                             bars = chartMonths.map {
@@ -145,8 +154,8 @@ fun ReportsScreen(
                 item {
                     Panel(contentPadding = PaddingValues(vertical = 4.dp)) {
                         ListRow(
-                            title = "A receber",
-                            subtitle = "Parcelas em aberto, mês a mês",
+                            title = stringResource(R.string.receivables_title),
+                            subtitle = stringResource(R.string.receivables_subtitle),
                             trailing = {
                                 Text(openTotal.format(), style = MaterialTheme.typography.titleSmall, color = colors.ink)
                             },
@@ -180,7 +189,7 @@ private fun MonthSelector(viewModel: ReportsViewModel) {
             .border(1.dp, AppTheme.colors.cardBorder, TileShape)
             .padding(4.dp),
     ) {
-        IconAction(AppIcons.ChevronLeft, "Mês anterior", viewModel::previous)
+        IconAction(AppIcons.ChevronLeft, stringResource(R.string.month_previous), viewModel::previous)
         Text(
             viewModel.month.longName(),
             style = AppTheme.type.sectionTitle.copy(fontSize = 19.sp),
@@ -188,7 +197,7 @@ private fun MonthSelector(viewModel: ReportsViewModel) {
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
         )
-        if (canGoForward) IconAction(AppIcons.ChevronRight, "Próximo mês", viewModel::next) else Spacer(Modifier.width(44.dp))
+        if (canGoForward) IconAction(AppIcons.ChevronRight, stringResource(R.string.month_next), viewModel::next) else Spacer(Modifier.width(44.dp))
     }
 }
 
@@ -196,16 +205,16 @@ private fun MonthSelector(viewModel: ReportsViewModel) {
 private fun Kpis(report: MonthReport) {
     KpiRow {
         KpiTile(
-            label = "Recebido",
+            label = stringResource(R.string.reports_received),
             value = report.received.format(),
-            caption = "pagamentos no mês",
+            caption = stringResource(R.string.reports_received_caption),
             valueColor = AppTheme.colors.inverseCard,
             modifier = Modifier.weight(1f),
         )
         KpiTile(
-            label = "Ticket médio",
+            label = stringResource(R.string.reports_average_ticket),
             value = report.averageTicket.format(),
-            caption = "por venda",
+            caption = stringResource(R.string.reports_per_sale),
             modifier = Modifier.weight(1f),
         )
     }
@@ -217,11 +226,11 @@ private fun PaymentSplit(report: MonthReport) {
     val colors = AppTheme.colors
     val total = report.total.cents.coerceAtLeast(1L)
     val parts = listOf(
-        Triple("Parcelado", report.installmentsTotal, colors.inverseCard),
-        Triple("À vista", report.cashTotal, colors.gold),
+        Triple(stringResource(R.string.reports_installments), report.installmentsTotal, colors.inverseCard),
+        Triple(stringResource(R.string.payment_cash), report.cashTotal, colors.gold),
     )
     Panel {
-        SectionHeader("Forma de pagamento", modifier = Modifier.padding(bottom = 12.dp))
+        SectionHeader(stringResource(R.string.reports_payment_method), modifier = Modifier.padding(bottom = 12.dp))
         Row(Modifier.fillMaxWidth().height(12.dp).clip(PillShape).background(colors.sunken)) {
             parts.filter { it.second.cents > 0 }.forEach { (_, amount, color) ->
                 Box(Modifier.weight(amount.cents.toFloat()).fillMaxHeight().background(color))
@@ -233,7 +242,7 @@ private fun PaymentSplit(report: MonthReport) {
                     Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(color))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "$label · ${(amount.cents * 100 / total)}%",
+                        stringResource(R.string.reports_share, label, (amount.cents * 100 / total).toInt()),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = colors.ink,
                         modifier = Modifier.weight(1f),
@@ -249,7 +258,7 @@ private fun PaymentSplit(report: MonthReport) {
 private fun TopProducts(report: MonthReport) {
     val colors = AppTheme.colors
     Panel {
-        SectionHeader("Produtos mais vendidos", modifier = Modifier.padding(bottom = 4.dp))
+        SectionHeader(stringResource(R.string.reports_top_products), modifier = Modifier.padding(bottom = 4.dp))
         val maxQuantity = report.topProducts.maxOfOrNull { it.quantity }?.coerceAtLeast(1) ?: 1
         report.topProducts.forEachIndexed { index, product ->
             if (index > 0) RowDivider()
@@ -262,7 +271,7 @@ private fun TopProducts(report: MonthReport) {
                     ProgressLine(product.quantity.toFloat() / maxQuantity, Modifier.weight(1f), color = colors.tomato)
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        plural(product.quantity, "unidade", "unidades"),
+                        pluralStringResource(R.plurals.units_count, product.quantity, product.quantity),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = colors.muted,
                     )
@@ -275,12 +284,12 @@ private fun TopProducts(report: MonthReport) {
 @Composable
 private fun TopCustomers(report: MonthReport, onOpenCustomer: (String) -> Unit) {
     Panel(contentPadding = PaddingValues(top = 16.dp, bottom = 4.dp)) {
-        SectionHeader("Melhores clientes", modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 4.dp))
+        SectionHeader(stringResource(R.string.reports_top_customers), modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 4.dp))
         report.topCustomers.forEachIndexed { index, customer ->
             if (index > 0) RowDivider()
             ListRow(
                 title = customer.name,
-                subtitle = if (customer.purchaseCount == 1) "1 compra" else "${customer.purchaseCount} compras",
+                subtitle = pluralStringResource(R.plurals.purchases_count, customer.purchaseCount, customer.purchaseCount),
                 leading = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("${index + 1}", style = AppTheme.type.sectionTitle.copy(fontSize = 18.sp), color = AppTheme.colors.fieldBorder, modifier = Modifier.width(18.dp))
@@ -301,14 +310,14 @@ private fun EmptyMonth(month: YearMonth) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(AppIcons.BarChart, contentDescription = null, tint = AppTheme.colors.fieldBorder, modifier = Modifier.size(40.dp))
             Text(
-                "Nenhuma venda em ${month.longName().substringBefore(" de ").lowercase()}",
+                stringResource(R.string.reports_no_sales_in, month.month.getDisplayName(TextStyle.FULL_STANDALONE, LocalLocale.current.platformLocale)),
                 style = AppTheme.type.sectionTitle,
                 color = AppTheme.colors.ink,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
             )
             Text(
-                "Quando você registrar vendas, o resumo do mês aparece aqui.",
+                stringResource(R.string.reports_empty_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = AppTheme.colors.muted,
                 textAlign = TextAlign.Center,

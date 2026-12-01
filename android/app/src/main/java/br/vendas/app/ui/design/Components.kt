@@ -1,5 +1,7 @@
 package br.vendas.app.ui.design
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.TextButton
@@ -111,7 +113,7 @@ fun ScreenHeader(
             modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircleIconButton(AppIcons.ChevronLeft, "Voltar", onBack)
+            CircleIconButton(AppIcons.ChevronLeft, stringResource(R.string.action_back), onBack)
             Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     title,
@@ -737,7 +739,7 @@ fun OverdueAlert(
     total: Money,
     names: List<String>,
     modifier: Modifier = Modifier,
-    actionLabel: String? = "Ver clientes atrasados",
+    actionLabel: String? = stringResource(R.string.overdue_see_customers),
     onClick: (() -> Unit)? = null,
 ) {
     val colors = AppTheme.colors
@@ -756,12 +758,12 @@ fun OverdueAlert(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (customerCount == 1) "1 cliente com pagamento atrasado" else "$customerCount clientes com pagamento atrasado",
+                    pluralStringResource(R.plurals.overdue_customers_count, customerCount, customerCount),
                     style = MaterialTheme.typography.titleSmall,
                     color = colors.dangerText,
                 )
                 Text(
-                    names.take(3).joinToString() + if (names.size > 3) " e mais ${names.size - 3}" else "",
+                    if (names.size > 3) stringResource(R.string.names_and_more, names.take(3).joinToString(), names.size - 3) else names.joinToString(),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.inkSoft,
                     maxLines = 1,
@@ -795,8 +797,8 @@ fun Stepper(
     modifier: Modifier = Modifier,
     canDecrease: Boolean = true,
     canIncrease: Boolean = true,
-    decreaseLabel: String = "Diminuir",
-    increaseLabel: String = "Aumentar",
+    decreaseLabel: String = stringResource(R.string.stepper_decrease),
+    increaseLabel: String = stringResource(R.string.stepper_increase),
 ) {
     val colors = AppTheme.colors
     Row(

@@ -1,5 +1,7 @@
 package br.vendas.app.ui.common
 
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +34,7 @@ fun ErrorBox(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(message, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge, color = AppTheme.colors.ink)
-        PrimaryButton("Tentar de novo", onClick = onRetry, modifier = Modifier.padding(top = 16.dp))
+        PrimaryButton(stringResource(R.string.action_try_again), onClick = onRetry, modifier = Modifier.padding(top = 16.dp))
     }
 }
 

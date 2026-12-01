@@ -1,5 +1,8 @@
 package br.vendas.app.ui.customers
 
+import br.vendas.app.ui.common.AppText
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.background
@@ -102,9 +105,9 @@ class CustomerFormViewModel @Inject constructor(
     }
 
     fun save() {
-        nameError = if (name.isBlank()) "Informe o nome." else null
+        nameError = if (name.isBlank()) AppText.get(R.string.name_required) else null
         val normalizedPhone = PhoneNumbers.normalize(phone)
-        phoneError = if (normalizedPhone == null) "Número inválido. Use DDD + número, ex.: 11 99999-8888." else null
+        phoneError = if (normalizedPhone == null) AppText.get(R.string.phone_invalid) else null
         if (nameError != null || normalizedPhone == null) return
 
         val input = CustomerInput(name.trim(), normalizedPhone, notes.trim().ifEmpty { null })
@@ -171,9 +174,9 @@ fun CustomerFormScreen(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircleIconButton(AppIcons.Close, "Fechar sem salvar", onBack)
+            CircleIconButton(AppIcons.Close, stringResource(R.string.close_without_saving), onBack)
             Text(
-                if (customerId == null) "Novo cliente" else "Editar cliente",
+                stringResource(if (customerId == null) R.string.add_customer else R.string.customer_edit),
                 style = AppTheme.type.pageTitle,
                 color = AppTheme.colors.ink,
                 textAlign = TextAlign.Center,
@@ -201,7 +204,7 @@ fun CustomerFormScreen(
                     Avatar(viewModel.name, size = 72.dp)
                 }
                 Text(
-                    "As iniciais aparecem na lista de clientes",
+                    stringResource(R.string.customer_initials_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = AppTheme.colors.muted,
                     modifier = Modifier.padding(top = 8.dp),
@@ -213,7 +216,7 @@ fun CustomerFormScreen(
                     colors = fieldColors(),
                     value = viewModel.name,
                     onValueChange = { viewModel.name = it },
-                    label = { Text("Nome *") },
+                    label = { Text(stringResource(R.string.field_name_required)) },
                     isError = viewModel.nameError != null,
                     supportingText = viewModel.nameError?.let { { Text(it) } },
                     singleLine = true,
@@ -225,11 +228,11 @@ fun CustomerFormScreen(
                     colors = fieldColors(),
                     value = viewModel.phone,
                     onValueChange = { viewModel.phone = it },
-                    label = { Text("WhatsApp com DDD *") },
+                    label = { Text(stringResource(R.string.field_whatsapp_required)) },
                     placeholder = { Text("11 99999-8888") },
                     isError = viewModel.phoneError != null,
                     supportingText = {
-                        Text(viewModel.phoneError ?: "É por este número que você envia as cobranças. Cada cliente tem um número diferente.")
+                        Text(viewModel.phoneError ?: stringResource(R.string.customer_phone_hint))
                     },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
@@ -240,7 +243,7 @@ fun CustomerFormScreen(
                     colors = fieldColors(),
                     value = viewModel.notes,
                     onValueChange = { viewModel.notes = it },
-                    label = { Text("Observações") },
+                    label = { Text(stringResource(R.string.field_notes)) },
                     minLines = 2,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -250,7 +253,7 @@ fun CustomerFormScreen(
                 Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp))
             }
             PrimaryButton(
-                text = if (customerId == null) "Salvar cliente" else "Salvar",
+                text = stringResource(if (customerId == null) R.string.customer_save else R.string.action_save),
                 onClick = viewModel::save,
                 enabled = !viewModel.saving,
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 56.dp),
@@ -260,7 +263,7 @@ fun CustomerFormScreen(
                     onClick = { confirmRemove = true },
                     enabled = !viewModel.saving,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                ) { Text("Remover cliente", color = AppTheme.colors.dangerText) }
+                ) { Text(stringResource(R.string.customer_remove), color = AppTheme.colors.dangerText) }
             }
         }
     }
@@ -268,15 +271,15 @@ fun CustomerFormScreen(
     if (confirmRemove) {
         AlertDialog(
             onDismissRequest = { confirmRemove = false },
-            title = { Text("Remover cliente?") },
-            text = { Text("O cliente some da lista, mas o histórico de compras continua guardado.") },
+            title = { Text(stringResource(R.string.customer_remove_title)) },
+            text = { Text(stringResource(R.string.customer_remove_body)) },
             confirmButton = {
-                DialogConfirmButton("Remover", danger = true, onClick = {
+                DialogConfirmButton(stringResource(R.string.action_remove), danger = true, onClick = {
                     confirmRemove = false
                     viewModel.remove()
                 })
             },
-            dismissButton = { DialogDismissButton("Cancelar", onClick = { confirmRemove = false }) },
+            dismissButton = { DialogDismissButton(stringResource(R.string.action_cancel), onClick = { confirmRemove = false }) },
         )
     }
 }

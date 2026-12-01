@@ -1,5 +1,9 @@
 package br.vendas.app.ui.customers
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -70,11 +74,11 @@ import kotlinx.coroutines.launch
 import java.text.Normalizer
 import javax.inject.Inject
 
-enum class CustomerFilter(val label: String) {
-    ALL("Todos"),
-    OVERDUE("Atrasados"),
-    ON_TIME("Em dia"),
-    SETTLED("Quitados");
+enum class CustomerFilter(@StringRes val label: Int) {
+    ALL(R.string.filter_all),
+    OVERDUE(R.string.filter_overdue),
+    ON_TIME(R.string.on_time),
+    SETTLED(R.string.filter_settled);
 
     fun accepts(customer: CustomerBalance): Boolean = when (this) {
         ALL -> true
@@ -110,7 +114,7 @@ class CustomerListViewModel @Inject constructor(
     }
 }
 
-private enum class CustomerSort(val label: String) { AMOUNT("Maior valor"), NAME("Nome A–Z") }
+private enum class CustomerSort(@StringRes val label: Int) { AMOUNT(R.string.sort_amount), NAME(R.string.sort_name) }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -128,9 +132,9 @@ fun CustomerListScreen(
     Column(Modifier.fillMaxSize()) {
         val ready = (state as? br.vendas.app.ui.common.LoadState.Ready)?.data
         if (onBack != null) {
-            ScreenHeader("Clientes atrasados", subtitle = ready?.count { it.isOverdue }?.let { "$it com parcela vencida" }, onBack = onBack)
+            ScreenHeader(stringResource(R.string.customers_overdue_title), subtitle = ready?.count { it.isOverdue }?.let { pluralStringResource(R.plurals.customers_overdue_subtitle, it, it) }, onBack = onBack)
         } else {
-            ScreenHeader("Clientes", subtitle = ready?.size?.toString())
+            ScreenHeader(stringResource(R.string.nav_customers), subtitle = ready?.size?.toString())
         }
         LoadStateContent(state, onRetry = viewModel.loader::retry) { all ->
             val visible = remember(all, query, filter, sort) {
@@ -155,7 +159,7 @@ fun CustomerListScreen(
                         OutlinedTextField(
                             value = query,
                             onValueChange = { query = it },
-                            placeholder = { Text("Buscar por nome ou número") },
+                            placeholder = { Text(stringResource(R.string.customers_search)) },
                             leadingIcon = { Icon(AppIcons.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
                             singleLine = true,
                             shape = PillShape,
@@ -165,9 +169,9 @@ fun CustomerListScreen(
                     }
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 4.dp)) {
-                            Text("Ordenar:", style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted, modifier = Modifier.padding(end = 8.dp))
+                            Text(stringResource(R.string.sort_label), style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted, modifier = Modifier.padding(end = 8.dp))
                             PillTabs(
-                                options = CustomerSort.entries.map { it to it.label },
+                                options = CustomerSort.entries.map { it to stringResource(it.label) },
                                 selected = sort,
                                 onSelect = { sort = it },
                             )
@@ -177,7 +181,7 @@ fun CustomerListScreen(
                         item {
                             Panel {
                                 Text(
-                                    if (all.isEmpty()) "Nenhum cliente cadastrado ainda." else "Nenhum cliente encontrado.",
+                                    stringResource(if (all.isEmpty()) R.string.customers_empty else R.string.customers_none_found),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = AppTheme.colors.muted,
                                 )
@@ -221,9 +225,9 @@ private fun CustomerCard(customer: CustomerBalance, today: java.time.LocalDate, 
             Text(customer.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 when {
-                    customer.nextDueDate != null -> "Vence ${customer.nextDueDate.formatShort()}"
+                    customer.nextDueDate != null -> stringResource(R.string.installment_due, customer.nextDueDate.formatShort())
                     owes -> PhoneNumbers.format(customer.phone)
-                    else -> "Nada em aberto"
+                    else -> stringResource(R.string.nothing_open)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.muted,
@@ -233,10 +237,10 @@ private fun CustomerCard(customer: CustomerBalance, today: java.time.LocalDate, 
         when {
             customer.isOverdue -> AmountWithPill(
                 customer.openAmount.format(),
-                "${customer.overdueAmount.format()} atrasado",
+                stringResource(R.string.amount_overdue, customer.overdueAmount.format()),
                 Tone.DANGER,
             )
-            owes -> AmountWithPill(customer.openAmount.format(), "Em dia", Tone.SUCCESS)
+            owes -> AmountWithPill(customer.openAmount.format(), stringResource(R.string.on_time), Tone.SUCCESS)
             else -> Text(customer.openAmount.format(), style = AppTheme.type.amount, color = colors.muted)
         }
     }

@@ -1,5 +1,8 @@
 package br.vendas.app.ui.settings
 
+import br.vendas.app.ui.common.AppText
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,9 +64,9 @@ class ShopSetupViewModel @Inject constructor(private val settings: SettingsRepos
         private set
 
     fun save() {
-        nameError = if (name.isBlank()) "Digite o nome da loja." else null
+        nameError = if (name.isBlank()) AppText.get(R.string.shop_name_required) else null
         val normalized = if (phone.isBlank()) "" else PhoneNumbers.normalize(phone)
-        phoneError = if (normalized == null) "Número inválido. Use DDD + número, ex.: 11 99999-8888." else null
+        phoneError = if (normalized == null) AppText.get(R.string.phone_invalid) else null
         if (nameError != null || normalized == null || busy) return
         busy = true
         error = null
@@ -95,13 +98,13 @@ fun ShopSetupScreen(onSignOut: () -> Unit, viewModel: ShopSetupViewModel = hiltV
     ) {
         BrandLogo(height = 40.dp)
         Text(
-            "Como se chama a sua loja?",
+            stringResource(R.string.setup_title),
             style = AppTheme.type.screenTitle,
             color = colors.ink,
             modifier = Modifier.padding(top = 8.dp).semantics { heading() },
         )
         Text(
-            "O nome aparece nos comprovantes e nas mensagens de cobrança. Dá para mudar depois em Ajustes.",
+            stringResource(R.string.setup_subtitle),
             style = MaterialTheme.typography.bodyLarge,
             color = colors.muted,
         )
@@ -111,8 +114,8 @@ fun ShopSetupScreen(onSignOut: () -> Unit, viewModel: ShopSetupViewModel = hiltV
                 colors = fieldColors(),
                 value = viewModel.name,
                 onValueChange = { viewModel.name = it },
-                label = { Text("Nome da loja") },
-                placeholder = { Text("Ex.: Loja da Ana") },
+                label = { Text(stringResource(R.string.field_shop_name)) },
+                placeholder = { Text(stringResource(R.string.field_shop_name_placeholder)) },
                 isError = viewModel.nameError != null,
                 supportingText = viewModel.nameError?.let { { Text(it) } },
                 singleLine = true,
@@ -124,9 +127,9 @@ fun ShopSetupScreen(onSignOut: () -> Unit, viewModel: ShopSetupViewModel = hiltV
                 colors = fieldColors(),
                 value = viewModel.phone,
                 onValueChange = { viewModel.phone = it },
-                label = { Text("WhatsApp da loja (opcional)") },
+                label = { Text(stringResource(R.string.field_shop_phone)) },
                 isError = viewModel.phoneError != null,
-                supportingText = { Text(viewModel.phoneError ?: "Sai no comprovante, para a cliente falar com você.") },
+                supportingText = { Text(viewModel.phoneError ?: stringResource(R.string.field_shop_phone_hint)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -136,11 +139,11 @@ fun ShopSetupScreen(onSignOut: () -> Unit, viewModel: ShopSetupViewModel = hiltV
             Text(it, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium), color = colors.dangerText)
         }
         PrimaryButton(
-            text = if (viewModel.busy) "Salvando..." else "Começar a usar",
+            text = stringResource(if (viewModel.busy) R.string.action_saving else R.string.setup_start),
             onClick = viewModel::save,
             enabled = !viewModel.busy,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         )
-        TextLink("Entrar com outra conta", onClick = onSignOut, modifier = Modifier.align(Alignment.CenterHorizontally))
+        TextLink(stringResource(R.string.setup_other_account), onClick = onSignOut, modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 }

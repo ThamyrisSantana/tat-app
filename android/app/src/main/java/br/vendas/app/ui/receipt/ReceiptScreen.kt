@@ -1,5 +1,8 @@
 package br.vendas.app.ui.receipt
 
+import br.vendas.app.ui.common.AppText
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -117,6 +120,8 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
     val scope = rememberCoroutineScope()
     val layer = rememberGraphicsLayer()
     var pendingBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    val savedText = stringResource(R.string.receipt_saved)
+    val saveFailedText = stringResource(R.string.receipt_save_failed)
 
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
         val bitmap = pendingBitmap
@@ -124,7 +129,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
         if (uri != null && bitmap != null) {
             scope.launch {
                 val ok = withContext(Dispatchers.IO) { writePng(context, bitmap, uri) }
-                Toast.makeText(context, if (ok) "Comprovante salvo." else "Não foi possível salvar.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, if (ok) savedText else saveFailedText, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -132,7 +137,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
     suspend fun capture(): Bitmap = layer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE9E7F1))) {
-        ScreenHeader("Comprovante", onBack = onBack)
+        ScreenHeader(stringResource(R.string.receipt), onBack = onBack)
         LoadStateContent(state, onRetry = viewModel.loader::retry) { data ->
             Column(Modifier.fillMaxSize()) {
                 Box(
@@ -155,7 +160,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     PrimaryButton(
-                        text = "Enviar comprovante",
+                        text = stringResource(R.string.receipt_send),
                         icon = AppIcons.Share,
                         dark = true,
                         onClick = {
@@ -169,7 +174,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                     )
                     CircleIconButton(
                         AppIcons.Download,
-                        "Salvar como imagem",
+                        stringResource(R.string.receipt_save_image),
                         onClick = {
                             scope.launch {
                                 pendingBitmap = capture()
@@ -222,15 +227,15 @@ fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier
                 Column(horizontalAlignment = Alignment.End) {
                     Text(shop.displayName, style = paperStyle(11.0), color = PaperMuted, textAlign = TextAlign.End)
                     if (shop.phone.isNotBlank()) {
-                        Text("WhatsApp ${PhoneNumbers.format(shop.phone)}", style = paperStyle(11.0), color = PaperMuted, textAlign = TextAlign.End)
+                        Text(stringResource(R.string.customer_whatsapp, PhoneNumbers.format(shop.phone)), style = paperStyle(11.0), color = PaperMuted, textAlign = TextAlign.End)
                     }
-                    Text("Nº $number", style = paperStyle(11.0), color = PaperMuted, textAlign = TextAlign.End)
+                    Text(stringResource(R.string.receipt_number, number), style = paperStyle(11.0), color = PaperMuted, textAlign = TextAlign.End)
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Comprovante de compra", style = paperStyle(18.0, FontWeight.SemiBold, Sora), color = PaperViolet)
+                Text(stringResource(R.string.receipt_title), style = paperStyle(18.0, FontWeight.SemiBold, Sora), color = PaperViolet)
                 Text(
-                    "Compra em ${purchase.purchaseDate.formatFull()} · emitido em ${today().formatFull()}",
+                    stringResource(R.string.receipt_dates, purchase.purchaseDate.formatFull(), today().formatFull()),
                     style = paperStyle(12.0),
                     color = PaperMuted,
                 )
@@ -240,7 +245,7 @@ fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Cliente", style = paperStyle(11.0), color = PaperMuted)
+                    Text(stringResource(R.string.customer_label), style = paperStyle(11.0), color = PaperMuted)
                     Text(customer.name, style = paperStyle(14.0, FontWeight.SemiBold), color = PaperInk)
                 }
                 Text(PhoneNumbers.format(customer.phone), style = paperStyle(13.0), color = PaperSoft)
@@ -250,7 +255,7 @@ fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier
                     Row(Modifier.fillMaxWidth()) {
                         Column(Modifier.weight(1f)) {
                             Text("${item.quantity}× ${item.productName}", style = paperStyle(13.0), color = PaperInk)
-                            if (item.quantity > 1) Text("${item.unitPrice.format()} cada", style = paperStyle(11.0), color = PaperMuted)
+                            if (item.quantity > 1) Text(stringResource(R.string.receipt_each, item.unitPrice.format()), style = paperStyle(11.0), color = PaperMuted)
                         }
                         Text(item.subtotal.format(), style = paperStyle(13.0), color = PaperInk)
                     }
@@ -259,7 +264,7 @@ fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier
             Column {
                 DashedLine()
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Total", style = paperStyle(13.0, FontWeight.SemiBold), color = PaperInk, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.total), style = paperStyle(13.0, FontWeight.SemiBold), color = PaperInk, modifier = Modifier.weight(1f))
                     Text(purchase.total.format(), style = paperStyle(22.0, FontWeight.Bold, Sora), color = PaperInk)
                 }
             }
@@ -268,32 +273,32 @@ fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    if (purchase.paymentType == PaymentType.CASH) "PAGAMENTO · À VISTA" else "PAGAMENTO · A PRAZO EM ${purchase.installmentCount}X",
+                    if (purchase.paymentType == PaymentType.CASH) stringResource(R.string.receipt_payment_cash) else stringResource(R.string.receipt_payment_installments, purchase.installmentCount),
                     style = paperStyle(11.0, FontWeight.SemiBold, spacing = 0.5),
                     color = PaperViolet,
                 )
                 if (purchase.paymentType == PaymentType.INSTALLMENTS) {
                     val today = today()
                     purchase.installments.forEach { installment ->
-                        val verb = if (installment.dueDate.isBefore(today)) "venceu" else "vence"
+                        val dueLabel = if (installment.dueDate.isBefore(today)) R.string.receipt_installment_was_due else R.string.receipt_installment_due
                         PaperRow(
-                            "${installment.number}/${purchase.installmentCount} · $verb ${installment.dueDate.formatShort()}",
-                            if (installment.isPaid) "Paga · ${installment.amount.format()}" else installment.amount.format(),
+                            stringResource(dueLabel, installment.number, purchase.installmentCount, installment.dueDate.formatShort()),
+                            if (installment.isPaid) stringResource(R.string.receipt_installment_paid, installment.amount.format()) else installment.amount.format(),
                             green = installment.isPaid,
                         )
                     }
                     if (!purchase.isCanceled) {
                         Box(Modifier.fillMaxWidth().height(1.dp).background(PaperLine))
-                        PaperRow("Já pago", purchase.paidAmount.format(), green = true, strong = true)
-                        PaperRow("Em aberto", purchase.openAmount.format(), strong = true)
+                        PaperRow(stringResource(R.string.receipt_already_paid), purchase.paidAmount.format(), green = true, strong = true)
+                        PaperRow(stringResource(R.string.status_open), purchase.openAmount.format(), strong = true)
                     }
                 } else {
-                    PaperRow("Valor pago", purchase.total.format(), green = true, strong = true)
+                    PaperRow(stringResource(R.string.receipt_amount_paid), purchase.total.format(), green = true, strong = true)
                 }
             }
             if (purchase.isCanceled) {
                 Text(
-                    "COMPRA CANCELADA",
+                    stringResource(R.string.receipt_canceled),
                     style = paperStyle(13.0, FontWeight.Bold, spacing = 0.7),
                     color = Color(0xFFB42318),
                     textAlign = TextAlign.Center,
@@ -304,8 +309,8 @@ fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier
         Box(Modifier.padding(top = 14.dp).fillMaxWidth().background(PaperViolet)) {
             BrandWatermark(Modifier.align(Alignment.CenterEnd).offset(x = 20.dp), size = 80.dp, alpha = 0.2f)
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Obrigada pela confiança. Volte sempre!", style = paperStyle(14.0, FontWeight.SemiBold, Sora), color = Color.White)
-                Text("Este comprovante não é documento fiscal.", style = paperStyle(11.0), color = Color(0xFFE4DCFF))
+                Text(stringResource(R.string.receipt_thanks), style = paperStyle(14.0, FontWeight.SemiBold, Sora), color = Color.White)
+                Text(stringResource(R.string.receipt_not_fiscal), style = paperStyle(11.0), color = Color(0xFFE4DCFF))
             }
         }
     }
@@ -335,7 +340,7 @@ private fun DashedLine(modifier: Modifier = Modifier) {
 
 private fun fileName(data: ReceiptData): String {
     val name = data.customer.name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
-    return "comprovante-$name-${data.purchase.purchaseDate}.png"
+    return "${AppText.get(R.string.receipt_file_prefix)}-$name-${data.purchase.purchaseDate}.png"
 }
 
 private fun writePng(context: Context, bitmap: Bitmap, uri: Uri): Boolean =
@@ -354,8 +359,8 @@ private fun share(context: Context, uri: Uri) {
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "image/png"
         putExtra(Intent.EXTRA_STREAM, uri)
-        clipData = ClipData.newRawUri("comprovante", uri)
+        clipData = ClipData.newRawUri(context.getString(R.string.receipt_file_prefix), uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    context.startActivity(Intent.createChooser(intent, "Compartilhar comprovante"))
+    context.startActivity(Intent.createChooser(intent, context.getString(R.string.receipt_share)))
 }

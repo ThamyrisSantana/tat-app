@@ -1,5 +1,7 @@
 package br.vendas.app.ui.purchases
 
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.background
@@ -166,7 +168,7 @@ fun PurchaseDetailScreen(
     var paymentToDelete by remember { mutableStateOf<Payment?>(null) }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("Compra", onBack = onBack)
+        ScreenHeader(stringResource(R.string.purchase_title), onBack = onBack)
         LoadStateContent(state, onRetry = viewModel.loader::retry) { detail ->
             val purchase = detail.purchase
             LazyColumn(
@@ -179,7 +181,7 @@ fun PurchaseDetailScreen(
                     item { Text(message, color = AppTheme.colors.dangerText) }
                 }
                 if (purchase.installments.isNotEmpty()) {
-                    item { SectionHeader("Parcelas") }
+                    item { SectionHeader(stringResource(R.string.tab_installments)) }
                     item {
                         Panel(contentPadding = PaddingValues(vertical = 4.dp)) {
                             purchase.installments.forEachIndexed { index, installment ->
@@ -201,14 +203,14 @@ fun PurchaseDetailScreen(
                         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                     ) {
                         SecondaryButton(
-                            "Comprovante",
+                            stringResource(R.string.receipt),
                             onClick = { onOpenReceipt(purchase.id) },
                             icon = AppIcons.Receipt,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                         if (purchase.openAmount > Money.ZERO && !purchase.isCanceled) {
                             PrimaryButton(
-                                "Outro valor",
+                                stringResource(R.string.payment_other_amount),
                                 onClick = { viewModel.openPayment(detail, installment = null) },
                                 enabled = !viewModel.busy,
                                 dark = true,
@@ -218,18 +220,19 @@ fun PurchaseDetailScreen(
                     }
                 }
                 if (detail.payments.isNotEmpty()) {
-                    item { SectionHeader("Pagamentos desta compra") }
+                    item { SectionHeader(stringResource(R.string.purchase_payments)) }
                     item {
                         Panel(contentPadding = PaddingValues(vertical = 4.dp)) {
                             val installmentIds = purchase.installments.map { it.id }.toSet()
                             detail.payments.forEachIndexed { index, payment ->
                                 if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
                                 val here = payment.allocations.filter { it.installmentId in installmentIds }
+                                val installmentsLabel = stringResource(R.string.payment_installments_list)
                                 ListRow(
                                     title = payment.amount.format(),
                                     subtitle = buildString {
                                         append(payment.paidOn.formatFull())
-                                        append(" · parcelas ")
+                                        append(installmentsLabel)
                                         append(
                                             here.joinToString { allocation ->
                                                 purchase.installments.first { it.id == allocation.installmentId }.number.toString()
@@ -239,7 +242,7 @@ fun PurchaseDetailScreen(
                                     },
                                     trailing = {
                                         IconButton(onClick = { paymentToDelete = payment }, enabled = !viewModel.busy) {
-                                            Icon(AppIcons.Trash, contentDescription = "Remover pagamento", tint = AppTheme.colors.faint, modifier = Modifier.size(20.dp))
+                                            Icon(AppIcons.Trash, contentDescription = stringResource(R.string.payment_remove), tint = AppTheme.colors.faint, modifier = Modifier.size(20.dp))
                                         }
                                     },
                                 )
@@ -253,7 +256,7 @@ fun PurchaseDetailScreen(
                             onClick = { confirmCancel = true },
                             enabled = !viewModel.busy,
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Cancelar compra", color = AppTheme.colors.dangerText, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp)) }
+                        ) { Text(stringResource(R.string.purchase_cancel), color = AppTheme.colors.dangerText, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp)) }
                     }
                 }
             }
@@ -271,15 +274,15 @@ fun PurchaseDetailScreen(
             if (confirmCancel) {
                 AlertDialog(
                     onDismissRequest = { confirmCancel = false },
-                    title = { Text("Cancelar esta compra?") },
-                    text = { Text("As parcelas dela deixam de contar no total devido. A compra continua no histórico.") },
+                    title = { Text(stringResource(R.string.purchase_cancel_title)) },
+                    text = { Text(stringResource(R.string.purchase_cancel_body)) },
                     confirmButton = {
-                        DialogConfirmButton("Cancelar compra", danger = true, onClick = {
+                        DialogConfirmButton(stringResource(R.string.purchase_cancel), danger = true, onClick = {
                             confirmCancel = false
                             viewModel.cancel(purchase)
                         })
                     },
-                    dismissButton = { DialogDismissButton("Voltar", onClick = { confirmCancel = false }) },
+                    dismissButton = { DialogDismissButton(stringResource(R.string.action_back), onClick = { confirmCancel = false }) },
                 )
             }
         }
@@ -288,15 +291,15 @@ fun PurchaseDetailScreen(
     paymentToDelete?.let { payment ->
         AlertDialog(
             onDismissRequest = { paymentToDelete = null },
-            title = { Text("Remover pagamento?") },
-            text = { Text("O pagamento de ${payment.amount.format()} será removido e as parcelas que ele pagou voltam a ficar em aberto.") },
+            title = { Text(stringResource(R.string.payment_remove_title)) },
+            text = { Text(stringResource(R.string.payment_remove_body_purchase, payment.amount.format())) },
             confirmButton = {
-                DialogConfirmButton("Remover", danger = true, onClick = {
+                DialogConfirmButton(stringResource(R.string.action_remove), danger = true, onClick = {
                     paymentToDelete = null
                     viewModel.deletePayment(payment)
                 })
             },
-            dismissButton = { DialogDismissButton("Voltar", onClick = { paymentToDelete = null }) },
+            dismissButton = { DialogDismissButton(stringResource(R.string.action_back), onClick = { paymentToDelete = null }) },
         )
     }
 }
@@ -314,11 +317,17 @@ private fun Summary(detail: PurchaseDetail) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(detail.customer.name, style = MaterialTheme.typography.titleSmall, color = colors.onInverseCard)
+                val paymentText = if (purchase.paymentType == PaymentType.CASH) {
+                    stringResource(R.string.purchase_cash_suffix)
+                } else {
+                    stringResource(R.string.purchase_installments_x, purchase.installmentCount)
+                }
+                val viaWhatsApp = stringResource(R.string.purchase_via_whatsapp)
                 Text(
                     buildString {
                         append(purchase.purchaseDate.formatShort())
-                        append(if (purchase.paymentType == PaymentType.CASH) " · À vista" else " · A prazo em ${purchase.installmentCount}x")
-                        if (purchase.source == PurchaseSource.WHATSAPP) append(" · via WhatsApp")
+                        append(paymentText)
+                        if (purchase.source == PurchaseSource.WHATSAPP) append(viaWhatsApp)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onInverseMuted,
@@ -341,9 +350,11 @@ private fun Summary(detail: PurchaseDetail) {
         val paidCount = purchase.installments.count { it.isPaid }
         Text(
             when {
-                purchase.isCanceled -> purchase.canceledAt?.let { "Compra cancelada em ${it.formatFull()}" } ?: "Compra cancelada"
-                purchase.openAmount == Money.ZERO -> if (purchase.paymentType == PaymentType.CASH) "Paga à vista" else "Todas as parcelas pagas · compra quitada"
-                else -> "$paidCount de ${purchase.installmentCount} parcelas pagas · faltam ${purchase.openAmount.format()}"
+                purchase.isCanceled -> purchase.canceledAt?.let { stringResource(R.string.purchase_canceled_on, it.formatFull()) }
+                    ?: stringResource(R.string.purchase_canceled)
+                purchase.openAmount == Money.ZERO ->
+                    stringResource(if (purchase.paymentType == PaymentType.CASH) R.string.purchase_paid_cash else R.string.purchase_all_paid)
+                else -> stringResource(R.string.purchase_progress, paidCount, purchase.installmentCount, purchase.openAmount.format())
             },
             style = MaterialTheme.typography.bodySmall,
             color = Color(0xFFF1EDFF),
@@ -356,7 +367,7 @@ private fun Items(detail: PurchaseDetail) {
     val purchase = detail.purchase
     val colors = AppTheme.colors
     Panel {
-        Text("Itens", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = colors.muted)
+        Text(stringResource(R.string.purchase_items), style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = colors.muted)
         Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             purchase.items.forEach { item ->
                 Row(Modifier.fillMaxWidth()) {
@@ -366,7 +377,7 @@ private fun Items(detail: PurchaseDetail) {
             }
             RowDivider()
             Row(Modifier.fillMaxWidth()) {
-                Text("Total", style = MaterialTheme.typography.titleSmall, color = colors.ink, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.total), style = MaterialTheme.typography.titleSmall, color = colors.ink, modifier = Modifier.weight(1f))
                 Text(purchase.total.format(), style = MaterialTheme.typography.titleSmall, color = colors.ink)
             }
         }
@@ -394,10 +405,10 @@ private fun InstallmentRow(installment: Installment, count: Int, enabled: Boolea
             Text(installment.amount.format(), style = MaterialTheme.typography.titleSmall, color = colors.ink)
             Text(
                 when {
-                    installment.isPaid -> "Paga · vencia ${installment.dueDate.formatShort()}"
-                    installment.isPartiallyPaid -> "Pago ${installment.paidAmount.format()} · falta ${installment.remaining.format()}"
-                    overdue -> "Atrasada · venceu ${installment.dueDate.formatShort()}"
-                    else -> "Vence ${installment.dueDate.formatShort()}"
+                    installment.isPaid -> stringResource(R.string.installment_paid_was_due, installment.dueDate.formatShort())
+                    installment.isPartiallyPaid -> stringResource(R.string.installment_partial, installment.paidAmount.format(), installment.remaining.format())
+                    overdue -> stringResource(R.string.installment_late_due, installment.dueDate.formatShort())
+                    else -> stringResource(R.string.installment_due, installment.dueDate.formatShort())
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = statusColor,
@@ -415,7 +426,7 @@ private fun InstallmentRow(installment: Installment, count: Int, enabled: Boolea
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(AppIcons.Check, contentDescription = null, tint = colors.infoText, modifier = Modifier.size(16.dp))
-                Text("Marcar paga", style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = colors.infoText)
+                Text(stringResource(R.string.installment_mark_paid), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = colors.infoText)
             }
         }
     }

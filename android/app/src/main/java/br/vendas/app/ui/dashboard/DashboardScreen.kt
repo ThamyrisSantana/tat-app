@@ -1,5 +1,9 @@
 package br.vendas.app.ui.dashboard
 
+import br.vendas.app.ui.common.AppText
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,7 +54,6 @@ import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatLong
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.openWhatsApp
-import br.vendas.app.ui.common.plural
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.BrandLogo
@@ -126,7 +129,6 @@ class DashboardViewModel @Inject constructor(
     }
 }
 
-private val WEEKDAY_DATE = DateTimeFormatter.ofPattern("dd/MM")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -152,7 +154,7 @@ fun DashboardScreen(
             Column(Modifier.weight(1f)) {
                 Text(today().formatLong(), style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted)
                 Text(
-                    if (settings.name.isBlank()) "Olá!" else "Olá, ${settings.name}!",
+                    if (settings.name.isBlank()) stringResource(R.string.dashboard_hello) else stringResource(R.string.dashboard_hello_name, settings.name),
                     style = MaterialTheme.typography.titleLarge.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize * 1.1f),
                     color = AppTheme.colors.ink,
                     maxLines = 1,
@@ -160,7 +162,7 @@ fun DashboardScreen(
                     modifier = Modifier.semantics { heading() },
                 )
             }
-            CircleIconButton(AppIcons.Settings, "Ajustes", onOpenSettings)
+            CircleIconButton(AppIcons.Settings, stringResource(R.string.settings_title), onOpenSettings)
         }
         LoadStateContent(state, onRetry = viewModel.loader::retry) { data ->
             PullToRefreshBox(isRefreshing = viewModel.refreshing, onRefresh = viewModel::refresh, modifier = Modifier.fillMaxSize()) {
@@ -171,9 +173,9 @@ fun DashboardScreen(
                 ) {
                     item {
                         HeroCard(
-                            label = "Total a receber",
+                            label = stringResource(R.string.total_to_receive),
                             amount = data.totalOpen.format(),
-                            actionLabel = "Relatório",
+                            actionLabel = stringResource(R.string.dashboard_report),
                             actionIcon = AppIcons.BarChart,
                             onAction = onOpenReports,
                             onClick = onOpenReceivables,
@@ -184,10 +186,10 @@ fun DashboardScreen(
                     item {
                         KpiRow {
                             KpiTile(
-                                label = "Atrasado",
+                                label = stringResource(R.string.overdue),
                                 value = data.overdueTotal.format(),
-                                caption = if (data.overdue.isEmpty()) "Nada atrasado"
-                                else plural(data.overdue.size, "parcela vencida", "parcelas vencidas"),
+                                caption = if (data.overdue.isEmpty()) stringResource(R.string.dashboard_nothing_overdue)
+                                else pluralStringResource(R.plurals.overdue_installments_count, data.overdue.size, data.overdue.size),
                                 valueColor = if (data.overdue.isEmpty()) null else AppTheme.colors.dangerText,
                                 icon = AppIcons.Info,
                                 iconTint = AppTheme.colors.dangerText,
@@ -196,9 +198,9 @@ fun DashboardScreen(
                                 modifier = Modifier.weight(1f),
                             )
                             KpiTile(
-                                label = "Vence em 7 dias",
+                                label = stringResource(R.string.dashboard_due_7_days),
                                 value = data.dueSoonTotal.format(),
-                                caption = plural(data.upcoming.size, "parcela", "parcelas"),
+                                caption = pluralStringResource(R.plurals.installments_count, data.upcoming.size, data.upcoming.size),
                                 icon = AppIcons.Calendar,
                                 iconBackground = AppTheme.colors.card,
                                 containerColor = AppTheme.colors.infoBg,
@@ -208,18 +210,23 @@ fun DashboardScreen(
                         }
                     }
                     if (data.overdue.isNotEmpty()) {
-                        item { ListTitle("Parcelas atrasadas", data.overdue.size) }
+                        item { ListTitle(stringResource(R.string.dashboard_overdue_installments), data.overdue.size) }
                         item {
                             InstallmentList(data.overdue) { item ->
                                 ListRow(
                                     title = item.customerName,
-                                    subtitle = "${item.installment.number}/${item.installmentCount} · venceu " +
-                                        "${item.installment.dueDate.formatShort()} · ${item.installment.remaining.format()}",
+                                    subtitle = stringResource(
+                                        R.string.installment_overdue_line,
+                                        item.installment.number,
+                                        item.installmentCount,
+                                        item.installment.dueDate.formatShort(),
+                                        item.installment.remaining.format(),
+                                    ),
                                     subtitleColor = AppTheme.colors.dangerText,
                                     leading = { Avatar(item.customerName, tone = Tone.DANGER) },
                                     trailing = {
                                         PrimaryButton(
-                                            "Cobrar",
+                                            stringResource(R.string.action_charge),
                                             onClick = {
                                                 openWhatsApp(context, data.phones[item.customerId].orEmpty(), chargeMessage(item))
                                             },
@@ -232,16 +239,16 @@ fun DashboardScreen(
                             }
                         }
                     }
-                    item { ListTitle("Vencem nos próximos 7 dias", data.upcoming.size) }
+                    item { ListTitle(stringResource(R.string.dashboard_due_next_7_days), data.upcoming.size) }
                     item {
                         if (data.upcoming.isEmpty()) {
-                            Panel { Text("Nada vence nos próximos 7 dias.", style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.muted) }
+                            Panel { Text(stringResource(R.string.dashboard_nothing_due), style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.muted) }
                         } else {
                             InstallmentList(data.upcoming) { item ->
                                 ListRow(
                                     title = item.customerName,
-                                    subtitle = "${item.installment.number}/${item.installmentCount} · vence ${weekdayAndDate(item.installment.dueDate)}" +
-                                        if (item.installment.isPartiallyPaid) " · pagou ${item.installment.paidAmount.format()}" else "",
+                                    subtitle = stringResource(R.string.installment_due_line, item.installment.number, item.installmentCount, weekdayAndDate(item.installment.dueDate)) +
+                                        if (item.installment.isPartiallyPaid) stringResource(R.string.installment_paid_part, item.installment.paidAmount.format()) else "",
                                     leading = { Avatar(item.customerName) },
                                     trailing = { Text(item.installment.remaining.format(), style = AppTheme.type.amount, color = AppTheme.colors.ink) },
                                     onClick = { onOpenCustomer(item.customerId) },
@@ -261,9 +268,9 @@ private fun OpenAmountBar(data: DashboardData) {
     val colors = AppTheme.colors
     val later = data.totalOpen.cents - data.overdueTotal.cents - data.dueSoonTotal.cents
     val parts = listOf(
-        Triple("Atrasado", data.overdueTotal.cents, colors.gold),
-        Triple("Em 7 dias", data.dueSoonTotal.cents, Color.White),
-        Triple("Depois", later, Color.White.copy(alpha = 0.35f)),
+        Triple(stringResource(R.string.overdue), data.overdueTotal.cents, colors.gold),
+        Triple(stringResource(R.string.bar_in_7_days), data.dueSoonTotal.cents, Color.White),
+        Triple(stringResource(R.string.bar_later), later, Color.White.copy(alpha = 0.35f)),
     )
     Row(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         if (data.totalOpen.cents == 0L) {
@@ -301,11 +308,17 @@ private fun InstallmentList(items: List<OpenInstallment>, row: @Composable (Open
 
 /** "sex, 22/05" */
 private fun weekdayAndDate(date: LocalDate): String =
-    date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.forLanguageTag("pt-BR")).removeSuffix(".") + ", " + date.format(WEEKDAY_DATE)
+    date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).removeSuffix(".") + ", " + date.formatShort()
 
 /** A friendly reminder of one late installment. The seller reviews it in WhatsApp before sending. */
 private fun chargeMessage(item: OpenInstallment): String {
     val firstName = item.customerName.substringBefore(' ')
-    return "Olá, $firstName! Passando para lembrar da parcela ${item.installment.number}/${item.installmentCount} " +
-        "de ${item.installment.remaining.format()}, que venceu em ${item.installment.dueDate.formatShort()}."
+    return AppText.get(
+        R.string.charge_message,
+        firstName,
+        item.installment.number,
+        item.installmentCount,
+        item.installment.remaining.format(),
+        item.installment.dueDate.formatShort(),
+    )
 }

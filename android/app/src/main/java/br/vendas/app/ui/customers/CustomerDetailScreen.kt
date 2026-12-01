@@ -1,5 +1,9 @@
 package br.vendas.app.ui.customers
 
+import br.vendas.app.ui.common.AppText
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.background
@@ -69,7 +73,6 @@ import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.openWhatsApp
-import br.vendas.app.ui.common.plural
 import br.vendas.app.ui.common.UserMessages
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
@@ -176,11 +179,11 @@ fun CustomerDetailScreen(
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(
-            ready?.customer?.name ?: "Cliente",
-            subtitle = ready?.let { "WhatsApp ${PhoneNumbers.format(it.customer.phone)}" },
+            ready?.customer?.name ?: stringResource(R.string.customer_fallback_title),
+            subtitle = ready?.let { stringResource(R.string.customer_whatsapp, PhoneNumbers.format(it.customer.phone)) },
             onBack = onBack,
         ) {
-            CircleIconButton(AppIcons.Edit, "Editar cliente", onEdit)
+            CircleIconButton(AppIcons.Edit, stringResource(R.string.customer_edit), onEdit)
         }
         LoadStateContent(state, onRetry = viewModel.loader::retry) { detail ->
             val owes = detail.balance.openAmount > Money.ZERO
@@ -191,7 +194,7 @@ fun CustomerDetailScreen(
                 item { SummaryCard(detail) }
                 item {
                     PrimaryButton(
-                        text = "Registrar pagamento",
+                        text = stringResource(R.string.payment_register),
                         onClick = viewModel::openSheet,
                         icon = AppIcons.Cash,
                         enabled = owes,
@@ -205,14 +208,14 @@ fun CustomerDetailScreen(
                         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                     ) {
                         PrimaryButton(
-                            text = "Cobrar",
+                            text = stringResource(R.string.action_charge),
                             onClick = { openWhatsApp(context, detail.customer.phone, if (owes) chargeMessage(detail) else "") },
                             icon = AppIcons.Chat,
                             dark = true,
                             modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 46.dp),
                         )
                         SecondaryButton(
-                            "Nova compra",
+                            stringResource(R.string.purchase_new),
                             onClick = onNewPurchase,
                             icon = AppIcons.Plus,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -225,9 +228,9 @@ fun CustomerDetailScreen(
                 item {
                     SegmentedChoice(
                         options = listOf(
-                            CustomerTab.INSTALLMENTS to "Parcelas",
-                            CustomerTab.PURCHASES to "Compras · ${detail.purchases.size}",
-                            CustomerTab.PAYMENTS to "Pagos · ${detail.payments.size}",
+                            CustomerTab.INSTALLMENTS to stringResource(R.string.tab_installments),
+                            CustomerTab.PURCHASES to stringResource(R.string.tab_purchases, detail.purchases.size),
+                            CustomerTab.PAYMENTS to stringResource(R.string.tab_payments, detail.payments.size),
                         ),
                         selected = tab,
                         onSelect = { tab = it },
@@ -255,15 +258,15 @@ fun CustomerDetailScreen(
     paymentToDelete?.let { payment ->
         AlertDialog(
             onDismissRequest = { paymentToDelete = null },
-            title = { Text("Remover pagamento?") },
-            text = { Text("O pagamento de ${payment.amount.format()} em ${payment.paidOn.formatFull()} será removido e as parcelas voltam a ficar em aberto.") },
+            title = { Text(stringResource(R.string.payment_remove_title)) },
+            text = { Text(stringResource(R.string.payment_remove_body_customer, payment.amount.format(), payment.paidOn.formatFull())) },
             confirmButton = {
-                DialogConfirmButton("Remover", danger = true, onClick = {
+                DialogConfirmButton(stringResource(R.string.action_remove), danger = true, onClick = {
                     paymentToDelete = null
                     viewModel.deletePayment(payment)
                 })
             },
-            dismissButton = { DialogDismissButton("Voltar", onClick = { paymentToDelete = null }) },
+            dismissButton = { DialogDismissButton(stringResource(R.string.action_back), onClick = { paymentToDelete = null }) },
         )
     }
 }
@@ -279,12 +282,12 @@ private fun SummaryCard(detail: CustomerDetail) {
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Overline("Total devido")
+                Overline(stringResource(R.string.total_owed))
                 Text(balance.openAmount.format(), style = MaterialTheme.typography.headlineLarge, color = colors.ink)
             }
             detail.customer.notes?.let {
                 Text(
-                    "Obs.: $it",
+                    stringResource(R.string.notes_prefix, it),
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
                     color = colors.inkSoft,
                     textAlign = TextAlign.End,
@@ -298,7 +301,7 @@ private fun SummaryCard(detail: CustomerDetail) {
             val boxModifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp))
             if (balance.isOverdue) {
                 Column(boxModifier.background(colors.dangerBg).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                    Text("Atrasado há ${balance.daysOverdue(today())} dias", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.dangerText)
+                    Text(balance.daysOverdue(today()).toInt().let { pluralStringResource(R.plurals.overdue_days, it, it) }, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.dangerText)
                     Text(balance.overdueAmount.format(), style = MaterialTheme.typography.titleSmall, color = colors.dangerText)
                 }
             } else {
@@ -308,13 +311,13 @@ private fun SummaryCard(detail: CustomerDetail) {
                     }
                     Spacer(Modifier.width(8.dp))
                     Column {
-                        Text("Em dia", style = MaterialTheme.typography.titleSmall, color = colors.successText)
-                        Text("Nada atrasado", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.successText)
+                        Text(stringResource(R.string.on_time), style = MaterialTheme.typography.titleSmall, color = colors.successText)
+                        Text(stringResource(R.string.dashboard_nothing_overdue), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.successText)
                     }
                 }
             }
             Column(boxModifier.background(colors.sunken).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Text("Próximo vencimento", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.muted)
+                Text(stringResource(R.string.next_due_date), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.muted)
                 Text(balance.nextDueDate?.formatShort() ?: "—", style = MaterialTheme.typography.titleSmall, color = colors.ink)
             }
         }
@@ -323,10 +326,10 @@ private fun SummaryCard(detail: CustomerDetail) {
 
 /** "Vestido + 1 item" */
 private fun Purchase.summary(): String {
-    val first = items.firstOrNull() ?: return "Compra"
+    val first = items.firstOrNull() ?: return AppText.get(R.string.purchase_fallback)
     val others = items.size - 1
     val name = if (first.quantity > 1) "${first.quantity}x ${first.productName}" else first.productName
-    return if (others == 0) name else "$name + ${plural(others, "item", "itens")}"
+    return if (others == 0) name else AppText.get(R.string.purchase_summary_more, name, AppText.plural(R.plurals.items_count, others))
 }
 
 /** Open installments first (late ones in red), then the paid ones. */
@@ -339,18 +342,18 @@ private fun InstallmentsTab(purchases: List<Purchase>, onOpen: (String) -> Unit)
     val colors = AppTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (all.isEmpty()) {
-            Panel { Text("Nenhuma compra a prazo ainda.", style = MaterialTheme.typography.bodyMedium, color = colors.muted) }
+            Panel { Text(stringResource(R.string.no_installment_purchases), style = MaterialTheme.typography.bodyMedium, color = colors.muted) }
         }
         if (open.isNotEmpty()) {
-            GroupLabel("Em aberto · ${open.size}")
+            GroupLabel(stringResource(R.string.group_open, open.size))
             Panel(contentPadding = PaddingValues(vertical = 2.dp)) {
                 open.forEachIndexed { index, (purchase, installment) ->
                     if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
                     val late = installment.isOverdue(today)
                     ListRow(
                         title = purchase.summary(),
-                        subtitle = (if (late) "Atrasada · venceu ${installment.dueDate.formatShort()}" else "Vence ${installment.dueDate.formatShort()}") +
-                            if (installment.isPartiallyPaid) " · pago ${installment.paidAmount.format()}" else "",
+                        subtitle = stringResource(if (late) R.string.installment_late_due else R.string.installment_due, installment.dueDate.formatShort()) +
+                            if (installment.isPartiallyPaid) stringResource(R.string.installment_paid_part_lower, installment.paidAmount.format()) else "",
                         subtitleColor = if (late) colors.dangerText else null,
                         leading = { NumberChip("${installment.number}/${purchase.installmentCount}", if (late) Tone.DANGER else Tone.NEUTRAL) },
                         trailing = { Text(installment.remaining.format(), style = MaterialTheme.typography.titleSmall, color = colors.ink) },
@@ -360,13 +363,13 @@ private fun InstallmentsTab(purchases: List<Purchase>, onOpen: (String) -> Unit)
             }
         }
         if (paid.isNotEmpty()) {
-            GroupLabel("Pagas · ${paid.size}", Modifier.padding(top = 4.dp))
+            GroupLabel(stringResource(R.string.group_paid, paid.size), Modifier.padding(top = 4.dp))
             Panel(contentPadding = PaddingValues(vertical = 2.dp)) {
                 paid.forEachIndexed { index, (purchase, installment) ->
                     if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
                     ListRow(
                         title = purchase.summary(),
-                        subtitle = installment.paidAt?.let { "Paga em ${it.atZoneSameInstant(SHOP_ZONE).toLocalDate().formatShort()}" } ?: "Paga",
+                        subtitle = installment.paidAt?.let { stringResource(R.string.installment_paid_on, it.atZoneSameInstant(SHOP_ZONE).toLocalDate().formatShort()) } ?: stringResource(R.string.installment_paid),
                         subtitleColor = colors.successText,
                         leading = { NumberChip("${installment.number}/${purchase.installmentCount}", Tone.SUCCESS) },
                         trailing = { Text(installment.amount.format(), style = MaterialTheme.typography.titleSmall, color = colors.inkSoft) },
@@ -385,18 +388,24 @@ private fun PurchasesTab(purchases: List<Purchase>, onOpen: (String) -> Unit) {
     val colors = AppTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (purchases.isEmpty()) {
-            Panel { Text("Nenhuma compra registrada.", style = MaterialTheme.typography.bodyMedium, color = colors.muted) }
+            Panel { Text(stringResource(R.string.no_purchases), style = MaterialTheme.typography.bodyMedium, color = colors.muted) }
         }
         purchases.forEach { purchase ->
             Panel(onClick = { onOpen(purchase.id) }) {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(purchase.summary(), style = MaterialTheme.typography.titleSmall, color = colors.ink)
+                        val paymentText = if (purchase.paymentType == PaymentType.INSTALLMENTS) {
+                            stringResource(R.string.purchase_installments_x, purchase.installmentCount)
+                        } else {
+                            stringResource(R.string.purchase_cash_suffix)
+                        }
+                        val viaWhatsApp = stringResource(R.string.purchase_via_whatsapp)
                         Text(
                             buildString {
                                 append(purchase.purchaseDate.formatShort())
-                                append(if (purchase.paymentType == PaymentType.INSTALLMENTS) " · A prazo em ${purchase.installmentCount}x" else " · À vista")
-                                if (purchase.source == PurchaseSource.WHATSAPP) append(" · via WhatsApp")
+                                append(paymentText)
+                                if (purchase.source == PurchaseSource.WHATSAPP) append(viaWhatsApp)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.muted,
@@ -428,11 +437,11 @@ private fun PurchasesTab(purchases: List<Purchase>, onOpen: (String) -> Unit) {
 fun PurchaseStatusPill(purchase: Purchase, today: LocalDate) {
     val late = purchase.installments.count { it.isOverdue(today) }
     when {
-        purchase.isCanceled -> StatusPill("Cancelada", Tone.NEUTRAL)
-        purchase.openAmount == Money.ZERO -> StatusPill(if (purchase.paymentType == PaymentType.CASH) "Paga" else "Quitada", Tone.SUCCESS)
-        late > 0 -> StatusPill(if (late == 1) "1 atrasada" else "$late atrasadas", Tone.DANGER)
-        purchase.hasPayments -> StatusPill("Falta ${purchase.openAmount.format()}", Tone.WARNING)
-        else -> StatusPill("Em aberto", Tone.INFO)
+        purchase.isCanceled -> StatusPill(stringResource(R.string.status_canceled), Tone.NEUTRAL)
+        purchase.openAmount == Money.ZERO -> StatusPill(stringResource(if (purchase.paymentType == PaymentType.CASH) R.string.status_paid else R.string.status_settled), Tone.SUCCESS)
+        late > 0 -> StatusPill(pluralStringResource(R.plurals.late_count, late, late), Tone.DANGER)
+        purchase.hasPayments -> StatusPill(stringResource(R.string.status_missing, purchase.openAmount.format()), Tone.WARNING)
+        else -> StatusPill(stringResource(R.string.status_open), Tone.INFO)
     }
 }
 
@@ -441,15 +450,16 @@ private fun PaymentsTab(payments: List<Payment>, onDelete: (Payment) -> Unit) {
     val colors = AppTheme.colors
     Panel(contentPadding = PaddingValues(vertical = 2.dp)) {
         if (payments.isEmpty()) {
-            Text("Nenhum pagamento registrado.", style = MaterialTheme.typography.bodyMedium, color = colors.muted, modifier = Modifier.padding(16.dp))
+            Text(stringResource(R.string.no_payments), style = MaterialTheme.typography.bodyMedium, color = colors.muted, modifier = Modifier.padding(16.dp))
         }
         payments.forEachIndexed { index, payment ->
             if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
+            val installmentsText = pluralStringResource(R.plurals.installments_count, payment.allocations.size, payment.allocations.size)
             ListRow(
                 title = payment.amount.format(),
                 subtitle = buildString {
                     append(payment.paidOn.formatFull())
-                    append(" · ${plural(payment.allocations.size, "parcela", "parcelas")}")
+                    append(" · $installmentsText")
                     payment.notes?.let { append(" · $it") }
                 },
                 leading = {
@@ -459,7 +469,7 @@ private fun PaymentsTab(payments: List<Payment>, onDelete: (Payment) -> Unit) {
                 },
                 trailing = {
                     IconButton(onClick = { onDelete(payment) }) {
-                        Icon(AppIcons.Trash, contentDescription = "Remover pagamento", tint = colors.faint, modifier = Modifier.size(20.dp))
+                        Icon(AppIcons.Trash, contentDescription = stringResource(R.string.payment_remove), tint = colors.faint, modifier = Modifier.size(20.dp))
                     }
                 },
             )
@@ -494,9 +504,13 @@ private fun chargeMessage(detail: CustomerDetail): String {
         .flatMap { purchase -> purchase.installments.filterNot { it.isPaid }.map { purchase to it } }
         .sortedBy { (_, installment) -> installment.dueDate }
         .joinToString("\n") { (purchase, installment) ->
-            "• Parcela ${installment.number}/${purchase.installmentCount}: ${installment.remaining.format()}, " +
-                "vence ${installment.dueDate.formatShort()}"
+            AppText.get(
+                R.string.charge_line,
+                installment.number,
+                purchase.installmentCount,
+                installment.remaining.format(),
+                installment.dueDate.formatShort(),
+            )
         }
-    return "Olá, $firstName! Passando para lembrar das parcelas em aberto:\n$lines\n" +
-        "Total: ${detail.balance.openAmount.format()}"
+    return AppText.get(R.string.charge_message_list, firstName, lines, detail.balance.openAmount.format())
 }

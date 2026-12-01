@@ -1,5 +1,8 @@
 package br.vendas.app.ui.payments
 
+import br.vendas.app.ui.common.AppText
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -90,8 +93,14 @@ data class PaymentContext(
             val purchases = snapshot.purchases.filter { it.customerId == customerId }
             val labels = purchases.flatMap { purchase ->
                 purchase.installments.map { installment ->
-                    val prefix = if (purchaseId == null) "Compra de ${purchase.purchaseDate.formatShort()} · " else ""
-                    installment.id to "${prefix}parcela ${installment.number}/${purchase.installmentCount} · vence ${installment.dueDate.formatShort()}"
+                    val prefix = if (purchaseId == null) AppText.get(R.string.pay_purchase_prefix, purchase.purchaseDate.formatShort()) else ""
+                    installment.id to AppText.get(
+                        R.string.pay_installment_label,
+                        prefix,
+                        installment.number,
+                        purchase.installmentCount,
+                        installment.dueDate.formatShort(),
+                    )
                 }
             }.toMap()
             val ordered = candidates.sortedWith(compareBy({ it.dueDate }, { it.purchaseOrder }, { it.number }))
@@ -99,9 +108,9 @@ data class PaymentContext(
             val overdue = candidates.filter { it.dueDate.isBefore(today) }.map { it.remaining }.sum()
             val total = candidates.map { it.remaining }.sum()
             val suggestions = buildList {
-                chosen?.let { add((if (installmentId != null) "Esta parcela" else "Próxima parcela") to it.remaining) }
-                if (overdue > Money.ZERO) add("Atrasado" to overdue)
-                if (total > Money.ZERO) add("Tudo em aberto" to total)
+                chosen?.let { add(AppText.get(if (installmentId != null) R.string.pay_this_installment else R.string.pay_next_installment) to it.remaining) }
+                if (overdue > Money.ZERO) add(AppText.get(R.string.overdue) to overdue)
+                if (total > Money.ZERO) add(AppText.get(R.string.pay_all_open) to total)
             }.distinctBy { it.second }
             return PaymentContext(
                 customerId = customerId,
@@ -162,14 +171,14 @@ fun PaymentSheet(
         ) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Registrar pagamento", style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp), color = AppTheme.colors.ink)
+                    Text(stringResource(R.string.payment_register), style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp), color = AppTheme.colors.ink)
                     Text(
-                        "${context.customerName} · em aberto ${context.openAmount.format()}",
+                        stringResource(R.string.pay_subtitle, context.customerName, context.openAmount.format()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = AppTheme.colors.muted,
                     )
                 }
-                CircleIconButton(AppIcons.Close, "Fechar", onDismiss)
+                CircleIconButton(AppIcons.Close, stringResource(R.string.action_close), onDismiss)
             }
 
             if (context.suggestions.isNotEmpty()) {
@@ -181,7 +190,7 @@ fun PaymentSheet(
                 colors = fieldColors().copy(unfocusedIndicatorColor = AppTheme.colors.card),
                 value = amountText,
                 onValueChange = { amountText = it },
-                label = { Text("Valor recebido") },
+                label = { Text(stringResource(R.string.pay_amount)) },
                 prefix = { Text("R$ ", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.muted) },
                 // Big amount, in the brand's display font.
                 textStyle = AppTheme.type.heroAmount.copy(color = AppTheme.colors.ink, fontSize = 28.sp, lineHeight = 34.sp),
@@ -192,26 +201,27 @@ fun PaymentSheet(
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Data do pagamento", style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp), color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
-                DateChip(paidOn, onDateChange = { paidOn = it }, contentDescription = "Data do pagamento", background = AppTheme.colors.card)
+                Text(stringResource(R.string.pay_date), style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp), color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
+                DateChip(paidOn, onDateChange = { paidOn = it }, contentDescription = stringResource(R.string.pay_date), background = AppTheme.colors.card)
             }
 
+            val howApplied = stringResource(R.string.pay_how_applied)
             Panel(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
                 Text(
-                    "COMO O VALOR SERÁ APLICADO",
+                    stringResource(R.string.pay_how_applied_caps),
                     style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.5.sp),
                     color = AppTheme.colors.muted,
-                    modifier = Modifier.clearAndSetSemantics { contentDescription = "Como o valor será aplicado" },
+                    modifier = Modifier.clearAndSetSemantics { contentDescription = howApplied },
                 )
                 when {
                     preview == null -> Text(
-                        "Digite o valor. Ele quita as parcelas mais antigas primeiro; valor a mais vai para a próxima, valor a menos deixa a parcela parcialmente paga.",
+                        stringResource(R.string.pay_explainer),
                         style = MaterialTheme.typography.bodySmall,
                         color = AppTheme.colors.muted,
                         modifier = Modifier.padding(top = 6.dp),
                     )
                     preview.isFailure -> Text(
-                        "O valor é maior que o total em aberto (${context.openAmount.format()}).",
+                        stringResource(R.string.error_payment_exceeds_amount, context.openAmount.format()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = AppTheme.colors.dangerText,
                         modifier = Modifier.padding(top = 6.dp),
@@ -239,7 +249,7 @@ fun PaymentSheet(
                                     color = AppTheme.colors.ink,
                                 )
                                 Text(
-                                    if (settles) "Quita a parcela" else "Faltarão ${(candidate.remaining - allocation.amount).format()}",
+                                    if (settles) stringResource(R.string.pay_settles) else stringResource(R.string.pay_will_remain, (candidate.remaining - allocation.amount).format()),
                                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                                     color = if (settles) AppTheme.colors.successText else AppTheme.colors.warningText,
                                 )
@@ -255,7 +265,7 @@ fun PaymentSheet(
                 colors = fieldColors(),
                 value = notes,
                 onValueChange = { notes = it },
-                label = { Text("Observação (opcional)") },
+                label = { Text(stringResource(R.string.pay_note)) },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -263,7 +273,7 @@ fun PaymentSheet(
             error?.let { Text(it, color = AppTheme.colors.dangerText, style = MaterialTheme.typography.bodyMedium) }
 
             PrimaryButton(
-                text = if (amount != null && preview?.isSuccess == true) "Registrar ${amount.format()}" else "Registrar pagamento",
+                text = if (amount != null && preview?.isSuccess == true) stringResource(R.string.pay_register_amount, amount.format()) else stringResource(R.string.payment_register),
                 onClick = { if (amount != null) onConfirm(amount, paidOn, notes.trim().ifEmpty { null }) },
                 enabled = !busy && preview?.isSuccess == true,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
@@ -311,7 +321,7 @@ private fun SuggestionCards(suggestions: List<Pair<String, Money>>, selected: Mo
 
 /** "Pagamento registrado · Desfazer": undoing deletes the payment, so its installments are open again. */
 fun paymentRegisteredMessage(repository: SalesRepository, paymentId: String, amount: Money) = UserMessage(
-    text = "Pagamento de ${amount.format()} registrado.",
-    undoneText = "Pagamento desfeito.",
+    text = AppText.get(R.string.pay_registered, amount.format()),
+    undoneText = AppText.get(R.string.pay_undone),
     undo = { repository.deletePayment(paymentId) },
 )

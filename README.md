@@ -59,12 +59,20 @@ supabase/tests/               Access-rule tests: the migrations on an in-process
 
 ## How data flows
 
-- **Reads** come from the copy saved on the phone (Room). It is refreshed from Supabase when older than 15 seconds, after every change, and on pull to refresh.
+- **Reads** come from the copy saved on the phone (Room), kept in memory after the first load. It is refreshed from Supabase when older than 15 seconds, after every change, and on pull to refresh. Screens build their lists off the main thread.
 - **Without internet** the saved copy is shown and a red banner says when it was last updated. Changes need internet and fail with a clear message.
 - **Writes** go to Supabase first; the local copy is then refreshed. Purchases are created by the `public.create_purchase` database function, which saves the purchase, its items and its installments in one transaction and is the source of truth for installment amounts and due dates (`InstallmentPlan.kt` mirrors it for the on-screen preview and demo mode).
 - **The shop** (name and WhatsApp) lives in `public.shops`, one row per account, with a copy on the phone so receipts work offline. An account without a shop is asked for one right after signing in.
 - **Deleting the account** (Ajustes) calls `public.delete_my_account()`, which deletes the seller's rows in every table and her login.
 - **Signing out** deletes the local copy. The copy also records which account it belongs to, so if a different account signs in on the same phone (after a session expired, say) the old copy is wiped before anything is shown.
+
+## Languages
+
+The app is in Brazilian Portuguese (`res/values/strings.xml`, the default) and English (`res/values-en/strings.xml`). It follows the phone's language; on Android 13+ each person can also pick it in **Settings → Apps → TAT → Language**. Money always shows as Brazilian reais (R$ 1.234,56); dates follow the language.
+
+- Screens read texts with `stringResource` / `pluralStringResource`; code outside screens (ViewModels, error messages) uses `AppText`.
+- New text goes into both files with the same name. Counts use `<plurals>`.
+- The demo mode's sample data stays in Portuguese.
 
 ## Demo mode
 

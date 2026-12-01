@@ -1,5 +1,6 @@
 package br.vendas.app.ui.common
 
+import br.vendas.app.R
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -15,6 +16,6 @@ fun openWhatsApp(context: Context, phone: String, message: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, uri))
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "Não encontrei o WhatsApp neste celular.", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, context.getString(R.string.whatsapp_missing), Toast.LENGTH_LONG).show()
     }
 }

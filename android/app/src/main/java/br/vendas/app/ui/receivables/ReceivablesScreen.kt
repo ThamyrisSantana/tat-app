@@ -1,5 +1,8 @@
 package br.vendas.app.ui.receivables
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +51,6 @@ import br.vendas.app.ui.common.EmptyBox
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.longName
-import br.vendas.app.ui.common.plural
 import br.vendas.app.ui.common.shortName
 import br.vendas.app.ui.design.AmountWithPill
 import br.vendas.app.ui.design.AppIcons
@@ -101,7 +103,7 @@ fun ReceivablesScreen(
     var expanded by rememberSaveable { mutableStateOf<String?>(YearMonth.from(today()).toString()) }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("A receber", subtitle = "Parcelas em aberto, mês a mês", onBack = onBack)
+        ScreenHeader(stringResource(R.string.receivables_title), subtitle = stringResource(R.string.receivables_subtitle), onBack = onBack)
         LoadStateContent(state, onRetry = viewModel.loader::retry) { data ->
             val summary = data.summary
             val currentMonth = YearMonth.from(today())
@@ -114,20 +116,24 @@ fun ReceivablesScreen(
             ) {
                 item {
                     HeroCard(
-                        label = "Total a receber",
+                        label = stringResource(R.string.total_to_receive),
                         amount = summary.totalOpen.format(),
-                        caption = plural(openCount, "parcela", "parcelas") + " · " + plural(customerCount, "cliente", "clientes"),
+                        caption = stringResource(
+                            R.string.two_parts,
+                            pluralStringResource(R.plurals.installments_count, openCount, openCount),
+                            pluralStringResource(R.plurals.customers_count, customerCount, customerCount),
+                        ),
                     ) {
                         Row {
-                            HeroFigure("Atrasado", summary.overdue.format(), Modifier.weight(1f))
-                            HeroFigure("Vence este mês", thisMonth.format(), Modifier.weight(1f))
+                            HeroFigure(stringResource(R.string.overdue), summary.overdue.format(), Modifier.weight(1f))
+                            HeroFigure(stringResource(R.string.due_this_month), thisMonth.format(), Modifier.weight(1f))
                         }
                     }
                 }
                 if (summary.months.isNotEmpty()) {
                     item {
                         Panel {
-                            SectionHeader("Previsão de recebimento", modifier = Modifier.padding(bottom = 12.dp))
+                            SectionHeader(stringResource(R.string.receivables_forecast), modifier = Modifier.padding(bottom = 12.dp))
                             val shown = summary.months.take(6)
                             val max = shown.maxOf { it.amount.cents }.coerceAtLeast(1L)
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -147,8 +153,12 @@ fun ReceivablesScreen(
                 if (data.overdue.isNotEmpty()) {
                     item {
                         InstallmentsPanel(
-                            title = "Atrasadas",
-                            subtitle = "${plural(summary.overdueCount, "parcela", "parcelas")} · ${summary.overdue.format()}",
+                            title = stringResource(R.string.receivables_overdue),
+                            subtitle = stringResource(
+                                R.string.two_parts,
+                                pluralStringResource(R.plurals.installments_count, summary.overdueCount, summary.overdueCount),
+                                summary.overdue.format(),
+                            ),
                             installments = data.overdue,
                             overdue = true,
                             onOpenCustomer = onOpenCustomer,
@@ -156,7 +166,7 @@ fun ReceivablesScreen(
                     }
                 }
                 if (data.months.isEmpty() && data.overdue.isEmpty()) {
-                    item { Panel { EmptyBox("Nenhuma parcela em aberto.") } }
+                    item { Panel { EmptyBox(stringResource(R.string.receivables_empty)) } }
                 }
                 items(data.months, key = { it.first.month.toString() }) { (month, installments) ->
                     val key = month.month.toString()
@@ -228,12 +238,12 @@ private fun MonthPanel(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(month.month.longName(), style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(plural(month.installmentCount, "parcela", "parcelas"), style = MaterialTheme.typography.bodySmall, color = colors.muted)
+                Text(pluralStringResource(R.plurals.installments_count, month.installmentCount, month.installmentCount), style = MaterialTheme.typography.bodySmall, color = colors.muted)
             }
             Text(month.amount.format(), style = AppTheme.type.amount, color = colors.ink)
             Icon(
                 if (expanded) AppIcons.ChevronUp else AppIcons.ChevronDown,
-                contentDescription = if (expanded) "Recolher" else "Expandir",
+                contentDescription = stringResource(if (expanded) R.string.action_collapse else R.string.action_expand),
                 tint = colors.muted,
                 modifier = Modifier.padding(start = 6.dp).size(20.dp),
             )
@@ -269,14 +279,14 @@ private fun InstallmentLine(item: OpenInstallment, overdue: Boolean, onOpenCusto
     val installment = item.installment
     ListRow(
         title = item.customerName,
-        subtitle = "Parcela ${installment.number}/${item.installmentCount}" +
-            if (installment.isPartiallyPaid) " · pago ${installment.paidAmount.format()}" else "",
+        subtitle = stringResource(R.string.installment_number, installment.number, item.installmentCount) +
+            if (installment.isPartiallyPaid) stringResource(R.string.installment_paid_part_lower, installment.paidAmount.format()) else "",
         leading = { Avatar(item.customerName, size = 36.dp, tone = if (overdue) Tone.DANGER else null) },
         trailing = {
             if (overdue) {
-                AmountWithPill(installment.remaining.format(), "Atrasada desde ${installment.dueDate.formatShort()}", Tone.DANGER)
+                AmountWithPill(installment.remaining.format(), stringResource(R.string.overdue_since, installment.dueDate.formatShort()), Tone.DANGER)
             } else {
-                AmountWithPill(installment.remaining.format(), "Vence ${installment.dueDate.formatShort()}", Tone.WARNING)
+                AmountWithPill(installment.remaining.format(), stringResource(R.string.installment_due, installment.dueDate.formatShort()), Tone.WARNING)
             }
         },
         onClick = { onOpenCustomer(item.customerId) },

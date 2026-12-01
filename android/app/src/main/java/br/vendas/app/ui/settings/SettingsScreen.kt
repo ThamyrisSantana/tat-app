@@ -1,5 +1,8 @@
 package br.vendas.app.ui.settings
 
+import br.vendas.app.ui.common.AppText
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.clickable
@@ -80,8 +83,8 @@ class SettingsViewModel @Inject constructor(
 
     fun save() {
         val normalized = if (phone.isBlank()) "" else PhoneNumbers.normalize(phone)
-        phoneError = if (normalized == null) "Número inválido. Use DDD + número, ex.: 11 99999-8888." else null
-        error = if (name.isBlank()) "Digite o nome da loja." else null
+        phoneError = if (normalized == null) AppText.get(R.string.phone_invalid) else null
+        error = if (name.isBlank()) AppText.get(R.string.shop_name_required) else null
         if (normalized == null || error != null || saving) return
         saving = true
         viewModelScope.launch {
@@ -119,8 +122,8 @@ class SettingsViewModel @Inject constructor(
         if (changingPassword) return
         passwordError = when {
             newPassword.length < AuthGateway.MIN_PASSWORD_LENGTH ->
-                "A senha precisa ter pelo menos ${AuthGateway.MIN_PASSWORD_LENGTH} caracteres."
-            newPassword != confirmPassword -> "As duas senhas não são iguais."
+                AppText.get(R.string.password_too_short, AuthGateway.MIN_PASSWORD_LENGTH)
+            newPassword != confirmPassword -> AppText.get(R.string.passwords_differ)
             else -> null
         }
         if (passwordError != null) return
@@ -128,7 +131,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 auth.changePassword(newPassword)
-                passwordNotice = if (hasPassword) "Senha trocada." else "Senha criada. Agora você também pode entrar com e-mail e senha."
+                passwordNotice = AppText.get(if (hasPassword) R.string.password_changed else R.string.password_created)
                 hasPassword = true
                 resetPasswordForm()
                 onDone()
@@ -177,7 +180,7 @@ fun SettingsScreen(
         )
     }
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("Ajustes", onBack = onBack)
+        ScreenHeader(stringResource(R.string.settings_title), onBack = onBack)
         Column(
             Modifier
                 .fillMaxSize()
@@ -187,14 +190,14 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Panel {
-                SectionHeader("Sua loja")
+                SectionHeader(stringResource(R.string.settings_your_shop))
                 OutlinedTextField(
                     shape = FieldShape,
                     colors = fieldColors(),
                     value = viewModel.name,
                     onValueChange = { viewModel.name = it },
-                    label = { Text("Nome da loja") },
-                    placeholder = { Text("Ex.: Loja da Ana") },
+                    label = { Text(stringResource(R.string.field_shop_name)) },
+                    placeholder = { Text(stringResource(R.string.field_shop_name_placeholder)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
@@ -202,11 +205,13 @@ fun SettingsScreen(
                 Row(Modifier.padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(AppIcons.Receipt, contentDescription = null, tint = AppTheme.colors.muted, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
+                    val onReceipt = stringResource(R.string.settings_on_receipt)
+                    val nameFallback = stringResource(R.string.settings_shop_name_fallback)
                     Text(
                         buildAnnotatedString {
-                            append("No comprovante: ")
+                            append(onReceipt)
                             withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = AppTheme.colors.inverseCard)) {
-                                append(viewModel.name.trim().ifEmpty { "nome da sua loja" })
+                                append(viewModel.name.trim().ifEmpty { nameFallback })
                             }
                         },
                         style = MaterialTheme.typography.bodySmall,
@@ -218,7 +223,7 @@ fun SettingsScreen(
                     colors = fieldColors(),
                     value = viewModel.phone,
                     onValueChange = { viewModel.phone = it },
-                    label = { Text("WhatsApp da loja (opcional)") },
+                    label = { Text(stringResource(R.string.field_shop_phone)) },
                     isError = viewModel.phoneError != null,
                     supportingText = viewModel.phoneError?.let { { Text(it) } },
                     singleLine = true,
@@ -235,9 +240,9 @@ fun SettingsScreen(
                 }
                 PrimaryButton(
                     when {
-                        viewModel.saving -> "Salvando..."
-                        viewModel.saved -> "Salvo"
-                        else -> "Salvar"
+                        viewModel.saving -> stringResource(R.string.action_saving)
+                        viewModel.saved -> stringResource(R.string.action_saved)
+                        else -> stringResource(R.string.action_save)
                     },
                     onClick = viewModel::save,
                     enabled = !viewModel.saving,
@@ -246,14 +251,14 @@ fun SettingsScreen(
                 )
             }
             Panel(contentPadding = PaddingValues(top = 16.dp)) {
-                SectionHeader("Sobre", modifier = Modifier.padding(horizontal = 16.dp))
+                SectionHeader(stringResource(R.string.settings_about), modifier = Modifier.padding(horizontal = 16.dp))
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BrandLogo(height = 34.dp)
                     Spacer(Modifier.weight(1f))
-                    Text("Versão ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = AppTheme.colors.muted)
+                    Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = AppTheme.colors.muted)
                 }
                 RowDivider()
                 if (onSignOut != null) {
@@ -265,7 +270,7 @@ fun SettingsScreen(
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                if (viewModel.hasPassword) "Trocar senha" else "Criar senha",
+                                stringResource(if (viewModel.hasPassword) R.string.password_change else R.string.password_create),
                                 color = AppTheme.colors.ink,
                                 style = MaterialTheme.typography.labelLarge,
                             )
@@ -282,7 +287,7 @@ fun SettingsScreen(
                     ) {
                         Icon(AppIcons.SignOut, contentDescription = null, tint = AppTheme.colors.dangerText, modifier = Modifier.size(21.dp))
                         Spacer(Modifier.width(10.dp))
-                        Text("Sair da conta", color = AppTheme.colors.dangerText, style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.settings_sign_out), color = AppTheme.colors.dangerText, style = MaterialTheme.typography.labelLarge)
                     }
                     if (onDeleteAccount != null) {
                         RowDivider()
@@ -292,12 +297,12 @@ fun SettingsScreen(
                         ) {
                             Icon(AppIcons.Trash, contentDescription = null, tint = AppTheme.colors.muted, modifier = Modifier.size(21.dp))
                             Spacer(Modifier.width(10.dp))
-                            Text("Excluir conta", color = AppTheme.colors.muted, style = MaterialTheme.typography.labelLarge)
+                            Text(stringResource(R.string.settings_delete_account), color = AppTheme.colors.muted, style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 } else {
                     Text(
-                        "Modo demonstração: conecte o Supabase para guardar os dados de verdade.",
+                        stringResource(R.string.settings_demo),
                         style = MaterialTheme.typography.bodySmall,
                         color = AppTheme.colors.muted,
                         modifier = Modifier.padding(16.dp),
@@ -313,12 +318,12 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
     val creating = !viewModel.hasPassword
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (creating) "Criar senha" else "Trocar senha") },
+        title = { Text(stringResource(if (creating) R.string.password_create else R.string.password_change)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (creating) {
                     Text(
-                        "Com uma senha, você também pode entrar com o seu e-mail, além do Google.",
+                        stringResource(R.string.password_create_explainer),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -327,8 +332,8 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
                     colors = fieldColors(),
                     value = viewModel.newPassword,
                     onValueChange = { viewModel.newPassword = it },
-                    label = { Text("Nova senha") },
-                    supportingText = { Text("Pelo menos ${AuthGateway.MIN_PASSWORD_LENGTH} caracteres") },
+                    label = { Text(stringResource(R.string.field_new_password)) },
+                    supportingText = { Text(stringResource(R.string.password_hint, AuthGateway.MIN_PASSWORD_LENGTH)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -339,7 +344,7 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
                     colors = fieldColors(),
                     value = viewModel.confirmPassword,
                     onValueChange = { viewModel.confirmPassword = it },
-                    label = { Text("Repita a nova senha") },
+                    label = { Text(stringResource(R.string.field_repeat_password)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -352,13 +357,13 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
         },
         confirmButton = {
             DialogConfirmButton(
-                "Salvar senha",
+                stringResource(R.string.password_save),
                 onClick = { viewModel.changePassword(onDone) },
                 enabled = viewModel.newPassword.isNotEmpty() && viewModel.confirmPassword.isNotEmpty(),
                 busy = viewModel.changingPassword,
             )
         },
-        dismissButton = { DialogDismissButton("Cancelar", onClick = onDismiss, enabled = !viewModel.changingPassword) },
+        dismissButton = { DialogDismissButton(stringResource(R.string.action_cancel), onClick = onDismiss, enabled = !viewModel.changingPassword) },
     )
 }
 
@@ -366,11 +371,11 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
 private fun DeleteAccountDialog(deleting: Boolean, error: String?, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Excluir sua conta?") },
+        title = { Text(stringResource(R.string.delete_account_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Isso apaga para sempre a sua loja, clientes, vendas, pagamentos e produtos. Não dá para desfazer.",
+                    stringResource(R.string.delete_account_body),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 error?.let {
@@ -378,7 +383,7 @@ private fun DeleteAccountDialog(deleting: Boolean, error: String?, onConfirm: ()
                 }
             }
         },
-        confirmButton = { DialogConfirmButton("Excluir para sempre", onClick = onConfirm, busy = deleting, danger = true) },
-        dismissButton = { DialogDismissButton("Cancelar", onClick = onDismiss, enabled = !deleting) },
+        confirmButton = { DialogConfirmButton(stringResource(R.string.delete_account_confirm), onClick = onConfirm, busy = deleting, danger = true) },
+        dismissButton = { DialogDismissButton(stringResource(R.string.action_cancel), onClick = onDismiss, enabled = !deleting) },
     )
 }

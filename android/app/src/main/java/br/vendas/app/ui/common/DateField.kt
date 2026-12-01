@@ -1,5 +1,7 @@
 package br.vendas.app.ui.common
 
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -98,9 +100,9 @@ private fun CalendarDialog(date: LocalDate, onDateChange: (LocalDate) -> Unit, o
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { onDateChange(localDateFromPickerMillis(it)) }
                     onDismiss()
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.action_ok)) }
             },
-            dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
         ) {
             // Calendar only: switching to typed input and back stuttered and left the calendar half drawn.
             DatePicker(state = pickerState, showModeToggle = false)

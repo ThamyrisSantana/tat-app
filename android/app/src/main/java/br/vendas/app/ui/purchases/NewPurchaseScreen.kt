@@ -1,5 +1,9 @@
 package br.vendas.app.ui.purchases
 
+import androidx.compose.ui.res.pluralStringResource
+import br.vendas.app.ui.common.AppText
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.background
@@ -146,9 +150,9 @@ class NewPurchaseViewModel @Inject constructor(
     /** What is still missing before the sale can be saved, or null when nothing is. */
     val missing: String?
         get() = when {
-            customer == null && cart.isEmpty() -> "Falta o cliente e um produto"
-            customer == null -> "Falta escolher o cliente"
-            cart.isEmpty() -> "Falta adicionar um produto"
+            customer == null && cart.isEmpty() -> AppText.get(R.string.sale_missing_both)
+            customer == null -> AppText.get(R.string.sale_missing_customer)
+            cart.isEmpty() -> AppText.get(R.string.sale_missing_product)
             else -> null
         }
 
@@ -198,8 +202,8 @@ class NewPurchaseViewModel @Inject constructor(
     fun createCustomerAndSelect(name: String, phone: String, onDone: () -> Unit) {
         val normalizedPhone = PhoneNumbers.normalize(phone)
         createCustomerError = when {
-            name.isBlank() -> "Informe o nome."
-            normalizedPhone == null -> "Número inválido. Use DDD + número, ex.: 11 99999-8888."
+            name.isBlank() -> AppText.get(R.string.name_required)
+            normalizedPhone == null -> AppText.get(R.string.phone_invalid)
             else -> null
         }
         if (createCustomerError != null || normalizedPhone == null) return
@@ -263,10 +267,10 @@ class NewPurchaseViewModel @Inject constructor(
     fun save() {
         val customer = customer
         saveError = when {
-            customer == null -> "Escolha o cliente."
-            cart.isEmpty() -> "Adicione pelo menos um produto."
-            onInstallments && total.cents < installmentCount -> "Valor baixo demais para $installmentCount parcelas."
-            onInstallments && firstDueDate.isBefore(purchaseDate) -> "O 1º vencimento não pode ser antes da compra."
+            customer == null -> AppText.get(R.string.sale_choose_customer)
+            cart.isEmpty() -> AppText.get(R.string.sale_add_product)
+            onInstallments && total.cents < installmentCount -> AppText.get(R.string.sale_amount_too_low, installmentCount)
+            onInstallments && firstDueDate.isBefore(purchaseDate) -> AppText.get(R.string.sale_due_before_purchase)
             else -> null
         }
         if (saveError != null || customer == null) return
@@ -287,8 +291,8 @@ class NewPurchaseViewModel @Inject constructor(
                 // Undoing cancels the sale: it stays in the customer's history as canceled.
                 messages.show(
                     UserMessage(
-                        text = "Venda de ${total.format()} registrada.",
-                        undoneText = "Venda cancelada.",
+                        text = AppText.get(R.string.sale_recorded, total.format()),
+                        undoneText = AppText.get(R.string.sale_canceled),
                         undo = { repository.cancelPurchase(purchaseId) },
                     ),
                 )
@@ -330,9 +334,9 @@ fun NewPurchaseScreen(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircleIconButton(AppIcons.Close, "Fechar sem salvar", onBack)
+            CircleIconButton(AppIcons.Close, stringResource(R.string.close_without_saving), onBack)
             Text(
-                "Nova venda",
+                stringResource(R.string.add_sale),
                 style = AppTheme.type.pageTitle,
                 color = colors.ink,
                 textAlign = TextAlign.Center,
@@ -358,17 +362,17 @@ fun NewPurchaseScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (customer == null) {
-                            PrimaryButton("Escolher cliente", onClick = { pickingCustomer = true }, icon = AppIcons.Person, modifier = Modifier.weight(1f))
+                            PrimaryButton(stringResource(R.string.sale_pick_customer), onClick = { pickingCustomer = true }, icon = AppIcons.Person, modifier = Modifier.weight(1f))
                         } else {
                             Avatar(customer.name)
                             Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                                Text("Cliente", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.muted)
+                                Text(stringResource(R.string.customer_label), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.muted)
                                 Text(customer.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            if (viewModel.canChangeCustomer) TextLink("Trocar", onClick = { pickingCustomer = true })
+                            if (viewModel.canChangeCustomer) TextLink(stringResource(R.string.action_change), onClick = { pickingCustomer = true })
                         }
                         Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(32.dp).background(colors.divider))
-                        DateChip(viewModel.purchaseDate, onDateChange = { viewModel.purchaseDate = it }, contentDescription = "Data da compra")
+                        DateChip(viewModel.purchaseDate, onDateChange = { viewModel.purchaseDate = it }, contentDescription = stringResource(R.string.purchase_date))
                     }
 
                     // What.
@@ -390,15 +394,15 @@ fun NewPurchaseScreen(
                         ) {
                             Icon(AppIcons.Plus, contentDescription = null, tint = colors.inverseCard, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Adicionar produto", style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = colors.inverseCard)
+                            Text(stringResource(R.string.product_add), style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = colors.inverseCard)
                         }
                     }
 
                     // How.
                     Panel(contentPadding = PaddingValues(14.dp)) {
-                        Text("Pagamento", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = colors.muted)
+                        Text(stringResource(R.string.payment_label), style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = colors.muted)
                         SegmentedChoice(
-                            options = listOf(false to "À vista", true to "A prazo"),
+                            options = listOf(false to stringResource(R.string.payment_cash), true to stringResource(R.string.payment_installments)),
                             selected = viewModel.onInstallments,
                             onSelect = { viewModel.onInstallments = it },
                             modifier = Modifier.padding(top = 12.dp),
@@ -412,12 +416,12 @@ fun NewPurchaseScreen(
                             colors = fieldColors(),
                             value = viewModel.notes,
                             onValueChange = { viewModel.notes = it },
-                            label = { Text("Observações") },
+                            label = { Text(stringResource(R.string.field_notes)) },
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
-                        TextLink("+ Adicionar observação", onClick = { showNotes = true })
+                        TextLink(stringResource(R.string.notes_add), onClick = { showNotes = true })
                     }
                     viewModel.saveError?.let { Text(it, color = colors.dangerText) }
                     Spacer(Modifier.height(8.dp))
@@ -435,14 +439,14 @@ fun NewPurchaseScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text("Total", style = MaterialTheme.typography.bodySmall, color = colors.muted)
+                        Text(stringResource(R.string.total), style = MaterialTheme.typography.bodySmall, color = colors.muted)
                         Text(viewModel.total.format(), style = MaterialTheme.typography.headlineSmall, color = colors.ink)
                         viewModel.missing?.let {
                             Text(it, style = MaterialTheme.typography.bodySmall, color = colors.muted)
                         }
                     }
                     PrimaryButton(
-                        text = if (viewModel.saving) "Salvando..." else "Salvar venda",
+                        text = stringResource(if (viewModel.saving) R.string.action_saving else R.string.sale_save),
                         onClick = viewModel::save,
                         enabled = !viewModel.saving && viewModel.missing == null,
                     )
@@ -525,7 +529,7 @@ private fun CustomerPicker(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = AppTheme.colors.card,
-        title = { Text(if (formName == null) "Quem está comprando?" else "Novo cliente") },
+        title = { Text(stringResource(if (formName == null) R.string.picker_who else R.string.add_customer)) },
         text = {
             if (formName == null) {
                 Column {
@@ -534,18 +538,18 @@ private fun CustomerPicker(
                         colors = fieldColors(),
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("Nome ou número") },
+                        placeholder = { Text(stringResource(R.string.picker_name_or_number)) },
                         leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = "Limpar") }
+                                IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = stringResource(R.string.action_clear)) }
                             }
                         },
                         singleLine = true,
                     )
                     if (visible.isEmpty()) {
                         Text(
-                            if (customers.isEmpty()) "Nenhum cliente cadastrado ainda." else "Nenhum cliente encontrado.",
+                            stringResource(if (customers.isEmpty()) R.string.customers_empty else R.string.customers_none_found),
                             color = AppTheme.colors.muted,
                             modifier = Modifier.padding(top = 16.dp),
                         )
@@ -571,9 +575,9 @@ private fun CustomerPicker(
                     }
                     PrimaryButton(
                         text = if (trimmed.isNotEmpty() && !queryIsNumber && visible.none { it.name.equals(trimmed, ignoreCase = true) }) {
-                            "Cadastrar \"$suggestedName\""
+                            stringResource(R.string.register_named, suggestedName)
                         } else {
-                            "Novo cliente"
+                            stringResource(R.string.add_customer)
                         },
                         icon = AppIcons.Plus,
                         onClick = ::startCreating,
@@ -587,7 +591,7 @@ private fun CustomerPicker(
                         colors = fieldColors(),
                         value = formName,
                         onValueChange = { newName = it },
-                        label = { Text("Nome") },
+                        label = { Text(stringResource(R.string.field_name)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     )
@@ -596,14 +600,14 @@ private fun CustomerPicker(
                         colors = fieldColors(),
                         value = newPhone,
                         onValueChange = { newPhone = it },
-                        label = { Text("WhatsApp com DDD") },
-                        placeholder = { Text("11 99999-8888") },
+                        label = { Text(stringResource(R.string.field_whatsapp)) },
+                        placeholder = { Text(stringResource(R.string.field_whatsapp_placeholder)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         modifier = Modifier.padding(top = 8.dp),
                     )
                     Text(
-                        "O cliente fica salvo na lista de clientes e entra nesta venda.",
+                        stringResource(R.string.picker_customer_saved_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = AppTheme.colors.muted,
                         modifier = Modifier.padding(top = 8.dp),
@@ -617,7 +621,7 @@ private fun CustomerPicker(
         confirmButton = {
             if (formName != null) {
                 DialogConfirmButton(
-                    "Salvar e escolher",
+                    stringResource(R.string.picker_save_choose),
                     onClick = { onCreate(formName, newPhone) },
                     enabled = formName.isNotBlank() && newPhone.isNotBlank(),
                     busy = creating,
@@ -626,9 +630,9 @@ private fun CustomerPicker(
         },
         dismissButton = {
             if (formName != null) {
-                DialogDismissButton("Voltar", onClick = { newName = null }, enabled = !creating)
+                DialogDismissButton(stringResource(R.string.action_back), onClick = { newName = null }, enabled = !creating)
             } else {
-                DialogDismissButton("Fechar", onClick = onDismiss)
+                DialogDismissButton(stringResource(R.string.action_close), onClick = onDismiss)
             }
         },
     )
@@ -638,14 +642,14 @@ private fun CustomerPicker(
 private fun CartRow(item: CartItem, onChange: (CartItem, Int) -> Unit) {
     ListRow(
         title = item.product.name,
-        subtitle = "${item.product.price.format()} cada · ${item.subtotal.format()}",
+        subtitle = stringResource(R.string.cart_each, item.product.price.format(), item.subtotal.format()),
         trailing = {
             Stepper(
                 value = "${item.quantity}",
                 onDecrease = { onChange(item, -1) },
                 onIncrease = { onChange(item, +1) },
-                decreaseLabel = "Diminuir quantidade",
-                increaseLabel = "Aumentar quantidade",
+                decreaseLabel = stringResource(R.string.quantity_decrease),
+                increaseLabel = stringResource(R.string.quantity_increase),
             )
         },
     )
@@ -658,7 +662,7 @@ private fun InstallmentOptions(viewModel: NewPurchaseViewModel) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
         Column(Modifier.weight(1f)) {
             Text(planSummary(plan), style = MaterialTheme.typography.titleSmall, color = colors.ink)
-            Text("Parcelas", style = MaterialTheme.typography.bodySmall, color = colors.muted)
+            Text(stringResource(R.string.tab_installments), style = MaterialTheme.typography.bodySmall, color = colors.muted)
         }
         Stepper(
             value = "${viewModel.installmentCount}x",
@@ -666,13 +670,13 @@ private fun InstallmentOptions(viewModel: NewPurchaseViewModel) {
             onIncrease = { viewModel.installmentCount++ },
             canDecrease = viewModel.installmentCount > InstallmentPlan.MIN_INSTALLMENTS,
             canIncrease = viewModel.installmentCount < InstallmentPlan.MAX_INSTALLMENTS,
-            decreaseLabel = "Menos parcelas",
-            increaseLabel = "Mais parcelas",
+            decreaseLabel = stringResource(R.string.installments_fewer),
+            increaseLabel = stringResource(R.string.installments_more),
         )
     }
     Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("1º vencimento", style = MaterialTheme.typography.bodySmall, color = colors.muted, modifier = Modifier.weight(1f))
-        DateChip(viewModel.firstDueDate, onDateChange = { viewModel.customFirstDueDate = it }, contentDescription = "1º vencimento")
+        Text(stringResource(R.string.first_due_date), style = MaterialTheme.typography.bodySmall, color = colors.muted, modifier = Modifier.weight(1f))
+        DateChip(viewModel.firstDueDate, onDateChange = { viewModel.customFirstDueDate = it }, contentDescription = stringResource(R.string.first_due_date))
     }
     if (plan.isNotEmpty()) {
         FlowRow(
@@ -680,8 +684,8 @@ private fun InstallmentOptions(viewModel: NewPurchaseViewModel) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            plan.take(3).forEach { PlanChip("${it.number}ª · ${it.dueDate.formatShort()} · ${it.amount.format()}") }
-            if (plan.size > 3) PlanChip("+ ${plan.size - 3} parcelas")
+            plan.take(3).forEach { PlanChip(stringResource(R.string.plan_chip, it.number, it.dueDate.formatShort(), it.amount.format())) }
+            if (plan.size > 3) PlanChip((plan.size - 3).let { pluralStringResource(R.plurals.plan_more, it, it) })
         }
     }
 }
@@ -698,11 +702,11 @@ private fun PlanChip(text: String) {
 
 /** "3x de R$ 70,00", or "1x de R$ 70,02 + 2x de R$ 70,00" when the first one carries the cents. */
 private fun planSummary(plan: List<br.vendas.app.domain.PlannedInstallment>): String {
-    if (plan.isEmpty()) return "Parcelas"
+    if (plan.isEmpty()) return AppText.get(R.string.tab_installments)
     val first = plan.first().amount
     val rest = plan.drop(1).map { it.amount }.distinct()
-    return if (rest.isEmpty() || rest == listOf(first)) "${plan.size}x de ${first.format()}"
-    else "1x de ${first.format()} + ${plan.size - 1}x de ${rest.first().format()}"
+    return if (rest.isEmpty() || rest == listOf(first)) AppText.get(R.string.plan_equal, plan.size, first.format())
+    else AppText.get(R.string.plan_first_differs, first.format(), plan.size - 1, rest.first().format())
 }
 
 /** A dashed rounded outline, like the "Adicionar produto" button of the design. */
@@ -747,8 +751,8 @@ private fun ProductPicker(
     fun save(name: String) {
         val price = Money.parse(newProductPrice)
         formError = when {
-            name.isBlank() -> "Informe o nome."
-            price == null || price <= Money.ZERO -> "Preço inválido. Ex.: 59,90"
+            name.isBlank() -> AppText.get(R.string.name_required)
+            price == null || price <= Money.ZERO -> AppText.get(R.string.price_invalid)
             else -> null
         }
         if (formError == null && price != null) onCreate(name.trim(), price)
@@ -757,7 +761,7 @@ private fun ProductPicker(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = AppTheme.colors.card,
-        title = { Text(if (creatingName == null) "Escolha o produto" else "Novo produto") },
+        title = { Text(stringResource(if (creatingName == null) R.string.picker_choose_product else R.string.add_product)) },
         text = {
             if (creatingName == null) {
                 Column {
@@ -766,18 +770,18 @@ private fun ProductPicker(
                         colors = fieldColors(),
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("Buscar") },
+                        placeholder = { Text(stringResource(R.string.action_search)) },
                         leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = "Limpar") }
+                                IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = stringResource(R.string.action_clear)) }
                             }
                         },
                         singleLine = true,
                     )
                     if (visible.isEmpty()) {
                         Text(
-                            if (products.isEmpty()) "Nenhum produto cadastrado ainda." else "Nenhum produto encontrado.",
+                            stringResource(if (products.isEmpty()) R.string.products_empty else R.string.products_none_found),
                             color = AppTheme.colors.muted,
                             modifier = Modifier.padding(top = 16.dp),
                         )
@@ -794,9 +798,9 @@ private fun ProductPicker(
                     val exactMatch = products.any { it.name.equals(query.trim(), ignoreCase = true) }
                     PrimaryButton(
                         text = if (query.isNotBlank() && !exactMatch) {
-                            "Cadastrar \"${query.trim().replaceFirstChar { it.uppercase() }}\""
+                            stringResource(R.string.register_named, query.trim().replaceFirstChar { it.uppercase() })
                         } else {
-                            "Novo produto"
+                            stringResource(R.string.add_product)
                         },
                         icon = AppIcons.Plus,
                         onClick = ::startCreating,
@@ -810,7 +814,7 @@ private fun ProductPicker(
                         colors = fieldColors(),
                         value = creatingName,
                         onValueChange = { newProductName = it },
-                        label = { Text("Nome") },
+                        label = { Text(stringResource(R.string.field_name)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     )
@@ -819,13 +823,13 @@ private fun ProductPicker(
                         colors = fieldColors(),
                         value = newProductPrice,
                         onValueChange = { newProductPrice = it },
-                        label = { Text("Preço (R$)") },
+                        label = { Text(stringResource(R.string.field_price)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.padding(top = 8.dp),
                     )
                     Text(
-                        "O produto fica salvo na lista de produtos e entra nesta compra.",
+                        stringResource(R.string.picker_product_saved_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = AppTheme.colors.muted,
                         modifier = Modifier.padding(top = 8.dp),
@@ -839,7 +843,7 @@ private fun ProductPicker(
         confirmButton = {
             if (creatingName != null) {
                 DialogConfirmButton(
-                    "Salvar e adicionar",
+                    stringResource(R.string.picker_save_add),
                     onClick = { save(creatingName) },
                     enabled = creatingName.isNotBlank() && newProductPrice.isNotBlank(),
                     busy = creating,
@@ -848,9 +852,9 @@ private fun ProductPicker(
         },
         dismissButton = {
             if (creatingName != null) {
-                DialogDismissButton("Voltar", onClick = { newProductName = null }, enabled = !creating)
+                DialogDismissButton(stringResource(R.string.action_back), onClick = { newProductName = null }, enabled = !creating)
             } else {
-                DialogDismissButton("Fechar", onClick = onDismiss)
+                DialogDismissButton(stringResource(R.string.action_close), onClick = onDismiss)
             }
         },
     )

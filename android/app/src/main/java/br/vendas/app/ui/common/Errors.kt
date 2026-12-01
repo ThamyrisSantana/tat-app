@@ -1,5 +1,6 @@
 package br.vendas.app.ui.common
 
+import br.vendas.app.R
 import android.util.Log
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.AuthGateway
@@ -23,33 +24,33 @@ import br.vendas.app.ui.login.NoGoogleAccountException
 
 private const val TAG = "Vendas"
 
-/** Turns an exception into a message for the person using the app (pt-BR). */
+/** Turns an exception into a message for the person using the app, in the app's language. */
 fun friendlyError(error: Throwable): String = when (error) {
     is DuplicatePhoneException -> error.existingCustomerName
-        ?.let { "Este número de WhatsApp já é do cliente $it." }
-        ?: "Este número de WhatsApp já é de outro cliente."
-    is DuplicateProductException -> "Já existe um produto ativo com esse nome."
-    is InvalidCredentialsException -> "E-mail ou senha incorretos."
-    is EmailNotConfirmedException -> "Confirme seu e-mail com o código que enviamos."
-    is InvalidCodeException -> "Código incorreto ou vencido. Confira o e-mail ou peça um novo."
-    is WeakPasswordException -> "Senha fraca. Use pelo menos ${AuthGateway.MIN_PASSWORD_LENGTH} caracteres, misturando letras e números."
-    is SignUpClosedException -> "Novos cadastros estão fechados no momento. Tente mais tarde."
-    is TooManyRequestsException -> "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo."
-    is NoGoogleAccountException -> "Nenhuma conta Google neste celular. Adicione uma nas configurações do Android ou use e-mail e senha."
-    is GoogleSignInFailedException -> "Não foi possível entrar com Google (erro ${error.code}). Tente de novo ou use e-mail e senha."
-    is ReauthenticationNeededException -> "Por segurança, saia e entre de novo na conta antes de trocar a senha."
-    is ProviderDisabledException -> "Entrar com Google ainda não está disponível. Use e-mail e senha."
-    is InvalidEmailException -> "E-mail inválido. Confira o endereço."
-    is EmailDeliveryException -> "Não conseguimos enviar o e-mail para esse endereço agora. Tente mais tarde."
-    is PurchaseHasPaymentsException -> "Remova os pagamentos desta compra antes de cancelá-la."
+        ?.let { AppText.get(R.string.error_duplicate_phone_named, it) }
+        ?: AppText.get(R.string.error_duplicate_phone)
+    is DuplicateProductException -> AppText.get(R.string.error_duplicate_product)
+    is InvalidCredentialsException -> AppText.get(R.string.error_invalid_credentials)
+    is EmailNotConfirmedException -> AppText.get(R.string.error_email_not_confirmed)
+    is InvalidCodeException -> AppText.get(R.string.error_invalid_code)
+    is WeakPasswordException -> AppText.get(R.string.error_weak_password, AuthGateway.MIN_PASSWORD_LENGTH)
+    is SignUpClosedException -> AppText.get(R.string.error_signup_closed)
+    is TooManyRequestsException -> AppText.get(R.string.error_too_many_requests)
+    is NoGoogleAccountException -> AppText.get(R.string.error_no_google_account)
+    is GoogleSignInFailedException -> AppText.get(R.string.error_google_failed, error.code)
+    is ReauthenticationNeededException -> AppText.get(R.string.error_reauthentication)
+    is ProviderDisabledException -> AppText.get(R.string.error_provider_disabled)
+    is InvalidEmailException -> AppText.get(R.string.error_invalid_email)
+    is EmailDeliveryException -> AppText.get(R.string.error_email_delivery)
+    is PurchaseHasPaymentsException -> AppText.get(R.string.error_purchase_has_payments)
     is PaymentExceedsOpenAmountException -> error.openAmount
-        ?.let { "O valor é maior que o total em aberto (${it.format()})." }
-        ?: "O valor é maior que o total em aberto."
-    is NotFoundException -> "Registro não encontrado. Ele pode ter sido removido."
+        ?.let { AppText.get(R.string.error_payment_exceeds_amount, it.format()) }
+        ?: AppText.get(R.string.error_payment_exceeds)
+    is NotFoundException -> AppText.get(R.string.error_not_found)
     else -> if (error.isNetworkError()) {
-        "Sem conexão com a internet. Verifique e tente de novo."
+        AppText.get(R.string.error_offline)
     } else {
         Log.e(TAG, "Unexpected error", error)
-        "Algo deu errado. Tente de novo."
+        AppText.get(R.string.error_unexpected)
     }
 }

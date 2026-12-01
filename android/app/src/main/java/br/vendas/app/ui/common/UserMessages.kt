@@ -7,7 +7,7 @@ import javax.inject.Singleton
 
 /**
  * A short message shown above the navigation bar. With [undo] it offers
- * "Desfazer"; [undoneText] confirms that the change was taken back.
+ * "Desfazer" (Undo); [undoneText] confirms that the change was taken back.
  */
 class UserMessage(
     val text: String,

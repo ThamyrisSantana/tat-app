@@ -1,5 +1,9 @@
 package br.vendas.app.ui.products
 
+import androidx.compose.ui.res.pluralStringResource
+import br.vendas.app.ui.common.AppText
+import androidx.compose.ui.res.stringResource
+import br.vendas.app.R
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.AppIcons
@@ -113,7 +117,7 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             val count = (state as? br.vendas.app.ui.common.LoadState.Ready)?.data?.count { it.active }
-            ScreenHeader("Produtos", subtitle = count?.let { "$it ativos" })
+            ScreenHeader(stringResource(R.string.nav_products), subtitle = count?.let { pluralStringResource(R.plurals.products_active_count, it, it) })
             LoadStateContent(state, onRetry = viewModel.loader::retry) { products ->
                 val visible = products.filter { showInactive || it.active }
                 LazyColumn(
@@ -123,7 +127,7 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
                     if (products.any { !it.active }) {
                         item {
                             PillTabs(
-                                options = listOf(false to "Ativos", true to "Todos"),
+                                options = listOf(false to stringResource(R.string.products_tab_active), true to stringResource(R.string.filter_all)),
                                 selected = showInactive,
                                 onSelect = { showInactive = it },
                             )
@@ -131,15 +135,15 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
                     }
                     item {
                         Panel(contentPadding = PaddingValues(vertical = 6.dp)) {
-                            if (visible.isEmpty()) EmptyBox("Nenhum produto cadastrado ainda.")
+                            if (visible.isEmpty()) EmptyBox(stringResource(R.string.products_empty))
                             visible.forEachIndexed { index, product ->
                                 if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
                                 ListRow(
                                     title = product.name,
-                                    subtitle = if (product.active) null else "Desativado",
+                                    subtitle = if (product.active) null else stringResource(R.string.product_disabled),
                                     trailing = {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            if (!product.active) StatusPill("Inativo", Tone.NEUTRAL)
+                                            if (!product.active) StatusPill(stringResource(R.string.product_inactive), Tone.NEUTRAL)
                                             Text(
                                                 product.price.format(),
                                                 style = MaterialTheme.typography.titleSmall,
@@ -186,8 +190,8 @@ private fun ProductDialog(
     fun save() {
         val parsedPrice = Money.parse(price)
         error = when {
-            name.isBlank() -> "Informe o nome."
-            parsedPrice == null || parsedPrice <= Money.ZERO -> "Preço inválido. Ex.: 59,90"
+            name.isBlank() -> AppText.get(R.string.name_required)
+            parsedPrice == null || parsedPrice <= Money.ZERO -> AppText.get(R.string.price_invalid)
             else -> null
         }
         if (error == null && parsedPrice != null) onSave(name, parsedPrice, active)
@@ -196,7 +200,7 @@ private fun ProductDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = AppTheme.colors.card,
-        title = { Text(if (initial.id == null) "Novo produto" else "Editar produto") },
+        title = { Text(stringResource(if (initial.id == null) R.string.add_product else R.string.product_edit)) },
         text = {
             Column {
                 OutlinedTextField(
@@ -204,7 +208,7 @@ private fun ProductDialog(
                     colors = fieldColors(),
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Nome") },
+                    label = { Text(stringResource(R.string.field_name)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 )
@@ -213,14 +217,14 @@ private fun ProductDialog(
                     colors = fieldColors(),
                     value = price,
                     onValueChange = { price = it },
-                    label = { Text("Preço (R$)") },
+                    label = { Text(stringResource(R.string.field_price)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.padding(top = 8.dp),
                 )
                 if (initial.id != null) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                        Text("Ativo (aparece nas vendas)", modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.product_active_switch), modifier = Modifier.weight(1f))
                         Switch(
                             checked = active,
                             onCheckedChange = { active = it },
@@ -228,7 +232,7 @@ private fun ProductDialog(
                         )
                     }
                     Text(
-                        "Mudar o preço não altera compras já registradas.",
+                        stringResource(R.string.product_price_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = AppTheme.colors.muted,
                     )
@@ -237,8 +241,8 @@ private fun ProductDialog(
             }
         },
         confirmButton = {
-            DialogConfirmButton("Salvar", onClick = ::save, enabled = name.isNotBlank() && price.isNotBlank(), busy = saving)
+            DialogConfirmButton(stringResource(R.string.action_save), onClick = ::save, enabled = name.isNotBlank() && price.isNotBlank(), busy = saving)
         },
-        dismissButton = { DialogDismissButton("Cancelar", onClick = onDismiss, enabled = !saving) },
+        dismissButton = { DialogDismissButton(stringResource(R.string.action_cancel), onClick = onDismiss, enabled = !saving) },
     )
 }

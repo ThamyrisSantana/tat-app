@@ -41,8 +41,8 @@ android {
         applicationId = "app.tat"
         minSdk = 26
         targetSdk = 37
-        versionCode = 23
-        versionName = "0.7.4"
+        versionCode = 24
+        versionName = "0.8.0"
 
         testInstrumentationRunner = "br.vendas.app.HiltTestRunner"
 
@@ -103,6 +103,8 @@ android {
     // Only the app's own languages: the libraries' texts in ~80 other languages are dropped.
     androidResources {
         localeFilters += listOf("pt", "en")
+        // Lists pt-BR and en in Android 13+ "App languages" (res/resources.properties names the default).
+        generateLocaleConfig = true
     }
 
     packaging {

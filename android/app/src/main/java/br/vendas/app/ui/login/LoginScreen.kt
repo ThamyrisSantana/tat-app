@@ -1,5 +1,7 @@
 package br.vendas.app.ui.login
 
+import br.vendas.app.ui.common.AppText
+import androidx.compose.ui.res.stringResource
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -156,7 +158,7 @@ class LoginViewModel @Inject constructor(
 
     fun signIn() {
         if (emailText.isBlank() || passwordText.isBlank()) {
-            error = "Preencha o e-mail e a senha."
+            error = AppText.get(R.string.login_fill_email_password)
             return
         }
         launchStep {
@@ -166,7 +168,7 @@ class LoginViewModel @Inject constructor(
             } catch (e: EmailNotConfirmedException) {
                 // The account exists but the code was never entered: send a fresh one.
                 auth.resendSignUpCode(emailText)
-                goToCode(AuthStep.CONFIRM_EMAIL, "Falta confirmar seu e-mail. Enviamos um código novo.")
+                goToCode(AuthStep.CONFIRM_EMAIL, AppText.get(R.string.login_confirm_pending))
             }
         }
     }
@@ -217,7 +219,7 @@ class LoginViewModel @Inject constructor(
         if (resendIn > 0) return
         launchStep {
             if (step == AuthStep.RESET_PASSWORD) auth.sendPasswordReset(emailText) else auth.resendSignUpCode(emailText)
-            notice = "Enviamos um código novo para $emailText."
+            notice = AppText.get(R.string.login_new_code_sent, emailText)
             startCountdown()
         }
     }
@@ -252,19 +254,19 @@ class LoginViewModel @Inject constructor(
 
     private fun validEmail(): Boolean {
         val ok = EMAIL.matches(emailText)
-        if (!ok) error = "Digite um e-mail válido, como voce@email.com."
+        if (!ok) error = AppText.get(R.string.login_invalid_email)
         return ok
     }
 
     private fun validNewPassword(): Boolean {
         val ok = passwordText.length >= AuthGateway.MIN_PASSWORD_LENGTH
-        if (!ok) error = "A senha precisa ter pelo menos ${AuthGateway.MIN_PASSWORD_LENGTH} caracteres."
+        if (!ok) error = AppText.get(R.string.password_too_short, AuthGateway.MIN_PASSWORD_LENGTH)
         return ok
     }
 
     private fun validCode(): Boolean {
         val ok = codeText.length >= 6
-        if (!ok) error = "Digite o código de 6 dígitos que chegou no seu e-mail."
+        if (!ok) error = AppText.get(R.string.login_code_needed)
         return ok
     }
 
@@ -298,26 +300,26 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
         AuthStep.SIGN_UP -> AuthLayout(
             hero = {
                 StepHero(
-                    title = "Crie sua conta",
-                    subtitle = "Leva um minuto. Depois é só cadastrar suas clientes.",
+                    title = stringResource(R.string.signup_title),
+                    subtitle = stringResource(R.string.signup_subtitle),
                     onBack = { viewModel.back() },
                 )
             },
         ) { SignUpForm(viewModel) }
         AuthStep.CONFIRM_EMAIL -> AuthLayout(
-            hero = { StepHero("Confirme seu e-mail", "Enviamos um código para $email.", onBack = { viewModel.back() }) },
+            hero = { StepHero(stringResource(R.string.confirm_title), stringResource(R.string.confirm_subtitle, email), onBack = { viewModel.back() }) },
         ) { CodeForm(viewModel, askNewPassword = false) }
         AuthStep.FORGOT_PASSWORD -> AuthLayout(
             hero = {
                 StepHero(
-                    title = "Esqueceu a senha?",
-                    subtitle = "Enviamos um código para o seu e-mail e você cria uma senha nova.",
+                    title = stringResource(R.string.forgot_title),
+                    subtitle = stringResource(R.string.forgot_subtitle),
                     onBack = { viewModel.back() },
                 )
             },
         ) { ForgotPasswordForm(viewModel) }
         AuthStep.RESET_PASSWORD -> AuthLayout(
-            hero = { StepHero("Crie uma senha nova", "Digite o código que enviamos para $email.", onBack = { viewModel.back() }) },
+            hero = { StepHero(stringResource(R.string.reset_title), stringResource(R.string.reset_subtitle, email), onBack = { viewModel.back() }) },
         ) { CodeForm(viewModel, askNewPassword = true) }
     }
 }
@@ -362,17 +364,19 @@ private fun BrandHero() {
     Box(Modifier.size(68.dp).clip(RoundedCornerShape(22.dp)).background(colors.card), contentAlignment = Alignment.Center) {
         BrandLogo(height = 48.dp)
     }
+    val line1 = stringResource(R.string.hero_line1)
+    val line2 = stringResource(R.string.hero_line2)
     Text(
         buildAnnotatedString {
-            append("Você cuida\ndas clientes.\n")
-            withStyle(SpanStyle(color = colors.peachLight)) { append("O TAT cuida\ndo negócio.") }
+            append(line1)
+            withStyle(SpanStyle(color = colors.peachLight)) { append(line2) }
         },
         style = AppTheme.type.heroAmount.copy(fontSize = 32.sp, lineHeight = 36.sp),
         color = colors.onInverseCard,
         modifier = Modifier.semantics { heading() },
     )
     Text(
-        "Vendas, clientes, cobranças e lucro.\nTudo num lugar só.",
+        stringResource(R.string.hero_tagline),
         style = MaterialTheme.typography.bodyLarge,
         color = colors.onInverseMuted,
     )
@@ -381,7 +385,7 @@ private fun BrandHero() {
 @Composable
 private fun StepHero(title: String, subtitle: String, onBack: () -> Unit) {
     val colors = AppTheme.colors
-    CircleIconButton(AppIcons.Back, contentDescription = "Voltar", onClick = onBack)
+    CircleIconButton(AppIcons.Back, contentDescription = stringResource(R.string.action_back), onClick = onBack)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             title,
@@ -404,8 +408,8 @@ private fun EmailField(state: TextFieldState, imeAction: ImeAction, onDone: () -
         shape = FieldShape,
         colors = fieldColors(),
         state = state,
-        label = { Text("E-mail") },
-        placeholder = { Text("voce@email.com") },
+        label = { Text(stringResource(R.string.field_email)) },
+        placeholder = { Text(stringResource(R.string.field_email_placeholder)) },
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = imeAction),
         onKeyboardAction = { if (imeAction == ImeAction.Done) onDone() else it() },
@@ -426,7 +430,7 @@ private fun PasswordField(state: TextFieldState, label: String, onDone: () -> Un
             IconButton(onClick = { visible = !visible }) {
                 Icon(
                     if (visible) AppIcons.EyeOff else AppIcons.Eye,
-                    contentDescription = if (visible) "Esconder senha" else "Mostrar senha",
+                    contentDescription = stringResource(if (visible) R.string.password_hide else R.string.password_show),
                     modifier = Modifier.size(21.dp),
                 )
             }
@@ -468,49 +472,49 @@ private fun SwitchLine(question: String, action: String, onClick: () -> Unit) {
 
 @Composable
 private fun ColumnScope.SignInForm(viewModel: LoginViewModel) {
-    FormTitle("Entrar")
-    GoogleOption(viewModel, dividerText = "ou entre com e-mail")
+    FormTitle(stringResource(R.string.signin_title))
+    GoogleOption(viewModel, dividerText = stringResource(R.string.signin_divider))
     EmailField(viewModel.email, ImeAction.Next)
-    PasswordField(viewModel.password, "Senha", onDone = viewModel::signIn)
+    PasswordField(viewModel.password, stringResource(R.string.field_password), onDone = viewModel::signIn)
     TextLink(
-        "Esqueci minha senha",
+        stringResource(R.string.forgot_link),
         onClick = { viewModel.open(AuthStep.FORGOT_PASSWORD) },
         modifier = Modifier.align(Alignment.End).offset(y = (-6).dp),
     )
     Feedback(viewModel)
-    SubmitButton("Entrar", "Entrando...", viewModel, viewModel::signIn)
-    SwitchLine("Ainda não tem conta?", "Criar conta") { viewModel.open(AuthStep.SIGN_UP) }
+    SubmitButton(stringResource(R.string.signin_button), stringResource(R.string.signin_busy), viewModel, viewModel::signIn)
+    SwitchLine(stringResource(R.string.signin_no_account), stringResource(R.string.signin_create_account)) { viewModel.open(AuthStep.SIGN_UP) }
 }
 
 @Composable
 private fun ColumnScope.SignUpForm(viewModel: LoginViewModel) {
-    FormTitle("Seus dados de acesso")
-    GoogleOption(viewModel, dividerText = "ou crie com e-mail")
+    FormTitle(stringResource(R.string.signup_form_title))
+    GoogleOption(viewModel, dividerText = stringResource(R.string.signup_divider))
     EmailField(viewModel.email, ImeAction.Next)
     PasswordField(
         viewModel.password,
-        "Crie uma senha",
+        stringResource(R.string.field_create_password),
         onDone = viewModel::signUp,
-        hint = "Pelo menos ${AuthGateway.MIN_PASSWORD_LENGTH} caracteres",
+        hint = stringResource(R.string.password_hint, AuthGateway.MIN_PASSWORD_LENGTH),
     )
     Feedback(viewModel)
-    SubmitButton("Criar conta", "Criando...", viewModel, viewModel::signUp)
-    SwitchLine("Já tem conta?", "Entrar") { viewModel.open(AuthStep.SIGN_IN) }
+    SubmitButton(stringResource(R.string.signup_button), stringResource(R.string.signup_busy), viewModel, viewModel::signUp)
+    SwitchLine(stringResource(R.string.signup_has_account), stringResource(R.string.signin_button)) { viewModel.open(AuthStep.SIGN_IN) }
 }
 
 @Composable
 private fun ColumnScope.ForgotPasswordForm(viewModel: LoginViewModel) {
-    FormTitle("Qual é o seu e-mail?")
+    FormTitle(stringResource(R.string.forgot_form_title))
     EmailField(viewModel.email, ImeAction.Done, onDone = viewModel::sendResetCode)
     Feedback(viewModel)
-    SubmitButton("Enviar código", "Enviando...", viewModel, viewModel::sendResetCode)
+    SubmitButton(stringResource(R.string.forgot_send_code), stringResource(R.string.forgot_sending), viewModel, viewModel::sendResetCode)
 }
 
 /** Code from the e-mail, plus the new password when resetting it. */
 @Composable
 private fun ColumnScope.CodeForm(viewModel: LoginViewModel, askNewPassword: Boolean) {
     val submit = if (askNewPassword) viewModel::resetPassword else viewModel::confirmEmail
-    FormTitle("Código do e-mail")
+    FormTitle(stringResource(R.string.code_form_title))
     OutlinedTextField(
         shape = FieldShape,
         colors = fieldColors(),
@@ -529,32 +533,32 @@ private fun ColumnScope.CodeForm(viewModel: LoginViewModel, askNewPassword: Bool
     if (askNewPassword) {
         PasswordField(
             viewModel.password,
-            "Nova senha",
+            stringResource(R.string.field_new_password),
             onDone = submit,
-            hint = "Pelo menos ${AuthGateway.MIN_PASSWORD_LENGTH} caracteres",
+            hint = stringResource(R.string.password_hint, AuthGateway.MIN_PASSWORD_LENGTH),
         )
     }
     Feedback(viewModel)
     SubmitButton(
-        if (askNewPassword) "Salvar senha e entrar" else "Confirmar e entrar",
-        "Conferindo...",
+        stringResource(if (askNewPassword) R.string.code_save_password else R.string.code_confirm),
+        stringResource(R.string.code_checking),
         viewModel,
         submit,
     )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
         if (viewModel.resendIn > 0) {
             Text(
-                "Reenviar código em ${viewModel.resendIn} s",
+                stringResource(R.string.code_resend_in, viewModel.resendIn),
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
                 color = AppTheme.colors.faint,
                 modifier = Modifier.padding(vertical = 8.dp),
             )
         } else {
-            TextLink("Reenviar código", onClick = viewModel::resendCode)
+            TextLink(stringResource(R.string.code_resend), onClick = viewModel::resendCode)
         }
     }
     Text(
-        "Não chegou? Veja também a caixa de spam.",
+        stringResource(R.string.code_spam_hint),
         style = MaterialTheme.typography.bodySmall,
         color = AppTheme.colors.muted,
         textAlign = TextAlign.Center,
@@ -581,7 +585,7 @@ private fun GoogleOption(viewModel: LoginViewModel, dividerText: String) {
     ) {
         Image(painterResource(R.drawable.ic_google), contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
-        Text("Continuar com Google", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.google_continue), style = MaterialTheme.typography.labelLarge)
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f).height(1.dp).background(colors.divider))
