@@ -195,20 +195,16 @@ ui/          VendasApp.kt (RootViewModel, auth gate, navigation, FAB, snackbar, 
 
 ---
 
-## 8. Current work: 0.8.2 (from the owner's last round of feedback)
+## 8. Latest release: 0.8.2 (from the owner's last round of feedback)
 
 | Change | Where |
 |---|---|
 | **The app no longer reloads after a short trip to another app** (the in-progress sale and the current screen are kept). Cause: Supabase sets `SessionStatus.Initializing` in `onStop`; it is now ignored after the first answer. | `SupabaseAuthGateway.nextAuthState`; tests in `test/.../data/supabase/AuthStateTest.kt` |
 | **New `ConfirmDialog`** in the app's style, used for removing a payment (2 places), cancelling a purchase, removing a customer and deleting the account. | `ui/design/ConfirmDialog.kt` |
 | **The payment row says what the payment paid**: "Pagou parcela 2 e R$ 7,50 da parcela 3" instead of "2 parcelas". | `Payment.coverage()` in `domain/Models.kt`, `ui/payments/PaymentCoverageText.kt`; tests in `PaymentCoverageTest` |
-| **Celebration when a payment pays a purchase off**: the check pops in, confetti falls, the phone gives a haptic confirmation, and the card reads "Compra quitada! Ana pagou tudo: R$ 82,50". It closes after about 3 seconds or on a tap. | `ui/payments/PaidOffCelebration.kt`, `SalesSnapshot.purchasesSettledBy()` (tested) |
+| **Celebration when a payment pays a purchase off**: the check pops in, confetti falls, the phone gives a haptic confirmation, and the card reads "Compra quitada! Ana terminou de pagar R$ 82,50." It closes after about 3 seconds or on a tap. | `ui/payments/PaidOffCelebration.kt`, `SalesSnapshot.purchasesSettledBy()` (tested) |
 
-Still to do for 0.8.2:
-
-- Confirm the build, tests and lint pass.
-- Consider rewording the celebration text: from the customer screen, "pagou tudo" can mislead when she still owes other purchases. A suggested wording is "terminou de pagar".
-- Commit, push and send `dist/vendas-0.8.2.apk`.
+Verified: 45 unit tests pass, lint reports no errors, and the release build succeeds. Not yet checked on a phone.
 
 Not covered by this fix: if Android kills the app's process (a long time in the background), a sale being typed is still lost, because the cart is not saved to `SavedStateHandle`.
 
