@@ -2,7 +2,7 @@
 
 This file is the working context for the TAT project: what the app is, what has been decided, how the code is organised, how to work on it, and everything still to do. Read it before starting any task. `README.md` has the setup steps (Supabase, Google sign-in, release key); this file does not repeat them.
 
-Last updated: 2026-12-01, app version 0.8.2 (versionCode 26).
+Last updated: 2026-12-01, app version 0.8.3 (versionCode 27).
 
 ---
 
@@ -57,12 +57,13 @@ The add button sits in the same place on every main screen (bottom right, extend
 ### Business rules (source of truth: database functions)
 
 - **Installments**: total divided by count, rounded down to the cent; the last installment takes the difference. Due dates fall on the same day in following months, clamped to the end of shorter months. The first due date defaults to one month after the purchase. 2 to 24 installments. `domain/InstallmentPlan.kt` mirrors `public.create_purchase`.
-- **Payments**:
-  - The chosen installment is paid first, then the rest by due date, then purchase order, then installment number.
-  - A payment larger than one installment covers part of the next; a smaller one leaves the installment partly open.
+- **Payments** (decided 2026-12-01, migration `20261201000000_spread_extra_payment.sql`):
+  1. What is due now is paid in full, in order: the chosen installment, or without one the oldest open installment, then every installment already overdue on the payment date. A smaller payment leaves the installment partly open.
+  2. Whatever is left is **split equally over the future installments**, so all of them get smaller. An installment that needs less than its share is settled and the others share the rest. Cents that do not divide go to the earliest ones.
+  - Order: chosen installment first, then due date, purchase order, installment number.
   - A payment can never exceed what is open.
-  - `domain/PaymentAllocator.kt` mirrors `public.register_payment`.
-  - **Open question**: should extra money be spread over all future installments instead? See section 9.
+  - `domain/PaymentAllocator.kt` mirrors `public.register_payment` (used for the sheet preview and demo mode). Tests: `PaymentAllocatorTest` and `supabase/tests/payments.test.mjs` check the same cases.
+  - Payment rows describe the result, e.g. "Pagou parcela 2 e R$ 15,00 dividido entre as parcelas 3 a 5".
 - **Undo / delete payment**: the installments it paid go back to open (`public.delete_payment`).
 - **Cancel purchase**: kept but excluded from balances (`public.cancel_purchase`).
 - **Balances**: the `customer_balances` view, plus `SalesSnapshot.customerBalances(today)` on the phone, cached per day.
@@ -80,7 +81,7 @@ The add button sits in the same place on every main screen (bottom right, extend
 | Local data | Room (offline copy) + an in-memory `SalesSnapshot` cache |
 | Backend | Supabase (Postgres, Auth, RLS) through supabase-kt 3.9 (postgrest, auth) and Ktor |
 | Google sign-in | `androidx.credentials` + `googleid` (`GetSignInWithGoogleOption` with a nonce), then `signInWith(IDToken)` |
-| Tests | JUnit 4 unit tests (`app/src/test`), Compose UI tests with Hilt on demo data (`app/src/androidTest`, **never run yet**), Postgres RLS tests on PGlite (`supabase/tests`) |
+| Tests | JUnit 4 unit tests (`app/src/test`), Compose UI tests with Hilt on demo data (`app/src/androidTest`, **never run yet**), database tests on PGlite (`supabase/tests`: `rls.test.mjs` for access rules, `payments.test.mjs` for the payment split, shared setup in `helpers.mjs`; run with `npm test`) |
 | Fonts | Sora (titles, amounts) and Inter (text) |
 
 ### Code layout (`android/app/src/main/java/br/vendas/app/`)
@@ -147,6 +148,7 @@ ui/          VendasApp.kt (RootViewModel, auth gate, navigation, FAB, snackbar, 
   3. `20261127000000_per_seller_data.sql`: `owner_id` on every row, RLS per seller, composite foreign keys.
   4. `20261129000000_drop_single_column_foreign_keys.sql`: fixes PGRST201.
   5. `20261130000000_shops_and_account_deletion.sql`: `shops` table and `delete_my_account()`.
+  6. `20261201000000_spread_extra_payment.sql`: `register_payment` splits extra money over the future installments. **Must be run in the Supabase SQL Editor**; until then the server keeps the old rule while the app's preview shows the new one.
 - Bot tables (`authorized_senders`, `whatsapp_messages`, `bot_conversations`): RLS on, no policies, so only the service role can reach them.
 - Auth settings:
   - Sign-ups on, Confirm email on, OTP length 6, minimum password 8 recommended.
@@ -192,6 +194,7 @@ ui/          VendasApp.kt (RootViewModel, auth gate, navigation, FAB, snackbar, 
 | 0.8.0 | Performance (in-memory cache, off-main-thread loading, smaller APK) and i18n (pt-BR + en) |
 | 0.8.1 | Picker X button, compact calendar, partial installments show what is left, accessibility roles, contrast, colour tokens, SalesSnapshot tests (37 unit tests) |
 | 0.8.2 | See section 8 |
+| 0.8.3 | Extra payment split equally over future installments (DB migration 6 + app mirror), grouped payment descriptions, updated payment explainer |
 
 ---
 
@@ -212,9 +215,9 @@ Not covered by this fix: if Android kills the app's process (a long time in the 
 
 ## 9. Everything still to do
 
-### 9.1 Decisions waiting on the owner
+### 9.1 Waiting on the owner
 
-1. **Payment rule**: keep "extra money pays the oldest installment, the rest is partial on the next", or spread the extra over all future installments? The second option changes `public.register_payment` and `PaymentAllocator`.
+1. **Run migration 6** (`20261201000000_spread_extra_payment.sql`) in the Supabase SQL Editor. Without it the new payment rule only shows in the preview.
 2. **Start the top items of the quality review** (9.3, items 1 to 3)?
 3. **Permission to download the npm package `subset-font`** to shrink the Inter font (saves about 300 KB).
 4. **Subscription model**: price, free trial and free-tier limits.
