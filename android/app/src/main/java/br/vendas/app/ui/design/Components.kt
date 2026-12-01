@@ -460,7 +460,6 @@ fun PrimaryButton(
     }
 }
 
-/** White pill button with dark text and a violet icon. */
 /** A dialog's title with, when [onClose] is given, a close (X) button at the top right. */
 @Composable
 fun DialogTitle(text: String, onClose: (() -> Unit)? = null) {
@@ -503,11 +502,12 @@ fun DialogConfirmButton(
 
 /** A dialog's way out ("Cancelar", "Voltar", "Fechar"): grey text. */
 @Composable
-fun DialogDismissButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+fun DialogDismissButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val colors = AppTheme.colors
     TextButton(
         onClick = onClick,
         enabled = enabled,
+        modifier = modifier,
         colors = ButtonDefaults.textButtonColors(contentColor = colors.muted, disabledContentColor = colors.faint),
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge)
@@ -531,6 +531,7 @@ fun AddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
     )
 }
 
+/** White pill button with dark text and a violet icon. */
 @Composable
 fun SecondaryButton(
     text: String,

@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -56,8 +55,7 @@ import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CircleIconButton
-import br.vendas.app.ui.design.DialogConfirmButton
-import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.fieldColors
@@ -269,17 +267,17 @@ fun CustomerFormScreen(
     }
 
     if (confirmRemove) {
-        AlertDialog(
-            onDismissRequest = { confirmRemove = false },
-            title = { Text(stringResource(R.string.customer_remove_title)) },
-            text = { Text(stringResource(R.string.customer_remove_body)) },
-            confirmButton = {
-                DialogConfirmButton(stringResource(R.string.action_remove), danger = true, onClick = {
-                    confirmRemove = false
-                    viewModel.remove()
-                })
+        ConfirmDialog(
+            title = stringResource(R.string.customer_remove_title),
+            message = stringResource(R.string.customer_remove_body),
+            confirmText = stringResource(R.string.action_remove),
+            dismissText = stringResource(R.string.action_cancel),
+            icon = AppIcons.Trash,
+            onConfirm = {
+                confirmRemove = false
+                viewModel.remove()
             },
-            dismissButton = { DialogDismissButton(stringResource(R.string.action_cancel), onClick = { confirmRemove = false }) },
+            onDismiss = { confirmRemove = false },
         )
     }
 }

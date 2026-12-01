@@ -51,6 +51,7 @@ import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
+import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.FieldShape
@@ -370,21 +371,15 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
 
 @Composable
 private fun DeleteAccountDialog(deleting: Boolean, error: String?, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.delete_account_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    stringResource(R.string.delete_account_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                error?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium), color = AppTheme.colors.dangerText)
-                }
-            }
-        },
-        confirmButton = { DialogConfirmButton(stringResource(R.string.delete_account_confirm), onClick = onConfirm, busy = deleting, danger = true) },
-        dismissButton = { DialogDismissButton(stringResource(R.string.action_cancel), onClick = onDismiss, enabled = !deleting) },
+    ConfirmDialog(
+        title = stringResource(R.string.delete_account_title),
+        message = stringResource(R.string.delete_account_body),
+        confirmText = stringResource(R.string.delete_account_confirm),
+        dismissText = stringResource(R.string.action_cancel),
+        icon = AppIcons.Trash,
+        busy = deleting,
+        error = error,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
     )
 }
