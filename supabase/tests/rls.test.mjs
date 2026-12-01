@@ -9,6 +9,7 @@ const m1 = readFileSync(dir + '20261125000000_initial_schema.sql', 'utf8');
 const m2 = readFileSync(dir + '20261126000000_flexible_payments.sql', 'utf8');
 const m3 = readFileSync(dir + '20261127000000_per_seller_data.sql', 'utf8');
 const m4 = readFileSync(dir + '20261129000000_drop_single_column_foreign_keys.sql', 'utf8');
+const m5 = readFileSync(dir + '20261130000000_shops_and_account_deletion.sql', 'utf8');
 
 const SUPABASE = `
 create schema auth;
@@ -55,6 +56,7 @@ async function fails(db, sql, params) {
 
   await db.exec(m3);
   await db.exec(m4);
+  await db.exec(m5);
   ok(true, 'migrations run on a project with data');
 
   // PostgREST refuses an embed when two foreign keys link the same pair of tables.
@@ -135,6 +137,47 @@ async function fails(db, sql, params) {
     'deleting a sale still deletes its items and installments');
   ok((await fails(db, `insert into purchases (customer_id, owner_id, payment_type, installment_count, total_amount) values (gen_random_uuid(), $1, 'cash', 1, 10)`, [B]))?.includes('foreign key'),
     'a sale cannot point to a customer that does not exist');
+
+  // ---- Shops ----
+  await as(db, 'authenticated', A);
+  const [shopA] = await rows(db, `insert into shops (name, phone) values ('Loja da Ana', '+5521911112222') returning owner_id`);
+  ok(shopA.owner_id === A, 'a new shop belongs to the signed-in seller');
+  ok((await fails(db, `insert into shops (name) values ('Outra')`)) !== null, 'one shop per seller');
+  ok((await fails(db, `delete from shops`))?.includes('permission denied'), 'a seller cannot delete her shop directly');
+  ok((await fails(db, `update shops set phone = '123'`)) !== null, 'the shop phone must be in E.164 format');
+  await as(db, 'authenticated', B);
+  ok((await rows(db, `select * from shops`)).length === 0, 'B does not see the shop of A');
+  ok((await db.query(`update shops set name = 'x' where owner_id = $1`, [A])).affectedRows === 0, 'B cannot change the shop of A');
+  ok((await fails(db, `insert into shops (owner_id, name) values ($1, 'Fake')`, [A]))?.includes('row-level security'), 'B cannot create a shop for A');
+  await rows(db, `insert into shops (name) values ('Loja B')`);
+  await as(db, 'anon', null);
+  ok((await fails(db, `select * from shops`)) !== null, 'anon cannot read shops');
+  ok((await fails(db, `select delete_my_account()`))?.includes('permission denied'), 'anon cannot call delete_my_account');
+
+  // ---- Account deletion: B deletes her account ----
+  await as(db, 'authenticated', B);
+  const [{ create_purchase: lastB }] = await rows(db,
+    `select create_purchase($1, $2::jsonb, 3)`, [cb.id, JSON.stringify([{ product_id: pb.id, quantity: 1 }])]);
+  await rows(db, `select register_payment($1, 20)`, [cb.id]);
+  await as(db, 'service_role', null);
+  await db.query(`insert into authorized_senders (phone, name, owner_id) values ('+5511933334444', 'B', $1)`, [B]);
+  await db.query(`insert into whatsapp_messages (wa_message_id, from_phone, purchase_id) values ('m1', '+5511933334444', $1)`, [lastB]);
+  await as(db, 'authenticated', B);
+  await db.query(`select delete_my_account()`);
+  await db.exec('reset role');
+  const leftB = await rows(db, `
+    select 'customers' t from customers where owner_id = $1 union all select 'products' from products where owner_id = $1
+    union all select 'purchases' from purchases where owner_id = $1 union all select 'items' from purchase_items where owner_id = $1
+    union all select 'installments' from installments where owner_id = $1 union all select 'payments' from payments where owner_id = $1
+    union all select 'allocations' from payment_allocations where owner_id = $1 union all select 'shops' from shops where owner_id = $1
+    union all select 'senders' from authorized_senders where owner_id = $1 union all select 'messages' from whatsapp_messages
+    union all select 'user' from auth.users where id = $1`, [B]);
+  ok(leftB.length === 0, 'deleting an account removes all of the seller data and login' + (leftB.length ? ': ' + JSON.stringify(leftB) : ''));
+  const leftA = await rows(db, `select (select count(*) from customers where owner_id = $1)::int c, (select count(*) from shops where owner_id = $1)::int s,
+    (select count(*) from auth.users where id = $1)::int u`, [A]);
+  ok(leftA[0].c === 1 && leftA[0].s === 1 && leftA[0].u === 1, 'other sellers keep their data');
+  await as(db, 'authenticated', A);
+  ok((await rows(db, `select open_amount::text from customer_balances`))[0].open_amount === '30.00', 'balance of A unchanged after B leaves');
   await db.close();
 }
 
@@ -146,6 +189,7 @@ async function fails(db, sql, params) {
   await db.exec(m2);
   await db.exec(m3);
   await db.exec(m4);
+  await db.exec(m5);
   ok(true, 'migrations run on an empty project without users');
   await db.exec(`insert into auth.users (id) values ('${A}')`);
   await as(db, 'authenticated', A);
