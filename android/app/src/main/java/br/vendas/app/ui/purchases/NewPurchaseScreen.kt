@@ -1,5 +1,7 @@
 package br.vendas.app.ui.purchases
 
+import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -140,6 +142,15 @@ class NewPurchaseViewModel @Inject constructor(
     var saved by mutableStateOf(false)
 
     val total: Money get() = cart.map { it.subtotal }.sum()
+
+    /** What is still missing before the sale can be saved, or null when nothing is. */
+    val missing: String?
+        get() = when {
+            customer == null && cart.isEmpty() -> "Falta o cliente e um produto"
+            customer == null -> "Falta escolher o cliente"
+            cart.isEmpty() -> "Falta adicionar um produto"
+            else -> null
+        }
 
     val firstDueDate: LocalDate
         get() = customFirstDueDate ?: InstallmentPlan.defaultFirstDueDate(purchaseDate)
@@ -423,14 +434,17 @@ fun NewPurchaseScreen(
                         .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
                         Text("Total", style = MaterialTheme.typography.bodySmall, color = colors.muted)
                         Text(viewModel.total.format(), style = MaterialTheme.typography.headlineSmall, color = colors.ink)
+                        viewModel.missing?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = colors.muted)
+                        }
                     }
                     PrimaryButton(
-                        text = "Salvar venda",
+                        text = if (viewModel.saving) "Salvando..." else "Salvar venda",
                         onClick = viewModel::save,
-                        enabled = !viewModel.saving,
+                        enabled = !viewModel.saving && viewModel.missing == null,
                     )
                 }
             }
@@ -602,18 +616,19 @@ private fun CustomerPicker(
         },
         confirmButton = {
             if (formName != null) {
-                TextButton(onClick = { onCreate(formName, newPhone) }, enabled = !creating) {
-                    Text(if (creating) "Salvando..." else "Salvar e escolher", color = AppTheme.colors.ink)
-                }
+                DialogConfirmButton(
+                    "Salvar e escolher",
+                    onClick = { onCreate(formName, newPhone) },
+                    enabled = formName.isNotBlank() && newPhone.isNotBlank(),
+                    busy = creating,
+                )
             }
         },
         dismissButton = {
             if (formName != null) {
-                TextButton(onClick = { newName = null }, enabled = !creating) {
-                    Text("Voltar", color = AppTheme.colors.muted)
-                }
+                DialogDismissButton("Voltar", onClick = { newName = null }, enabled = !creating)
             } else {
-                TextButton(onClick = onDismiss) { Text("Fechar", color = AppTheme.colors.inverseCard) }
+                DialogDismissButton("Fechar", onClick = onDismiss)
             }
         },
     )
@@ -823,18 +838,19 @@ private fun ProductPicker(
         },
         confirmButton = {
             if (creatingName != null) {
-                TextButton(onClick = { save(creatingName) }, enabled = !creating) {
-                    Text(if (creating) "Salvando..." else "Salvar e adicionar", color = AppTheme.colors.ink)
-                }
+                DialogConfirmButton(
+                    "Salvar e adicionar",
+                    onClick = { save(creatingName) },
+                    enabled = creatingName.isNotBlank() && newProductPrice.isNotBlank(),
+                    busy = creating,
+                )
             }
         },
         dismissButton = {
             if (creatingName != null) {
-                TextButton(onClick = { newProductName = null }, enabled = !creating) {
-                    Text("Voltar", color = AppTheme.colors.muted)
-                }
+                DialogDismissButton("Voltar", onClick = { newProductName = null }, enabled = !creating)
             } else {
-                TextButton(onClick = onDismiss) { Text("Fechar", color = AppTheme.colors.inverseCard) }
+                DialogDismissButton("Fechar", onClick = onDismiss)
             }
         },
     )

@@ -1,5 +1,7 @@
 package br.vendas.app.ui.settings
 
+import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -349,13 +351,14 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
             }
         },
         confirmButton = {
-            TextButton(onClick = { viewModel.changePassword(onDone) }, enabled = !viewModel.changingPassword) {
-                Text(if (viewModel.changingPassword) "Salvando..." else "Salvar senha")
-            }
+            DialogConfirmButton(
+                "Salvar senha",
+                onClick = { viewModel.changePassword(onDone) },
+                enabled = viewModel.newPassword.isNotEmpty() && viewModel.confirmPassword.isNotEmpty(),
+                busy = viewModel.changingPassword,
+            )
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !viewModel.changingPassword) { Text("Cancelar") }
-        },
+        dismissButton = { DialogDismissButton("Cancelar", onClick = onDismiss, enabled = !viewModel.changingPassword) },
     )
 }
 
@@ -375,13 +378,7 @@ private fun DeleteAccountDialog(deleting: Boolean, error: String?, onConfirm: ()
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onConfirm, enabled = !deleting) {
-                Text(if (deleting) "Excluindo..." else "Excluir para sempre", color = AppTheme.colors.dangerText)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !deleting) { Text("Cancelar") }
-        },
+        confirmButton = { DialogConfirmButton("Excluir para sempre", onClick = onConfirm, busy = deleting, danger = true) },
+        dismissButton = { DialogDismissButton("Cancelar", onClick = onDismiss, enabled = !deleting) },
     )
 }

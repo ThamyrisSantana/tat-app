@@ -1,5 +1,7 @@
 package br.vendas.app.ui.customers
 
+import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -256,12 +258,12 @@ fun CustomerDetailScreen(
             title = { Text("Remover pagamento?") },
             text = { Text("O pagamento de ${payment.amount.format()} em ${payment.paidOn.formatFull()} será removido e as parcelas voltam a ficar em aberto.") },
             confirmButton = {
-                TextButton(onClick = {
+                DialogConfirmButton("Remover", danger = true, onClick = {
                     paymentToDelete = null
                     viewModel.deletePayment(payment)
-                }) { Text("Remover") }
+                })
             },
-            dismissButton = { TextButton(onClick = { paymentToDelete = null }) { Text("Voltar") } },
+            dismissButton = { DialogDismissButton("Voltar", onClick = { paymentToDelete = null }) },
         )
     }
 }

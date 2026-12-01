@@ -173,6 +173,14 @@ class AppFlowTest {
     }
 
     @Test
+    fun reportsOpenReceivables() {
+        compose.onNodeWithContentDescription("Relatórios").performClick()
+        waitForText("Parcelas em aberto, mês a mês")
+        compose.onNodeWithText("Parcelas em aberto, mês a mês").performClick()
+        waitForText("Previsão de recebimento")
+    }
+
+    @Test
     fun receivablesShowTotalsByMonth() {
         waitForText("Vence em 7 dias")
         compose.onNodeWithText("Vence em 7 dias").performClick()

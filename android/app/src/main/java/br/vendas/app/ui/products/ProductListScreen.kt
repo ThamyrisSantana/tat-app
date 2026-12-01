@@ -1,5 +1,7 @@
 package br.vendas.app.ui.products
 
+import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,14 +65,34 @@ class ProductListViewModel @Inject constructor(private val repository: SalesRepo
     var error by mutableStateOf<String?>(null)
         private set
 
-    /** Saves the dialog's product; calls [onDone] when it worked. */
-    fun save(id: String?, name: String, price: Money, active: Boolean, onDone: () -> Unit) {
+    /** The product open in the dialog, or null when it is closed. */
+    var draft by mutableStateOf<ProductDraft?>(null)
+        private set
+
+    /** "Novo produto". */
+    fun startNew() {
+        error = null
+        draft = ProductDraft(null, "", "", active = true)
+    }
+
+    fun edit(product: Product) {
+        error = null
+        draft = ProductDraft(product.id, product.name, product.price.toInputText(), product.active)
+    }
+
+    fun closeDialog() {
+        if (!saving) draft = null
+    }
+
+    /** Saves the dialog's product and closes it when it worked. */
+    fun save(name: String, price: Money, active: Boolean) {
+        val id = draft?.id
         saving = true
         error = null
         viewModelScope.launch {
             try {
                 if (id == null) repository.createProduct(name, price) else repository.updateProduct(id, name, price, active)
-                onDone()
+                draft = null
             } catch (e: Exception) {
                 error = friendlyError(e)
             } finally {
@@ -78,20 +100,15 @@ class ProductListViewModel @Inject constructor(private val repository: SalesRepo
             }
         }
     }
-
-    fun clearError() {
-        error = null
-    }
 }
 
 /** The product being created (id null) or edited in the dialog. */
-private data class ProductDraft(val id: String?, val name: String, val price: String, val active: Boolean)
+data class ProductDraft(val id: String?, val name: String, val price: String, val active: Boolean)
 
 @Composable
 fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
     var showInactive by rememberSaveable { mutableStateOf(false) }
-    var draft by remember { mutableStateOf<ProductDraft?>(null) }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -132,10 +149,7 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
                                         }
                                     },
                                     showArrow = true,
-                                    onClick = {
-                                        viewModel.clearError()
-                                        draft = ProductDraft(product.id, product.name, product.price.toInputText(), product.active)
-                                    },
+                                    onClick = { viewModel.edit(product) },
                                 )
                             }
                         }
@@ -143,24 +157,15 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
                 }
             }
         }
-        PrimaryButton(
-            text = "Novo produto",
-            onClick = {
-                viewModel.clearError()
-                draft = ProductDraft(null, "", "", active = true)
-            },
-            icon = AppIcons.Plus,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 108.dp),
-        )
     }
 
-    draft?.let { current ->
+    viewModel.draft?.let { current ->
         ProductDialog(
             initial = current,
             saving = viewModel.saving,
             serverError = viewModel.error,
-            onSave = { name, price, active -> viewModel.save(current.id, name, price, active) { draft = null } },
-            onDismiss = { draft = null },
+            onSave = viewModel::save,
+            onDismiss = viewModel::closeDialog,
         )
     }
 }
@@ -231,7 +236,9 @@ private fun ProductDialog(
                 (error ?: serverError)?.let { Text(it, color = AppTheme.colors.dangerText, modifier = Modifier.padding(top = 8.dp)) }
             }
         },
-        confirmButton = { TextButton(onClick = ::save, enabled = !saving) { Text("Salvar", color = AppTheme.colors.inverseCard) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar", color = AppTheme.colors.muted) } },
+        confirmButton = {
+            DialogConfirmButton("Salvar", onClick = ::save, enabled = name.isNotBlank() && price.isNotBlank(), busy = saving)
+        },
+        dismissButton = { DialogDismissButton("Cancelar", onClick = onDismiss, enabled = !saving) },
     )
 }

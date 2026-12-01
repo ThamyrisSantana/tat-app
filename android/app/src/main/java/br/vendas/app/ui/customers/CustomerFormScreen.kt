@@ -1,5 +1,7 @@
 package br.vendas.app.ui.customers
 
+import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -269,12 +271,12 @@ fun CustomerFormScreen(
             title = { Text("Remover cliente?") },
             text = { Text("O cliente some da lista, mas o histórico de compras continua guardado.") },
             confirmButton = {
-                TextButton(onClick = {
+                DialogConfirmButton("Remover", danger = true, onClick = {
                     confirmRemove = false
                     viewModel.remove()
-                }) { Text("Remover") }
+                })
             },
-            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("Cancelar") } },
+            dismissButton = { DialogDismissButton("Cancelar", onClick = { confirmRemove = false }) },
         )
     }
 }

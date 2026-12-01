@@ -115,7 +115,6 @@ private enum class CustomerSort(val label: String) { AMOUNT("Maior valor"), NAME
 @Composable
 fun CustomerListScreen(
     onOpenCustomer: (String) -> Unit,
-    onNewCustomer: () -> Unit,
     onBack: (() -> Unit)? = null,
     viewModel: CustomerListViewModel = hiltViewModel(),
 ) {
@@ -130,9 +129,7 @@ fun CustomerListScreen(
         if (onBack != null) {
             ScreenHeader("Clientes atrasados", subtitle = ready?.count { it.isOverdue }?.let { "$it com parcela vencida" }, onBack = onBack)
         } else {
-            ScreenHeader("Clientes", subtitle = ready?.size?.toString()) {
-                SecondaryButton("Novo cliente", onClick = onNewCustomer, icon = AppIcons.Plus, modifier = Modifier.heightIn(min = 44.dp))
-            }
+            ScreenHeader("Clientes", subtitle = ready?.size?.toString())
         }
         LoadStateContent(state, onRetry = viewModel.loader::retry) { all ->
             val visible = all
@@ -149,7 +146,7 @@ fun CustomerListScreen(
 
             PullToRefreshBox(isRefreshing = viewModel.refreshing, onRefresh = viewModel::refresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 130.dp),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 190.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     item {

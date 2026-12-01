@@ -1,5 +1,7 @@
 package br.vendas.app.ui
 
+import br.vendas.app.ui.products.ProductListViewModel
+import br.vendas.app.ui.design.AddButton
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.background
@@ -19,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -243,7 +244,6 @@ private fun MainNavigation(root: RootViewModel) {
                     val filtered = entry.toRoute<CustomersRoute>().overdueOnly
                     CustomerListScreen(
                         onOpenCustomer = { navController.navigate(CustomerRoute(it)) },
-                        onNewCustomer = { navController.navigate(CustomerFormRoute()) },
                         onBack = if (filtered) ({ navController.popBackStack() }) else null,
                     )
                 }
@@ -254,7 +254,10 @@ private fun MainNavigation(root: RootViewModel) {
                     )
                 }
                 screen<ReportsRoute> {
-                    ReportsScreen(onOpenCustomer = { navController.navigate(CustomerRoute(it)) })
+                    ReportsScreen(
+                        onOpenCustomer = { navController.navigate(CustomerRoute(it)) },
+                        onOpenReceivables = { navController.navigate(ReceivablesRoute) },
+                    )
                 }
                 screen<ProductsRoute> { ProductListScreen() }
                 screen<SettingsRoute> {
@@ -309,11 +312,18 @@ private fun MainNavigation(root: RootViewModel) {
                 !(destination.isOn(CustomersRoute::class) && backStack?.toRoute<CustomersRoute>()?.overdueOnly == true)
             // Bottom of the screen, from top to bottom: "Nova venda" (home only), messages, navigation bar.
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                if (destination.isOn(DashboardRoute::class)) {
-                    NewSaleButton(
-                        onClick = { navController.navigate(NewPurchaseRoute()) },
-                        modifier = Modifier.align(Alignment.End).padding(end = 16.dp),
-                    )
+                // The products dialog lives in that screen's ViewModel, so the button reaches it there.
+                val productsViewModel = backStack
+                    ?.takeIf { destination.isOn(ProductsRoute::class) }
+                    ?.let { hiltViewModel<ProductListViewModel>(it) }
+                val addAction: Pair<String, () -> Unit>? = when {
+                    destination.isOn(DashboardRoute::class) -> "Nova venda" to { navController.navigate(NewPurchaseRoute()) }
+                    showNavBar && destination.isOn(CustomersRoute::class) -> "Novo cliente" to { navController.navigate(CustomerFormRoute()) }
+                    productsViewModel != null -> "Novo produto" to productsViewModel::startNew
+                    else -> null
+                }
+                addAction?.let { (text, onClick) ->
+                    AddButton(text, onClick, Modifier.align(Alignment.End).padding(end = 16.dp, bottom = 12.dp))
                 }
                 SnackbarHost(snackbarHostState) { data ->
                     Snackbar(
@@ -347,20 +357,6 @@ private inline fun <reified T : Any> NavGraphBuilder.screen(
 }
 
 private fun NavDestination?.isOn(route: KClass<*>): Boolean = this?.hasRoute(route) == true
-
-/** The most frequent task, always at hand on the home screen. */
-@Composable
-private fun NewSaleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    ExtendedFloatingActionButton(
-        onClick = onClick,
-        icon = { Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(22.dp)) },
-        text = { Text("Nova venda", style = MaterialTheme.typography.labelLarge) },
-        shape = PillShape,
-        containerColor = AppTheme.colors.inverseCard,
-        contentColor = AppTheme.colors.onInverseCard,
-        modifier = modifier.padding(bottom = 12.dp),
-    )
-}
 
 /** Floating deep-navy pill with every section's icon and name; the current one sits on a white pill. */
 @Composable

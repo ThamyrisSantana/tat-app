@@ -1,5 +1,8 @@
 package br.vendas.app.ui.design
 
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -454,6 +457,63 @@ fun PrimaryButton(
 }
 
 /** White pill button with dark text and a violet icon. */
+/** A dialog's main action: violet text, grey while disabled, and a small spinner while [busy]. */
+@Composable
+fun DialogConfirmButton(
+    text: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    busy: Boolean = false,
+    /** Red, for actions that remove or cancel something. */
+    danger: Boolean = false,
+) {
+    val colors = AppTheme.colors
+    TextButton(
+        onClick = onClick,
+        enabled = enabled && !busy,
+        colors = ButtonDefaults.textButtonColors(
+            contentColor = if (danger) colors.dangerText else colors.inverseCard,
+            disabledContentColor = colors.faint,
+        ),
+    ) {
+        if (busy) {
+            CircularProgressIndicator(Modifier.size(16.dp), color = colors.faint, strokeWidth = 2.dp)
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** A dialog's way out ("Cancelar", "Voltar", "Fechar"): grey text. */
+@Composable
+fun DialogDismissButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+    val colors = AppTheme.colors
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        colors = ButtonDefaults.textButtonColors(contentColor = colors.muted, disabledContentColor = colors.faint),
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/**
+ * The "add" action of a main screen ("Nova venda", "Novo cliente", "Novo produto"). Every screen
+ * shows it in the same place: bottom right, just above the navigation bar.
+ */
+@Composable
+fun AddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        icon = { Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(22.dp)) },
+        text = { Text(text, style = MaterialTheme.typography.labelLarge) },
+        shape = PillShape,
+        containerColor = AppTheme.colors.inverseCard,
+        contentColor = AppTheme.colors.onInverseCard,
+        modifier = modifier,
+    )
+}
+
 @Composable
 fun SecondaryButton(
     text: String,

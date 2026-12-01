@@ -1,5 +1,7 @@
 package br.vendas.app.ui.purchases
 
+import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -272,12 +274,12 @@ fun PurchaseDetailScreen(
                     title = { Text("Cancelar esta compra?") },
                     text = { Text("As parcelas dela deixam de contar no total devido. A compra continua no histórico.") },
                     confirmButton = {
-                        TextButton(onClick = {
+                        DialogConfirmButton("Cancelar compra", danger = true, onClick = {
                             confirmCancel = false
                             viewModel.cancel(purchase)
-                        }) { Text("Cancelar compra") }
+                        })
                     },
-                    dismissButton = { TextButton(onClick = { confirmCancel = false }) { Text("Voltar") } },
+                    dismissButton = { DialogDismissButton("Voltar", onClick = { confirmCancel = false }) },
                 )
             }
         }
@@ -289,12 +291,12 @@ fun PurchaseDetailScreen(
             title = { Text("Remover pagamento?") },
             text = { Text("O pagamento de ${payment.amount.format()} será removido e as parcelas que ele pagou voltam a ficar em aberto.") },
             confirmButton = {
-                TextButton(onClick = {
+                DialogConfirmButton("Remover", danger = true, onClick = {
                     paymentToDelete = null
                     viewModel.deletePayment(payment)
-                }) { Text("Remover") }
+                })
             },
-            dismissButton = { TextButton(onClick = { paymentToDelete = null }) { Text("Voltar") } },
+            dismissButton = { DialogDismissButton("Voltar", onClick = { paymentToDelete = null }) },
         )
     }
 }

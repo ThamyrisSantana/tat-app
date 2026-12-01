@@ -93,7 +93,11 @@ class ReportsViewModel @Inject constructor(repository: SalesRepository) : ViewMo
 }
 
 @Composable
-fun ReportsScreen(onOpenCustomer: (String) -> Unit, viewModel: ReportsViewModel = hiltViewModel()) {
+fun ReportsScreen(
+    onOpenCustomer: (String) -> Unit,
+    onOpenReceivables: () -> Unit,
+    viewModel: ReportsViewModel = hiltViewModel(),
+) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
@@ -133,10 +137,23 @@ fun ReportsScreen(onOpenCustomer: (String) -> Unit, viewModel: ReportsViewModel 
                         )
                     }
                 }
+                item {
+                    Panel(contentPadding = PaddingValues(vertical = 4.dp)) {
+                        ListRow(
+                            title = "A receber",
+                            subtitle = "Parcelas em aberto, mês a mês",
+                            trailing = {
+                                Text(openTotal.format(), style = MaterialTheme.typography.titleSmall, color = colors.ink)
+                            },
+                            showArrow = true,
+                            onClick = onOpenReceivables,
+                        )
+                    }
+                }
                 if (report.purchaseCount == 0) {
                     item { EmptyMonth(month) }
                 } else {
-                    item { Kpis(report, openTotal) }
+                    item { Kpis(report) }
                     item { PaymentSplit(report) }
                     item { TopProducts(report) }
                     item { TopCustomers(report, onOpenCustomer) }
@@ -171,38 +188,21 @@ private fun MonthSelector(viewModel: ReportsViewModel) {
 }
 
 @Composable
-private fun Kpis(report: MonthReport, openTotal: Money) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        KpiRow {
-            KpiTile(
-                label = "Recebido",
-                value = report.received.format(),
-                caption = "pagamentos no mês",
-                valueColor = AppTheme.colors.inverseCard,
-                modifier = Modifier.weight(1f),
-            )
-            KpiTile(
-                label = "Ticket médio",
-                value = report.averageTicket.format(),
-                caption = "por venda",
-                modifier = Modifier.weight(1f),
-            )
-        }
-        KpiRow {
-            KpiTile(
-                label = "Vendas",
-                value = report.purchaseCount.toString(),
-                caption = plural(report.customerCount, "cliente", "clientes"),
-                modifier = Modifier.weight(1f),
-            )
-            KpiTile(
-                label = "A receber",
-                value = openTotal.format(),
-                caption = "em parcelas",
-                valueColor = if (openTotal > Money.ZERO) AppTheme.colors.dangerText else null,
-                modifier = Modifier.weight(1f),
-            )
-        }
+private fun Kpis(report: MonthReport) {
+    KpiRow {
+        KpiTile(
+            label = "Recebido",
+            value = report.received.format(),
+            caption = "pagamentos no mês",
+            valueColor = AppTheme.colors.inverseCard,
+            modifier = Modifier.weight(1f),
+        )
+        KpiTile(
+            label = "Ticket médio",
+            value = report.averageTicket.format(),
+            caption = "por venda",
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
