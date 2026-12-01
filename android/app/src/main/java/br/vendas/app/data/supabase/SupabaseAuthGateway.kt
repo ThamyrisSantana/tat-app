@@ -26,7 +26,7 @@ import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 
 class SupabaseAuthGateway(
@@ -35,15 +35,7 @@ class SupabaseAuthGateway(
 ) : AuthGateway {
 
     override val state: StateFlow<AuthState> = client.auth.sessionStatus
-        .map { status ->
-            when (status) {
-                is SessionStatus.Authenticated -> AuthState.SIGNED_IN
-                is SessionStatus.NotAuthenticated -> AuthState.SIGNED_OUT
-                // The saved session exists but could not be refreshed (usually offline).
-                is SessionStatus.RefreshFailure -> AuthState.SIGNED_IN
-                else -> AuthState.LOADING
-            }
-        }
+        .scan(AuthState.LOADING, ::nextAuthState)
         .stateIn(scope, SharingStarted.Eagerly, AuthState.LOADING)
 
     override val userId: String?
@@ -125,6 +117,21 @@ class SupabaseAuthGateway(
     }
 
     private fun String.normalizedEmail() = trim().lowercase()
+
+    companion object {
+        /**
+         * Supabase goes back to [SessionStatus.Initializing] every time the app goes to the background and
+         * reloads the session when it comes back. Treating that as "loading" would tear down every screen,
+         * so after the first answer the last known state is kept until a real one arrives.
+         */
+        internal fun nextAuthState(previous: AuthState, status: SessionStatus): AuthState = when (status) {
+            is SessionStatus.Authenticated -> AuthState.SIGNED_IN
+            is SessionStatus.NotAuthenticated -> AuthState.SIGNED_OUT
+            // The saved session exists but could not be refreshed (usually offline).
+            is SessionStatus.RefreshFailure -> AuthState.SIGNED_IN
+            SessionStatus.Initializing -> previous
+        }
+    }
 
     /** Turns Supabase Auth errors into the app's own exceptions, which have pt-BR messages. */
     private inline fun <T> translateErrors(block: () -> T): T = try {
