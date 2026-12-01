@@ -12,9 +12,9 @@ plugins {
 // Local settings come from android/local.properties (never committed):
 //   supabase.url=https://<project>.supabase.co
 //   supabase.anonKey=<anon public key>
-//   release.storeFile=C:/path/to/vendas-release.jks
+//   release.storeFile=C:/chaves/tat-upload.jks
 //   release.storePassword=...
-//   release.keyAlias=vendas
+//   release.keyAlias=tat-upload
 //   release.keyPassword=...
 // Without the Supabase settings the app runs in demo mode with sample data.
 val localProperties = Properties().apply {
@@ -37,7 +37,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "br.vendas.app"
+        applicationId = "app.tat"
         minSdk = 26
         targetSdk = 37
         versionCode = 18

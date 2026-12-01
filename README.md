@@ -8,7 +8,7 @@ The interface is in Portuguese (pt-BR).
 
 The app is called **TAT** everywhere: under the launcher icon, in app info and as the Play Store title. The brand line, shown on the login screen, is "Você cuida das clientes. O TAT cuida do negócio."
 
-The package name stays `br.vendas.app`: changing it would make Android treat the app as a different one, and installed copies would not update.
+The application ID (the app's identity on the phone and on Google Play) is `app.tat`. It must never change once the app is on the Play Store: a different ID is a different app. The Kotlin code keeps its `br.vendas.app` package, which users never see.
 
 ## What the app does
 
@@ -119,21 +119,24 @@ adb install -r android\app\build\outputs\apk\debug\app-debug.apk
 
 ## Release key
 
-Until a release key is configured, the release build is signed with the debug key (the build prints a warning). That is fine for your own phone, but create a release key before sharing the app, and keep it and its passwords safe: updates must be signed with the same key.
+Until a release key is configured, the release build is signed with the debug key (the build prints a warning). That is fine for your own phone, but create a release key before sharing the app, and keep it and its passwords safe: updates must be signed with the same key. With Play App Signing this key is the **upload key**; Google keeps the app signing key, and a lost upload key can be reset through Play Console support.
 
-1. Create the key (you choose and type the passwords):
+1. Create the key outside the repository (you choose and type the password):
 
    ```powershell
-   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore C:\keys\vendas-release.jks -alias vendas -keyalg RSA -keysize 2048 -validity 10000
+   New-Item -ItemType Directory -Force C:\chaves
+   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore C:\chaves\tat-upload.jks -alias tat-upload -keyalg RSA -keysize 2048 -validity 10000
    ```
 
-2. Add it to `android/local.properties`:
+2. Back it up: the password in a password manager, the `.jks` file in private cloud storage and on a USB drive. Never commit it.
+
+3. Add it to `android/local.properties`:
 
    ```properties
-   release.storeFile=C:/keys/vendas-release.jks
-   release.storePassword=<store password>
-   release.keyAlias=vendas
-   release.keyPassword=<key password>
+   release.storeFile=C:/chaves/tat-upload.jks
+   release.storePassword=<password>
+   release.keyAlias=tat-upload
+   release.keyPassword=<password>
    ```
 
 ## Design
