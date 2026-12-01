@@ -1,11 +1,11 @@
 package br.vendas.app.ui.common
 
-import br.vendas.app.R
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import br.vendas.app.R
 import br.vendas.app.domain.PhoneNumbers
 import java.net.URLEncoder
 

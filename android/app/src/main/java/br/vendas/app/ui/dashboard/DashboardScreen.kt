@@ -1,9 +1,5 @@
 package br.vendas.app.ui.dashboard
 
-import br.vendas.app.ui.common.AppText
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import br.vendas.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,20 +31,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import br.vendas.app.R
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SettingsRepository
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.OpenInstallment
 import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
+import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatLong
@@ -269,12 +270,12 @@ private fun OpenAmountBar(data: DashboardData) {
     val later = data.totalOpen.cents - data.overdueTotal.cents - data.dueSoonTotal.cents
     val parts = listOf(
         Triple(stringResource(R.string.overdue), data.overdueTotal.cents, colors.gold),
-        Triple(stringResource(R.string.bar_in_7_days), data.dueSoonTotal.cents, Color.White),
-        Triple(stringResource(R.string.bar_later), later, Color.White.copy(alpha = 0.35f)),
+        Triple(stringResource(R.string.bar_in_7_days), data.dueSoonTotal.cents, colors.onInverseCard),
+        Triple(stringResource(R.string.bar_later), later, colors.onInverseTrack),
     )
     Row(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         if (data.totalOpen.cents == 0L) {
-            Box(Modifier.weight(1f).fillMaxHeight().background(Color.White.copy(alpha = 0.35f)))
+            Box(Modifier.weight(1f).fillMaxHeight().background(colors.onInverseTrack))
         }
         parts.filter { it.second > 0 }.forEach { (_, cents, color) ->
             Box(Modifier.weight(cents.toFloat()).fillMaxHeight().background(color))
@@ -283,9 +284,9 @@ private fun OpenAmountBar(data: DashboardData) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         parts.forEach { (label, _, color) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(if (color.alpha < 1f) Color.White.copy(alpha = 0.5f) else color))
+                Box(Modifier.size(8.dp).clip(CircleShape).background(if (color == colors.onInverseTrack) colors.onInverseMuted else color))
                 Spacer(Modifier.width(6.dp))
-                Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = Color(0xFFF1EDFF))
+                Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.onInverseMuted)
             }
         }
     }

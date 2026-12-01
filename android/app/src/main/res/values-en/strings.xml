@@ -126,11 +126,11 @@
     <string name="installment_number">Installment %1$d/%2$d</string>
     <string name="installment_overdue_line">%1$d/%2$d · was due %3$s · %4$s</string>
     <string name="installment_paid">Paid</string>
+    <string name="installment_paid_of">Paid %1$s of %2$s</string>
     <string name="installment_paid_on">Paid on %1$s</string>
     <string name="installment_paid_part">\u0020· paid %1$s</string>
     <string name="installment_paid_part_lower">\u0020· paid %1$s</string>
     <string name="installment_paid_was_due">Paid · was due %1$s</string>
-    <string name="installment_partial">Paid %1$s · %2$s left</string>
     <string name="installments_fewer">Fewer installments</string>
     <string name="installments_more">More installments</string>
     <string name="login_code_needed">Enter the 6-digit code from your e-mail.</string>

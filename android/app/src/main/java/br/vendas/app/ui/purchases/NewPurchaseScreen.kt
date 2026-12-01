@@ -1,32 +1,26 @@
 package br.vendas.app.ui.purchases
 
-import androidx.compose.ui.res.pluralStringResource
-import br.vendas.app.ui.common.AppText
-import androidx.compose.ui.res.stringResource
-import br.vendas.app.R
-import br.vendas.app.ui.design.DialogDismissButton
-import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -39,18 +33,25 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +66,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import br.vendas.app.R
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
@@ -78,19 +80,22 @@ import br.vendas.app.domain.PlannedInstallment
 import br.vendas.app.domain.Product
 import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
+import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.DateChip
 import br.vendas.app.ui.common.ErrorBox
-import br.vendas.app.ui.common.formatFull
-import br.vendas.app.ui.common.formatShort
-import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.common.LoadingBox
 import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.UserMessages
+import br.vendas.app.ui.common.formatFull
+import br.vendas.app.ui.common.formatShort
+import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CardShape
 import br.vendas.app.ui.design.CircleIconButton
-import br.vendas.app.ui.design.fieldColors
+import br.vendas.app.ui.design.DialogConfirmButton
+import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.DialogTitle
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
@@ -101,6 +106,7 @@ import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.SegmentedChoice
 import br.vendas.app.ui.design.Stepper
 import br.vendas.app.ui.design.TextLink
+import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.navigation.NewPurchaseRoute
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -388,7 +394,7 @@ fun NewPurchaseScreen(
                                 .heightIn(min = 44.dp)
                                 .clip(PillShape)
                                 .dashedBorder(colors.fieldBorder)
-                                .clickable { picking = true },
+                                .clickable(role = Role.Button) { picking = true },
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -529,7 +535,7 @@ private fun CustomerPicker(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = AppTheme.colors.card,
-        title = { Text(stringResource(if (formName == null) R.string.picker_who else R.string.add_customer)) },
+        title = { DialogTitle(stringResource(if (formName == null) R.string.picker_who else R.string.add_customer), onClose = onDismiss) },
         text = {
             if (formName == null) {
                 Column {
@@ -557,7 +563,7 @@ private fun CustomerPicker(
                     LazyColumn(Modifier.heightIn(max = 320.dp).padding(top = 8.dp)) {
                         items(visible, key = { it.customerId }) { customer ->
                             Row(
-                                Modifier.fillMaxWidth().clickable { onPick(customer) }.padding(vertical = 10.dp),
+                                Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(customer) }.padding(vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Avatar(customer.name, size = 36.dp)
@@ -631,8 +637,6 @@ private fun CustomerPicker(
         dismissButton = {
             if (formName != null) {
                 DialogDismissButton(stringResource(R.string.action_back), onClick = { newName = null }, enabled = !creating)
-            } else {
-                DialogDismissButton(stringResource(R.string.action_close), onClick = onDismiss)
             }
         },
     )
@@ -701,7 +705,7 @@ private fun PlanChip(text: String) {
 }
 
 /** "3x de R$ 70,00", or "1x de R$ 70,02 + 2x de R$ 70,00" when the first one carries the cents. */
-private fun planSummary(plan: List<br.vendas.app.domain.PlannedInstallment>): String {
+private fun planSummary(plan: List<PlannedInstallment>): String {
     if (plan.isEmpty()) return AppText.get(R.string.tab_installments)
     val first = plan.first().amount
     val rest = plan.drop(1).map { it.amount }.distinct()
@@ -710,12 +714,12 @@ private fun planSummary(plan: List<br.vendas.app.domain.PlannedInstallment>): St
 }
 
 /** A dashed rounded outline, like the "Adicionar produto" button of the design. */
-private fun Modifier.dashedBorder(color: androidx.compose.ui.graphics.Color): Modifier = drawBehind {
-    val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+private fun Modifier.dashedBorder(color: Color): Modifier = drawBehind {
+    val stroke = Stroke(
         width = 1.5.dp.toPx(),
-        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
     )
-    drawRoundRect(color = color, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2), style = stroke)
+    drawRoundRect(color = color, cornerRadius = CornerRadius(size.height / 2), style = stroke)
 }
 
 /**
@@ -761,7 +765,7 @@ private fun ProductPicker(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = AppTheme.colors.card,
-        title = { Text(stringResource(if (creatingName == null) R.string.picker_choose_product else R.string.add_product)) },
+        title = { DialogTitle(stringResource(if (creatingName == null) R.string.picker_choose_product else R.string.add_product), onClose = onDismiss) },
         text = {
             if (creatingName == null) {
                 Column {
@@ -788,7 +792,7 @@ private fun ProductPicker(
                     }
                     LazyColumn(Modifier.heightIn(max = 320.dp).padding(top = 8.dp)) {
                         items(visible, key = { it.id }) { product ->
-                            Row(Modifier.fillMaxWidth().clickable { onPick(product) }.padding(vertical = 14.dp)) {
+                            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(product) }.padding(vertical = 14.dp)) {
                                 Text(product.name, color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
                                 Text(product.price.format(), color = AppTheme.colors.ink)
                             }
@@ -853,8 +857,6 @@ private fun ProductPicker(
         dismissButton = {
             if (creatingName != null) {
                 DialogDismissButton(stringResource(R.string.action_back), onClick = { newProductName = null }, enabled = !creating)
-            } else {
-                DialogDismissButton(stringResource(R.string.action_close), onClick = onDismiss)
             }
         },
     )

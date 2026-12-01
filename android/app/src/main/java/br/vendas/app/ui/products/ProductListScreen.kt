@@ -1,12 +1,5 @@
 package br.vendas.app.ui.products
 
-import androidx.compose.ui.res.pluralStringResource
-import br.vendas.app.ui.common.AppText
-import androidx.compose.ui.res.stringResource
-import br.vendas.app.R
-import br.vendas.app.ui.design.DialogDismissButton
-import br.vendas.app.ui.design.DialogConfirmButton
-import br.vendas.app.ui.design.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +24,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -38,14 +33,19 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import br.vendas.app.R
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.Product
+import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.EmptyBox
+import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.friendlyError
-import br.vendas.app.ui.design.fieldColors
+import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.DialogConfirmButton
+import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
@@ -55,6 +55,7 @@ import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.StatusPill
 import br.vendas.app.ui.design.Tone
+import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -116,7 +117,7 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            val count = (state as? br.vendas.app.ui.common.LoadState.Ready)?.data?.count { it.active }
+            val count = (state as? LoadState.Ready)?.data?.count { it.active }
             ScreenHeader(stringResource(R.string.nav_products), subtitle = count?.let { pluralStringResource(R.plurals.products_active_count, it, it) })
             LoadStateContent(state, onRetry = viewModel.loader::retry) { products ->
                 val visible = products.filter { showInactive || it.active }

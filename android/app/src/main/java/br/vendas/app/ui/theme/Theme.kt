@@ -48,6 +48,8 @@ data class AppColors(
     val onInverseCard: Color,
     /** Secondary text on the violet. */
     val onInverseMuted: Color,
+    /** Empty or upcoming segments of progress bars on the violet. */
+    val onInverseTrack: Color,
     val brandDark: Color,
     /** Orange accent. */
     val gold: Color,
@@ -91,7 +93,8 @@ private val TatColors = AppColors(
     track = Color(0xFFE3E0EE),
     inverseCard = Color(0xFF6A3CF5),
     onInverseCard = Color(0xFFFFFFFF),
-    onInverseMuted = Color(0xFFE4DCFF),
+    onInverseMuted = Color(0xFFEBE6FF),
+    onInverseTrack = Color(0x59FFFFFF),
     brandDark = Color(0xFF4F2BD9),
     gold = Color(0xFFFF7A2F),
     tomato = Color(0xFFFF7A2F),

@@ -1,7 +1,7 @@
 package br.vendas.app
 
-import br.vendas.app.ui.common.AppText
 import android.app.Application
+import br.vendas.app.ui.common.AppText
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp

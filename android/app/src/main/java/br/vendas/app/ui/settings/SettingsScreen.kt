@@ -1,21 +1,16 @@
 package br.vendas.app.ui.settings
 
-import br.vendas.app.ui.common.AppText
-import androidx.compose.ui.res.stringResource
-import br.vendas.app.R
-import br.vendas.app.ui.design.DialogDismissButton
-import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,32 +28,38 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.vendas.app.BuildConfig
+import br.vendas.app.R
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.SettingsRepository
 import br.vendas.app.data.ShopSettings
 import br.vendas.app.domain.PhoneNumbers
+import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
-import br.vendas.app.ui.design.fieldColors
+import br.vendas.app.ui.design.DialogConfirmButton
+import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SectionHeader
+import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -263,7 +264,7 @@ fun SettingsScreen(
                 RowDivider()
                 if (onSignOut != null) {
                     Row(
-                        Modifier.fillMaxWidth().clickable { editPassword = true }.padding(horizontal = 16.dp, vertical = 14.dp),
+                        Modifier.fillMaxWidth().clickable(role = Role.Button) { editPassword = true }.padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(AppIcons.Lock, contentDescription = null, tint = AppTheme.colors.ink, modifier = Modifier.size(21.dp))
@@ -282,7 +283,7 @@ fun SettingsScreen(
                     }
                     RowDivider()
                     Row(
-                        Modifier.fillMaxWidth().clickable(onClick = onSignOut).padding(horizontal = 16.dp, vertical = 14.dp),
+                        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onSignOut).padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(AppIcons.SignOut, contentDescription = null, tint = AppTheme.colors.dangerText, modifier = Modifier.size(21.dp))
@@ -292,7 +293,7 @@ fun SettingsScreen(
                     if (onDeleteAccount != null) {
                         RowDivider()
                         Row(
-                            Modifier.fillMaxWidth().clickable { confirmDelete = true }.padding(horizontal = 16.dp, vertical = 14.dp),
+                            Modifier.fillMaxWidth().clickable(role = Role.Button) { confirmDelete = true }.padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(AppIcons.Trash, contentDescription = null, tint = AppTheme.colors.muted, modifier = Modifier.size(21.dp))

@@ -1,26 +1,20 @@
 package br.vendas.app.ui.customers
 
-import br.vendas.app.ui.common.AppText
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import br.vendas.app.R
-import br.vendas.app.ui.design.DialogDismissButton
-import br.vendas.app.ui.design.DialogConfirmButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,20 +33,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import br.vendas.app.R
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
@@ -66,17 +63,20 @@ import br.vendas.app.domain.PurchaseSource
 import br.vendas.app.domain.SHOP_ZONE
 import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
+import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.AutoLoader
+import br.vendas.app.ui.common.LoadState
+import br.vendas.app.ui.common.LoadStateContent
+import br.vendas.app.ui.common.UserMessages
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.friendlyError
-import br.vendas.app.ui.common.LoadState
-import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.openWhatsApp
-import br.vendas.app.ui.common.UserMessages
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CircleIconButton
+import br.vendas.app.ui.design.DialogConfirmButton
+import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Overline
 import br.vendas.app.ui.design.Panel
@@ -89,8 +89,8 @@ import br.vendas.app.ui.design.StatusPill
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.navigation.CustomerRoute
 import br.vendas.app.ui.payments.PaymentContext
-import br.vendas.app.ui.payments.paymentRegisteredMessage
 import br.vendas.app.ui.payments.PaymentSheet
+import br.vendas.app.ui.payments.paymentRegisteredMessage
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -307,7 +307,7 @@ private fun SummaryCard(detail: CustomerDetail) {
             } else {
                 Row(boxModifier.background(colors.successBg).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(24.dp).clip(CircleShape).background(colors.successSolid), contentAlignment = Alignment.Center) {
-                        Icon(AppIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+                        Icon(AppIcons.Check, contentDescription = null, tint = colors.onInverseCard, modifier = Modifier.size(14.dp))
                     }
                     Spacer(Modifier.width(8.dp))
                     Column {
@@ -419,7 +419,7 @@ private fun PurchasesTab(purchases: List<Purchase>, onOpen: (String) -> Unit) {
                             val color = when {
                                 purchase.isCanceled -> colors.track
                                 installment.isPaid -> colors.successSolid
-                                installment.isOverdue(today) -> Color(0xFFE5483A)
+                                installment.isOverdue(today) -> colors.dangerSolid
                                 else -> colors.track
                             }
                             Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(color))

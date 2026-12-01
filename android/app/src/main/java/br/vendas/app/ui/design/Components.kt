@@ -1,10 +1,5 @@
 package br.vendas.app.ui.design
 
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -32,18 +27,22 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -54,6 +53,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -82,7 +84,7 @@ fun fieldColors(): TextFieldColors {
         focusedContainerColor = colors.card,
         unfocusedContainerColor = colors.card,
         disabledContainerColor = colors.card,
-        errorContainerColor = Color(0xFFFFF7F6),
+        errorContainerColor = AppTheme.colors.dangerBg,
         focusedBorderColor = colors.inverseCard,
         unfocusedBorderColor = colors.fieldBorder,
         errorBorderColor = colors.dangerSolid,
@@ -190,7 +192,7 @@ fun CircleIconButton(
             .size(44.dp)
             .clip(CircleShape)
             .background(background)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(20.dp))
@@ -210,7 +212,7 @@ fun Panel(
             .fillMaxWidth()
             .clip(CardShape)
             .background(AppTheme.colors.card)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(contentPadding),
         content = content,
     )
@@ -240,7 +242,7 @@ fun TextLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
         text,
         style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
         color = AppTheme.colors.inverseCard,
-        modifier = modifier.clip(ChipShape).clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp),
+        modifier = modifier.clip(ChipShape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp),
     )
 }
 
@@ -274,7 +276,7 @@ fun HeroCard(
             .fillMaxWidth()
             .clip(HeroShape)
             .background(colors.inverseCard)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
     ) {
         BrandWatermark(Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = (-50).dp))
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -286,7 +288,7 @@ fun HeroCard(
                             .heightIn(min = 34.dp)
                             .clip(PillShape)
                             .background(colors.onInverseCard.copy(alpha = 0.18f))
-                            .then(if (onAction != null) Modifier.clickable(onClick = onAction) else Modifier)
+                            .then(if (onAction != null) Modifier.clickable(role = Role.Button, onClick = onAction) else Modifier)
                             .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -369,7 +371,7 @@ fun KpiTile(
             .fillMaxHeight()
             .clip(TileShape)
             .background(containerColor ?: background)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -459,6 +461,19 @@ fun PrimaryButton(
 }
 
 /** White pill button with dark text and a violet icon. */
+/** A dialog's title with, when [onClose] is given, a close (X) button at the top right. */
+@Composable
+fun DialogTitle(text: String, onClose: (() -> Unit)? = null) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(text, modifier = Modifier.weight(1f).semantics { heading() })
+        if (onClose != null) {
+            IconButton(onClick = onClose, modifier = Modifier.offset(x = 12.dp)) {
+                Icon(AppIcons.Close, contentDescription = stringResource(R.string.action_close), tint = AppTheme.colors.muted)
+            }
+        }
+    }
+}
+
 /** A dialog's main action: violet text, grey while disabled, and a small spinner while [busy]. */
 @Composable
 fun DialogConfirmButton(
@@ -567,7 +582,7 @@ fun <T> PillTabs(
                     .clip(PillShape)
                     .background(if (isSelected) colors.inverseCard else colors.card)
                     .border(1.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, PillShape)
-                    .clickable { onSelect(value) }
+                    .selectable(selected = isSelected, role = Role.Tab) { onSelect(value) }
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -600,7 +615,7 @@ fun <T> SegmentedChoice(
 ) {
     val colors = AppTheme.colors
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0xFFE9E7F1)).padding(4.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(AppTheme.colors.track).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         options.forEach { (value, label) ->
@@ -611,7 +626,7 @@ fun <T> SegmentedChoice(
                     .heightIn(min = 40.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .background(if (isSelected) colors.card else Color.Transparent)
-                    .clickable { onSelect(value) },
+                    .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(value) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = if (isSelected) colors.ink else colors.muted)
@@ -678,7 +693,7 @@ fun ListRow(
     Row(
         modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -748,7 +763,7 @@ fun OverdueAlert(
             .fillMaxWidth()
             .clip(TileShape)
             .background(colors.dangerBg)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(18.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -825,7 +840,7 @@ private fun StepperButton(symbol: String, label: String, enabled: Boolean, onCli
     Box(
         Modifier
             .size(40.dp)
-            .clickable(enabled = enabled, onClickLabel = label, onClick = onClick),
+            .clickable(role = Role.Button, enabled = enabled, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(

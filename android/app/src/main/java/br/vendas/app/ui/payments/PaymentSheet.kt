@@ -1,25 +1,24 @@
 package br.vendas.app.ui.payments
 
-import br.vendas.app.ui.common.AppText
-import androidx.compose.ui.res.stringResource
-import br.vendas.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -29,16 +28,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import br.vendas.app.R
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SalesSnapshot
 import br.vendas.app.domain.AllocationCandidate
@@ -53,15 +55,16 @@ import br.vendas.app.domain.Money
 import br.vendas.app.domain.PaymentAllocator
 import br.vendas.app.domain.PaymentExceedsOpenAmountException
 import br.vendas.app.domain.sum
+import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.DateChip
-import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.UserMessage
+import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.CircleIconButton
-import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
+import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 import java.time.LocalDate
 
@@ -206,7 +209,7 @@ fun PaymentSheet(
             }
 
             val howApplied = stringResource(R.string.pay_how_applied)
-            Panel(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
+            Panel(contentPadding = PaddingValues(16.dp)) {
                 Text(
                     stringResource(R.string.pay_how_applied_caps),
                     style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.5.sp),
@@ -301,7 +304,7 @@ private fun SuggestionCards(suggestions: List<Pair<String, Money>>, selected: Mo
                     .clip(RoundedCornerShape(18.dp))
                     .background(if (isSelected) colors.inverseCard else colors.card)
                     .border(1.5.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, RoundedCornerShape(18.dp))
-                    .clickable { onSelect(value) }
+                    .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(value) }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
                 Text(

@@ -1,22 +1,22 @@
 package br.vendas.app.ui.common
 
-import br.vendas.app.R
 import android.util.Log
-import br.vendas.app.data.DuplicatePhoneException
+import br.vendas.app.R
 import br.vendas.app.data.AuthGateway
+import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
 import br.vendas.app.data.EmailDeliveryException
 import br.vendas.app.data.EmailNotConfirmedException
 import br.vendas.app.data.InvalidCodeException
+import br.vendas.app.data.InvalidCredentialsException
 import br.vendas.app.data.InvalidEmailException
+import br.vendas.app.data.NotFoundException
 import br.vendas.app.data.ProviderDisabledException
+import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.ReauthenticationNeededException
 import br.vendas.app.data.SignUpClosedException
 import br.vendas.app.data.TooManyRequestsException
 import br.vendas.app.data.WeakPasswordException
-import br.vendas.app.data.InvalidCredentialsException
-import br.vendas.app.data.NotFoundException
-import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.isNetworkError
 import br.vendas.app.domain.PaymentExceedsOpenAmountException
 import br.vendas.app.ui.login.GoogleSignInFailedException

@@ -2,14 +2,14 @@ package br.vendas.app.data.demo
 
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.AuthState
-import br.vendas.app.data.ShopRemote
-import br.vendas.app.data.ShopSettings
 import br.vendas.app.data.CustomerRecord
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
 import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SalesSnapshot
+import br.vendas.app.data.ShopRemote
+import br.vendas.app.data.ShopSettings
 import br.vendas.app.data.SyncStatus
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
