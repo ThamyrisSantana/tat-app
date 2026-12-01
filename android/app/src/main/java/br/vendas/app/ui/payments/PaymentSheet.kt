@@ -146,12 +146,12 @@ fun PaymentSheet(
     var notes by remember { mutableStateOf("") }
     val amount = Money.parse(amountText)
 
-    val preview = remember(amount, context) {
+    val preview = remember(amount, paidOn, context) {
         if (amount == null || amount <= Money.ZERO) {
             null
         } else {
             try {
-                Result.success(PaymentAllocator.allocate(amount, context.candidates, context.installmentId))
+                Result.success(PaymentAllocator.allocate(amount, context.candidates, paidOn, context.installmentId))
             } catch (e: PaymentExceedsOpenAmountException) {
                 Result.failure(e)
             }

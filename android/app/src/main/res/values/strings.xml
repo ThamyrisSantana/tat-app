@@ -174,7 +174,7 @@
     <string name="pay_all_open">Tudo em aberto</string>
     <string name="pay_amount">Valor recebido</string>
     <string name="pay_date">Data do pagamento</string>
-    <string name="pay_explainer">Digite o valor. Ele quita as parcelas mais antigas primeiro; valor a mais vai para a próxima, valor a menos deixa a parcela parcialmente paga.</string>
+    <string name="pay_explainer">Digite o valor. Ele paga primeiro a parcela atual e as atrasadas; o valor a mais é dividido igualmente entre as próximas parcelas. Valor a menos deixa a parcela parcialmente paga.</string>
     <string name="pay_how_applied">Como o valor será aplicado</string>
     <string name="pay_how_applied_caps">COMO O VALOR SERÁ APLICADO</string>
     <string name="pay_installment_label">%1$sparcela %2$d/%3$d · vence %4$s</string>
@@ -193,6 +193,9 @@
     <string name="paid_off_body">%1$s terminou de pagar %2$s.</string>
     <string name="payment_covered">Pagou %1$s</string>
     <string name="payment_covered_whole">parcela %1$d</string>
+    <string name="payment_covered_whole_many">parcelas %1$s</string>
+    <string name="payment_covered_split">%1$s dividido entre as parcelas %2$s</string>
+    <string name="number_range">%1$d a %2$d</string>
     <string name="payment_covered_part">%1$s da parcela %2$d</string>
     <string name="payment_covered_none">Sem parcela vinculada</string>
     <string name="list_last_separator">\u0020e\u0020</string>

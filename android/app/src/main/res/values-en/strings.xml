@@ -173,7 +173,7 @@
     <string name="pay_all_open">Everything open</string>
     <string name="pay_amount">Amount received</string>
     <string name="pay_date">Payment date</string>
-    <string name="pay_explainer">Enter the amount. It pays the oldest installments first; extra goes to the next one, less leaves the installment partly paid.</string>
+    <string name="pay_explainer">Enter the amount. It pays the current and overdue installments first; any extra is split equally over the next installments. Less leaves the installment partly paid.</string>
     <string name="pay_how_applied">How the amount will be applied</string>
     <string name="pay_how_applied_caps">HOW THE AMOUNT WILL BE APPLIED</string>
     <string name="pay_installment_label">%1$sinstallment %2$d/%3$d · due %4$s</string>
@@ -192,6 +192,9 @@
     <string name="paid_off_body">%1$s finished paying %2$s.</string>
     <string name="payment_covered">Paid %1$s</string>
     <string name="payment_covered_whole">installment %1$d</string>
+    <string name="payment_covered_whole_many">installments %1$s</string>
+    <string name="payment_covered_split">%1$s split over installments %2$s</string>
+    <string name="number_range">%1$d to %2$d</string>
     <string name="payment_covered_part">%1$s of installment %2$d</string>
     <string name="payment_covered_none">Not linked to an installment</string>
     <string name="list_last_separator">\u0020and\u0020</string>

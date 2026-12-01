@@ -199,6 +199,7 @@ class DemoRepository : SalesRepository {
         val allocations = PaymentAllocator.allocate(
             amount = input.amount,
             candidates = data.allocationCandidates(input.customerId, input.purchaseId),
+            paidOn = input.paidOn,
             preferredInstallmentId = input.installmentId,
         )
         val received = allocations.associate { it.installmentId to it.amount }
