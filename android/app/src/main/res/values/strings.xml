@@ -190,7 +190,12 @@
     <string name="pay_will_remain">Faltarão %1$s</string>
     <string name="payment_cash">À vista</string>
     <string name="payment_installments">A prazo</string>
-    <string name="payment_installments_list">\u0020· parcelas\u0020</string>
+    <string name="paid_off_body">%1$s terminou de pagar %2$s.</string>
+    <string name="payment_covered">Pagou %1$s</string>
+    <string name="payment_covered_whole">parcela %1$d</string>
+    <string name="payment_covered_part">%1$s da parcela %2$d</string>
+    <string name="payment_covered_none">Sem parcela vinculada</string>
+    <string name="list_last_separator">\u0020e\u0020</string>
     <string name="payment_label">Pagamento</string>
     <string name="payment_other_amount">Outro valor</string>
     <string name="payment_register">Registrar pagamento</string>
@@ -348,6 +353,11 @@
         <item quantity="one">%1$d com parcela vencida</item>
         <item quantity="many">%1$d com parcela vencida</item>
         <item quantity="other">%1$d com parcela vencida</item>
+    </plurals>
+    <plurals name="paid_off_title">
+        <item quantity="one">Compra quitada!</item>
+        <item quantity="many">%1$d compras quitadas!</item>
+        <item quantity="other">%1$d compras quitadas!</item>
     </plurals>
     <plurals name="installments_count">
         <item quantity="one">%1$d parcela</item>

@@ -189,7 +189,12 @@
     <string name="pay_will_remain">%1$s will remain</string>
     <string name="payment_cash">Upfront</string>
     <string name="payment_installments">Installments</string>
-    <string name="payment_installments_list">\u0020· installments\u0020</string>
+    <string name="paid_off_body">%1$s finished paying %2$s.</string>
+    <string name="payment_covered">Paid %1$s</string>
+    <string name="payment_covered_whole">installment %1$d</string>
+    <string name="payment_covered_part">%1$s of installment %2$d</string>
+    <string name="payment_covered_none">Not linked to an installment</string>
+    <string name="list_last_separator">\u0020and\u0020</string>
     <string name="payment_label">Payment</string>
     <string name="payment_other_amount">Other amount</string>
     <string name="payment_register">Record payment</string>
@@ -345,6 +350,10 @@
     <plurals name="customers_overdue_subtitle">
         <item quantity="one">%1$d with an overdue installment</item>
         <item quantity="other">%1$d with overdue installments</item>
+    </plurals>
+    <plurals name="paid_off_title">
+        <item quantity="one">Purchase paid off!</item>
+        <item quantity="other">%1$d purchases paid off!</item>
     </plurals>
     <plurals name="installments_count">
         <item quantity="one">%1$d installment</item>

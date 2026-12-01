@@ -3,6 +3,7 @@ package br.vendas.app.data
 import br.vendas.app.domain.AllocationCandidate
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
+import br.vendas.app.domain.Money
 import br.vendas.app.domain.MonthDue
 import br.vendas.app.domain.OpenInstallment
 import br.vendas.app.domain.Payment
@@ -72,6 +73,18 @@ data class SalesSnapshot(
         val installmentIds = purchase(purchaseId).installments.map { it.id }.toSet()
         return payments.filter { payment -> payment.allocations.any { it.installmentId in installmentIds } }
             .sortedByDescending { it.paidOn }
+    }
+
+    /**
+     * Purchases that [paymentId] finished paying off: nothing is left open and the payment paid part of them.
+     * A payment only goes to unpaid installments, so each of these was still open before it.
+     */
+    fun purchasesSettledBy(paymentId: String): List<Purchase> {
+        val payment = payments.firstOrNull { it.id == paymentId } ?: return emptyList()
+        val installmentIds = payment.allocations.map { it.installmentId }.toSet()
+        return purchases.filter { purchase ->
+            !purchase.isCanceled && purchase.openAmount <= Money.ZERO && purchase.installments.any { it.id in installmentIds }
+        }
     }
 
     /** Installments that can receive a payment from [customerId] (only [purchaseId]'s when given). */

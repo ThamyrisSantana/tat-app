@@ -125,4 +125,16 @@ class SalesSnapshotTest {
         assertEquals(listOf("a1-2", "a1-3", "a2-1"), snapshot.allocationCandidates("ana", purchaseId = null).map { it.installmentId })
         assertEquals(listOf("a2-1"), snapshot.allocationCandidates("ana", purchaseId = "a2").map { it.installmentId })
     }
+
+    @Test
+    fun `a payment that pays the last open installment settles the purchase`() {
+        val paid = purchase("b1", "bia", LocalDate.of(2026, 11, 15), listOf(installment("b1", 1, 4000, LocalDate.of(2026, 12, 15), paid = 4000)))
+        val settling = Payment("pay4", "bia", Money(4000), today, notes = null, allocations = listOf(PaymentAllocation("b1-1", Money(4000))))
+        val after = snapshot.copy(purchases = snapshot.purchases.map { if (it.id == "b1") paid else it }, payments = snapshot.payments + settling)
+
+        assertEquals(listOf("b1"), after.purchasesSettledBy("pay4").map { it.id })
+        // Paid part of a1, which is still open.
+        assertEquals(emptyList<Purchase>(), after.purchasesSettledBy("pay2"))
+        assertEquals(emptyList<Purchase>(), after.purchasesSettledBy("unknown"))
+    }
 }

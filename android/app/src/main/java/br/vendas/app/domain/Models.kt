@@ -125,7 +125,22 @@ data class Payment(
     val paidOn: LocalDate,
     val notes: String?,
     val allocations: List<PaymentAllocation>,
-)
+) {
+    /**
+     * What this payment paid, oldest installment first: whole installments, or part of one.
+     * Installments missing from [installmentsById] (another purchase's, when listing one purchase) are left out.
+     */
+    fun coverage(installmentsById: Map<String, Installment>): List<PaymentCoverage> =
+        allocations
+            .mapNotNull { allocation ->
+                installmentsById[allocation.installmentId]?.let { installment -> installment to allocation.amount }
+            }
+            .sortedWith(compareBy({ it.first.dueDate }, { it.first.number }))
+            .map { (installment, amount) -> PaymentCoverage(installment.number, amount, whole = amount >= installment.amount) }
+}
+
+/** Part of a payment as the seller reads it: "parcela 2", or "R$ 7,50 da parcela 3" when [whole] is false. */
+data class PaymentCoverage(val installmentNumber: Int, val amount: Money, val whole: Boolean)
 
 data class NewPayment(
     val customerId: String,

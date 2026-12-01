@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -75,8 +74,7 @@ import br.vendas.app.ui.common.openWhatsApp
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CircleIconButton
-import br.vendas.app.ui.design.DialogConfirmButton
-import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Overline
 import br.vendas.app.ui.design.Panel
@@ -88,8 +86,11 @@ import br.vendas.app.ui.design.SegmentedChoice
 import br.vendas.app.ui.design.StatusPill
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.navigation.CustomerRoute
+import br.vendas.app.ui.payments.PaidOff
+import br.vendas.app.ui.payments.PaidOffCelebration
 import br.vendas.app.ui.payments.PaymentContext
 import br.vendas.app.ui.payments.PaymentSheet
+import br.vendas.app.ui.payments.paymentCoverageText
 import br.vendas.app.ui.payments.paymentRegisteredMessage
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -133,6 +134,14 @@ class CustomerDetailViewModel @Inject constructor(
     var error by mutableStateOf<String?>(null)
         private set
 
+    /** Set when a payment just paid a purchase off, to celebrate it. */
+    var paidOff by mutableStateOf<PaidOff?>(null)
+        private set
+
+    fun dismissPaidOff() {
+        paidOff = null
+    }
+
     fun openSheet() {
         error = null
         sheetOpen = true
@@ -141,6 +150,7 @@ class CustomerDetailViewModel @Inject constructor(
     fun registerPayment(amount: Money, paidOn: LocalDate, notes: String?) = act(closeSheet = true) {
         val paymentId = repository.registerPayment(NewPayment(customerId, amount, paidOn, notes = notes))
         messages.show(paymentRegisteredMessage(repository, paymentId, amount))
+        paidOff = PaidOff.of(repository.snapshot(), paymentId)
     }
 
     fun deletePayment(payment: Payment) = act(closeSheet = false) { repository.deletePayment(payment.id) }
@@ -239,7 +249,7 @@ fun CustomerDetailScreen(
                 when (tab) {
                     CustomerTab.INSTALLMENTS -> item { InstallmentsTab(detail.purchases, onOpenPurchase) }
                     CustomerTab.PURCHASES -> item { PurchasesTab(detail.purchases, onOpenPurchase) }
-                    CustomerTab.PAYMENTS -> item { PaymentsTab(detail.payments, onDelete = { paymentToDelete = it }) }
+                    CustomerTab.PAYMENTS -> item { PaymentsTab(detail.payments, detail.purchases, onDelete = { paymentToDelete = it }) }
                 }
             }
 
@@ -255,18 +265,20 @@ fun CustomerDetailScreen(
         }
     }
 
+    viewModel.paidOff?.let { PaidOffCelebration(it, onDone = viewModel::dismissPaidOff) }
+
     paymentToDelete?.let { payment ->
-        AlertDialog(
-            onDismissRequest = { paymentToDelete = null },
-            title = { Text(stringResource(R.string.payment_remove_title)) },
-            text = { Text(stringResource(R.string.payment_remove_body_customer, payment.amount.format(), payment.paidOn.formatFull())) },
-            confirmButton = {
-                DialogConfirmButton(stringResource(R.string.action_remove), danger = true, onClick = {
-                    paymentToDelete = null
-                    viewModel.deletePayment(payment)
-                })
+        ConfirmDialog(
+            title = stringResource(R.string.payment_remove_title),
+            message = stringResource(R.string.payment_remove_body_customer, payment.amount.format(), payment.paidOn.formatFull()),
+            confirmText = stringResource(R.string.action_remove),
+            dismissText = stringResource(R.string.action_back),
+            icon = AppIcons.Trash,
+            onConfirm = {
+                paymentToDelete = null
+                viewModel.deletePayment(payment)
             },
-            dismissButton = { DialogDismissButton(stringResource(R.string.action_back), onClick = { paymentToDelete = null }) },
+            onDismiss = { paymentToDelete = null },
         )
     }
 }
@@ -446,22 +458,19 @@ fun PurchaseStatusPill(purchase: Purchase, today: LocalDate) {
 }
 
 @Composable
-private fun PaymentsTab(payments: List<Payment>, onDelete: (Payment) -> Unit) {
+private fun PaymentsTab(payments: List<Payment>, purchases: List<Purchase>, onDelete: (Payment) -> Unit) {
     val colors = AppTheme.colors
+    val installmentsById = remember(purchases) { purchases.flatMap { it.installments }.associateBy { it.id } }
     Panel(contentPadding = PaddingValues(vertical = 2.dp)) {
         if (payments.isEmpty()) {
             Text(stringResource(R.string.no_payments), style = MaterialTheme.typography.bodyMedium, color = colors.muted, modifier = Modifier.padding(16.dp))
         }
         payments.forEachIndexed { index, payment ->
             if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
-            val installmentsText = pluralStringResource(R.plurals.installments_count, payment.allocations.size, payment.allocations.size)
+            val covered = paymentCoverageText(payment.coverage(installmentsById))
             ListRow(
                 title = payment.amount.format(),
-                subtitle = buildString {
-                    append(payment.paidOn.formatFull())
-                    append(" · $installmentsText")
-                    payment.notes?.let { append(" · $it") }
-                },
+                subtitle = listOfNotNull(payment.paidOn.formatFull(), covered, payment.notes).joinToString(" · "),
                 leading = {
                     Box(Modifier.size(36.dp).clip(CircleShape).background(colors.successBg), contentAlignment = Alignment.Center) {
                         Icon(AppIcons.Cash, contentDescription = null, tint = colors.successText, modifier = Modifier.size(18.dp))

@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,8 +64,7 @@ import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.design.AppIcons
-import br.vendas.app.ui.design.DialogConfirmButton
-import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PillShape
@@ -76,8 +74,11 @@ import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.SectionHeader
 import br.vendas.app.ui.navigation.PurchaseRoute
+import br.vendas.app.ui.payments.PaidOff
+import br.vendas.app.ui.payments.PaidOffCelebration
 import br.vendas.app.ui.payments.PaymentContext
 import br.vendas.app.ui.payments.PaymentSheet
+import br.vendas.app.ui.payments.paymentCoverageText
 import br.vendas.app.ui.payments.paymentRegisteredMessage
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -114,6 +115,14 @@ class PurchaseDetailViewModel @Inject constructor(
     var error by mutableStateOf<String?>(null)
         private set
 
+    /** Set when a payment just paid a purchase off, to celebrate it. */
+    var paidOff by mutableStateOf<PaidOff?>(null)
+        private set
+
+    fun dismissPaidOff() {
+        paidOff = null
+    }
+
     fun openPayment(detail: PurchaseDetail, installment: Installment?) {
         error = null
         paymentContext = PaymentContext.from(
@@ -137,6 +146,7 @@ class PurchaseDetailViewModel @Inject constructor(
             )
             paymentContext = null
             messages.show(paymentRegisteredMessage(repository, paymentId, amount))
+            paidOff = PaidOff.of(repository.snapshot(), paymentId)
         }
     }
 
@@ -225,23 +235,13 @@ fun PurchaseDetailScreen(
                     item { SectionHeader(stringResource(R.string.purchase_payments)) }
                     item {
                         Panel(contentPadding = PaddingValues(vertical = 4.dp)) {
-                            val installmentIds = purchase.installments.map { it.id }.toSet()
+                            val installmentsById = remember(purchase) { purchase.installments.associateBy { it.id } }
                             detail.payments.forEachIndexed { index, payment ->
                                 if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
-                                val here = payment.allocations.filter { it.installmentId in installmentIds }
-                                val installmentsLabel = stringResource(R.string.payment_installments_list)
+                                val covered = paymentCoverageText(payment.coverage(installmentsById))
                                 ListRow(
                                     title = payment.amount.format(),
-                                    subtitle = buildString {
-                                        append(payment.paidOn.formatFull())
-                                        append(installmentsLabel)
-                                        append(
-                                            here.joinToString { allocation ->
-                                                purchase.installments.first { it.id == allocation.installmentId }.number.toString()
-                                            },
-                                        )
-                                        payment.notes?.let { append(" · $it") }
-                                    },
+                                    subtitle = listOfNotNull(payment.paidOn.formatFull(), covered, payment.notes).joinToString(" · "),
                                     trailing = {
                                         IconButton(onClick = { paymentToDelete = payment }, enabled = !viewModel.busy) {
                                             Icon(AppIcons.Trash, contentDescription = stringResource(R.string.payment_remove), tint = AppTheme.colors.faint, modifier = Modifier.size(20.dp))
@@ -274,34 +274,35 @@ fun PurchaseDetailScreen(
             }
 
             if (confirmCancel) {
-                AlertDialog(
-                    onDismissRequest = { confirmCancel = false },
-                    title = { Text(stringResource(R.string.purchase_cancel_title)) },
-                    text = { Text(stringResource(R.string.purchase_cancel_body)) },
-                    confirmButton = {
-                        DialogConfirmButton(stringResource(R.string.purchase_cancel), danger = true, onClick = {
-                            confirmCancel = false
-                            viewModel.cancel(purchase)
-                        })
+                ConfirmDialog(
+                    title = stringResource(R.string.purchase_cancel_title),
+                    message = stringResource(R.string.purchase_cancel_body),
+                    confirmText = stringResource(R.string.purchase_cancel),
+                    dismissText = stringResource(R.string.action_back),
+                    onConfirm = {
+                        confirmCancel = false
+                        viewModel.cancel(purchase)
                     },
-                    dismissButton = { DialogDismissButton(stringResource(R.string.action_back), onClick = { confirmCancel = false }) },
+                    onDismiss = { confirmCancel = false },
                 )
             }
         }
     }
 
+    viewModel.paidOff?.let { PaidOffCelebration(it, onDone = viewModel::dismissPaidOff) }
+
     paymentToDelete?.let { payment ->
-        AlertDialog(
-            onDismissRequest = { paymentToDelete = null },
-            title = { Text(stringResource(R.string.payment_remove_title)) },
-            text = { Text(stringResource(R.string.payment_remove_body_purchase, payment.amount.format())) },
-            confirmButton = {
-                DialogConfirmButton(stringResource(R.string.action_remove), danger = true, onClick = {
-                    paymentToDelete = null
-                    viewModel.deletePayment(payment)
-                })
+        ConfirmDialog(
+            title = stringResource(R.string.payment_remove_title),
+            message = stringResource(R.string.payment_remove_body_purchase, payment.amount.format()),
+            confirmText = stringResource(R.string.action_remove),
+            dismissText = stringResource(R.string.action_back),
+            icon = AppIcons.Trash,
+            onConfirm = {
+                paymentToDelete = null
+                viewModel.deletePayment(payment)
             },
-            dismissButton = { DialogDismissButton(stringResource(R.string.action_back), onClick = { paymentToDelete = null }) },
+            onDismiss = { paymentToDelete = null },
         )
     }
 }
