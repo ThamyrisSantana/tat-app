@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="300" viewBox="0 0 880 300" font-family="Inter, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect width="880" height="300" rx="20" fill="#F4F3F8"/>
+  <!-- Brand -->
+  <g transform="translate(24 24)">
+    <rect width="196" height="120" rx="16" fill="#6A3CF5"/>
+    <text x="16" y="84" fill="#FFFFFF" font-size="15" font-weight="600">Violet · main</text>
+    <text x="16" y="104" fill="#EBE6FF" font-size="13">#6A3CF5 · inverseCard</text>
+  </g>
+  <g transform="translate(236 24)">
+    <rect width="196" height="120" rx="16" fill="#FF7A2F"/>
+    <text x="16" y="84" fill="#15112B" font-size="15" font-weight="600">Orange · accent</text>
+    <text x="16" y="104" fill="#15112B" font-size="13">#FF7A2F · gold</text>
+  </g>
+  <g transform="translate(448 24)">
+    <rect width="196" height="120" rx="16" fill="#15112B"/>
+    <text x="16" y="84" fill="#FFFFFF" font-size="15" font-weight="600">Deep navy · ink</text>
+    <text x="16" y="104" fill="#C9C3E3" font-size="13">#15112B · ink</text>
+  </g>
+  <g transform="translate(660 24)">
+    <rect width="196" height="120" rx="16" fill="#FFFFFF" stroke="#E3E0EE"/>
+    <text x="16" y="84" fill="#15112B" font-size="15" font-weight="600">Card on canvas</text>
+    <text x="16" y="104" fill="#6B6680" font-size="13">#FFFFFF · #F4F3F8</text>
+  </g>
+  <!-- Status -->
+  <g transform="translate(24 164)" font-size="13">
+    <rect width="196" height="52" rx="26" fill="#E3F7EF"/>
+    <text x="98" y="31" fill="#0B7A55" font-weight="600" text-anchor="middle">Up to date · success</text>
+  </g>
+  <g transform="translate(236 164)" font-size="13">
+    <rect width="196" height="52" rx="26" fill="#FDECEA"/>
+    <text x="98" y="31" fill="#B42318" font-weight="600" text-anchor="middle">Overdue · danger</text>
+  </g>
+  <g transform="translate(448 164)" font-size="13">
+    <rect width="196" height="52" rx="26" fill="#FFF0E5"/>
+    <text x="98" y="31" fill="#9A3F07" font-weight="600" text-anchor="middle">Due soon · warning</text>
+  </g>
+  <g transform="translate(660 164)" font-size="13">
+    <rect width="196" height="52" rx="26" fill="#ECE8FF"/>
+    <text x="98" y="31" fill="#4F2BD9" font-weight="600" text-anchor="middle">Info · info</text>
+  </g>
+  <!-- Neutrals -->
+  <g transform="translate(24 236)" font-size="12">
+    <rect width="40" height="40" rx="10" fill="#4A4560"/><text x="50" y="25" fill="#4A4560">inkSoft</text>
+    <rect x="140" width="40" height="40" rx="10" fill="#6B6680"/><text x="190" y="25" fill="#4A4560">muted</text>
+    <rect x="280" width="40" height="40" rx="10" fill="#8E89A3"/><text x="330" y="25" fill="#4A4560">faint</text>
+    <rect x="420" width="40" height="40" rx="10" fill="#E3E0EE"/><text x="470" y="25" fill="#4A4560">track</text>
+    <rect x="560" width="40" height="40" rx="10" fill="#4F2BD9"/><text x="610" y="25" fill="#4A4560">brandDark</text>
+    <rect x="700" width="40" height="40" rx="10" fill="#12B886"/><text x="750" y="25" fill="#4A4560">successSolid</text>
+  </g>
+</svg>
