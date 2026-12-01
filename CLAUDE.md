@@ -193,12 +193,29 @@ ui/          VendasApp.kt (RootViewModel, auth gate, navigation, FAB, snackbar, 
 | 0.7.4 | Consistent add buttons, dialog buttons and save states; "A receber" in Relatórios |
 | 0.8.0 | Performance (in-memory cache, off-main-thread loading, smaller APK) and i18n (pt-BR + en) |
 | 0.8.1 | Picker X button, compact calendar, partial installments show what is left, accessibility roles, contrast, colour tokens, SalesSnapshot tests (37 unit tests) |
-| 0.8.2 | See section 8 |
-| 0.8.3 | Extra payment split equally over future installments (DB migration 6 + app mirror), grouped payment descriptions, updated payment explainer |
+| 0.8.2 | Keeps the screens when the app comes back from the background, `ConfirmDialog`, payment rows say what was paid, paid-off celebration (section 8) |
+| 0.8.3 (current) | Extra payment split equally over future installments (DB migration 6 + app mirror), grouped payment descriptions, updated payment explainer (section 8) |
 
 ---
 
-## 8. Latest release: 0.8.2 (from the owner's last round of feedback)
+## 8. Latest releases
+
+The current version is **0.8.3** (versionCode 27), on branch `feature/payments-reports-redesign`, pushed. The APK is `dist/vendas-0.8.3.apk` (git-ignored).
+
+### 0.8.3: extra payment split over future installments (owner's decision, 2026-12-01)
+
+| Change | Where |
+|---|---|
+| **New payment rule** (see "Business rules" in section 2). What is due now (the chosen or oldest installment, plus every overdue one) is paid in full. The rest is split equally over the future installments. | `supabase/migrations/20261201000000_spread_extra_payment.sql` (`register_payment`); app mirror `domain/PaymentAllocator.kt` (now takes `paidOn`); callers `PaymentSheet` (preview) and `DemoRepository` |
+| **Tests for the rule**, the same cases in both places: exact amount, less than due, one future installment, equal split, leftover cents, chosen installment, an installment needing less than its share, overdue first, paying everything | `supabase/tests/payments.test.mjs` (10 checks; shared setup moved to `helpers.mjs`), `PaymentAllocatorTest` (11 tests) |
+| **Payment rows group what was split**: "Pagou parcela 2 e R$ 15,00 dividido entre as parcelas 3 a 5", and "parcelas 1 e 2" for several whole ones | `ui/payments/PaymentCoverageText.kt` (`joinNumbers`, tested in `JoinNumbersTest`) |
+| **The payment sheet explains the new rule** (`pay_explainer`, pt-BR and en) | `res/values*/strings.xml` |
+
+Verified: 51 unit tests and all database tests pass, lint reports no errors, and the release build succeeds.
+
+**Pending**: the owner must run the migration in the Supabase SQL Editor; until then the server keeps the old rule while the app's preview shows the new one. Not yet checked on a phone. Payments made before the change keep their old allocation.
+
+### 0.8.2: owner's feedback round
 
 | Change | Where |
 |---|---|
@@ -207,7 +224,7 @@ ui/          VendasApp.kt (RootViewModel, auth gate, navigation, FAB, snackbar, 
 | **The payment row says what the payment paid**: "Pagou parcela 2 e R$ 7,50 da parcela 3" instead of "2 parcelas". | `Payment.coverage()` in `domain/Models.kt`, `ui/payments/PaymentCoverageText.kt`; tests in `PaymentCoverageTest` |
 | **Celebration when a payment pays a purchase off**: the check pops in, confetti falls, the phone gives a haptic confirmation, and the card reads "Compra quitada! Ana terminou de pagar R$ 82,50." It closes after about 3 seconds or on a tap. | `ui/payments/PaidOffCelebration.kt`, `SalesSnapshot.purchasesSettledBy()` (tested) |
 
-Verified: 45 unit tests pass, lint reports no errors, and the release build succeeds. Not yet checked on a phone.
+Verified at the time: 45 unit tests, lint and the release build. Not yet checked on a phone.
 
 Not covered by this fix: if Android kills the app's process (a long time in the background), a sale being typed is still lost, because the cart is not saved to `SavedStateHandle`.
 
@@ -334,5 +351,5 @@ Improvements in priority order:
 ### 9.4 Known gaps and small follow-ups
 
 - A sale being typed is lost if Android kills the process (save the cart in `SavedStateHandle`).
-- No phone testing from 0.7.3 onward beyond what the owner tried. 0.8.1 and 0.8.2 still need a check on the phone: picker X, compact calendar, partial installments, return from background, the new dialog, the payment text and the celebration.
+- No phone testing from 0.7.3 onward beyond what the owner tried. 0.8.1 to 0.8.3 still need a check on the phone: picker X, compact calendar, partial installments, return from background, the new dialog, the payment text, the celebration and the split of an extra payment (after running migration 6).
 - README sections "What the app does" and "Design" should mention the newer screens (Relatórios, A receber, Comprovante) and `ConfirmDialog` the next time docs are touched.
