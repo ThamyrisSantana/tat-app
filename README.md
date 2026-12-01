@@ -21,6 +21,7 @@ The application ID (the app's identity on the phone and on Google Play) is `app.
 | Novo / Editar cliente | Name and WhatsApp number are required; the number must be unique. Removing a customer hides them but keeps their purchases. |
 | Nova compra (new purchase) | Products and quantities, purchase date, cash or installments (2 to 24), first due date and a preview of the installments. |
 | Compra (purchase) | Items, total and installments. Mark an installment as paid, undo a payment, cancel the purchase. |
+| Pagamento (payment) | Any amount up to what is open. It pays the current installment and any overdue ones in full; money beyond that is split equally over the future installments, so all of them get smaller. A preview shows how the amount will be applied before confirming. |
 | Produtos (products) | Name and price. Changing a price does not change past purchases. Products are deactivated, never deleted. |
 | Resumo (summary) | Total to receive, total overdue, overdue installments and those due in the next 7 days. |
 | Ajustes (settings) | Shop name and WhatsApp (saved on the server, so they follow the account to a new phone), sign out, and delete the account with all of its data. |
@@ -54,7 +55,7 @@ android/                      Android app
   app/src/androidTest/        UI tests (always run on sample data)
   app/schemas/                Room schema history
 supabase/migrations/          Database schema, balance view, RLS and functions
-supabase/tests/               Access-rule tests: the migrations on an in-process Postgres
+supabase/tests/               Database tests (access rules, payment split): the migrations on an in-process Postgres
 ```
 
 ## How data flows
@@ -81,7 +82,7 @@ Without Supabase settings the app runs in **demo mode**: sample customers and pu
 ## Connecting to Supabase
 
 1. Create a project at [supabase.com](https://supabase.com) (region South America, São Paulo).
-2. Open **SQL Editor** and run each file in `supabase/migrations/` in name order, one at a time: `20261125000000_initial_schema.sql`, `20261126000000_flexible_payments.sql`, `20261127000000_per_seller_data.sql`, `20261129000000_drop_single_column_foreign_keys.sql`, then `20261130000000_shops_and_account_deletion.sql`.
+2. Open **SQL Editor** and run each file in `supabase/migrations/` in name order, one at a time: `20261125000000_initial_schema.sql`, `20261126000000_flexible_payments.sql`, `20261127000000_per_seller_data.sql`, `20261129000000_drop_single_column_foreign_keys.sql`, `20261130000000_shops_and_account_deletion.sql`, then `20261201000000_spread_extra_payment.sql`.
 3. In **Authentication → Sign In / Providers**, turn on **Allow new users to sign up**, and under **Email** keep **Confirm email** on and **Email OTP Length** at 6. Each seller sees only her own customers, products, sales and payments.
 4. In **Authentication → Emails → Templates**, make the e-mails carry the code (`{{ .Token }}`) instead of a link. The app asks for that code.
 
@@ -137,6 +138,8 @@ The login and sign-up screens show **Continuar com Google** when the build has a
 The client ID is public; the client secret only ever goes into the Supabase dashboard.
 
 **Projects created before 2026-11-30** run `20261130000000_shops_and_account_deletion.sql` once and follow steps 3 and 4 above. Until then the app still works, but the shop name stays only on the phone. On the first sign-in after the update, a shop name saved on the phone is sent to the server.
+
+**Projects created before 2026-12-01** run `20261201000000_spread_extra_payment.sql` once. Until then, money paid beyond the current installment goes to the next one instead of being split over all future installments (the app's preview already shows the new split).
 
 **Projects that ran `20261127000000_per_seller_data.sql`** must also run `20261129000000_drop_single_column_foreign_keys.sql`: without it Supabase refuses to download sales and payments (error PGRST201) and the app shows no customers.
 

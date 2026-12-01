@@ -1,42 +1,9 @@
 // Runs the Supabase migrations on PGlite with a minimal Supabase-like auth
 // setup and checks that each seller only reaches her own rows.
 import { PGlite } from '@electric-sql/pglite';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { A, B, MIGRATIONS, SUPABASE, as, fails, finish, ok, rows } from './helpers.mjs';
 
-const dir = fileURLToPath(new URL('../migrations/', import.meta.url));
-const m1 = readFileSync(dir + '20261125000000_initial_schema.sql', 'utf8');
-const m2 = readFileSync(dir + '20261126000000_flexible_payments.sql', 'utf8');
-const m3 = readFileSync(dir + '20261127000000_per_seller_data.sql', 'utf8');
-const m4 = readFileSync(dir + '20261129000000_drop_single_column_foreign_keys.sql', 'utf8');
-const m5 = readFileSync(dir + '20261130000000_shops_and_account_deletion.sql', 'utf8');
-
-const SUPABASE = `
-create schema auth;
-create table auth.users (id uuid primary key, created_at timestamptz not null default now());
-create function auth.uid() returns uuid language sql stable
-  as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-create role anon nologin;
-create role authenticated nologin;
-create role service_role nologin bypassrls;
-grant usage on schema public, auth to anon, authenticated, service_role;
-grant execute on function auth.uid() to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-`;
-
-const A = '00000000-0000-0000-0000-00000000000a';
-const B = '00000000-0000-0000-0000-00000000000b';
-let failures = 0;
-const ok = (cond, label) => { console.log((cond ? 'PASS ' : 'FAIL ') + label); if (!cond) failures++; };
-
-async function as(db, role, user) {
-  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${user ?? ''}', false); set role ${role};`);
-}
-async function rows(db, sql, params) { return (await db.query(sql, params)).rows; }
-async function fails(db, sql, params) {
-  try { await db.query(sql, params); return null; } catch (e) { return e.message; }
-}
+const [m1, m2, m3, m4, m5, m6] = MIGRATIONS;
 
 // ---- Existing project: data made before the migration --------------------
 {
@@ -57,6 +24,7 @@ async function fails(db, sql, params) {
   await db.exec(m3);
   await db.exec(m4);
   await db.exec(m5);
+  await db.exec(m6);
   ok(true, 'migrations run on a project with data');
 
   // PostgREST refuses an embed when two foreign keys link the same pair of tables.
@@ -190,6 +158,7 @@ async function fails(db, sql, params) {
   await db.exec(m3);
   await db.exec(m4);
   await db.exec(m5);
+  await db.exec(m6);
   ok(true, 'migrations run on an empty project without users');
   await db.exec(`insert into auth.users (id) values ('${A}')`);
   await as(db, 'authenticated', A);
@@ -211,5 +180,4 @@ async function fails(db, sql, params) {
   await db.close();
 }
 
-console.log(failures === 0 ? '\nALL PASSED' : `\n${failures} FAILED`);
-process.exit(failures === 0 ? 0 : 1);
+finish();
