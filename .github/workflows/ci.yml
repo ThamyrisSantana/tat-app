@@ -33,7 +33,8 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      # The runner image already has the Android SDK with its licences accepted;
+      # AGP downloads any missing platform (compileSdk 37.2) by itself.
 
       # Validates the Gradle wrapper and caches dependencies (cache is written on master only).
       - uses: gradle/actions/setup-gradle@v4
