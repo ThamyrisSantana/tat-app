@@ -166,6 +166,7 @@ ui/          VendasApp.kt (RootViewModel, auth gate, navigation, FAB, snackbar, 
 - **Commits**: small and atomic, Conventional Commits style (`feat(ui): …`, `fix(auth): …`, `chore: bump version to x.y.z`), ending with the Co-Authored-By line. Push after committing. Each release bumps `versionCode`/`versionName` in `android/app/build.gradle.kts` in its own commit.
 - **Never run the Android emulator**: the machine has about 6 GB of RAM and it freezes. To test, build the release APK, copy it to `dist/vendas-<version>.apk` (git-ignored) and send it to the owner, who installs it on her phone. Play Protect may need "Mais detalhes → Instalar mesmo assim".
 - **Gradle on this machine**: run `./gradlew.bat --stop` before a build, run one build at a time, and run long builds in the background. If you get "Failed to store cache entry", add `--no-build-cache`. The usual check is `./gradlew.bat testDebugUnitTest lintRelease assembleRelease --no-build-cache`.
+- **CI**: `.github/workflows/ci.yml` runs the same check (unit tests, lint, release build in demo mode) and the database tests (`supabase/tests`, `npm test`) on every push to `master` or `feature/**` and on every pull request to `master`. It needs no secrets. A red check means the change is not ready.
 - **Security**:
   - Never ask for or handle the Supabase service_role key, the DB password, the Google client secret or keystore passwords. The owner types those herself.
   - Never commit `local.properties`, keys, `.jks` files or DB backups; the repo is public.
