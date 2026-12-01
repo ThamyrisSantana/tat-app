@@ -324,6 +324,10 @@ class DemoAuthGateway : AuthGateway {
         _state.value = AuthState.SIGNED_IN
     }
 
+    override val hasPassword: Boolean = true
+
+    override suspend fun changePassword(newPassword: String) = Unit
+
     override suspend fun deleteAccount() {
         _state.value = AuthState.SIGNED_OUT
     }

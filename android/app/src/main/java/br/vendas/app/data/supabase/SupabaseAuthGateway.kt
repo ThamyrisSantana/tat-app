@@ -8,6 +8,7 @@ import br.vendas.app.data.InvalidCodeException
 import br.vendas.app.data.InvalidCredentialsException
 import br.vendas.app.data.InvalidEmailException
 import br.vendas.app.data.ProviderDisabledException
+import br.vendas.app.data.ReauthenticationNeededException
 import br.vendas.app.data.SignUpClosedException
 import br.vendas.app.data.TooManyRequestsException
 import br.vendas.app.data.WeakPasswordException
@@ -95,6 +96,24 @@ class SupabaseAuthGateway(
         } catch (e: AuthRestException) {
             // She typed her old password again: nothing to change, and she is signed in.
             if (e.errorCode != AuthErrorCode.SamePassword) throw e
+        }
+        Unit
+    }
+
+    override val hasPassword: Boolean
+        get() = client.auth.currentUserOrNull()?.identities?.any { it.provider == "email" } ?: true
+
+    override suspend fun changePassword(newPassword: String) = translateErrors {
+        try {
+            client.auth.updateUser { password = newPassword }
+        } catch (e: AuthRestException) {
+            when {
+                // The same password again: nothing to change.
+                e.errorCode == AuthErrorCode.SamePassword -> Unit
+                // Only when "Secure password change" is on in Supabase and the session is old.
+                e.error == "reauthentication_needed" -> throw ReauthenticationNeededException()
+                else -> throw e
+            }
         }
         Unit
     }

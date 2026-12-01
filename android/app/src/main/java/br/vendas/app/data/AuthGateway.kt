@@ -46,6 +46,19 @@ interface AuthGateway {
     /** Checks the code, sets the new password and signs in. @throws InvalidCodeException, WeakPasswordException */
     suspend fun resetPassword(email: String, code: String, newPassword: String)
 
+    /**
+     * True when the signed-in account was created with e-mail and password; false when it only
+     * signs in with Google (it can still get a password through [changePassword]).
+     */
+    val hasPassword: Boolean
+
+    /**
+     * Sets a new password for the signed-in account, with no e-mail step: the session already
+     * proves who she is. Also gives a Google-only account a password.
+     * @throws WeakPasswordException, ReauthenticationNeededException
+     */
+    suspend fun changePassword(newPassword: String)
+
     /** Deletes the account and all of its data on the server, then signs out. */
     suspend fun deleteAccount()
 
@@ -70,6 +83,9 @@ class InvalidEmailException : Exception("Invalid e-mail address")
 
 /** The server could not send the e-mail (for example, its mail settings do not allow this address). */
 class EmailDeliveryException : Exception("E-mail could not be sent")
+
+/** The server asks for a recent sign-in before changing the password. */
+class ReauthenticationNeededException : Exception("Recent sign-in needed")
 
 /** The sign-in method (Google) is turned off on the server. */
 class ProviderDisabledException : Exception("Sign-in provider disabled")

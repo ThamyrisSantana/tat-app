@@ -9,6 +9,7 @@ import br.vendas.app.data.EmailNotConfirmedException
 import br.vendas.app.data.InvalidCodeException
 import br.vendas.app.data.InvalidEmailException
 import br.vendas.app.data.ProviderDisabledException
+import br.vendas.app.data.ReauthenticationNeededException
 import br.vendas.app.data.SignUpClosedException
 import br.vendas.app.data.TooManyRequestsException
 import br.vendas.app.data.WeakPasswordException
@@ -36,6 +37,7 @@ fun friendlyError(error: Throwable): String = when (error) {
     is TooManyRequestsException -> "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo."
     is NoGoogleAccountException -> "Nenhuma conta Google neste celular. Adicione uma nas configurações do Android ou use e-mail e senha."
     is GoogleSignInFailedException -> "Não foi possível entrar com Google (erro ${error.code}). Tente de novo ou use e-mail e senha."
+    is ReauthenticationNeededException -> "Por segurança, saia e entre de novo na conta antes de trocar a senha."
     is ProviderDisabledException -> "Entrar com Google ainda não está disponível. Use e-mail e senha."
     is InvalidEmailException -> "E-mail inválido. Confira o endereço."
     is EmailDeliveryException -> "Não conseguimos enviar o e-mail para esse endereço agora. Tente mais tarde."

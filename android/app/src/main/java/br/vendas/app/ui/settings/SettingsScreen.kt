@@ -32,6 +32,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.vendas.app.BuildConfig
+import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.SettingsRepository
 import br.vendas.app.data.ShopSettings
 import br.vendas.app.domain.PhoneNumbers
@@ -58,7 +60,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(private val repository: SettingsRepository) : ViewModel() {
+class SettingsViewModel @Inject constructor(
+    private val repository: SettingsRepository,
+    private val auth: AuthGateway,
+) : ViewModel() {
     private val current = repository.settings.value
     var name by mutableStateOf(current.name)
     var phone by mutableStateOf(current.phone.takeIf { it.isNotBlank() }?.let(PhoneNumbers::format).orEmpty())
@@ -88,6 +93,50 @@ class SettingsViewModel @Inject constructor(private val repository: SettingsRepo
             }
         }
     }
+
+    /** "Trocar senha", or "Criar senha" for an account that only signs in with Google. */
+    var hasPassword by mutableStateOf(auth.hasPassword)
+        private set
+    var newPassword by mutableStateOf("")
+    var confirmPassword by mutableStateOf("")
+    var passwordError by mutableStateOf<String?>(null)
+        private set
+    var changingPassword by mutableStateOf(false)
+        private set
+    /** Shown under the row after a change, until the screen closes. */
+    var passwordNotice by mutableStateOf<String?>(null)
+        private set
+
+    fun resetPasswordForm() {
+        newPassword = ""
+        confirmPassword = ""
+        passwordError = null
+    }
+
+    fun changePassword(onDone: () -> Unit) {
+        if (changingPassword) return
+        passwordError = when {
+            newPassword.length < AuthGateway.MIN_PASSWORD_LENGTH ->
+                "A senha precisa ter pelo menos ${AuthGateway.MIN_PASSWORD_LENGTH} caracteres."
+            newPassword != confirmPassword -> "As duas senhas não são iguais."
+            else -> null
+        }
+        if (passwordError != null) return
+        changingPassword = true
+        viewModelScope.launch {
+            try {
+                auth.changePassword(newPassword)
+                passwordNotice = if (hasPassword) "Senha trocada." else "Senha criada. Agora você também pode entrar com e-mail e senha."
+                hasPassword = true
+                resetPasswordForm()
+                onDone()
+            } catch (e: Exception) {
+                passwordError = friendlyError(e)
+            } finally {
+                changingPassword = false
+            }
+        }
+    }
 }
 
 @Composable
@@ -99,6 +148,15 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
+    var editPassword by remember { mutableStateOf(false) }
+    if (editPassword) {
+        ChangePasswordDialog(viewModel, onDismiss = {
+            if (!viewModel.changingPassword) {
+                editPassword = false
+                viewModel.resetPasswordForm()
+            }
+        }, onDone = { editPassword = false })
+    }
     var deleting by remember { mutableStateOf(false) }
     var deleteError by remember { mutableStateOf<String?>(null) }
     if (confirmDelete && onDeleteAccount != null) {
@@ -198,6 +256,25 @@ fun SettingsScreen(
                 RowDivider()
                 if (onSignOut != null) {
                     Row(
+                        Modifier.fillMaxWidth().clickable { editPassword = true }.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(AppIcons.Lock, contentDescription = null, tint = AppTheme.colors.ink, modifier = Modifier.size(21.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                if (viewModel.hasPassword) "Trocar senha" else "Criar senha",
+                                color = AppTheme.colors.ink,
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                            viewModel.passwordNotice?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted)
+                            }
+                        }
+                        Icon(AppIcons.ChevronRight, contentDescription = null, tint = AppTheme.colors.muted, modifier = Modifier.size(18.dp))
+                    }
+                    RowDivider()
+                    Row(
                         Modifier.fillMaxWidth().clickable(onClick = onSignOut).padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -227,6 +304,59 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> Unit, onDone: () -> Unit) {
+    val creating = !viewModel.hasPassword
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (creating) "Criar senha" else "Trocar senha") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (creating) {
+                    Text(
+                        "Com uma senha, você também pode entrar com o seu e-mail, além do Google.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                OutlinedTextField(
+                    shape = FieldShape,
+                    colors = fieldColors(),
+                    value = viewModel.newPassword,
+                    onValueChange = { viewModel.newPassword = it },
+                    label = { Text("Nova senha") },
+                    supportingText = { Text("Pelo menos ${AuthGateway.MIN_PASSWORD_LENGTH} caracteres") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    shape = FieldShape,
+                    colors = fieldColors(),
+                    value = viewModel.confirmPassword,
+                    onValueChange = { viewModel.confirmPassword = it },
+                    label = { Text("Repita a nova senha") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                viewModel.passwordError?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium), color = AppTheme.colors.dangerText)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { viewModel.changePassword(onDone) }, enabled = !viewModel.changingPassword) {
+                Text(if (viewModel.changingPassword) "Salvando..." else "Salvar senha")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !viewModel.changingPassword) { Text("Cancelar") }
+        },
+    )
 }
 
 @Composable
