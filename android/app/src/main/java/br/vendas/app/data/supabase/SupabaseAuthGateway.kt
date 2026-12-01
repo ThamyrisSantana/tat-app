@@ -7,6 +7,7 @@ import br.vendas.app.data.EmailNotConfirmedException
 import br.vendas.app.data.InvalidCodeException
 import br.vendas.app.data.InvalidCredentialsException
 import br.vendas.app.data.InvalidEmailException
+import br.vendas.app.data.ProviderDisabledException
 import br.vendas.app.data.SignUpClosedException
 import br.vendas.app.data.TooManyRequestsException
 import br.vendas.app.data.WeakPasswordException
@@ -16,7 +17,9 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.exception.AuthErrorCode
 import io.github.jan.supabase.auth.exception.AuthRestException
 import io.github.jan.supabase.auth.exception.AuthWeakPasswordException
+import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +57,14 @@ class SupabaseAuthGateway(
 
     override suspend fun signOut() {
         client.auth.signOut()
+    }
+
+    override suspend fun signInWithGoogle(idToken: String, rawNonce: String) = translateErrors {
+        client.auth.signInWith(IDToken) {
+            this.idToken = idToken
+            provider = Google
+            nonce = rawNonce
+        }
     }
 
     override suspend fun signUp(email: String, password: String) = translateErrors {
@@ -112,6 +123,7 @@ class SupabaseAuthGateway(
             e.errorCode == AuthErrorCode.OverEmailSendRateLimit || e.errorCode == AuthErrorCode.OverRequestRateLimit -> TooManyRequestsException()
             e.errorCode == AuthErrorCode.EmailAddressInvalid || e.errorCode == AuthErrorCode.ValidationFailed -> InvalidEmailException()
             e.errorCode == AuthErrorCode.EmailAddressNotAuthorized -> EmailDeliveryException()
+            e.errorCode == AuthErrorCode.ProviderDisabled -> ProviderDisabledException()
             else -> e
         }
     }

@@ -3,6 +3,8 @@ package br.vendas.app.ui.login
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,7 +13,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -33,9 +37,11 @@ import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.then
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -50,7 +56,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
@@ -67,11 +75,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.vendas.app.data.AuthGateway
+import br.vendas.app.R
 import br.vendas.app.data.EmailNotConfirmedException
+import br.vendas.app.di.AppConfig
 import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.BrandWatermark
+import br.vendas.app.ui.design.ButtonShape
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.design.FieldShape
@@ -93,7 +104,13 @@ enum class AuthStep { SIGN_IN, SIGN_UP, CONFIRM_EMAIL, FORGOT_PASSWORD, RESET_PA
  * Scoped to the activity, so a step that signs in finishes even after this screen goes away.
  */
 @HiltViewModel
-class LoginViewModel @Inject constructor(private val auth: AuthGateway) : ViewModel() {
+class LoginViewModel @Inject constructor(
+    private val auth: AuthGateway,
+    private val config: AppConfig,
+) : ViewModel() {
+    /** "Continuar com Google" shows only when the build has a Google client ID. */
+    val googleEnabled = config.googleWebClientId.isNotBlank()
+
     val email = TextFieldState()
     val password = TextFieldState()
     val code = TextFieldState()
@@ -151,6 +168,15 @@ class LoginViewModel @Inject constructor(private val auth: AuthGateway) : ViewMo
                 auth.resendSignUpCode(emailText)
                 goToCode(AuthStep.CONFIRM_EMAIL, "Falta confirmar seu e-mail. Enviamos um código novo.")
             }
+        }
+    }
+
+    /** [requestToken] opens the account picker and returns null when it is closed. */
+    fun signInWithGoogle(requestToken: suspend (webClientId: String) -> GoogleToken?) {
+        launchStep {
+            val token = requestToken(config.googleWebClientId) ?: return@launchStep
+            auth.signInWithGoogle(token.idToken, token.rawNonce)
+            done()
         }
     }
 
@@ -453,6 +479,7 @@ private fun ColumnScope.SignInForm(viewModel: LoginViewModel) {
     )
     Feedback(viewModel)
     SubmitButton("Entrar", "Entrando...", viewModel, viewModel::signIn)
+    GoogleOption(viewModel)
     SwitchLine("Ainda não tem conta?", "Criar conta") { viewModel.open(AuthStep.SIGN_UP) }
 }
 
@@ -468,6 +495,7 @@ private fun ColumnScope.SignUpForm(viewModel: LoginViewModel) {
     )
     Feedback(viewModel)
     SubmitButton("Criar conta", "Criando...", viewModel, viewModel::signUp)
+    GoogleOption(viewModel)
     SwitchLine("Já tem conta?", "Entrar") { viewModel.open(AuthStep.SIGN_IN) }
 }
 
@@ -533,6 +561,31 @@ private fun ColumnScope.CodeForm(viewModel: LoginViewModel, askNewPassword: Bool
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+/** "ou" and "Continuar com Google", when the build has a Google client ID. */
+@Composable
+private fun GoogleOption(viewModel: LoginViewModel) {
+    if (!viewModel.googleEnabled) return
+    val context = LocalContext.current
+    val colors = AppTheme.colors
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f).height(1.dp).background(colors.divider))
+        Text("ou", style = MaterialTheme.typography.bodySmall, color = colors.muted, modifier = Modifier.padding(horizontal = 12.dp))
+        Box(Modifier.weight(1f).height(1.dp).background(colors.divider))
+    }
+    OutlinedButton(
+        onClick = { viewModel.signInWithGoogle { clientId -> requestGoogleToken(context, clientId) } },
+        enabled = !viewModel.busy,
+        shape = ButtonShape,
+        border = BorderStroke(1.dp, colors.fieldBorder),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = colors.card, contentColor = colors.ink),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+    ) {
+        Image(painterResource(R.drawable.ic_google), contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Text("Continuar com Google", style = MaterialTheme.typography.labelLarge)
+    }
 }
 
 /** Keeps only digits, so a pasted "123 456" still works. */

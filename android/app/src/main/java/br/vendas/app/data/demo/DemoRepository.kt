@@ -306,6 +306,10 @@ class DemoAuthGateway : AuthGateway {
         _state.value = AuthState.SIGNED_OUT
     }
 
+    override suspend fun signInWithGoogle(idToken: String, rawNonce: String) {
+        _state.value = AuthState.SIGNED_IN
+    }
+
     override suspend fun signUp(email: String, password: String) = Unit
 
     override suspend fun confirmSignUp(email: String, code: String) {

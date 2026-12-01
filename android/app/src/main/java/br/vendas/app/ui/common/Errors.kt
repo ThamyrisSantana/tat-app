@@ -8,6 +8,7 @@ import br.vendas.app.data.EmailDeliveryException
 import br.vendas.app.data.EmailNotConfirmedException
 import br.vendas.app.data.InvalidCodeException
 import br.vendas.app.data.InvalidEmailException
+import br.vendas.app.data.ProviderDisabledException
 import br.vendas.app.data.SignUpClosedException
 import br.vendas.app.data.TooManyRequestsException
 import br.vendas.app.data.WeakPasswordException
@@ -16,6 +17,8 @@ import br.vendas.app.data.NotFoundException
 import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.isNetworkError
 import br.vendas.app.domain.PaymentExceedsOpenAmountException
+import br.vendas.app.ui.login.GoogleSignInFailedException
+import br.vendas.app.ui.login.NoGoogleAccountException
 
 private const val TAG = "Vendas"
 
@@ -31,6 +34,9 @@ fun friendlyError(error: Throwable): String = when (error) {
     is WeakPasswordException -> "Senha fraca. Use pelo menos ${AuthGateway.MIN_PASSWORD_LENGTH} caracteres, misturando letras e números."
     is SignUpClosedException -> "Novos cadastros estão fechados no momento. Tente mais tarde."
     is TooManyRequestsException -> "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo."
+    is NoGoogleAccountException -> "Nenhuma conta Google neste celular. Adicione uma nas configurações do Android ou use e-mail e senha."
+    is GoogleSignInFailedException -> "Não foi possível entrar com Google agora. Tente de novo ou use e-mail e senha."
+    is ProviderDisabledException -> "Entrar com Google ainda não está disponível. Use e-mail e senha."
     is InvalidEmailException -> "E-mail inválido. Confira o endereço."
     is EmailDeliveryException -> "Não conseguimos enviar o e-mail para esse endereço agora. Tente mais tarde."
     is PurchaseHasPaymentsException -> "Remova os pagamentos desta compra antes de cancelá-la."

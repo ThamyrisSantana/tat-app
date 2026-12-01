@@ -23,6 +23,13 @@ interface AuthGateway {
     suspend fun signOut()
 
     /**
+     * Signs in with a Google ID token from the phone's account picker; creates the account the
+     * first time. [rawNonce] is the value whose SHA-256 went into the token request.
+     * @throws ProviderDisabledException when Google sign-in is off on the server.
+     */
+    suspend fun signInWithGoogle(idToken: String, rawNonce: String)
+
+    /**
      * Creates an account and e-mails a confirmation code; the account is signed in by [confirmSignUp].
      * @throws WeakPasswordException, SignUpClosedException, TooManyRequestsException
      */
@@ -63,3 +70,6 @@ class InvalidEmailException : Exception("Invalid e-mail address")
 
 /** The server could not send the e-mail (for example, its mail settings do not allow this address). */
 class EmailDeliveryException : Exception("E-mail could not be sent")
+
+/** The sign-in method (Google) is turned off on the server. */
+class ProviderDisabledException : Exception("Sign-in provider disabled")

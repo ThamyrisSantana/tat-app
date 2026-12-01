@@ -14,7 +14,7 @@ The application ID (the app's identity on the phone and on Google Play) is `app.
 
 | Screen | What it does |
 |---|---|
-| Entrar / Criar conta | Sign in with e-mail and password. New sellers create their own account and confirm the e-mail with a 6-digit code; a forgotten password is reset with a code too. Codes instead of links, so nothing depends on a website or on opening the e-mail on the same phone. |
+| Entrar / Criar conta | Sign in with e-mail and password, or with Google. New sellers create their own account and confirm the e-mail with a 6-digit code; a forgotten password is reset with a code too. Codes instead of links, so nothing depends on a website or on opening the e-mail on the same phone. |
 | Primeiro acesso | A new account names its shop (and optionally its WhatsApp number) before anything else. |
 | Clientes (customers) | List with what each customer owes; overdue amounts in red. Search by name or number, sort by name or amount owed, pull down to refresh. |
 | Cliente (customer page) | WhatsApp number, total owed, overdue amount, next due date and purchase history. "Cobrar no WhatsApp" opens WhatsApp with a reminder of the open installments, ready for you to review and send. |
@@ -106,6 +106,27 @@ Without Supabase settings the app runs in **demo mode**: sample customers and pu
 6. Build again. The app now asks for the e-mail and password.
 
 **Projects created before 2026-11-27** ran only the first two migrations: run `20261127000000_per_seller_data.sql` once in the SQL Editor. The data that already exists goes to the oldest account in **Authentication → Users**.
+
+### Sign in with Google (optional)
+
+The login and sign-up screens show **Continuar com Google** when the build has a Google client ID. The phone's own account picker opens (Android Credential Manager, no browser) and the Google ID token is exchanged for a Supabase session. A Google account with the same e-mail as an existing account signs in to that same account.
+
+1. In [Google Cloud Console](https://console.cloud.google.com), create a project. Under **Google Auth Platform → Branding**, fill in the app name (TAT) and support e-mail; under **Audience**, choose **External** and publish the app (only the basic e-mail and profile scopes are used, so Google does not need to review it).
+2. Under **Clients**, create a **Web application** client. Its client ID and secret go to Supabase; the client ID also goes to the app.
+3. Under **Clients**, create one **Android** client per certificate that signs the app, all with package name `app.tat`: the debug key (SHA-1 `22:4D:8C:10:AF:55:2B:F4:C9:2E:FE:A7:41:46:72:AE:4E:25:14:7B` on the development machine), the upload key, and later the Play App Signing key (Play Console → **App integrity**). The upload key's SHA-1 (keytool asks for its password):
+
+   ```powershell
+   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v -keystore C:\chaves\tat-upload.jks -alias tat-upload
+   ```
+
+4. In Supabase, **Authentication → Sign In / Providers → Google**: turn it on, paste the Web client ID in **Client IDs** and the Web client secret in **Client Secret**. Leave the nonce check on.
+5. Add the Web client ID to `android/local.properties` and build again:
+
+   ```properties
+   google.webClientId=<Web client ID>.apps.googleusercontent.com
+   ```
+
+The client ID is public; the client secret only ever goes into the Supabase dashboard.
 
 **Projects created before 2026-11-30** run `20261130000000_shops_and_account_deletion.sql` once and follow steps 3 and 4 above. Until then the app still works, but the shop name stays only on the phone. On the first sign-in after the update, a shop name saved on the phone is sent to the server.
 

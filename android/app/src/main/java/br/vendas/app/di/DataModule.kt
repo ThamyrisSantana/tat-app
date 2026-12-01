@@ -35,6 +35,8 @@ import javax.inject.Singleton
 data class AppConfig(
     /** True when Supabase is not configured: sample data, no login. */
     val isDemo: Boolean,
+    /** OAuth Web client ID for "Entrar com Google"; empty hides the button. */
+    val googleWebClientId: String = "",
 )
 
 /**
@@ -48,7 +50,10 @@ object DataModule {
     @Provides
     @Singleton
     fun provideAppConfig(): AppConfig =
-        AppConfig(isDemo = BuildConfig.SUPABASE_URL.isBlank() || BuildConfig.SUPABASE_ANON_KEY.isBlank())
+        AppConfig(
+            isDemo = BuildConfig.SUPABASE_URL.isBlank() || BuildConfig.SUPABASE_ANON_KEY.isBlank(),
+            googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
+        )
 
     @Provides
     @Singleton

@@ -12,6 +12,7 @@ plugins {
 // Local settings come from android/local.properties (never committed):
 //   supabase.url=https://<project>.supabase.co
 //   supabase.anonKey=<anon public key>
+//   google.webClientId=<Web client ID>.apps.googleusercontent.com   (optional: "Entrar com Google")
 //   release.storeFile=C:/chaves/tat-upload.jks
 //   release.storePassword=...
 //   release.keyAlias=tat-upload
@@ -54,6 +55,11 @@ android {
             "String",
             "SUPABASE_ANON_KEY",
             buildConfigString(localProperties.getProperty("supabase.anonKey", "")),
+        )
+        buildConfigField(
+            "String",
+            "GOOGLE_WEB_CLIENT_ID",
+            buildConfigString(localProperties.getProperty("google.webClientId", "")),
         )
     }
 
@@ -122,6 +128,9 @@ dependencies {
     implementation(libs.supabase.postgrest)
     implementation(libs.supabase.auth)
     implementation(libs.ktor.client.okhttp)
+    implementation(libs.credentials)
+    implementation(libs.credentials.play.services.auth)
+    implementation(libs.googleid)
     implementation(libs.kotlinx.serialization.json)
 
     debugImplementation(libs.compose.ui.tooling)
