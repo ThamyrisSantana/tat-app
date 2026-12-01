@@ -50,6 +50,10 @@ class OfflineFirstRepository @Inject constructor(
     private val syncMutex = Mutex()
     private var lastAttemptMs = 0L
 
+    /** The saved copy, loaded from the database once and then kept up to date by [sync]. */
+    @Volatile
+    private var cached: SalesSnapshot? = null
+
     override suspend fun refresh() {
         sync(force = true)
         _changes.update { it + 1 }
@@ -58,6 +62,7 @@ class OfflineFirstRepository @Inject constructor(
     override suspend fun clearLocalData() {
         syncMutex.withLock {
             dao.clearAll()
+            cached = null
             lastAttemptMs = 0L
             _syncStatus.value = SyncStatus()
         }
@@ -65,7 +70,7 @@ class OfflineFirstRepository @Inject constructor(
 
     override suspend fun snapshot(): SalesSnapshot {
         sync(force = false)
-        return dao.load().toSnapshot()
+        return cached ?: dao.load().toSnapshot().also { cached = it }
     }
 
     override suspend fun customerBalances(): List<CustomerBalance> = snapshot().customerBalances(today())
@@ -137,6 +142,7 @@ class OfflineFirstRepository @Inject constructor(
         val belongsToSomeoneElse = saved != null && userId != null && saved.userId != userId
         if (belongsToSomeoneElse) {
             dao.clearAll()
+            cached = null
             _syncStatus.value = SyncStatus()
         }
 
@@ -151,8 +157,9 @@ class OfflineFirstRepository @Inject constructor(
         try {
             val fresh = remote.fetchSnapshot()
             val syncedAt = Instant.now()
-            val before = if (lastSynced != null) dao.load().toSnapshot() else null
+            val before = if (lastSynced != null) cached ?: dao.load().toSnapshot() else null
             dao.replaceAll(fresh.toLocalData(), SyncInfoEntity(lastSyncedAt = syncedAt.toString(), userId = userId))
+            cached = fresh
             _syncStatus.value = SyncStatus(offline = false, lastSyncedAt = syncedAt)
             // Someone else (another phone, the bot) changed the data: reload open screens.
             if (before != null && before != fresh) _changes.update { it + 1 }

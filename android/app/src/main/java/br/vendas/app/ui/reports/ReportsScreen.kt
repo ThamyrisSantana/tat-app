@@ -1,5 +1,6 @@
 package br.vendas.app.ui.reports
 
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -104,11 +105,15 @@ fun ReportsScreen(
         ScreenHeader("Relatórios", subtitle = "Como foi o seu mês")
         LoadStateContent(state, onRetry = viewModel.loader::retry) { snapshot ->
             val month = viewModel.month
-            val report = Reports.monthReport(snapshot.purchases, snapshot.payments, snapshot.customerNames, month)
+            val report = remember(snapshot, month) {
+                Reports.monthReport(snapshot.purchases, snapshot.payments, snapshot.customerNames, month)
+            }
             // The chart ends at the selected month, or at the current one when looking back less than 6 months.
             val chartEnd = maxOf(month, minOf(viewModel.currentMonth, month.plusMonths(CHART_MONTHS - 1L)))
-            val chartMonths = Reports.salesByMonth(snapshot.purchases, Reports.monthsUpTo(chartEnd, CHART_MONTHS))
-            val openTotal = snapshot.customerBalances(today()).map { it.openAmount }.sum()
+            val chartMonths = remember(snapshot, chartEnd) {
+                Reports.salesByMonth(snapshot.purchases, Reports.monthsUpTo(chartEnd, CHART_MONTHS))
+            }
+            val openTotal = remember(snapshot) { snapshot.customerBalances(today()).map { it.openAmount }.sum() }
             val colors = AppTheme.colors
 
             LazyColumn(

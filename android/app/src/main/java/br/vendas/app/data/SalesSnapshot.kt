@@ -28,32 +28,44 @@ data class SalesSnapshot(
     val purchases: List<Purchase>,
     val payments: List<Payment> = emptyList(),
 ) {
-    fun customerBalances(today: LocalDate): List<CustomerBalance> =
-        customers.filter { it.active }
+    // Built on first use and kept for the life of this snapshot (it never changes).
+    private val customersById by lazy { customers.associateBy { it.customer.id } }
+    private val purchasesById by lazy { purchases.associateBy { it.id } }
+    /** Each customer's purchases, in creation order. */
+    private val purchasesByCustomer by lazy { purchases.groupBy { it.customerId } }
+    private val paymentsByCustomer by lazy { payments.groupBy { it.customerId } }
+
+    /** The last answer of [customerBalances]: several screens ask for it with the same date. */
+    @Volatile
+    private var balances: Pair<LocalDate, List<CustomerBalance>>? = null
+
+    fun customerBalances(today: LocalDate): List<CustomerBalance> {
+        balances?.let { (day, list) -> if (day == today) return list }
+        return customers.filter { it.active }
             .map { balanceOf(it.customer, today) }
             .sortedBy { it.name.lowercase() }
+            .also { balances = today to it }
+    }
 
-    fun customer(id: String): Customer =
-        customers.firstOrNull { it.customer.id == id }?.customer ?: throw NotFoundException()
+    fun customer(id: String): Customer = customersById[id]?.customer ?: throw NotFoundException()
 
     fun customerBalance(id: String, today: LocalDate): CustomerBalance = balanceOf(customer(id), today)
 
-    val customerNames: Map<String, String> get() = customers.associate { it.customer.id to it.customer.name }
+    val customerNames: Map<String, String> by lazy { customers.associate { it.customer.id to it.customer.name } }
 
     fun products(includeInactive: Boolean): List<Product> =
         products.filter { includeInactive || it.active }.sortedBy { it.name.lowercase() }
 
     fun purchasesOf(customerId: String): List<Purchase> =
-        purchases.withIndex()
-            .filter { it.value.customerId == customerId }
+        purchasesByCustomer[customerId].orEmpty().withIndex()
             .sortedWith(compareByDescending<IndexedValue<Purchase>> { it.value.purchaseDate }.thenByDescending { it.index })
             .map { it.value }
 
-    fun purchase(id: String): Purchase = purchases.firstOrNull { it.id == id } ?: throw NotFoundException()
+    fun purchase(id: String): Purchase = purchasesById[id] ?: throw NotFoundException()
 
     /** Payments of a customer, newest first. */
     fun paymentsOf(customerId: String): List<Payment> =
-        payments.filter { it.customerId == customerId }.sortedByDescending { it.paidOn }
+        paymentsByCustomer[customerId].orEmpty().sortedByDescending { it.paidOn }
 
     /** Payments that paid at least part of the purchase's installments, newest first. */
     fun paymentsOfPurchase(purchaseId: String): List<Payment> {
@@ -90,8 +102,8 @@ data class SalesSnapshot(
     }
 
     private fun balanceOf(customer: Customer, today: LocalDate): CustomerBalance {
-        val open = purchases
-            .filter { it.customerId == customer.id && !it.isCanceled }
+        val open = purchasesByCustomer[customer.id].orEmpty()
+            .filter { !it.isCanceled }
             .flatMap { it.installments }
             .filterNot { it.isPaid }
         val overdue = open.filter { it.isOverdue(today) }

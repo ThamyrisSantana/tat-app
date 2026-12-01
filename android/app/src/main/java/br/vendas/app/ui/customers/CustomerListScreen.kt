@@ -1,5 +1,6 @@
 package br.vendas.app.ui.customers
 
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -132,17 +133,18 @@ fun CustomerListScreen(
             ScreenHeader("Clientes", subtitle = ready?.size?.toString())
         }
         LoadStateContent(state, onRetry = viewModel.loader::retry) { all ->
-            val visible = all
-                .filter { matches(it, query) }
-                .filter { filter.accepts(it) }
-                .let { list ->
-                    when (sort) {
-                        CustomerSort.AMOUNT -> list.sortedWith(
-                            compareByDescending<CustomerBalance> { it.openAmount }.thenBy { it.name.lowercase() },
-                        )
-                        CustomerSort.NAME -> list.sortedBy { it.name.lowercase() }
+            val visible = remember(all, query, filter, sort) {
+                all.filter { matches(it, query) }
+                    .filter { filter.accepts(it) }
+                    .let { list ->
+                        when (sort) {
+                            CustomerSort.AMOUNT -> list.sortedWith(
+                                compareByDescending<CustomerBalance> { it.openAmount }.thenBy { it.name.lowercase() },
+                            )
+                            CustomerSort.NAME -> list.sortedBy { it.name.lowercase() }
+                        }
                     }
-                }
+            }
 
             PullToRefreshBox(isRefreshing = viewModel.refreshing, onRefresh = viewModel::refresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(

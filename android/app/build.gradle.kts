@@ -99,6 +99,17 @@ android {
         compose = true
         buildConfig = true
     }
+
+    // Only the app's own languages: the libraries' texts in ~80 other languages are dropped.
+    androidResources {
+        localeFilters += listOf("pt", "en")
+    }
+
+    packaging {
+        resources {
+            excludes += listOf("/META-INF/**/LICENSE*", "/META-INF/NOTICE*", "/META-INF/native-image/**", "DebugProbesKt.bin")
+        }
+    }
 }
 
 room {
@@ -110,7 +121,6 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
-    implementation(libs.compose.material.icons.core)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)

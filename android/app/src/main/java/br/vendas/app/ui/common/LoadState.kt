@@ -1,5 +1,7 @@
 package br.vendas.app.ui.common
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -34,7 +36,7 @@ class AutoLoader<T>(
         scope.launch {
             combine(changes, retries) { change, retry -> change to retry }.collectLatest {
                 _state.value = try {
-                    LoadState.Ready(load())
+                    LoadState.Ready(withContext(Dispatchers.Default) { load() })
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
