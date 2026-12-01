@@ -359,9 +359,8 @@ private fun AuthLayout(hero: @Composable ColumnScope.() -> Unit, form: @Composab
 @Composable
 private fun BrandHero() {
     val colors = AppTheme.colors
-    Spacer(Modifier.size(16.dp))
-    Box(Modifier.size(84.dp).clip(RoundedCornerShape(26.dp)).background(colors.card), contentAlignment = Alignment.Center) {
-        BrandLogo(height = 60.dp)
+    Box(Modifier.size(68.dp).clip(RoundedCornerShape(22.dp)).background(colors.card), contentAlignment = Alignment.Center) {
+        BrandLogo(height = 48.dp)
     }
     Text(
         buildAnnotatedString {
@@ -470,6 +469,7 @@ private fun SwitchLine(question: String, action: String, onClick: () -> Unit) {
 @Composable
 private fun ColumnScope.SignInForm(viewModel: LoginViewModel) {
     FormTitle("Entrar")
+    GoogleOption(viewModel, dividerText = "ou entre com e-mail")
     EmailField(viewModel.email, ImeAction.Next)
     PasswordField(viewModel.password, "Senha", onDone = viewModel::signIn)
     TextLink(
@@ -479,13 +479,13 @@ private fun ColumnScope.SignInForm(viewModel: LoginViewModel) {
     )
     Feedback(viewModel)
     SubmitButton("Entrar", "Entrando...", viewModel, viewModel::signIn)
-    GoogleOption(viewModel)
     SwitchLine("Ainda não tem conta?", "Criar conta") { viewModel.open(AuthStep.SIGN_UP) }
 }
 
 @Composable
 private fun ColumnScope.SignUpForm(viewModel: LoginViewModel) {
     FormTitle("Seus dados de acesso")
+    GoogleOption(viewModel, dividerText = "ou crie com e-mail")
     EmailField(viewModel.email, ImeAction.Next)
     PasswordField(
         viewModel.password,
@@ -495,7 +495,6 @@ private fun ColumnScope.SignUpForm(viewModel: LoginViewModel) {
     )
     Feedback(viewModel)
     SubmitButton("Criar conta", "Criando...", viewModel, viewModel::signUp)
-    GoogleOption(viewModel)
     SwitchLine("Já tem conta?", "Entrar") { viewModel.open(AuthStep.SIGN_IN) }
 }
 
@@ -563,17 +562,15 @@ private fun ColumnScope.CodeForm(viewModel: LoginViewModel, askNewPassword: Bool
     )
 }
 
-/** "ou" and "Continuar com Google", when the build has a Google client ID. */
+/**
+ * "Continuar com Google" at the top of the form, then a divider ([dividerText]) before the e-mail
+ * fields. Shows only when the build has a Google client ID.
+ */
 @Composable
-private fun GoogleOption(viewModel: LoginViewModel) {
+private fun GoogleOption(viewModel: LoginViewModel, dividerText: String) {
     if (!viewModel.googleEnabled) return
     val context = LocalContext.current
     val colors = AppTheme.colors
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f).height(1.dp).background(colors.divider))
-        Text("ou", style = MaterialTheme.typography.bodySmall, color = colors.muted, modifier = Modifier.padding(horizontal = 12.dp))
-        Box(Modifier.weight(1f).height(1.dp).background(colors.divider))
-    }
     OutlinedButton(
         onClick = { viewModel.signInWithGoogle { clientId -> requestGoogleToken(context, clientId) } },
         enabled = !viewModel.busy,
@@ -585,6 +582,11 @@ private fun GoogleOption(viewModel: LoginViewModel) {
         Image(painterResource(R.drawable.ic_google), contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Text("Continuar com Google", style = MaterialTheme.typography.labelLarge)
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f).height(1.dp).background(colors.divider))
+        Text(dividerText, style = MaterialTheme.typography.bodySmall, color = colors.muted, modifier = Modifier.padding(horizontal = 12.dp))
+        Box(Modifier.weight(1f).height(1.dp).background(colors.divider))
     }
 }
 

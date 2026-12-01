@@ -20,8 +20,12 @@ class GoogleToken(val idToken: String, val rawNonce: String)
 /** The phone has no Google account (or no Google Play services). */
 class NoGoogleAccountException : Exception("No Google account on this device")
 
-/** The account picker failed, usually because of the Google Cloud setup (package name or SHA-1). */
-class GoogleSignInFailedException(cause: Throwable?) : Exception("Google sign-in failed", cause)
+/**
+ * The account picker failed, usually because of the Google Cloud setup (package name, SHA-1, or the
+ * Android and Web clients living in different projects). [code] is shown to the person so a report
+ * can tell the causes apart.
+ */
+class GoogleSignInFailedException(val code: String, cause: Throwable?) : Exception("Google sign-in failed ($code)", cause)
 
 /**
  * Opens the phone's "Sign in with Google" account picker. [context] must be an Activity.
@@ -38,19 +42,26 @@ suspend fun requestGoogleToken(context: Context, webClientId: String): GoogleTok
     val credential = try {
         CredentialManager.create(context).getCredential(context, request).credential
     } catch (e: GetCredentialCancellationException) {
+        // Google reports a setup mismatch after an account is picked as "[16] Account reauth failed",
+        // with the same type as closing the picker. Only a real close is silent.
+        val message = e.errorMessage?.toString().orEmpty()
+        if ("[16]" in message || message.contains("reauth", ignoreCase = true)) {
+            Log.w("Vendas", "Google sign-in rejected: $message", e)
+            throw GoogleSignInFailedException("16", e)
+        }
         return null
     } catch (e: NoCredentialException) {
         throw NoGoogleAccountException()
     } catch (e: GetCredentialException) {
         Log.w("Vendas", "Google sign-in failed: ${e.type}", e)
-        throw GoogleSignInFailedException(e)
+        throw GoogleSignInFailedException(e.type.substringAfterLast('.').take(40), e)
     }
     if (credential !is CustomCredential || credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-        throw GoogleSignInFailedException(null)
+        throw GoogleSignInFailedException("type", null)
     }
     return try {
         GoogleToken(GoogleIdTokenCredential.createFrom(credential.data).idToken, rawNonce)
     } catch (e: GoogleIdTokenParsingException) {
-        throw GoogleSignInFailedException(e)
+        throw GoogleSignInFailedException("token", e)
     }
 }

@@ -35,7 +35,7 @@ fun friendlyError(error: Throwable): String = when (error) {
     is SignUpClosedException -> "Novos cadastros estão fechados no momento. Tente mais tarde."
     is TooManyRequestsException -> "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo."
     is NoGoogleAccountException -> "Nenhuma conta Google neste celular. Adicione uma nas configurações do Android ou use e-mail e senha."
-    is GoogleSignInFailedException -> "Não foi possível entrar com Google agora. Tente de novo ou use e-mail e senha."
+    is GoogleSignInFailedException -> "Não foi possível entrar com Google (erro ${error.code}). Tente de novo ou use e-mail e senha."
     is ProviderDisabledException -> "Entrar com Google ainda não está disponível. Use e-mail e senha."
     is InvalidEmailException -> "E-mail inválido. Confira o endereço."
     is EmailDeliveryException -> "Não conseguimos enviar o e-mail para esse endereço agora. Tente mais tarde."
