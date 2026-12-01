@@ -2,7 +2,15 @@ package br.vendas.app.ui.common
 
 import android.util.Log
 import br.vendas.app.data.DuplicatePhoneException
+import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.DuplicateProductException
+import br.vendas.app.data.EmailDeliveryException
+import br.vendas.app.data.EmailNotConfirmedException
+import br.vendas.app.data.InvalidCodeException
+import br.vendas.app.data.InvalidEmailException
+import br.vendas.app.data.SignUpClosedException
+import br.vendas.app.data.TooManyRequestsException
+import br.vendas.app.data.WeakPasswordException
 import br.vendas.app.data.InvalidCredentialsException
 import br.vendas.app.data.NotFoundException
 import br.vendas.app.data.PurchaseHasPaymentsException
@@ -18,6 +26,13 @@ fun friendlyError(error: Throwable): String = when (error) {
         ?: "Este número de WhatsApp já é de outro cliente."
     is DuplicateProductException -> "Já existe um produto ativo com esse nome."
     is InvalidCredentialsException -> "E-mail ou senha incorretos."
+    is EmailNotConfirmedException -> "Confirme seu e-mail com o código que enviamos."
+    is InvalidCodeException -> "Código incorreto ou vencido. Confira o e-mail ou peça um novo."
+    is WeakPasswordException -> "Senha fraca. Use pelo menos ${AuthGateway.MIN_PASSWORD_LENGTH} caracteres, misturando letras e números."
+    is SignUpClosedException -> "Novos cadastros estão fechados no momento. Tente mais tarde."
+    is TooManyRequestsException -> "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo."
+    is InvalidEmailException -> "E-mail inválido. Confira o endereço."
+    is EmailDeliveryException -> "Não conseguimos enviar o e-mail para esse endereço agora. Tente mais tarde."
     is PurchaseHasPaymentsException -> "Remova os pagamentos desta compra antes de cancelá-la."
     is PaymentExceedsOpenAmountException -> error.openAmount
         ?.let { "O valor é maior que o total em aberto (${it.format()})." }

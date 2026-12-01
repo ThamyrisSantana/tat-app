@@ -15,13 +15,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,10 +37,12 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import br.vendas.app.BuildConfig
 import br.vendas.app.data.SettingsRepository
 import br.vendas.app.data.ShopSettings
 import br.vendas.app.domain.PhoneNumbers
+import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.fieldColors
@@ -49,6 +54,7 @@ import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SectionHeader
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -60,16 +66,27 @@ class SettingsViewModel @Inject constructor(private val repository: SettingsRepo
         private set
     var saved by mutableStateOf(false)
         private set
+    var saving by mutableStateOf(false)
+        private set
+    var error by mutableStateOf<String?>(null)
+        private set
 
     fun save() {
         val normalized = if (phone.isBlank()) "" else PhoneNumbers.normalize(phone)
-        if (normalized == null) {
-            phoneError = "Número inválido. Use DDD + número, ex.: 11 99999-8888."
-            return
+        phoneError = if (normalized == null) "Número inválido. Use DDD + número, ex.: 11 99999-8888." else null
+        error = if (name.isBlank()) "Digite o nome da loja." else null
+        if (normalized == null || error != null || saving) return
+        saving = true
+        viewModelScope.launch {
+            try {
+                repository.save(ShopSettings(name = name, phone = normalized))
+                saved = true
+            } catch (e: Exception) {
+                error = friendlyError(e)
+            } finally {
+                saving = false
+            }
         }
-        phoneError = null
-        repository.save(ShopSettings(name = name, phone = normalized))
-        saved = true
     }
 }
 
@@ -77,8 +94,28 @@ class SettingsViewModel @Inject constructor(private val repository: SettingsRepo
 fun SettingsScreen(
     onBack: () -> Unit,
     onSignOut: (() -> Unit)?,
+    /** Null in demo mode. Calls back with a message when the deletion fails. */
+    onDeleteAccount: (((String) -> Unit) -> Unit)?,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
+    var confirmDelete by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    var deleteError by remember { mutableStateOf<String?>(null) }
+    if (confirmDelete && onDeleteAccount != null) {
+        DeleteAccountDialog(
+            deleting = deleting,
+            error = deleteError,
+            onConfirm = {
+                deleting = true
+                deleteError = null
+                onDeleteAccount { message ->
+                    deleting = false
+                    deleteError = message
+                }
+            },
+            onDismiss = { if (!deleting) confirmDelete = false },
+        )
+    }
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("Ajustes", onBack = onBack)
         Column(
@@ -128,10 +165,23 @@ fun SettingsScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
+                viewModel.error?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                        color = AppTheme.colors.dangerText,
+                        modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                    )
+                }
                 PrimaryButton(
-                    if (viewModel.saved) "Salvo" else "Salvar",
+                    when {
+                        viewModel.saving -> "Salvando..."
+                        viewModel.saved -> "Salvo"
+                        else -> "Salvar"
+                    },
                     onClick = viewModel::save,
-                    icon = if (viewModel.saved) AppIcons.Check else null,
+                    enabled = !viewModel.saving,
+                    icon = if (viewModel.saved && !viewModel.saving) AppIcons.Check else null,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
             }
@@ -155,6 +205,17 @@ fun SettingsScreen(
                         Spacer(Modifier.width(10.dp))
                         Text("Sair da conta", color = AppTheme.colors.dangerText, style = MaterialTheme.typography.labelLarge)
                     }
+                    if (onDeleteAccount != null) {
+                        RowDivider()
+                        Row(
+                            Modifier.fillMaxWidth().clickable { confirmDelete = true }.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(AppIcons.Trash, contentDescription = null, tint = AppTheme.colors.muted, modifier = Modifier.size(21.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Text("Excluir conta", color = AppTheme.colors.muted, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
                 } else {
                     Text(
                         "Modo demonstração: conecte o Supabase para guardar os dados de verdade.",
@@ -166,4 +227,31 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun DeleteAccountDialog(deleting: Boolean, error: String?, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Excluir sua conta?") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Isso apaga para sempre a sua loja, clientes, vendas, pagamentos e produtos. Não dá para desfazer.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                error?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium), color = AppTheme.colors.dangerText)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = !deleting) {
+                Text(if (deleting) "Excluindo..." else "Excluir para sempre", color = AppTheme.colors.dangerText)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !deleting) { Text("Cancelar") }
+        },
+    )
 }

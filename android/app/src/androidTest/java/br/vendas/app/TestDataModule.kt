@@ -2,8 +2,10 @@ package br.vendas.app
 
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.SalesRepository
+import br.vendas.app.data.ShopRemote
 import br.vendas.app.data.demo.DemoAuthGateway
 import br.vendas.app.data.demo.DemoRepository
+import br.vendas.app.data.demo.DemoShopRemote
 import br.vendas.app.di.AppConfig
 import br.vendas.app.di.DataModule
 import dagger.Module
@@ -31,4 +33,8 @@ object TestDataModule {
     @Provides
     @Singleton
     fun provideAuthGateway(): AuthGateway = DemoAuthGateway()
+
+    @Provides
+    @Singleton
+    fun provideShopRemote(): ShopRemote = DemoShopRemote()
 }

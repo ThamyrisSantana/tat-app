@@ -64,6 +64,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.toRoute
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.AuthState
+import br.vendas.app.data.SettingsRepository
+import br.vendas.app.data.ShopStatus
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SyncStatus
 import br.vendas.app.di.AppConfig
@@ -97,6 +99,7 @@ import br.vendas.app.ui.receipt.ReceiptScreen
 import br.vendas.app.ui.receivables.ReceivablesScreen
 import br.vendas.app.ui.reports.ReportsScreen
 import br.vendas.app.ui.settings.SettingsScreen
+import br.vendas.app.ui.settings.ShopSetupScreen
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlin.reflect.KClass
@@ -110,12 +113,21 @@ class RootViewModel @Inject constructor(
     private val auth: AuthGateway,
     private val repository: SalesRepository,
     private val userMessages: UserMessages,
+    private val settings: SettingsRepository,
     config: AppConfig,
 ) : ViewModel() {
     val isDemo = config.isDemo
     val authState = auth.state
+    val shopStatus = settings.status
     val syncStatus = repository.syncStatus
     val messages = userMessages.messages
+
+    init {
+        // Each time someone signs in, bring her shop from the server.
+        viewModelScope.launch {
+            auth.state.collect { if (it == AuthState.SIGNED_IN) settings.refresh() }
+        }
+    }
 
     /** Runs the undo here, so it finishes even if the snackbar or the screen that sent it goes away. */
     fun undo(message: UserMessage) {
@@ -136,6 +148,21 @@ class RootViewModel @Inject constructor(
             auth.signOut()
             // The saved copy belongs to the signed-in shop: do not leave it on the phone.
             repository.clearLocalData()
+            settings.clear()
+        }
+    }
+
+    /** Runs here, not in the settings screen, which goes away as soon as the account is gone. */
+    fun deleteAccount(onError: (String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                auth.deleteAccount()
+            } catch (e: Exception) {
+                onError(friendlyError(e))
+                return@launch
+            }
+            repository.clearLocalData()
+            settings.clear()
         }
     }
 }
@@ -155,7 +182,15 @@ fun VendasApp(viewModel: RootViewModel = hiltViewModel()) {
     when (authState) {
         AuthState.LOADING -> LoadingBox()
         AuthState.SIGNED_OUT -> LoginScreen()
-        AuthState.SIGNED_IN -> MainNavigation(viewModel)
+        AuthState.SIGNED_IN -> {
+            val shopStatus by viewModel.shopStatus.collectAsStateWithLifecycle()
+            when (shopStatus) {
+                ShopStatus.LOADING -> LoadingBox()
+                // A new account names its shop before anything else.
+                ShopStatus.MISSING -> ShopSetupScreen(onSignOut = viewModel::signOut)
+                ShopStatus.READY -> MainNavigation(viewModel)
+            }
+        }
     }
 }
 
@@ -223,7 +258,11 @@ private fun MainNavigation(root: RootViewModel) {
                 }
                 screen<ProductsRoute> { ProductListScreen() }
                 screen<SettingsRoute> {
-                    SettingsScreen(onBack = { navController.popBackStack() }, onSignOut = signOut)
+                    SettingsScreen(
+                        onBack = { navController.popBackStack() },
+                        onSignOut = signOut,
+                        onDeleteAccount = if (root.isDemo) null else root::deleteAccount,
+                    )
                 }
                 screen<CustomerRoute> { entry ->
                     val customerId = entry.toRoute<CustomerRoute>().customerId

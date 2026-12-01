@@ -2,6 +2,8 @@ package br.vendas.app.data.demo
 
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.AuthState
+import br.vendas.app.data.ShopRemote
+import br.vendas.app.data.ShopSettings
 import br.vendas.app.data.CustomerRecord
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
@@ -290,10 +292,11 @@ class DemoRepository : SalesRepository {
     }
 }
 
-/** Demo mode needs no login. */
+/** Demo mode needs no login: every step succeeds at once. */
 class DemoAuthGateway : AuthGateway {
     private val _state = MutableStateFlow(AuthState.SIGNED_IN)
     override val state: StateFlow<AuthState> = _state.asStateFlow()
+    override val userId: String? get() = if (_state.value == AuthState.SIGNED_IN) "demo" else null
 
     override suspend fun signIn(email: String, password: String) {
         _state.value = AuthState.SIGNED_IN
@@ -301,5 +304,34 @@ class DemoAuthGateway : AuthGateway {
 
     override suspend fun signOut() {
         _state.value = AuthState.SIGNED_OUT
+    }
+
+    override suspend fun signUp(email: String, password: String) = Unit
+
+    override suspend fun confirmSignUp(email: String, code: String) {
+        _state.value = AuthState.SIGNED_IN
+    }
+
+    override suspend fun resendSignUpCode(email: String) = Unit
+
+    override suspend fun sendPasswordReset(email: String) = Unit
+
+    override suspend fun resetPassword(email: String, code: String, newPassword: String) {
+        _state.value = AuthState.SIGNED_IN
+    }
+
+    override suspend fun deleteAccount() {
+        _state.value = AuthState.SIGNED_OUT
+    }
+}
+
+/** Demo shop, kept in memory like the rest of the demo data. */
+class DemoShopRemote : ShopRemote {
+    private var shop = ShopSettings(name = "Loja da Ana")
+
+    override suspend fun load(): ShopSettings = shop
+
+    override suspend fun save(settings: ShopSettings) {
+        shop = settings
     }
 }

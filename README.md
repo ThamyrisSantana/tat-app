@@ -14,6 +14,8 @@ The application ID (the app's identity on the phone and on Google Play) is `app.
 
 | Screen | What it does |
 |---|---|
+| Entrar / Criar conta | Sign in with e-mail and password. New sellers create their own account and confirm the e-mail with a 6-digit code; a forgotten password is reset with a code too. Codes instead of links, so nothing depends on a website or on opening the e-mail on the same phone. |
+| Primeiro acesso | A new account names its shop (and optionally its WhatsApp number) before anything else. |
 | Clientes (customers) | List with what each customer owes; overdue amounts in red. Search by name or number, sort by name or amount owed, pull down to refresh. |
 | Cliente (customer page) | WhatsApp number, total owed, overdue amount, next due date and purchase history. "Cobrar no WhatsApp" opens WhatsApp with a reminder of the open installments, ready for you to review and send. |
 | Novo / Editar cliente | Name and WhatsApp number are required; the number must be unique. Removing a customer hides them but keeps their purchases. |
@@ -21,6 +23,7 @@ The application ID (the app's identity on the phone and on Google Play) is `app.
 | Compra (purchase) | Items, total and installments. Mark an installment as paid, undo a payment, cancel the purchase. |
 | Produtos (products) | Name and price. Changing a price does not change past purchases. Products are deactivated, never deleted. |
 | Resumo (summary) | Total to receive, total overdue, overdue installments and those due in the next 7 days. |
+| Ajustes (settings) | Shop name and WhatsApp (saved on the server, so they follow the account to a new phone), sign out, and delete the account with all of its data. |
 
 Business rules (installment rounding, due dates, balances) are described in [the specification](https://claude.ai/artifact/EjMCuTX9UYZSmvSHbUgr2b).
 
@@ -59,6 +62,8 @@ supabase/tests/               Access-rule tests: the migrations on an in-process
 - **Reads** come from the copy saved on the phone (Room). It is refreshed from Supabase when older than 15 seconds, after every change, and on pull to refresh.
 - **Without internet** the saved copy is shown and a red banner says when it was last updated. Changes need internet and fail with a clear message.
 - **Writes** go to Supabase first; the local copy is then refreshed. Purchases are created by the `public.create_purchase` database function, which saves the purchase, its items and its installments in one transaction and is the source of truth for installment amounts and due dates (`InstallmentPlan.kt` mirrors it for the on-screen preview and demo mode).
+- **The shop** (name and WhatsApp) lives in `public.shops`, one row per account, with a copy on the phone so receipts work offline. An account without a shop is asked for one right after signing in.
+- **Deleting the account** (Ajustes) calls `public.delete_my_account()`, which deletes the seller's rows in every table and her login.
 - **Signing out** deletes the local copy. The copy also records which account it belongs to, so if a different account signs in on the same phone (after a session expired, say) the old copy is wiped before anything is shown.
 
 ## Demo mode
@@ -68,9 +73,29 @@ Without Supabase settings the app runs in **demo mode**: sample customers and pu
 ## Connecting to Supabase
 
 1. Create a project at [supabase.com](https://supabase.com) (region South America, São Paulo).
-2. Open **SQL Editor** and run each file in `supabase/migrations/` in name order, one at a time: `20261125000000_initial_schema.sql`, `20261126000000_flexible_payments.sql`, `20261127000000_per_seller_data.sql`, then `20261129000000_drop_single_column_foreign_keys.sql`.
-3. In **Authentication → Users**, add one user (e-mail and password) per seller, with **Auto Confirm User** checked. Each seller sees only her own customers, products, sales and payments. There is no sign-up screen in the app.
-4. In **Authentication → Sign In / Providers**, turn off **Allow new users to sign up**, so accounts exist only when you create them.
+2. Open **SQL Editor** and run each file in `supabase/migrations/` in name order, one at a time: `20261125000000_initial_schema.sql`, `20261126000000_flexible_payments.sql`, `20261127000000_per_seller_data.sql`, `20261129000000_drop_single_column_foreign_keys.sql`, then `20261130000000_shops_and_account_deletion.sql`.
+3. In **Authentication → Sign In / Providers**, turn on **Allow new users to sign up**, and under **Email** keep **Confirm email** on and **Email OTP Length** at 6. Each seller sees only her own customers, products, sales and payments.
+4. In **Authentication → Emails → Templates**, make the e-mails carry the code (`{{ .Token }}`) instead of a link. The app asks for that code.
+
+   **Confirm signup**, subject `Seu código do TAT`:
+
+   ```html
+   <h2>Bem-vinda ao TAT</h2>
+   <p>Seu código de confirmação é:</p>
+   <p style="font-size:28px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
+   <p>Digite esse código no app. Se não foi você, ignore este e-mail.</p>
+   ```
+
+   **Reset Password**, subject `Código para criar uma senha nova`:
+
+   ```html
+   <h2>Senha nova no TAT</h2>
+   <p>Seu código é:</p>
+   <p style="font-size:28px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
+   <p>Digite esse código no app para criar uma senha nova. Se não foi você, ignore este e-mail: sua senha continua a mesma.</p>
+   ```
+
+   Supabase's built-in e-mail sender only delivers to the project's team members and a few messages per hour. That is enough to test with your own address; before other sellers sign up, set up custom SMTP (**Authentication → Emails → SMTP Settings**, with Resend or Brevo, for example).
 5. In **Project Settings → API Keys**, copy the project URL and the `anon` public key (tab **Legacy API keys**) into `android/local.properties`:
 
    ```properties
@@ -82,6 +107,8 @@ Without Supabase settings the app runs in **demo mode**: sample customers and pu
 
 **Projects created before 2026-11-27** ran only the first two migrations: run `20261127000000_per_seller_data.sql` once in the SQL Editor. The data that already exists goes to the oldest account in **Authentication → Users**.
 
+**Projects created before 2026-11-30** run `20261130000000_shops_and_account_deletion.sql` once and follow steps 3 and 4 above. Until then the app still works, but the shop name stays only on the phone. On the first sign-in after the update, a shop name saved on the phone is sent to the server.
+
 **Projects that ran `20261127000000_per_seller_data.sql`** must also run `20261129000000_drop_single_column_foreign_keys.sql`: without it Supabase refuses to download sales and payments (error PGRST201) and the app shows no customers.
 
 `local.properties` is not committed. The public key is safe in the app because every table is protected by row level security:
@@ -89,6 +116,7 @@ Without Supabase settings the app runs in **demo mode**: sample customers and pu
 - Every row has an `owner_id`. A signed-in seller reads and writes only rows whose `owner_id` is her own account; without signing in nothing can be read.
 - Items, installments, payments and allocations carry the owner of their purchase or customer, and composite foreign keys keep them equal, so a sale can never point to another seller's customer or product.
 - The database functions take the owner from the customer, so the future WhatsApp bot (service role) records each sale for the right seller.
+- `delete_my_account()` runs with the function owner's rights (sellers cannot touch `auth.users`), but only ever on `auth.uid()`; anonymous users cannot call it.
 - The bot tables (`authorized_senders`, `whatsapp_messages`, `bot_conversations`) have RLS on and no policies, so only the service role used by the webhook can reach them.
 
 `supabase/tests/` runs the migrations on [PGlite](https://pglite.dev) (Postgres in WebAssembly, no server needed) with a stand-in for Supabase's auth schema and checks these rules for two sellers, anonymous users and the service role:
