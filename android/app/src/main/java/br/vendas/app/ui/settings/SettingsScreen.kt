@@ -83,6 +83,12 @@ class SettingsViewModel @Inject constructor(
     var error by mutableStateOf<String?>(null)
         private set
 
+    /** Typing again clears an error as soon as the field holds a valid value, without waiting for Save. */
+    fun updatePhone(value: String) {
+        phone = value
+        if (phoneError != null && (value.isBlank() || PhoneNumbers.normalize(value) != null)) phoneError = null
+    }
+
     fun save() {
         val normalized = if (phone.isBlank()) "" else PhoneNumbers.normalize(phone)
         phoneError = if (normalized == null) AppText.get(R.string.phone_invalid) else null
@@ -224,7 +230,7 @@ fun SettingsScreen(
                     shape = FieldShape,
                     colors = fieldColors(),
                     value = viewModel.phone,
-                    onValueChange = { viewModel.phone = it },
+                    onValueChange = viewModel::updatePhone,
                     label = { Text(stringResource(R.string.field_shop_phone)) },
                     isError = viewModel.phoneError != null,
                     supportingText = viewModel.phoneError?.let { { Text(it) } },

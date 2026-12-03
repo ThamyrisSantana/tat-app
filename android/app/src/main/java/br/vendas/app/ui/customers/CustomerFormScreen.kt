@@ -79,6 +79,17 @@ class CustomerFormViewModel @Inject constructor(
     var nameError by mutableStateOf<String?>(null)
     var phoneError by mutableStateOf<String?>(null)
     var generalError by mutableStateOf<String?>(null)
+
+    /** Typing again clears an error as soon as the field holds a valid value, without waiting for Save. */
+    fun updateName(value: String) {
+        name = value
+        if (nameError != null && value.isNotBlank()) nameError = null
+    }
+
+    fun updatePhone(value: String) {
+        phone = value
+        if (phoneError != null && PhoneNumbers.normalize(value) != null) phoneError = null
+    }
     var loading by mutableStateOf(customerId != null)
     var saving by mutableStateOf(false)
 
@@ -213,7 +224,7 @@ fun CustomerFormScreen(
                     shape = FieldShape,
                     colors = fieldColors(),
                     value = viewModel.name,
-                    onValueChange = { viewModel.name = it },
+                    onValueChange = viewModel::updateName,
                     label = { Text(stringResource(R.string.field_name_required)) },
                     isError = viewModel.nameError != null,
                     supportingText = viewModel.nameError?.let { { Text(it) } },
@@ -225,7 +236,7 @@ fun CustomerFormScreen(
                     shape = FieldShape,
                     colors = fieldColors(),
                     value = viewModel.phone,
-                    onValueChange = { viewModel.phone = it },
+                    onValueChange = viewModel::updatePhone,
                     label = { Text(stringResource(R.string.field_whatsapp_required)) },
                     placeholder = { Text("11 99999-8888") },
                     isError = viewModel.phoneError != null,
