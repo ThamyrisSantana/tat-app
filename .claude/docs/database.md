@@ -1,0 +1,47 @@
+# Supabase and the database
+
+Read this when a task touches SQL, migrations, RLS, Supabase Auth settings or the Google OAuth clients. Migration rules also live in [`supabase/CLAUDE.md`](../../supabase/CLAUDE.md), which loads by itself when you work under `supabase/`. To change a function or table, follow the `tat-db-change` skill.
+
+## Project
+
+- Region: São Paulo.
+- The app holds only the URL and the **anon key**, in `android/local.properties` (never committed, never read by Claude). Without them the app builds in demo mode.
+- Every table has RLS by `owner_id` (one seller sees only her rows).
+- Money tables (purchases, installments, payments, allocations) are changed through SQL functions. Revoking direct insert/update/delete on them is still to do (roadmap phase 4).
+
+## Migrations (`supabase/migrations/`, run in order)
+
+The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is what Claude last heard from her; ask before relying on it.
+
+| # | File | What it adds | Run on server |
+|---|---|---|---|
+| 1 | `20261125000000_initial_schema.sql` | customers, products, purchases, purchase_items, installments, payments, `customer_balances` view, `create_purchase`, `register_payment`, `cancel_purchase`, bot tables | yes |
+| 2 | `20261126000000_flexible_payments.sql` | payment_allocations, partial payments, `delete_payment` | yes |
+| 3 | `20261127000000_per_seller_data.sql` | `owner_id` on every row, RLS per seller, composite foreign keys | yes |
+| 4 | `20261129000000_drop_single_column_foreign_keys.sql` | fixes PGRST201 | yes |
+| 5 | `20261130000000_shops_and_account_deletion.sql` | `shops` table and `delete_my_account()` | to verify |
+| 6 | `20261201000000_spread_extra_payment.sql` | `register_payment` splits extra money over the future installments | **pending**: until run, the server keeps the old rule while the app's preview shows the new one |
+| 7 | `20261203000000_edit_purchase.sql` | `update_purchase`, `update_purchase_details` | **pending**: needed before installing a build that edits sales |
+| 8 | `20261204000000_delete_purchase.sql` | `delete_purchase`; the bot-message link to a sale becomes `on delete set null` | **pending**: needed before installing a build that deletes sales |
+
+Copies of migrations 7 and 8 were also put in the project files (`migrations/`) for the owner to paste.
+
+## Bot tables (phase 2)
+
+`authorized_senders`, `whatsapp_messages`, `bot_conversations`: RLS on, no policies, so only the service role reaches them. Direction discussed on 2026-12-03 (one bot number for all sellers, the seller links her WhatsApp with a code from Ajustes, an Edge Function calls `create_purchase` after a "Confirma?"); not approved to build.
+
+## Auth settings
+
+- Sign-ups on, Confirm email on, OTP length 6, minimum password 8 recommended.
+- Google provider on with the Web client ID and secret (the secret is typed only by the owner).
+- Email templates can only be edited after custom SMTP is set up (pending; needed before the closed test).
+
+## Google Cloud OAuth clients
+
+- A Web client (its ID goes in `local.properties` as `google.webClientId`).
+- An Android client for `app.tat` with the **debug** SHA-1 `22:4D:8C:10:AF:55:2B:F4:C9:2E:FE:A7:41:46:72:AE:4E:25:14:7B`.
+- Still needed: an Android client with the **upload key** SHA-1 `B1:F4:79:AF:F7:FF:E1:AF:D1:9F:C9:62:3C:00:31:5D:0D:09:C0:A7`, and one with the **Play App Signing** SHA-1 (shown in Play Console after the first upload). Without them, "Continuar com Google" fails on release and store builds.
+
+## Tests
+
+PGlite (Postgres in WebAssembly) in Node, in `supabase/tests`: `rls.test.mjs` (access rules), `payments.test.mjs` (payment split), `purchases.test.mjs` (edit and delete), shared setup in `helpers.mjs`. Run `npm test`; they work in the cloud container.
