@@ -651,7 +651,10 @@ private fun CustomerPicker(
                         shape = FieldShape,
                         colors = fieldColors(),
                         value = formName,
-                        onValueChange = { newName = it },
+                        onValueChange = {
+                            newName = it
+                            if (createError != null) onClearCreateError()
+                        },
                         label = { Text(stringResource(R.string.field_name)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
@@ -660,7 +663,10 @@ private fun CustomerPicker(
                         shape = FieldShape,
                         colors = fieldColors(),
                         value = newPhone,
-                        onValueChange = { newPhone = it },
+                        onValueChange = {
+                            newPhone = it
+                            if (createError != null) onClearCreateError()
+                        },
                         label = { Text(stringResource(R.string.field_whatsapp)) },
                         placeholder = { Text(stringResource(R.string.field_whatsapp_placeholder)) },
                         singleLine = true,

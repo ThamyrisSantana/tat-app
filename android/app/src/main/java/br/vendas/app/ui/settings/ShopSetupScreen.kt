@@ -63,6 +63,17 @@ class ShopSetupViewModel @Inject constructor(private val settings: SettingsRepos
     var busy by mutableStateOf(false)
         private set
 
+    /** Typing again clears an error as soon as the field holds a valid value, without waiting for Save. */
+    fun updateName(value: String) {
+        name = value
+        if (nameError != null && value.isNotBlank()) nameError = null
+    }
+
+    fun updatePhone(value: String) {
+        phone = value
+        if (phoneError != null && (value.isBlank() || PhoneNumbers.normalize(value) != null)) phoneError = null
+    }
+
     fun save() {
         nameError = if (name.isBlank()) AppText.get(R.string.shop_name_required) else null
         val normalized = if (phone.isBlank()) "" else PhoneNumbers.normalize(phone)
@@ -113,7 +124,7 @@ fun ShopSetupScreen(onSignOut: () -> Unit, viewModel: ShopSetupViewModel = hiltV
                 shape = FieldShape,
                 colors = fieldColors(),
                 value = viewModel.name,
-                onValueChange = { viewModel.name = it },
+                onValueChange = viewModel::updateName,
                 label = { Text(stringResource(R.string.field_shop_name)) },
                 placeholder = { Text(stringResource(R.string.field_shop_name_placeholder)) },
                 isError = viewModel.nameError != null,
@@ -126,7 +137,7 @@ fun ShopSetupScreen(onSignOut: () -> Unit, viewModel: ShopSetupViewModel = hiltV
                 shape = FieldShape,
                 colors = fieldColors(),
                 value = viewModel.phone,
-                onValueChange = { viewModel.phone = it },
+                onValueChange = viewModel::updatePhone,
                 label = { Text(stringResource(R.string.field_shop_phone)) },
                 isError = viewModel.phoneError != null,
                 supportingText = { Text(viewModel.phoneError ?: stringResource(R.string.field_shop_phone_hint)) },
