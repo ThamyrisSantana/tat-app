@@ -55,4 +55,9 @@ class PhoneNumbersTest {
     fun `builds wa_me digits`() {
         assertEquals("5511999998888", PhoneNumbers.waMeDigits("+5511999998888"))
     }
+
+    @Test
+    fun `builds the WhatsApp chat id`() {
+        assertEquals("5511999998888@s.whatsapp.net", PhoneNumbers.whatsAppJid("+5511999998888"))
+    }
 }

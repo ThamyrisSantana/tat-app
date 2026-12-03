@@ -45,4 +45,11 @@ object PhoneNumbers {
 
     /** Digits used in wa.me links: "+5511999998888" becomes "5511999998888". */
     fun waMeDigits(e164: String): String = e164.removePrefix("+")
+
+    /**
+     * The chat id WhatsApp accepts in a share intent ("jid" extra) to open the
+     * chat with this number directly: "+5511999998888" becomes
+     * "5511999998888@s.whatsapp.net".
+     */
+    fun whatsAppJid(e164: String): String = "${waMeDigits(e164)}@s.whatsapp.net"
 }
