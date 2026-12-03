@@ -262,9 +262,11 @@
     <string name="receipt_payment_cash">PAYMENT · UPFRONT</string>
     <string name="receipt_payment_installments">PAYMENT · %1$d INSTALLMENTS</string>
     <string name="receipt_save_failed">Could not save.</string>
-    <string name="receipt_save_image">Save as image</string>
+    <string name="receipt_save_image">Save image</string>
     <string name="receipt_saved">Receipt saved.</string>
-    <string name="receipt_send">Send receipt</string>
+    <string name="receipt_caption">Hi %1$s! Here is the receipt for your purchase on %2$s.</string>
+    <string name="receipt_send_other">Other app</string>
+    <string name="receipt_send_to">Send to %1$s</string>
     <string name="receipt_share">Share receipt</string>
     <string name="receipt_thanks">Thank you for your trust. Come back soon!</string>
     <string name="receipt_title">Purchase receipt</string>

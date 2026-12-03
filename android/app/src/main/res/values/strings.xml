@@ -263,9 +263,11 @@
     <string name="receipt_payment_cash">PAGAMENTO · À VISTA</string>
     <string name="receipt_payment_installments">PAGAMENTO · A PRAZO EM %1$dX</string>
     <string name="receipt_save_failed">Não foi possível salvar.</string>
-    <string name="receipt_save_image">Salvar como imagem</string>
+    <string name="receipt_save_image">Salvar imagem</string>
     <string name="receipt_saved">Comprovante salvo.</string>
-    <string name="receipt_send">Enviar comprovante</string>
+    <string name="receipt_caption">Oi, %1$s! Segue o comprovante da sua compra de %2$s.</string>
+    <string name="receipt_send_other">Outro app</string>
+    <string name="receipt_send_to">Enviar para %1$s</string>
     <string name="receipt_share">Compartilhar comprovante</string>
     <string name="receipt_thanks">Obrigada pela confiança. Volte sempre!</string>
     <string name="receipt_title">Comprovante de compra</string>

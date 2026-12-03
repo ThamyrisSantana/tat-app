@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -76,12 +75,13 @@ import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
+import br.vendas.app.ui.common.sendImageOnWhatsApp
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.BrandWatermark
-import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.ScreenHeader
+import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.navigation.ReceiptRoute
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.ui.theme.Inter
@@ -111,7 +111,10 @@ class ReceiptViewModel @Inject constructor(
     }
 }
 
-/** Shows the purchase as a receipt and lets the user save it as a PNG or share it. */
+/**
+ * Shows the purchase as a receipt and lets the user send it straight to the
+ * customer's WhatsApp chat, share it with another app or save it as a PNG.
+ */
 @Composable
 fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewModel()) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
@@ -122,6 +125,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
     var pendingBitmap by remember { mutableStateOf<Bitmap?>(null) }
     val savedText = stringResource(R.string.receipt_saved)
     val saveFailedText = stringResource(R.string.receipt_save_failed)
+    val whatsAppMissingText = stringResource(R.string.whatsapp_missing)
 
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
         val bitmap = pendingBitmap
@@ -155,34 +159,51 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                         Receipt(data.purchase, data.customer, shop)
                     }
                 }
-                Row(
+                val caption = stringResource(R.string.receipt_caption, data.customer.name.substringBefore(' '), data.purchase.purchaseDate.formatShort())
+                Column(
                     Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    // Straight to the customer's chat: the seller only taps send in WhatsApp.
                     PrimaryButton(
-                        text = stringResource(R.string.receipt_send),
-                        icon = AppIcons.Share,
+                        text = stringResource(R.string.receipt_send_to, data.customer.name.substringBefore(' ')),
+                        icon = AppIcons.Chat,
                         dark = true,
                         onClick = {
                             scope.launch {
-                                val bitmap = capture()
-                                val uri = withContext(Dispatchers.IO) { cacheForSharing(context, bitmap, fileName(data)) }
-                                share(context, uri)
+                                val uri = withContext(Dispatchers.IO) { cacheForSharing(context, capture(), fileName(data)) }
+                                if (!sendImageOnWhatsApp(context, data.customer.phone, uri, caption)) {
+                                    Toast.makeText(context, whatsAppMissingText, Toast.LENGTH_LONG).show()
+                                    share(context, uri)
+                                }
                             }
                         },
-                        modifier = Modifier.weight(1f).heightIn(min = 54.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
                     )
-                    CircleIconButton(
-                        AppIcons.Download,
-                        stringResource(R.string.receipt_save_image),
-                        onClick = {
-                            scope.launch {
-                                pendingBitmap = capture()
-                                saveLauncher.launch(fileName(data))
-                            }
-                        },
-                        modifier = Modifier.size(54.dp),
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SecondaryButton(
+                            text = stringResource(R.string.receipt_send_other),
+                            icon = AppIcons.Share,
+                            onClick = {
+                                scope.launch {
+                                    val uri = withContext(Dispatchers.IO) { cacheForSharing(context, capture(), fileName(data)) }
+                                    share(context, uri)
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                        SecondaryButton(
+                            text = stringResource(R.string.receipt_save_image),
+                            icon = AppIcons.Download,
+                            onClick = {
+                                scope.launch {
+                                    pendingBitmap = capture()
+                                    saveLauncher.launch(fileName(data))
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
         }
