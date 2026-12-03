@@ -310,6 +310,7 @@ private fun MainNavigation(root: RootViewModel) {
                     PurchaseDetailScreen(
                         onBack = { navController.popBackStack() },
                         onOpenReceipt = { navController.navigate(ReceiptRoute(it)) },
+                        onEdit = { navController.navigate(NewPurchaseRoute(purchaseId = it)) },
                     )
                 }
                 screen<ReceiptRoute> { ReceiptScreen(onBack = { navController.popBackStack() }) }

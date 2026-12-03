@@ -173,6 +173,7 @@ class PurchaseDetailViewModel @Inject constructor(
 fun PurchaseDetailScreen(
     onBack: () -> Unit,
     onOpenReceipt: (String) -> Unit,
+    onEdit: (String) -> Unit,
     viewModel: PurchaseDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
@@ -253,6 +254,15 @@ fun PurchaseDetailScreen(
                     }
                 }
                 if (!purchase.isCanceled) {
+                    item {
+                        SecondaryButton(
+                            stringResource(R.string.purchase_edit),
+                            onClick = { onEdit(purchase.id) },
+                            icon = AppIcons.Edit,
+                            enabled = !viewModel.busy,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                     item {
                         TextButton(
                             onClick = { confirmCancel = true },

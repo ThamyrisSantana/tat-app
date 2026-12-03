@@ -110,6 +110,22 @@ class DemoRepository : SalesRepository {
 
     override suspend fun createPurchase(input: NewPurchase): String = write { addPurchase(input, PurchaseSource.APP).id }
 
+    override suspend fun updatePurchase(purchaseId: String, input: NewPurchase) = write {
+        val old = data.purchase(purchaseId)
+        if (old.hasPayments) throw PurchaseHasPaymentsException()
+        val keptPrices = old.items.associate { it.productId to it.unitPrice }
+        val updated = buildPurchase(purchaseId, input, old.source, keptPrices)
+        data = data.copy(purchases = data.purchases.map { if (it.id == purchaseId) updated else it })
+    }
+
+    override suspend fun updatePurchaseDetails(purchaseId: String, purchaseDate: LocalDate, notes: String?) = write {
+        data = data.copy(
+            purchases = data.purchases.map {
+                if (it.id == purchaseId) it.copy(purchaseDate = purchaseDate, notes = notes) else it
+            },
+        )
+    }
+
     override suspend fun cancelPurchase(purchaseId: String) = write {
         val purchase = data.purchase(purchaseId)
         if (purchase.hasPayments) throw PurchaseHasPaymentsException()
@@ -163,11 +179,19 @@ class DemoRepository : SalesRepository {
     }
 
     private fun addPurchase(input: NewPurchase, source: PurchaseSource): Purchase {
+        val purchase = buildPurchase(newId(), input, source, keptPrices = emptyMap())
+        data = data.copy(purchases = data.purchases + purchase)
+        return purchase
+    }
+
+    /** Same rules as public.create_purchase and public.update_purchase; [keptPrices] are the prices of items already sold. */
+    private fun buildPurchase(purchaseId: String, input: NewPurchase, source: PurchaseSource, keptPrices: Map<String, Money>): Purchase {
         require(input.items.isNotEmpty()) { "A purchase needs at least one item" }
-        val purchaseId = newId()
         val items = input.items.map { item ->
-            val product = data.products.first { it.id == item.productId && it.active }
-            PurchaseItem(newId(), product.id, product.name, item.quantity, product.price, product.price * item.quantity)
+            val kept = keptPrices[item.productId]
+            val product = data.products.first { it.id == item.productId && (it.active || kept != null) }
+            val price = kept ?: product.price
+            PurchaseItem(newId(), product.id, product.name, item.quantity, price, price * item.quantity)
         }
         val total = items.map { it.subtotal }.sum()
         val installments = if (input.installmentCount > 1) {
@@ -178,7 +202,7 @@ class DemoRepository : SalesRepository {
         } else {
             emptyList()
         }
-        val purchase = Purchase(
+        return Purchase(
             id = purchaseId,
             customerId = input.customerId,
             purchaseDate = input.purchaseDate,
@@ -191,8 +215,6 @@ class DemoRepository : SalesRepository {
             items = items,
             installments = installments,
         )
-        data = data.copy(purchases = data.purchases + purchase)
-        return purchase
     }
 
     private fun addPayment(input: NewPayment): Payment {
