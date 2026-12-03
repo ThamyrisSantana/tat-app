@@ -17,11 +17,13 @@ Before starting, read `.claude/docs/business-rules.md` and `.claude/docs/databas
    - New file `supabase/migrations/YYYYMMDDHHMMSS_<what>.sql`, timestamp after the last one. Never edit an older migration.
    - Start with a comment block that explains the rule in plain words.
    - `create or replace function public.<name>(...) ... set search_path = ''`, fully qualified names, row locks (`for update`) where money moves. RLS by `owner_id` filters per seller; a new table gets RLS and an `owner_id`.
+   - `revoke all on function … from public, anon;` then `grant execute … to authenticated, service_role;`.
    - Errors: `raise exception '...' using errcode = 'P0001', hint = '<snake_case_reason>'` for cases the app must explain.
 
 3. **Database tests** (cloud is fine):
    - Add the file name to `MIGRATIONS` in `supabase/tests/helpers.mjs`.
    - Add cases to `payments.test.mjs`, `purchases.test.mjs` or `rls.test.mjs`, including one that proves another seller cannot reach the rows.
+   - A new test file also goes into the `test` script of `supabase/tests/package.json`.
    - `cd supabase/tests && npm install && npm test`. All must pass.
 
 4. **App side** (`android/app/src/main/java/br/vendas/app/`):

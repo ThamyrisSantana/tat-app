@@ -24,14 +24,22 @@ Last updated: 2026-12-03. App version 0.8.3 (versionCode 27). Every change goes 
 
 Nested `CLAUDE.md` files load by themselves when you work in that folder: [`android/CLAUDE.md`](android/CLAUDE.md) (code conventions) and [`supabase/CLAUDE.md`](supabase/CLAUDE.md) (migration rules).
 
-Skills for repeated procedures:
+Skills for repeated procedures (`.claude/skills/` in this repo, except the last):
 
 | Skill | When |
 |---|---|
-| `tat-db-change` (`.claude/skills/`, in this repo) | Any change to a database function or table: new migration, app mirror, tests, docs, and the owner's SQL Editor step |
-| `tat-store-release` (the owner's account skill) | Building the signed `.aab` and test APK for a Play Store upload |
+| `tat-new-feature` | Adding a screen or any user-facing feature, end to end |
+| `tat-db-change` | Any change to a database function, table or RLS rule: migration, app mirror, tests, docs, the owner's SQL Editor step |
+| `tat-tests` | Choosing, writing and running tests (cloud, CI or the owner's PC) |
+| `tat-code-review` | Reviewing a branch or PR for bugs and for breaking any rule in these docs |
+| `tat-a11y-audit` | Accessibility sweep of the Compose screens |
+| `tat-security-audit` | Security sweep: secrets, RLS and grants, manifest, logs, CI, LGPD |
+| `tat-docs-sync` | Any intentional change to a documented rule, decision, status or command |
+| `tat-phone-test-plan` | The owner's checklist (pt-BR) for testing a build on her phone |
+| `tat-release-pr` | Preparing a new version: bump, release notes, docs, release PR |
+| `tat-store-release` (owner's account skill) | Building the signed `.aab` and test APK for a Play Store upload, after the release PR merges |
 
-Keep this layout when you change docs: a fact lives in exactly one topic file, this file only points to it. When a task changes a fact, update its topic file in the same PR, and add a line to `history.md`.
+Keep this layout when you change docs: a fact lives in exactly one topic file, this file only points to it. When a task changes a fact on purpose, update its topic file in the same PR and add a line to `history.md` (`tat-docs-sync`). Before calling a change ready, run `tat-code-review` on it.
 
 ---
 
