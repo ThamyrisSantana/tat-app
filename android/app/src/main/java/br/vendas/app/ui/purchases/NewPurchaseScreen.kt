@@ -1,5 +1,6 @@
 package br.vendas.app.ui.purchases
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -93,6 +94,7 @@ import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CardShape
 import br.vendas.app.ui.design.CircleIconButton
+import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.DialogTitle
@@ -161,6 +163,17 @@ class NewPurchaseViewModel @Inject constructor(
             cart.isEmpty() -> AppText.get(R.string.sale_missing_product)
             else -> null
         }
+
+    /** True once the seller has typed something that leaving the screen would throw away. */
+    val hasUnsavedChanges: Boolean
+        get() = !saved && hasUnsavedSale(
+            cartIsEmpty = cart.isEmpty(),
+            notes = notes,
+            onInstallments = onInstallments,
+            purchaseDate = purchaseDate,
+            customFirstDueDate = customFirstDueDate,
+            today = today(),
+        )
 
     val firstDueDate: LocalDate
         get() = customFirstDueDate ?: InstallmentPlan.defaultFirstDueDate(purchaseDate)
@@ -312,6 +325,20 @@ class NewPurchaseViewModel @Inject constructor(
     }
 }
 
+/**
+ * Whether a sale being typed holds anything worth asking about before leaving: products, a note,
+ * installments, or a date the seller changed. A customer picked alone does not count, since picking
+ * her again takes one tap.
+ */
+internal fun hasUnsavedSale(
+    cartIsEmpty: Boolean,
+    notes: String,
+    onInstallments: Boolean,
+    purchaseDate: LocalDate,
+    customFirstDueDate: LocalDate?,
+    today: LocalDate,
+): Boolean = !cartIsEmpty || notes.isNotBlank() || onInstallments || purchaseDate != today || customFirstDueDate != null
+
 @Composable
 fun NewPurchaseScreen(
     onBack: () -> Unit,
@@ -334,13 +361,26 @@ fun NewPurchaseScreen(
     var showNotes by rememberSaveable { mutableStateOf(false) }
     val colors = AppTheme.colors
 
+    // Leaving with products or other details filled in asks first, whether through the X, the
+    // back button or the back gesture. While the sale is being saved, back does nothing.
+    // The pickers are dialogs and handle back on their own.
+    var confirmingDiscard by remember { mutableStateOf(false) }
+    val leave: () -> Unit = {
+        if (viewModel.hasUnsavedChanges) {
+            if (!viewModel.saving) confirmingDiscard = true
+        } else if (!viewModel.saving) {
+            onBack()
+        }
+    }
+    BackHandler(enabled = viewModel.hasUnsavedChanges || viewModel.saving, onBack = leave)
+
     Column(Modifier.fillMaxSize()) {
         val customer = viewModel.customer
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircleIconButton(AppIcons.Close, stringResource(R.string.close_without_saving), onBack)
+            CircleIconButton(AppIcons.Close, stringResource(R.string.close_without_saving), leave)
             Text(
                 stringResource(R.string.add_sale),
                 style = AppTheme.type.pageTitle,
@@ -459,6 +499,21 @@ fun NewPurchaseScreen(
                 }
             }
         }
+    }
+
+    if (confirmingDiscard) {
+        ConfirmDialog(
+            title = stringResource(R.string.sale_discard_title),
+            message = stringResource(R.string.sale_discard_body),
+            confirmText = stringResource(R.string.sale_discard_confirm),
+            dismissText = stringResource(R.string.sale_discard_keep),
+            icon = AppIcons.Trash,
+            onConfirm = {
+                confirmingDiscard = false
+                onBack()
+            },
+            onDismiss = { confirmingDiscard = false },
+        )
     }
 
     if (picking) {
