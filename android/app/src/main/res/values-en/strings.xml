@@ -295,6 +295,10 @@
     <string name="sale_choose_customer">Choose the customer.</string>
     <string name="sale_due_before_purchase">The first due date cannot be before the purchase.</string>
     <string name="sale_missing_both">Missing customer and product</string>
+    <string name="sale_discard_title">Discard this sale?</string>
+    <string name="sale_discard_body">The products and details you added will be lost.</string>
+    <string name="sale_discard_confirm">Discard</string>
+    <string name="sale_discard_keep">Keep editing</string>
     <string name="sale_missing_customer">Choose the customer</string>
     <string name="sale_missing_product">Add a product</string>
     <string name="sale_pick_customer">Choose customer</string>

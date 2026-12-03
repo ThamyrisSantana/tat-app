@@ -296,6 +296,10 @@
     <string name="sale_choose_customer">Escolha o cliente.</string>
     <string name="sale_due_before_purchase">O 1º vencimento não pode ser antes da compra.</string>
     <string name="sale_missing_both">Falta o cliente e um produto</string>
+    <string name="sale_discard_title">Descartar esta venda?</string>
+    <string name="sale_discard_body">Os produtos e as informações que você adicionou serão perdidos.</string>
+    <string name="sale_discard_confirm">Descartar</string>
+    <string name="sale_discard_keep">Continuar editando</string>
     <string name="sale_missing_customer">Falta escolher o cliente</string>
     <string name="sale_missing_product">Falta adicionar um produto</string>
     <string name="sale_pick_customer">Escolher cliente</string>
