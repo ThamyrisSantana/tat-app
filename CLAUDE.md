@@ -46,7 +46,7 @@ UI language: pt-BR by default, plus English (follows the phone's language). Mone
 | **Compra** (`PurchaseDetailScreen`) | Violet card with one bar per installment, items, installments (a partly paid one shows what is left plus "Pago X de Y"), Comprovante, Outro valor, the payments for this purchase, Editar compra and Cancelar compra. |
 | **Editar compra** (`NewPurchaseScreen` with `NewPurchaseRoute(purchaseId = …)`) | The new-sale screen filled with the purchase. Without payments everything can change; with payments only the date and the note (see business rules). |
 | **Pagamento** (`ui/payments/PaymentSheet`) | Bottom sheet: amount (suggested or other), date, note. Snackbar "Pagamento registrado · Desfazer". When a payment pays a purchase off, a celebration plays (see section 8). |
-| **Comprovante** (`ui/receipt`) | Receipt image to share on WhatsApp or save to the gallery. |
+| **Comprovante** (`ui/receipt`) | Receipt image. "Enviar no WhatsApp" opens the customer's own chat with the image attached (WhatsApp Business first, then WhatsApp; without either it falls back to the share sheet). Also share with any app or save to the gallery. |
 | **A receber** (`ui/receivables`) | What is owed per month, overdue items, and the next ones. Reachable from the dashboard and from Relatórios. |
 | **Relatórios** (`ui/reports`) | Per month: amount sold, amount received, average ticket, charts, and an "A receber" row. |
 | **Produtos** (`ui/products`) | Name and price. Products are deactivated, never deleted. A new price does not change past sales. The dialog state lives in the ViewModel. |

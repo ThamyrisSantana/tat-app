@@ -257,6 +257,7 @@
     <string name="receipt_installment_due">%1$d/%2$d · due %3$s</string>
     <string name="receipt_installment_paid">Paid · %1$s</string>
     <string name="receipt_installment_was_due">%1$d/%2$d · was due %3$s</string>
+    <string name="receipt_message">Hi %1$s! Here is the receipt for your purchase.</string>
     <string name="receipt_not_fiscal">This receipt is not a tax document.</string>
     <string name="receipt_number">No. %1$s</string>
     <string name="receipt_payment_cash">PAYMENT · UPFRONT</string>
@@ -264,7 +265,7 @@
     <string name="receipt_save_failed">Could not save.</string>
     <string name="receipt_save_image">Save as image</string>
     <string name="receipt_saved">Receipt saved.</string>
-    <string name="receipt_send">Send receipt</string>
+    <string name="receipt_send">Send on WhatsApp</string>
     <string name="receipt_share">Share receipt</string>
     <string name="receipt_thanks">Thank you for your trust. Come back soon!</string>
     <string name="receipt_title">Purchase receipt</string>
