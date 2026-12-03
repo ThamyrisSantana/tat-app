@@ -84,6 +84,12 @@ interface SalesRepository {
     suspend fun cancelPurchase(purchaseId: String)
 
     /**
+     * Removes the purchase for good, with its items and installments (a canceled one too).
+     * @throws PurchaseHasPaymentsException when payments must be removed first.
+     */
+    suspend fun deletePurchase(purchaseId: String)
+
+    /**
      * Records a payment of any amount, spread over open installments.
      * @throws br.vendas.app.domain.PaymentExceedsOpenAmountException when it is more than what is open.
      */

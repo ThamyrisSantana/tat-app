@@ -133,6 +133,12 @@ class DemoRepository : SalesRepository {
         data = data.copy(purchases = data.purchases.map { if (it.id == purchaseId) canceled else it })
     }
 
+    override suspend fun deletePurchase(purchaseId: String) = write {
+        val purchase = data.purchase(purchaseId)
+        if (purchase.hasPayments) throw PurchaseHasPaymentsException()
+        data = data.copy(purchases = data.purchases.filterNot { it.id == purchaseId })
+    }
+
     override suspend fun registerPayment(input: NewPayment): String = write { addPayment(input).id }
 
     override suspend fun deletePayment(paymentId: String) = write {

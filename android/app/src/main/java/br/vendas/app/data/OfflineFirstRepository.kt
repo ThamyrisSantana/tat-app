@@ -108,6 +108,8 @@ class OfflineFirstRepository @Inject constructor(
 
     override suspend fun cancelPurchase(purchaseId: String) = write { remote.cancelPurchase(purchaseId) }
 
+    override suspend fun deletePurchase(purchaseId: String) = write { remote.deletePurchase(purchaseId) }
+
     override suspend fun registerPayment(input: NewPayment): String {
         // Checked here too so the message can say how much is open; the server checks again.
         val open = snapshot().allocationCandidates(input.customerId, input.purchaseId).map { it.remaining }.sum()

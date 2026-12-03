@@ -80,7 +80,7 @@
     <string name="error_payment_exceeds">The amount is more than the open total.</string>
     <string name="error_payment_exceeds_amount">The amount is more than the open total (%1$s).</string>
     <string name="error_provider_disabled">Google sign-in is not available yet. Use e-mail and password.</string>
-    <string name="error_purchase_has_payments">Remove this purchase\'s payments before canceling it.</string>
+    <string name="error_purchase_has_payments">Remove this purchase\'s payments first.</string>
     <string name="error_reauthentication">For your security, sign out and back in before changing the password.</string>
     <string name="error_signup_closed">Sign-ups are closed right now. Try again later.</string>
     <string name="error_too_many_requests">Too many attempts in a row. Wait a few minutes and try again.</string>
@@ -233,6 +233,11 @@
     <string name="purchase_cancel_title">Cancel this purchase?</string>
     <string name="purchase_canceled">Purchase canceled</string>
     <string name="purchase_canceled_on">Purchase canceled on %1$s</string>
+    <string name="purchase_delete">Delete sale</string>
+    <string name="purchase_delete_body">The %1$s sale to %2$s disappears from the history, with its items and installments. It cannot be undone. To keep a record, use Cancel purchase.</string>
+    <string name="purchase_delete_body_paid">This sale has payments recorded. Remove the payments before deleting the sale.</string>
+    <string name="purchase_delete_confirm">Delete forever</string>
+    <string name="purchase_delete_title">Delete this sale?</string>
     <string name="purchase_cash_suffix">\u0020· Paid upfront</string>
     <string name="purchase_date">Purchase date</string>
     <string name="purchase_fallback">Purchase</string>
@@ -295,6 +300,7 @@
     <string name="sale_add_product">Add at least one product.</string>
     <string name="sale_amount_too_low">Amount too low for %1$d installments.</string>
     <string name="sale_canceled">Sale canceled.</string>
+    <string name="sale_deleted">Sale deleted.</string>
     <string name="sale_choose_customer">Choose the customer.</string>
     <string name="sale_due_before_purchase">The first due date cannot be before the purchase.</string>
     <string name="sale_missing_both">Missing customer and product</string>

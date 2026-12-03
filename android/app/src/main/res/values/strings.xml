@@ -81,7 +81,7 @@
     <string name="error_payment_exceeds">O valor é maior que o total em aberto.</string>
     <string name="error_payment_exceeds_amount">O valor é maior que o total em aberto (%1$s).</string>
     <string name="error_provider_disabled">Entrar com Google ainda não está disponível. Use e-mail e senha.</string>
-    <string name="error_purchase_has_payments">Remova os pagamentos desta compra antes de cancelá-la.</string>
+    <string name="error_purchase_has_payments">Remova os pagamentos desta compra primeiro.</string>
     <string name="error_reauthentication">Por segurança, saia e entre de novo na conta antes de trocar a senha.</string>
     <string name="error_signup_closed">Novos cadastros estão fechados no momento. Tente mais tarde.</string>
     <string name="error_too_many_requests">Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.</string>
@@ -234,6 +234,11 @@
     <string name="purchase_cancel_title">Cancelar esta compra?</string>
     <string name="purchase_canceled">Compra cancelada</string>
     <string name="purchase_canceled_on">Compra cancelada em %1$s</string>
+    <string name="purchase_delete">Apagar venda</string>
+    <string name="purchase_delete_body">A venda de %1$s para %2$s some do histórico, com os itens e as parcelas. Não dá para desfazer. Para manter o registro, use Cancelar compra.</string>
+    <string name="purchase_delete_body_paid">Esta venda tem pagamentos registrados. Remova os pagamentos antes de apagar a venda.</string>
+    <string name="purchase_delete_confirm">Apagar para sempre</string>
+    <string name="purchase_delete_title">Apagar esta venda?</string>
     <string name="purchase_cash_suffix">\u0020· À vista</string>
     <string name="purchase_date">Data da compra</string>
     <string name="purchase_fallback">Compra</string>
@@ -296,6 +301,7 @@
     <string name="sale_add_product">Adicione pelo menos um produto.</string>
     <string name="sale_amount_too_low">Valor baixo demais para %1$d parcelas.</string>
     <string name="sale_canceled">Venda cancelada.</string>
+    <string name="sale_deleted">Venda apagada.</string>
     <string name="sale_choose_customer">Escolha o cliente.</string>
     <string name="sale_due_before_purchase">O 1º vencimento não pode ser antes da compra.</string>
     <string name="sale_missing_both">Falta o cliente e um produto</string>
