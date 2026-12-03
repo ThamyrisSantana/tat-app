@@ -5,8 +5,8 @@ How to connect TAT to Supabase, turn on Google sign-in, build the app and sign r
 - [Connecting to Supabase](#connecting-to-supabase)
 - [Sign in with Google (optional)](#sign-in-with-google-optional)
 - [Building](#building)
-- [Publishing from GitHub](#publishing-from-github)
 - [Release key](#release-key)
+- [Publishing from GitHub](#publishing-from-github)
 
 Without any of this the app runs in **demo mode**: sample customers and purchases kept in memory, no login, and a banner at the top. That is enough to try the app and to run the UI tests.
 
