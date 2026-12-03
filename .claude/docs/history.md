@@ -18,7 +18,7 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 | #2 | CI on GitHub Actions (unit tests, lint, release build, database tests) | [build-and-release.md](build-and-release.md) |
 | #1 (2026-12-01) | README rewritten, setup moved to `docs/SETUP.md`, proprietary licence | |
 
-Same day: the owner created the upload key (see [build-and-release.md](build-and-release.md)) and saved the `tat-store-release` skill to her account. The Claude docs were split into `.claude/docs/` with an index in `CLAUDE.md`, and project skills were added in `.claude/skills/` (new feature, DB change, tests, code review, accessibility, security, docs sync, phone test plan, release PR) (PR #10).
+Same day: the owner created the upload key (see [build-and-release.md](build-and-release.md)) and saved the `tat-store-release` skill to her account. The Claude docs were split into `.claude/docs/` with an index in `CLAUDE.md`, and project skills were added in `.claude/skills/` (new feature, DB change, tests, code review, accessibility, security, performance, docs sync, bug triage, dependency updates, DB backup, phone test plan, release PR) (PR #10).
 
 ## Releases
 

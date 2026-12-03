@@ -23,7 +23,7 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 |---|---|---|
 | Turn on Play App Signing | owner | Happens with the first `.aab` upload |
 | Build the signed `.aab` | Claude | `tat-store-release` skill; CD workflow once PR #9 merges |
-| Nightly DB backup to a private place | Claude | Never the public repo |
+| Nightly DB backup to a private place | Claude | Never the public repo; `tat-db-backup` skill |
 | Custom SMTP with own domain + Resend, then the code-based email templates from `docs/SETUP.md` | both | Required before the closed test; without it, sign-up and reset emails don't reach other people |
 | Watch Supabase usage | owner | Move to Pro (US$ 25/month) with the first subscribers or above 70% of a limit |
 

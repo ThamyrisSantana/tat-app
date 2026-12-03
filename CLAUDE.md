@@ -35,6 +35,10 @@ Skills for repeated procedures (`.claude/skills/` in this repo, except the last)
 | `tat-a11y-audit` | Accessibility sweep of the Compose screens |
 | `tat-security-audit` | Security sweep: secrets, RLS and grants, manifest, logs, CI, LGPD |
 | `tat-docs-sync` | Any intentional change to a documented rule, decision, status or command |
+| `tat-bug-triage` | Someone reports something wrong in the app: understand, find the cause, reproduce in a test, fix, re-test plan |
+| `tat-perf-audit` | Size, startup, slow screens, data use |
+| `tat-deps-update` | Updating libraries, toolchain or GitHub Actions, one group per PR |
+| `tat-db-backup` | Database backups, restore drills, recovering lost data |
 | `tat-phone-test-plan` | The owner's checklist (pt-BR) for testing a build on her phone |
 | `tat-release-pr` | Preparing a new version: bump, release notes, docs, release PR |
 | `tat-store-release` (owner's account skill) | Building the signed `.aab` and test APK for a Play Store upload, after the release PR merges |

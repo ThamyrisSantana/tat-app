@@ -26,6 +26,10 @@ The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is w
 
 Copies of migrations 7 and 8 were also put in the project files (`migrations/`) for the owner to paste.
 
+## Backups
+
+None yet (free plan, no automatic downloadable backup). Setting up a nightly encrypted dump in a private place is a roadmap phase 1 item; follow the `tat-db-backup` skill. Record each restore drill here.
+
 ## Bot tables (phase 2)
 
 `authorized_senders`, `whatsapp_messages`, `bot_conversations`: RLS on, no policies, so only the service role reaches them. Direction discussed on 2026-12-03 (one bot number for all sellers, the seller links her WhatsApp with a code from Ajustes, an Edge Function calls `create_purchase` after a "Confirma?"); not approved to build.
