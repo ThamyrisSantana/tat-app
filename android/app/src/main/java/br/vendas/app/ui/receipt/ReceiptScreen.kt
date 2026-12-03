@@ -76,6 +76,7 @@ import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
+import br.vendas.app.ui.common.sendImageOnWhatsApp
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.BrandWatermark
@@ -111,7 +112,10 @@ class ReceiptViewModel @Inject constructor(
     }
 }
 
-/** Shows the purchase as a receipt and lets the user save it as a PNG or share it. */
+/**
+ * Shows the purchase as a receipt. The seller can send it straight to the
+ * customer's WhatsApp chat, share it with any app, or save it as a PNG.
+ */
 @Composable
 fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewModel()) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
@@ -161,8 +165,20 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                 ) {
                     PrimaryButton(
                         text = stringResource(R.string.receipt_send),
-                        icon = AppIcons.Share,
+                        icon = AppIcons.Chat,
                         dark = true,
+                        onClick = {
+                            scope.launch {
+                                val bitmap = capture()
+                                val uri = withContext(Dispatchers.IO) { cacheForSharing(context, bitmap, fileName(data)) }
+                                sendToCustomer(context, uri, data.customer)
+                            }
+                        },
+                        modifier = Modifier.weight(1f).heightIn(min = 54.dp),
+                    )
+                    CircleIconButton(
+                        AppIcons.Share,
+                        stringResource(R.string.receipt_share),
                         onClick = {
                             scope.launch {
                                 val bitmap = capture()
@@ -170,7 +186,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                                 share(context, uri)
                             }
                         },
-                        modifier = Modifier.weight(1f).heightIn(min = 54.dp),
+                        modifier = Modifier.size(54.dp),
                     )
                     CircleIconButton(
                         AppIcons.Download,
@@ -353,6 +369,17 @@ private fun cacheForSharing(context: Context, bitmap: Bitmap, name: String): Uri
     val file = File(folder, name)
     file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+}
+
+/**
+ * Opens the customer's WhatsApp chat with the receipt attached. Without a
+ * number, or without WhatsApp on the phone, the system share sheet opens instead.
+ */
+private fun sendToCustomer(context: Context, uri: Uri, customer: Customer) {
+    val caption = context.getString(R.string.receipt_message, customer.name.trim().substringBefore(' '))
+    if (customer.phone.isNotBlank() && sendImageOnWhatsApp(context, customer.phone, uri, caption)) return
+    if (customer.phone.isNotBlank()) Toast.makeText(context, context.getString(R.string.whatsapp_missing), Toast.LENGTH_SHORT).show()
+    share(context, uri)
 }
 
 private fun share(context: Context, uri: Uri) {
