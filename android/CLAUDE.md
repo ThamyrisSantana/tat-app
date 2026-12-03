@@ -1,0 +1,15 @@
+# android/: rules for Kotlin and resources
+
+Loaded when you work under `android/`. The full picture is in [`.claude/docs/architecture.md`](../.claude/docs/architecture.md) and [`.claude/docs/design-system.md`](../.claude/docs/design-system.md).
+
+- **This folder cannot build in the cloud container** (dl.google.com is blocked). Build on the owner's PC through Remote Control or rely on CI; never start an emulator. See [`.claude/docs/build-and-release.md`](../.claude/docs/build-and-release.md).
+- Never read, print or commit `local.properties`.
+- One `@HiltViewModel` per screen; the screen observes `loader` (`AutoLoader`/`LoadState`). Errors through `friendlyError(e)`, messages through `UserMessages`.
+- Business rules go in `domain/` or `SalesSnapshot` as pure functions with unit tests. Composables only format. A rule the database also has must match its SQL function (see [`.claude/docs/business-rules.md`](../.claude/docs/business-rules.md)).
+- A new repository operation goes into `SalesRepository`, `OfflineFirstRepository` and `DemoRepository`.
+- Colours and type through `AppTheme.colors.*` / `AppTheme.type.*` only. Confirmations use `ConfirmDialog`; form dialogs use `DialogTitle`, `DialogConfirmButton`, `DialogDismissButton`.
+- Every new text in `res/values/strings.xml` (pt-BR) **and** `res/values-en/strings.xml`; counts use `<plurals>`. Use `stringResource` in composables.
+- Money with `Money.format()`, dates with `formatFull/formatShort/formatLong`, locale with `LocalLocale.current.platformLocale`.
+- Every clickable has a `role`, touch targets are at least 48dp, icon buttons have `contentDescription`, headings use `semantics { heading() }`.
+- Imports sorted ktlint-style, no inline fully qualified names. Lint must report no errors.
+- Version bumps (`versionCode`/`versionName` in `app/build.gradle.kts`) are their own commit.
