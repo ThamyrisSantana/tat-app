@@ -3,7 +3,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import { A, B, MIGRATIONS, SUPABASE, as, fails, finish, ok, rows } from './helpers.mjs';
 
-const [m1, m2, m3, m4, m5, m6] = MIGRATIONS;
+const [m1, m2, m3, m4, m5, m6, m7] = MIGRATIONS;
 
 // ---- Existing project: data made before the migration --------------------
 {
@@ -25,6 +25,7 @@ const [m1, m2, m3, m4, m5, m6] = MIGRATIONS;
   await db.exec(m4);
   await db.exec(m5);
   await db.exec(m6);
+  await db.exec(m7);
   ok(true, 'migrations run on a project with data');
 
   // PostgREST refuses an embed when two foreign keys link the same pair of tables.
@@ -52,6 +53,9 @@ const [m1, m2, m3, m4, m5, m6] = MIGRATIONS;
   ok((await fails(db, `select register_payment($1, 10)`, [c.id]))?.includes('Customer not found'), 'B cannot pay A\'s customer');
   ok((await fails(db, `select cancel_purchase($1)`, [purchaseA]))?.includes('not found'), 'B cannot cancel A\'s sale');
   ok((await fails(db, `select delete_payment($1)`, [paymentA]))?.includes('not found'), 'B cannot delete A\'s payment');
+  ok((await fails(db, `select update_purchase_details($1, current_date, 'x')`, [purchaseA]))?.includes('not found'), 'B cannot edit A\'s sale details');
+  ok((await fails(db, `select update_purchase($1, $2, $3::jsonb, 1, current_date)`, [purchaseA, c.id, JSON.stringify([{ product_id: p.id, quantity: 1 }])]))?.includes('not found'),
+    'B cannot edit A\'s sale');
   ok((await db.query(`update customers set name = 'x' where id = $1`, [c.id])).affectedRows === 0, 'B cannot edit A\'s customer');
   ok((await db.query(`delete from products where id = $1`, [p.id])).affectedRows === 0, 'B cannot delete A\'s product');
   ok((await fails(db, `insert into customers (name, phone, owner_id) values ('Fake', '+5511900000000', $1)`, [A]))?.includes('row-level security'),
@@ -159,6 +163,7 @@ const [m1, m2, m3, m4, m5, m6] = MIGRATIONS;
   await db.exec(m4);
   await db.exec(m5);
   await db.exec(m6);
+  await db.exec(m7);
   ok(true, 'migrations run on an empty project without users');
   await db.exec(`insert into auth.users (id) values ('${A}')`);
   await as(db, 'authenticated', A);

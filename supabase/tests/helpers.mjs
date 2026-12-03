@@ -14,6 +14,7 @@ export const MIGRATIONS = [
   '20261129000000_drop_single_column_foreign_keys.sql',
   '20261130000000_shops_and_account_deletion.sql',
   '20261201000000_spread_extra_payment.sql',
+  '20261203000000_edit_purchase.sql',
 ].map(read);
 
 export const SUPABASE = `
