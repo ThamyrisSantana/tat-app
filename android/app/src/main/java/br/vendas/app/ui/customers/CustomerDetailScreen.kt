@@ -219,9 +219,11 @@ fun CustomerDetailScreen(
                     ) {
                         PrimaryButton(
                             text = stringResource(R.string.action_charge),
-                            onClick = { openWhatsApp(context, detail.customer.phone, if (owes) chargeMessage(detail) else "") },
+                            onClick = { openWhatsApp(context, detail.customer.phone, chargeMessage(detail)) },
                             icon = AppIcons.Chat,
                             dark = true,
+                            // Nothing to charge without an open purchase (none yet, or all paid or canceled).
+                            enabled = owes,
                             modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 46.dp),
                         )
                         SecondaryButton(
