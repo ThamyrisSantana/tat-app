@@ -70,6 +70,16 @@ interface SalesRepository {
     /** Saves the purchase, its items and installments together. Returns the purchase id. */
     suspend fun createPurchase(input: NewPurchase): String
 
+    /**
+     * Replaces the purchase's customer, items, payment plan, date and note; its installments are made again.
+     * Items already in the purchase keep the price they were sold for.
+     * @throws PurchaseHasPaymentsException when something was paid: then only [updatePurchaseDetails] works.
+     */
+    suspend fun updatePurchase(purchaseId: String, input: NewPurchase)
+
+    /** Changes only the date and the note, which works even when the purchase has payments. */
+    suspend fun updatePurchaseDetails(purchaseId: String, purchaseDate: LocalDate, notes: String?)
+
     /** @throws PurchaseHasPaymentsException when payments must be removed first. */
     suspend fun cancelPurchase(purchaseId: String)
 

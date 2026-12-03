@@ -18,10 +18,12 @@ import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import javax.inject.Inject
 
@@ -88,14 +90,7 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
     suspend fun createPurchase(input: NewPurchase): String {
         val parameters = buildJsonObject {
             put("p_customer_id", input.customerId)
-            putJsonArray("p_items") {
-                input.items.forEach { item ->
-                    addJsonObject {
-                        put("product_id", item.productId)
-                        put("quantity", item.quantity)
-                    }
-                }
-            }
+            putItems(input)
             put("p_installment_count", input.installmentCount)
             put("p_purchase_date", input.purchaseDate.toString())
             input.firstDueDate?.let { put("p_first_due_date", it.toString()) }
@@ -103,6 +98,44 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
             input.notes?.let { put("p_notes", it) }
         }
         return client.postgrest.rpc("create_purchase", parameters).decodeAs<String>()
+    }
+
+    suspend fun updatePurchase(purchaseId: String, input: NewPurchase) {
+        val parameters = buildJsonObject {
+            put("p_purchase_id", purchaseId)
+            put("p_customer_id", input.customerId)
+            putItems(input)
+            put("p_installment_count", input.installmentCount)
+            put("p_purchase_date", input.purchaseDate.toString())
+            input.firstDueDate?.let { put("p_first_due_date", it.toString()) }
+            input.notes?.let { put("p_notes", it) }
+        }
+        try {
+            client.postgrest.rpc("update_purchase", parameters)
+        } catch (e: PostgrestRestException) {
+            if (e.hint == "purchase_has_paid_installments") throw PurchaseHasPaymentsException()
+            throw e
+        }
+    }
+
+    suspend fun updatePurchaseDetails(purchaseId: String, purchaseDate: LocalDate, notes: String?) {
+        val parameters = buildJsonObject {
+            put("p_purchase_id", purchaseId)
+            put("p_purchase_date", purchaseDate.toString())
+            notes?.let { put("p_notes", it) }
+        }
+        client.postgrest.rpc("update_purchase_details", parameters)
+    }
+
+    private fun JsonObjectBuilder.putItems(input: NewPurchase) {
+        putJsonArray("p_items") {
+            input.items.forEach { item ->
+                addJsonObject {
+                    put("product_id", item.productId)
+                    put("quantity", item.quantity)
+                }
+            }
+        }
     }
 
     suspend fun registerPayment(input: NewPayment): String {

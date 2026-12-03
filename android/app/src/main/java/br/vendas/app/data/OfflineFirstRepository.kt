@@ -101,6 +101,11 @@ class OfflineFirstRepository @Inject constructor(
 
     override suspend fun createPurchase(input: NewPurchase): String = write { remote.createPurchase(input) }
 
+    override suspend fun updatePurchase(purchaseId: String, input: NewPurchase) = write { remote.updatePurchase(purchaseId, input) }
+
+    override suspend fun updatePurchaseDetails(purchaseId: String, purchaseDate: LocalDate, notes: String?) =
+        write { remote.updatePurchaseDetails(purchaseId, purchaseDate, notes) }
+
     override suspend fun cancelPurchase(purchaseId: String) = write { remote.cancelPurchase(purchaseId) }
 
     override suspend fun registerPayment(input: NewPayment): String {
