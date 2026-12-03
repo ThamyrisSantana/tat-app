@@ -1,0 +1,49 @@
+# Product and screens
+
+Read this when a task touches a screen, a user-facing text, or what a feature does. Rules behind the numbers are in [business-rules.md](business-rules.md); colours and components in [design-system.md](design-system.md).
+
+## Who it is for
+
+- The person using the app is the **seller**, mostly women selling to friends and neighbours on credit. Her **customers** never use the app.
+- Brand line on the login screen: "Você cuida das clientes. O TAT cuida do negócio."
+- First users: a small group of sellers known to the owner, through a Play Store closed test.
+- It is **sale on credit, not a loan**: no interest, no money lent. Store texts and Play Console answers must make that clear, because Google is strict with lending apps.
+- Business model (planned, phase 3): monthly subscription through Google Play Billing, with a free tier (for example, up to 10 customers). Price and limits are not decided yet.
+- Phase 2 (discussed, not approved): a WhatsApp bot that registers a sale from a message. The database already has its tables ([database.md](database.md)).
+
+## Language and money
+
+UI in pt-BR by default, plus English (follows the phone's language). Money is always BRL (`R$ 1.234,56`) through `Money.format()`.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| **Entrar / Criar conta** (`ui/login`) | Email and password, or **Continuar com Google** (Credential Manager, no browser). Google is at the top, above the "ou entre com e-mail" divider. Sign-up confirms the email with a **6-digit code**; password reset also uses a code. Codes, not links. |
+| **Primeiro acesso** (`ui/settings/ShopSetupScreen`) | A new account names its shop (WhatsApp optional) before anything else. Focusing the WhatsApp field scrolls Começar above the keyboard, and the keyboard's OK submits. |
+| **Início / Dashboard** (`ui/dashboard`) | Violet hero card with the total to receive, a bar split into overdue, next 7 days and later, and overdue and upcoming installments. Opens "A receber". |
+| **Clientes** (`ui/customers/CustomerListScreen`) | List with the amount owed (overdue in red). Search by name or number, sort by name or amount, pull to refresh, "overdue only" filter. |
+| **Cliente** (`CustomerDetailScreen`) | Total owed, status (up to date or late), next due date. Buttons: Registrar pagamento, Cobrar (WhatsApp reminder, disabled when she owes nothing), Nova compra. Tabs: Parcelas, Compras, Pagos. |
+| **Novo/Editar cliente** (`CustomerFormScreen`) | Name and WhatsApp are required; the number must be unique. Removing a customer hides her and keeps her history. |
+| **Nova venda** (`ui/purchases/NewPurchaseScreen`) | Customer picker and product picker (dialogs with an X at the top right, product can be created inline), quantities, date, cash or 2 to 24 installments, first due date, installment preview. Save stays disabled with a hint until nothing is missing. Leaving with anything typed asks "Descartar esta venda?" (Descartar / Continuar editando). |
+| **Compra** (`PurchaseDetailScreen`) | Violet card with one bar per installment, items, installments (a partly paid one shows what is left plus "Pago X de Y"), Comprovante, Outro valor, the payments for this purchase, Editar compra, Cancelar compra and Apagar venda. |
+| **Editar compra** (`NewPurchaseScreen` with `NewPurchaseRoute(purchaseId = …)`) | The new-sale screen filled with the purchase. Without payments everything can change; with payments only the date and the note. |
+| **Pagamento** (`ui/payments/PaymentSheet`) | Bottom sheet: amount (suggested or other), date, note, and an explainer of the split rule (`pay_explainer`). Snackbar "Pagamento registrado · Desfazer". When a payment pays a purchase off, a celebration plays (below). |
+| **Comprovante** (`ui/receipt`) | Receipt image. "Enviar para <nome>" opens the customer's own chat with the image attached (WhatsApp Business first, then WhatsApp; without either, the share sheet). "Outro app" shares with any app and "Salvar imagem" saves to the gallery. |
+| **A receber** (`ui/receivables`) | What is owed per month, overdue items, and the next ones. From the dashboard and from Relatórios. |
+| **Relatórios** (`ui/reports`) | Per month: amount sold, amount received, average ticket, charts, and an "A receber" row. |
+| **Produtos** (`ui/products`) | Name and price. Products are deactivated, never deleted. A new price does not change past sales. Dialog state lives in the ViewModel. |
+| **Ajustes** (`ui/settings`) | Shop name and WhatsApp (on the server), Trocar senha / Criar senha (Google-only accounts can create one), sign out, delete account. |
+| **Demo mode** | Without Supabase settings the app runs on in-memory sample data, with no login and a banner. UI tests and CI builds use it. |
+
+The add button sits in the same place on every main screen (bottom right, extended FAB): Dashboard "Nova venda", Clientes "Novo cliente", Produtos "Novo produto".
+
+Form fields clear their error ("Número inválido" and so on) as soon as the value becomes valid, without another tap on Save.
+
+## Paid-off celebration
+
+When a payment pays a purchase off: the check pops in, confetti falls, the phone gives a haptic confirmation, and the card reads "Compra quitada! Ana terminou de pagar R$ 82,50." It closes after about 3 seconds or on a tap. Code: `ui/payments/PaidOffCelebration.kt`, `SalesSnapshot.purchasesSettledBy()`.
+
+## Payment row texts
+
+A payment row says what the payment paid: "Pagou parcela 2 e R$ 7,50 da parcela 3", "parcelas 1 e 2" for several whole ones, and "Pagou parcela 2 e R$ 15,00 dividido entre as parcelas 3 a 5" for a split. Code: `Payment.coverage()` in `domain/Models.kt`, `ui/payments/PaymentCoverageText.kt` (`joinNumbers`).

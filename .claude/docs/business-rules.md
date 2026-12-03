@@ -1,0 +1,59 @@
+# Business rules
+
+Read this when a task touches installments, payments, editing, cancelling or deleting a sale, or balances.
+
+**The database functions are the source of truth.** The app mirrors some rules in `domain/` for previews and demo mode; a mirrored rule must have the same test cases on both sides (see [testing.md](testing.md)). To change a rule, follow the `tat-db-change` skill.
+
+| Rule | Server (SQL) | App mirror | Tests |
+|---|---|---|---|
+| Installment plan | `public.create_purchase` | `domain/InstallmentPlan.kt` | `InstallmentPlanTest` |
+| Payment split | `public.register_payment` | `domain/PaymentAllocator.kt` | `PaymentAllocatorTest`, `supabase/tests/payments.test.mjs` |
+| Undo payment | `public.delete_payment` | `DemoRepository` | `payments.test.mjs` |
+| Cancel sale | `public.cancel_purchase` | `DemoRepository` | |
+| Edit sale | `public.update_purchase`, `public.update_purchase_details` | `DemoRepository` | `purchases.test.mjs`, `DemoEditPurchaseTest`, `CartOfTest` |
+| Delete sale | `public.delete_purchase` | `DemoRepository` | `purchases.test.mjs`, `DemoDeletePurchaseTest` |
+| Balances | `customer_balances` view | `SalesSnapshot.customerBalances(today)` (cached per day) | `SalesSnapshotTest` |
+
+## Installments
+
+- Total divided by count, rounded down to the cent; the last installment takes the difference.
+- Due dates fall on the same day in following months, clamped to the end of shorter months.
+- The first due date defaults to one month after the purchase.
+- Cash, or 2 to 24 installments.
+
+## Payments (decided 2026-12-01, migration 6)
+
+1. What is due now is paid in full, in order: the chosen installment, or without one the oldest open installment, then every installment already overdue on the payment date. A smaller payment leaves the installment partly open.
+2. Whatever is left is **split equally over the future installments**, so all of them get smaller. An installment that needs less than its share is settled and the others share the rest. Cents that do not divide go to the earliest ones.
+
+- Order: chosen installment first, then due date, purchase order, installment number.
+- A payment can never exceed what is open.
+- `PaymentAllocator` takes `paidOn`. Callers: `PaymentSheet` (preview) and `DemoRepository`.
+- Payments made before migration 6 keep their old allocation.
+
+## Undo or delete a payment
+
+The installments it paid go back to open (`public.delete_payment`). The snackbar's Desfazer and the payment row's remove both use it, with a `ConfirmDialog` on the row.
+
+## Cancel a sale
+
+Kept, but excluded from balances (`public.cancel_purchase`). Not possible while any amount is paid.
+
+## Edit a sale (decided 2026-12-03, migration 7)
+
+- With **nothing paid**, `public.update_purchase` replaces customer, items, payment plan, date and note, and makes the installments again with the create rule.
+- Items already in the sale keep the price they were sold for (even if the product changed price or was deactivated); added products take today's price.
+- With **any amount paid**, only `public.update_purchase_details` (date and note) works. To change the rest, remove the payments first, as with cancelling.
+- Canceled sales cannot be edited.
+
+## Delete a sale (decided 2026-12-03, migration 8)
+
+- `public.delete_purchase` removes the sale for good, with its items and installments, for a sale recorded by mistake.
+- Like cancelling, a sale with any amount paid cannot be deleted until its payments are removed. A canceled sale can be deleted.
+- A bot message that created the sale keeps existing, without the link (`on delete set null`).
+- The app asks with a `ConfirmDialog` ("Apagar para sempre") that names the amount and the customer and points to Cancelar compra for keeping a record.
+
+## Customers and products
+
+- A customer's WhatsApp number is unique per seller. Removing a customer hides her and keeps her history.
+- Products are deactivated, never deleted. A new price does not change past sales.

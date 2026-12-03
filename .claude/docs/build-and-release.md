@@ -1,0 +1,52 @@
+# Build, signing, CI and release
+
+Read this when a task builds the app, signs it, delivers an APK or `.aab`, or touches CI/CD. For a store upload, use the `tat-store-release` skill (owner's account skill): it has the full step list.
+
+## Where builds can run
+
+- **Not in the cloud container**: dl.google.com is blocked, so the Android SDK and AGP cannot download. Gradle builds, unit tests and lint fail there. Database tests (`npm test`) work.
+- **On the owner's PC**, through Remote Control, in the folder `C:\Users\thamy\projetos\vendas-app`. Build in a separate `git worktree` (for example `..\vendas-app-release`) so her working copy is untouched, and copy `android\local.properties` into it. Check properties only as True/False (`Select-String -Quiet '^release.storeFile='`), never print them.
+- **In CI** (GitHub Actions), in demo mode and debug-signed.
+- **Never run the Android emulator** (about 6 GB of RAM; the PC freezes).
+
+## Gradle on the PC
+
+- `./gradlew.bat --stop` before a build; one build at a time; long builds in the background (a full check takes about 15 minutes).
+- "Failed to store cache entry" → add `--no-build-cache`.
+- Usual check: `./gradlew.bat testDebugUnitTest lintRelease assembleRelease --no-build-cache`. Add `bundleRelease` for the store.
+
+## Signing
+
+- **Upload key** (created by the owner on 2026-12-03): `C:\chaves\tat-upload.jks`, alias `tat-upload`, SHA-1 `B1:F4:79:AF:F7:FF:E1:AF:D1:9F:C9:62:3C:00:31:5D:0D:09:C0:A7`. Its passwords exist only in her `android/local.properties` (`release.storeFile`, `release.storePassword`, `release.keyAlias`, `release.keyPassword`). Claude never sees them.
+- `android/app/build.gradle.kts` signs release builds with it when `release.storeFile` is set; otherwise it falls back to the debug key and prints "Release build is signed with the DEBUG key". A store build with that warning is a failed build.
+- Without `supabase.*` in `local.properties` the build is demo mode and must not go to the store.
+- Verify the `.aab`: `keytool -printcert -jarfile app-release.aab "-J-Duser.language=en"` (from Android Studio's `jbr\bin`). keytool in pt-BR crashes on certificate output; the quoted `-J-Duser.language=en` avoids it.
+- Verify the APK: `apksigner verify --print-certs` from `%LOCALAPPDATA%\Android\Sdk\build-tools\37.0.0`.
+- Play App Signing: Google keeps the app signing key; the upload key only proves uploads. A lost upload key can be reset through Play Console support.
+
+## Delivering a test build
+
+Copy the APK to `dist\vendas-<version>.apk` (git-ignored) and send it to the owner, who installs it on her phone. Play Protect may need "Mais detalhes → Instalar mesmo assim". A build signed with the upload key cannot update a debug-signed install: uninstall first. Copies also go to the project files (`apk/`).
+
+## Versions
+
+- `versionCode`/`versionName` in `android/app/build.gradle.kts`, bumped in their own commit (`chore: bump version to x.y.z`).
+- Every store upload needs a new, higher `versionCode`; never reuse one already uploaded.
+- Current: 0.8.3 (versionCode 27). No upload to Play Console confirmed yet.
+
+## CI
+
+`.github/workflows/ci.yml`, on every push to `master` or `feature/**` and every PR to `master`, no secrets:
+
+- Android job: `testDebugUnitTest`, `lintRelease`, `assembleRelease` (demo mode, debug-signed); reports uploaded on failure.
+- Database job: `npm install` and `npm test` in `supabase/tests` (Node 22).
+
+Latest run on `master`: `gh api "repos/ThamyrisSantana/tat-app/actions/runs?branch=master&per_page=1"`.
+
+## CD
+
+`.github/workflows/release.yml`, run by hand from `master` (Actions → Release → Run workflow), builds the signed `.aab` from repository secrets and sends it to Google Play (`internal` track, `draft` status by default). It refuses to run when a secret is missing and uploads R8's `mapping.txt`. Secrets the owner adds: `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_PASSWORD`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GOOGLE_WEB_CLIENT_ID`, `PLAY_SERVICE_ACCOUNT_JSON`. The first upload to Play must still be manual. Setup steps (first manual upload, service account, secrets): `docs/SETUP.md`, "Publishing from GitHub". Not run yet: it needs those steps first.
+
+## Play Console upload (owner does it)
+
+Play Console → TAT → Testar e lançar → Testes → (Teste interno / Teste fechado / Produção) → Criar nova versão → enviar o `.aab` → colar as notas → Salvar → Revisar versão → Iniciar lançamento. Release notes "Novidades desta versão": pt-BR and en-US, at most 500 characters, user-facing changes only.

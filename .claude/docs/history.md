@@ -1,0 +1,35 @@
+# History
+
+Read this when a task asks what changed, when, or why. Newest first. Add a line here in every PR that changes behaviour; keep the details in the topic file the change belongs to.
+
+## Pull requests on `master` (unreleased, after 0.8.3)
+
+All merged on 2026-12-03 unless noted. None has a version bump yet: the next store build gets one.
+
+| PR | Change | Details in |
+|---|---|---|
+| #9 | CD: manual `release.yml` that publishes the signed `.aab` to Google Play | [build-and-release.md](build-and-release.md) |
+| #8 | Delete a sale for good (`delete_purchase`, migration 8, "Apagar venda") | [business-rules.md](business-rules.md) |
+| #7 | Receipt: "Enviar para <nome>", with "Outro app" and "Salvar imagem" as labelled buttons | [product.md](product.md) |
+| #6 | Receipt goes straight to the customer's WhatsApp chat (Business first) | [product.md](product.md) |
+| #5 | Edit a sale (`update_purchase`, `update_purchase_details`, migration 7) | [business-rules.md](business-rules.md) |
+| #4 | Field errors clear when the value is fixed; shop setup keeps Começar above the keyboard | [product.md](product.md) |
+| #3 | Ask before discarding a sale being typed; Cobrar disabled when nothing is owed | [product.md](product.md) |
+| #2 | CI on GitHub Actions (unit tests, lint, release build, database tests) | [build-and-release.md](build-and-release.md) |
+| #1 (2026-12-01) | README rewritten, setup moved to `docs/SETUP.md`, proprietary licence | |
+
+Same day: the owner created the upload key (see [build-and-release.md](build-and-release.md)) and saved the `tat-store-release` skill to her account. The Claude docs were split into `.claude/docs/` with an index in `CLAUDE.md`, and project skills were added in `.claude/skills/` (new feature, DB change, tests, code review, accessibility, security, performance, docs sync, bug triage, dependency updates, DB backup, phone test plan, release PR) (PR #10).
+
+## Releases
+
+| Version | What changed |
+|---|---|
+| 0.8.3 (current, versionCode 27) | Extra payment split equally over future installments (migration 6 + `PaymentAllocator` mirror, owner's decision of 2026-12-01); grouped payment descriptions ("dividido entre as parcelas 3 a 5"); updated payment explainer. 51 unit tests then. |
+| 0.8.2 | Screens kept when the app returns from the background (`SessionStatus.Initializing` ignored after the first answer); `ConfirmDialog`; payment rows say what was paid; paid-off celebration. |
+| 0.8.1 | Picker X button, compact calendar, partial installments show what is left, accessibility roles, contrast, colour tokens, SalesSnapshot tests (37 unit tests). |
+| 0.8.0 | Performance (in-memory cache, off-main-thread loading, smaller APK) and i18n (pt-BR + en). |
+| 0.7.4 | Consistent add buttons, dialog buttons and save states; "A receber" in Relatórios. |
+| 0.7.3 | Change or create the password in Ajustes. |
+| 0.7.1 – 0.7.2 | Google sign-in, Google first on the login screen, clear setup errors. |
+| 0.7.0 | Self-service sign-up, password reset by code, shop setup, account deletion, applicationId `app.tat`. |
+| 0.2.x – 0.6.x | Core app, TAT brand, "TAT 2.0" redesign, offline copy, receipts, reports, receivables. |

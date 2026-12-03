@@ -28,3 +28,6 @@ supabase/.branches/
 
 # Node (Supabase tests)
 node_modules/
+
+# Claude Code personal settings
+.claude/settings.local.json
