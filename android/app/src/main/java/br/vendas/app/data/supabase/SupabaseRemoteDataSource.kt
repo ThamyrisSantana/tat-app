@@ -168,6 +168,15 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
         }
     }
 
+    suspend fun deletePurchase(purchaseId: String) {
+        try {
+            client.postgrest.rpc("delete_purchase", buildJsonObject { put("p_purchase_id", purchaseId) })
+        } catch (e: PostgrestRestException) {
+            if (e.hint == "purchase_has_paid_installments") throw PurchaseHasPaymentsException()
+            throw e
+        }
+    }
+
     private suspend inline fun <reified T : Any> fetchAll(table: String, columns: Columns): List<T> {
         val rows = mutableListOf<T>()
         var from = 0L

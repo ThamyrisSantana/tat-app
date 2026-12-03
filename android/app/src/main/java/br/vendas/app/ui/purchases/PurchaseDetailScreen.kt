@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,8 +58,11 @@ import br.vendas.app.domain.PaymentType
 import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.PurchaseSource
 import br.vendas.app.domain.today
+import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.AutoLoader
+import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
+import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.UserMessages
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
@@ -154,6 +158,33 @@ class PurchaseDetailViewModel @Inject constructor(
 
     fun cancel(purchase: Purchase) = act { repository.cancelPurchase(purchase.id) }
 
+    /** True from the moment a delete starts until it fails; once it succeeds the screen closes. */
+    var deleting by mutableStateOf(false)
+        private set
+    var deleteError by mutableStateOf<String?>(null)
+        private set
+    var deleted by mutableStateOf(false)
+        private set
+
+    fun clearDeleteError() {
+        deleteError = null
+    }
+
+    fun delete(purchase: Purchase) {
+        deleting = true
+        deleteError = null
+        viewModelScope.launch {
+            try {
+                repository.deletePurchase(purchase.id)
+                messages.show(UserMessage(AppText.get(R.string.sale_deleted)))
+                deleted = true
+            } catch (e: Exception) {
+                deleteError = friendlyError(e)
+                deleting = false
+            }
+        }
+    }
+
     private fun act(block: suspend () -> Unit) {
         busy = true
         error = null
@@ -174,15 +205,21 @@ fun PurchaseDetailScreen(
     onBack: () -> Unit,
     onOpenReceipt: (String) -> Unit,
     onEdit: (String) -> Unit,
+    onDeleted: () -> Unit,
     viewModel: PurchaseDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
     var confirmCancel by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     var paymentToDelete by remember { mutableStateOf<Payment?>(null) }
+
+    if (viewModel.deleted) LaunchedEffect(Unit) { onDeleted() }
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.purchase_title), onBack = onBack)
-        LoadStateContent(state, onRetry = viewModel.loader::retry) { detail ->
+        // Once the sale is gone the reload cannot find it: keep that error off the screen while it closes.
+        val shown = if (viewModel.deleting && state is LoadState.Failed) LoadState.Loading else state
+        LoadStateContent(shown, onRetry = viewModel.loader::retry) { detail ->
             val purchase = detail.purchase
             LazyColumn(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp),
@@ -271,6 +308,16 @@ fun PurchaseDetailScreen(
                         ) { Text(stringResource(R.string.purchase_cancel), color = AppTheme.colors.dangerText, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp)) }
                     }
                 }
+                item {
+                    TextButton(
+                        onClick = {
+                            viewModel.clearDeleteError()
+                            confirmDelete = true
+                        },
+                        enabled = !viewModel.busy && !viewModel.deleting,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.purchase_delete), color = AppTheme.colors.dangerText, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp)) }
+                }
             }
 
             viewModel.paymentContext?.let { context ->
@@ -295,6 +342,34 @@ fun PurchaseDetailScreen(
                     },
                     onDismiss = { confirmCancel = false },
                 )
+            }
+
+            if (confirmDelete && !viewModel.deleted) {
+                if (purchase.hasPayments) {
+                    // Same rule as cancelling: the payments go first, so none loses what it paid.
+                    ConfirmDialog(
+                        title = stringResource(R.string.purchase_delete_title),
+                        message = stringResource(R.string.purchase_delete_body_paid),
+                        confirmText = stringResource(R.string.action_ok),
+                        dismissText = stringResource(R.string.action_back),
+                        icon = AppIcons.Trash,
+                        danger = false,
+                        onConfirm = { confirmDelete = false },
+                        onDismiss = { confirmDelete = false },
+                    )
+                } else {
+                    ConfirmDialog(
+                        title = stringResource(R.string.purchase_delete_title),
+                        message = stringResource(R.string.purchase_delete_body, purchase.total.format(), detail.customer.name),
+                        confirmText = stringResource(R.string.purchase_delete_confirm),
+                        dismissText = stringResource(R.string.action_back),
+                        icon = AppIcons.Trash,
+                        busy = viewModel.deleting,
+                        error = viewModel.deleteError,
+                        onConfirm = { viewModel.delete(purchase) },
+                        onDismiss = { confirmDelete = false },
+                    )
+                }
             }
         }
     }

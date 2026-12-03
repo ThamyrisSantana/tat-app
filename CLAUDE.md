@@ -43,7 +43,7 @@ UI language: pt-BR by default, plus English (follows the phone's language). Mone
 | **Cliente** (`CustomerDetailScreen`) | Total owed, status (up to date or late), next due date. Buttons: Registrar pagamento, Cobrar (WhatsApp reminder), Nova compra. Tabs: Parcelas, Compras, Pagos. |
 | **Novo/Editar cliente** (`CustomerFormScreen`) | Name and WhatsApp are required; the number must be unique. Removing a customer hides her and keeps her history. |
 | **Nova venda / compra** (`ui/purchases/NewPurchaseScreen`) | Customer picker and product picker (dialogs with an X at the top right, product can be created inline), quantities, date, cash or 2 to 24 installments, first due date, installment preview. Save stays disabled with a hint until nothing is missing. |
-| **Compra** (`PurchaseDetailScreen`) | Violet card with one bar per installment, items, installments (a partly paid one shows what is left plus "Pago X de Y"), Comprovante, Outro valor, the payments for this purchase, Editar compra and Cancelar compra. |
+| **Compra** (`PurchaseDetailScreen`) | Violet card with one bar per installment, items, installments (a partly paid one shows what is left plus "Pago X de Y"), Comprovante, Outro valor, the payments for this purchase, Editar compra, Cancelar compra and Apagar venda. |
 | **Editar compra** (`NewPurchaseScreen` with `NewPurchaseRoute(purchaseId = …)`) | The new-sale screen filled with the purchase. Without payments everything can change; with payments only the date and the note (see business rules). |
 | **Pagamento** (`ui/payments/PaymentSheet`) | Bottom sheet: amount (suggested or other), date, note. Snackbar "Pagamento registrado · Desfazer". When a payment pays a purchase off, a celebration plays (see section 8). |
 | **Comprovante** (`ui/receipt`) | Receipt image. "Enviar para <nome>" opens the customer's own chat with the image attached (WhatsApp Business first, then WhatsApp; without either it falls back to the share sheet). "Outro app" shares with any app and "Salvar imagem" saves to the gallery. |
@@ -67,6 +67,7 @@ The add button sits in the same place on every main screen (bottom right, extend
   - Payment rows describe the result, e.g. "Pagou parcela 2 e R$ 15,00 dividido entre as parcelas 3 a 5".
 - **Undo / delete payment**: the installments it paid go back to open (`public.delete_payment`).
 - **Cancel purchase**: kept but excluded from balances (`public.cancel_purchase`).
+- **Delete purchase** (migration `20261204000000_delete_purchase.sql`): `public.delete_purchase` removes the sale for good, with its items and installments, for a sale recorded by mistake. Like cancelling, a sale with any amount paid cannot be deleted until its payments are removed. A canceled sale can be deleted. A bot message that created the sale keeps existing, without the link. The app asks with a `ConfirmDialog` ("Apagar para sempre") that names the amount and the customer and points to Cancelar compra for keeping a record. Tests: `supabase/tests/purchases.test.mjs`, `DemoDeletePurchaseTest`.
 - **Edit purchase** (decided 2026-12-03, migration `20261203000000_edit_purchase.sql`): with nothing paid, `public.update_purchase` replaces customer, items, payment plan, date and note and makes the installments again with the create rule. Items already in the sale keep the price they were sold for (even if the product changed price or was deactivated); added products take today's price. With any amount paid, only `public.update_purchase_details` (date and note) works; to change the rest, remove the payments first, as with cancelling. Canceled purchases cannot be edited. Tests: `supabase/tests/purchases.test.mjs`, `DemoEditPurchaseTest`, `CartOfTest`.
 - **Balances**: the `customer_balances` view, plus `SalesSnapshot.customerBalances(today)` on the phone, cached per day.
 
@@ -152,6 +153,7 @@ ui/          VendasApp.kt (RootViewModel, auth gate, navigation, FAB, snackbar, 
   5. `20261130000000_shops_and_account_deletion.sql`: `shops` table and `delete_my_account()`.
   6. `20261201000000_spread_extra_payment.sql`: `register_payment` splits extra money over the future installments. **Must be run in the Supabase SQL Editor**; until then the server keeps the old rule while the app's preview shows the new one.
   7. `20261203000000_edit_purchase.sql`: `update_purchase` and `update_purchase_details` for editing a sale. **Must be run in the Supabase SQL Editor** before the app version that edits sales.
+  8. `20261204000000_delete_purchase.sql`: `delete_purchase` for deleting a sale, and the bot-message link to a sale becomes `on delete set null`. **Must be run in the Supabase SQL Editor** before the app version that deletes sales.
 - Bot tables (`authorized_senders`, `whatsapp_messages`, `bot_conversations`): RLS on, no policies, so only the service role can reach them.
 - Auth settings:
   - Sign-ups on, Confirm email on, OTP length 6, minimum password 8 recommended.
@@ -240,6 +242,7 @@ Not covered by this fix: if Android kills the app's process (a long time in the 
 
 1. **Run migration 6** (`20261201000000_spread_extra_payment.sql`) in the Supabase SQL Editor. Without it the new payment rule only shows in the preview.
 2. **Run migration 7** (`20261203000000_edit_purchase.sql`) in the Supabase SQL Editor before installing the build that edits sales.
+2. **Run migration 8** (`20261204000000_delete_purchase.sql`) in the Supabase SQL Editor before installing the build that deletes sales.
 3. **Start the top items of the quality review** (9.3, items 1 to 3)?
 4. **Permission to download the npm package `subset-font`** to shrink the Inter font (saves about 300 KB).
 5. **Subscription model**: price, free trial and free-tier limits.

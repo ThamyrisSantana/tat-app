@@ -1,12 +1,13 @@
 // Checks public.update_purchase and public.update_purchase_details: what a sale
 // can change, how kept items keep their price, and what payments block.
+// Also public.delete_purchase: what it removes and what it refuses.
 import { PGlite } from '@electric-sql/pglite';
-import { A, MIGRATIONS, SUPABASE, as, fails, finish, ok, rows } from './helpers.mjs';
+import { A, B, MIGRATIONS, SUPABASE, as, fails, finish, ok, rows } from './helpers.mjs';
 
 const db = new PGlite();
 await db.exec(SUPABASE);
 for (const migration of MIGRATIONS) await db.exec(migration);
-await db.exec(`insert into auth.users (id) values ('${A}')`);
+await db.exec(`insert into auth.users (id) values ('${A}'), ('${B}')`);
 await as(db, 'authenticated', A);
 
 const [ana] = await rows(db, `insert into customers (name, phone) values ('Ana', '+5521977776666') returning id`);
@@ -121,6 +122,66 @@ async function installments(id) {
     ?.includes('canceled'), 'a canceled sale cannot be edited');
   ok((await fails(db, `select update_purchase_details($1, '2026-12-01', null)`, [p]))
     ?.includes('canceled'), 'a canceled sale cannot change its details');
+}
+
+// --- delete_purchase ---
+
+async function count(table, id) {
+  const [{ n }] = await rows(db, `select count(*)::int as n from ${table} where ${table === 'purchases' ? 'id' : 'purchase_id'} = $1`, [id]);
+  return n;
+}
+
+{
+  // A sale without payments disappears with its items and installments.
+  const p = await sale([[bloco, 2], [caneta, 1]], 3);
+  await db.query(`select delete_purchase($1)`, [p]);
+  ok(await count('purchases', p) === 0, 'the deleted sale is gone');
+  ok(await count('purchase_items', p) === 0 && await count('installments', p) === 0, 'its items and installments are gone');
+  ok((await fails(db, `select delete_purchase($1)`, [p]))?.includes('not found'), 'deleting it again says not found');
+}
+
+{
+  // A canceled sale can be deleted too.
+  const p = await sale([[bloco, 1]], 1);
+  await db.query(`select cancel_purchase($1)`, [p]);
+  await db.query(`select delete_purchase($1)`, [p]);
+  ok(await count('purchases', p) === 0, 'a canceled sale can be deleted');
+}
+
+{
+  // With a payment the sale stays; once the payment is removed it can go.
+  const p = await sale([[bloco, 3]], 3);
+  const [{ register_payment: payment }] = await rows(db, `select register_payment($1, 10, null, $2)`, [ana.id, p]);
+  ok((await fails(db, `select delete_purchase($1)`, [p]))?.includes('Remove the payments'), 'a sale with payments cannot be deleted');
+  ok(await count('purchases', p) === 1 && await count('installments', p) === 3, 'a refused delete changes nothing');
+  await db.query(`select delete_payment($1)`, [payment]);
+  await db.query(`select delete_purchase($1)`, [p]);
+  ok(await count('purchases', p) === 0, 'after removing the payment, the sale can be deleted');
+}
+
+{
+  // A bot message that created the sale is kept, without the link.
+  const p = await sale([[bloco, 1]], 1);
+  await as(db, 'service_role');
+  await db.query(`insert into whatsapp_messages (wa_message_id, from_phone, purchase_id) values ('wa-1', '+5521977776666', $1)`, [p]);
+  await as(db, 'authenticated', A);
+  await db.query(`select delete_purchase($1)`, [p]);
+  await as(db, 'service_role');
+  const [msg] = await rows(db, `select purchase_id from whatsapp_messages where wa_message_id = 'wa-1'`);
+  await as(db, 'authenticated', A);
+  ok(msg && msg.purchase_id === null, 'a bot message keeps existing without the deleted sale');
+}
+
+{
+  // Another seller cannot delete it.
+  const p = await sale([[bloco, 1]], 1);
+  await as(db, 'authenticated', B);
+  ok((await fails(db, `select delete_purchase($1)`, [p]))?.includes('not found'), 'another seller cannot delete the sale');
+  await as(db, 'authenticated', A);
+  ok(await count('purchases', p) === 1, 'the sale is still there for its owner');
+  await as(db, 'anon');
+  ok((await fails(db, `select delete_purchase($1)`, [p]))?.includes('permission denied'), 'anonymous users cannot call it');
+  await as(db, 'authenticated', A);
 }
 
 await db.close();
