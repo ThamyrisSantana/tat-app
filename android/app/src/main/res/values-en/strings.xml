@@ -228,6 +228,7 @@
     <string name="products_tab_active">Active</string>
     <string name="purchase_all_paid">All installments paid · purchase paid off</string>
     <string name="purchase_cancel">Cancel purchase</string>
+    <string name="purchase_edit">Edit purchase</string>
     <string name="purchase_cancel_body">Its installments stop counting in the total owed. The purchase stays in the history.</string>
     <string name="purchase_cancel_title">Cancel this purchase?</string>
     <string name="purchase_canceled">Purchase canceled</string>
@@ -299,11 +300,19 @@
     <string name="sale_discard_body">The products and details you added will be lost.</string>
     <string name="sale_discard_confirm">Discard</string>
     <string name="sale_discard_keep">Keep editing</string>
+    <string name="sale_edit_title">Edit purchase</string>
+    <string name="sale_edit_discard_title">Discard changes?</string>
+    <string name="sale_edit_discard_body">The changes you made to this purchase will be lost.</string>
+    <string name="sale_edit_locked">This purchase already has payments, so only the date and the note can change. To change products, customer or installments, remove the payments first.</string>
+    <string name="sale_edit_has_payments">This purchase received a payment. Remove the payments to change products, customer or installments.</string>
     <string name="sale_missing_customer">Choose the customer</string>
     <string name="sale_missing_product">Add a product</string>
     <string name="sale_pick_customer">Choose customer</string>
     <string name="sale_recorded">Sale of %1$s recorded.</string>
     <string name="sale_save">Save sale</string>
+    <string name="sale_save_changes">Save changes</string>
+    <string name="sale_plan_installments">%1$d installments</string>
+    <string name="sale_updated">Purchase updated.</string>
     <string name="settings_about">About</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_demo">Demo mode: connect Supabase to keep real data.</string>

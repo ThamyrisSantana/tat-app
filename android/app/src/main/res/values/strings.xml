@@ -229,6 +229,7 @@
     <string name="products_tab_active">Ativos</string>
     <string name="purchase_all_paid">Todas as parcelas pagas · compra quitada</string>
     <string name="purchase_cancel">Cancelar compra</string>
+    <string name="purchase_edit">Editar compra</string>
     <string name="purchase_cancel_body">As parcelas dela deixam de contar no total devido. A compra continua no histórico.</string>
     <string name="purchase_cancel_title">Cancelar esta compra?</string>
     <string name="purchase_canceled">Compra cancelada</string>
@@ -300,11 +301,19 @@
     <string name="sale_discard_body">Os produtos e as informações que você adicionou serão perdidos.</string>
     <string name="sale_discard_confirm">Descartar</string>
     <string name="sale_discard_keep">Continuar editando</string>
+    <string name="sale_edit_title">Editar compra</string>
+    <string name="sale_edit_discard_title">Descartar alterações?</string>
+    <string name="sale_edit_discard_body">As mudanças que você fez nesta compra serão perdidas.</string>
+    <string name="sale_edit_locked">Esta compra já tem pagamentos, então só dá para mudar a data e a observação. Para mudar produtos, cliente ou parcelas, remova os pagamentos primeiro.</string>
+    <string name="sale_edit_has_payments">Esta compra recebeu um pagamento. Remova os pagamentos para mudar produtos, cliente ou parcelas.</string>
     <string name="sale_missing_customer">Falta escolher o cliente</string>
     <string name="sale_missing_product">Falta adicionar um produto</string>
     <string name="sale_pick_customer">Escolher cliente</string>
     <string name="sale_recorded">Venda de %1$s registrada.</string>
     <string name="sale_save">Salvar venda</string>
+    <string name="sale_save_changes">Salvar alterações</string>
+    <string name="sale_plan_installments">A prazo em %1$dx</string>
+    <string name="sale_updated">Compra atualizada.</string>
     <string name="settings_about">Sobre</string>
     <string name="settings_delete_account">Excluir conta</string>
     <string name="settings_demo">Modo demonstração: conecte o Supabase para guardar os dados de verdade.</string>

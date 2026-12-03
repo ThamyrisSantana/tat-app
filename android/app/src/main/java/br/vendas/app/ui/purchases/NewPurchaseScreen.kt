@@ -68,6 +68,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import br.vendas.app.R
+import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
@@ -76,9 +77,11 @@ import br.vendas.app.domain.InstallmentPlan
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
+import br.vendas.app.domain.PaymentType
 import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.domain.PlannedInstallment
 import br.vendas.app.domain.Product
+import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
 import br.vendas.app.ui.common.AppText
@@ -116,8 +119,36 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
-data class CartItem(val product: Product, val quantity: Int) {
-    val subtotal: Money get() = product.price * quantity
+/** [unitPrice] is the product's price, or the price it was sold for when editing a purchase. */
+data class CartItem(val product: Product, val quantity: Int, val unitPrice: Money = product.price) {
+    val subtotal: Money get() = unitPrice * quantity
+}
+
+/** What the seller can change in a sale, to tell whether an edit changed anything. */
+internal data class SaleDraft(
+    val customerId: String?,
+    val items: List<Pair<String, Int>>,
+    /** 1 means cash. */
+    val installmentCount: Int,
+    val purchaseDate: LocalDate,
+    val firstDueDate: LocalDate?,
+    val notes: String,
+)
+
+/**
+ * The cart of a purchase being edited: one row per product (repeated products are merged), each
+ * at the price it was sold for. A product that no longer exists in [products] is rebuilt from the item.
+ */
+internal fun cartOf(purchase: Purchase, products: List<Product>): List<CartItem> {
+    val byId = products.associateBy { it.id }
+    return purchase.items
+        .groupBy { it.productId }
+        .map { (productId, items) ->
+            val first = items.first()
+            val price = items.maxOf { it.unitPrice }
+            val product = byId[productId] ?: Product(productId, first.productName, price, active = false)
+            CartItem(product, items.sumOf { it.quantity }, price)
+        }
 }
 
 @HiltViewModel
@@ -126,10 +157,31 @@ class NewPurchaseViewModel @Inject constructor(
     private val messages: UserMessages,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
-    private val initialCustomerId = savedStateHandle.toRoute<NewPurchaseRoute>().customerId
+    private val route = savedStateHandle.toRoute<NewPurchaseRoute>()
+    private val initialCustomerId = route.customerId
 
-    /** True when the sale started without a customer (from the home screen): the customer is picked here. */
-    val canChangeCustomer = initialCustomerId == null
+    /** Set when an existing purchase is being edited instead of a new one recorded. */
+    val editingPurchaseId: String? = route.purchaseId
+    val isEditing: Boolean get() = editingPurchaseId != null
+
+    /**
+     * True when the purchase being edited already has payments: only its date and note can change,
+     * since new items or installments would no longer match what was paid.
+     */
+    var locked by mutableStateOf(false)
+        private set
+
+    /** The purchase as it was loaded, to tell whether the seller changed anything. Null for a new sale. */
+    private var original by mutableStateOf<SaleDraft?>(null)
+
+    /** Prices the edited purchase's items were sold for. They stay when an item is added again, as on the server. */
+    private var keptPrices: Map<String, Money> = emptyMap()
+
+    /**
+     * True when the customer can be picked here: a sale started without one (from the home screen),
+     * or an edited purchase with nothing paid yet.
+     */
+    val canChangeCustomer: Boolean get() = if (isEditing) !locked else initialCustomerId == null
 
     var customer by mutableStateOf<Customer?>(null)
         private set
@@ -166,14 +218,27 @@ class NewPurchaseViewModel @Inject constructor(
 
     /** True once the seller has typed something that leaving the screen would throw away. */
     val hasUnsavedChanges: Boolean
-        get() = !saved && hasUnsavedSale(
-            cartIsEmpty = cart.isEmpty(),
-            notes = notes,
-            onInstallments = onInstallments,
-            purchaseDate = purchaseDate,
-            customFirstDueDate = customFirstDueDate,
-            today = today(),
-        )
+        get() {
+            if (saved) return false
+            original?.let { return it != draft() }
+            return hasUnsavedSale(
+                cartIsEmpty = cart.isEmpty(),
+                notes = notes,
+                onInstallments = onInstallments,
+                purchaseDate = purchaseDate,
+                customFirstDueDate = customFirstDueDate,
+                today = today(),
+            )
+        }
+
+    private fun draft() = SaleDraft(
+        customerId = customer?.id,
+        items = cart.map { it.product.id to it.quantity },
+        installmentCount = if (onInstallments) installmentCount else 1,
+        purchaseDate = purchaseDate,
+        firstDueDate = if (onInstallments) firstDueDate else null,
+        notes = notes.trim(),
+    )
 
     val firstDueDate: LocalDate
         get() = customFirstDueDate ?: InstallmentPlan.defaultFirstDueDate(purchaseDate)
@@ -194,18 +259,42 @@ class NewPurchaseViewModel @Inject constructor(
         loading = true
         viewModelScope.launch {
             try {
-                if (initialCustomerId != null) {
-                    customer = repository.customer(initialCustomerId)
+                if (editingPurchaseId != null) {
+                    loadPurchase(editingPurchaseId)
                 } else {
-                    customers = repository.customerBalances().sortedBy { it.name.lowercase() }
+                    if (initialCustomerId != null) {
+                        customer = repository.customer(initialCustomerId)
+                    } else {
+                        customers = repository.customerBalances().sortedBy { it.name.lowercase() }
+                    }
+                    products = repository.products()
                 }
-                products = repository.products()
             } catch (e: Exception) {
                 loadError = friendlyError(e)
             } finally {
                 loading = false
             }
         }
+    }
+
+    /** Fills the screen with the purchase being edited. */
+    private suspend fun loadPurchase(purchaseId: String) {
+        val purchase = repository.purchase(purchaseId)
+        val allProducts = repository.products(includeInactive = true)
+        customer = repository.customer(purchase.customerId)
+        locked = purchase.hasPayments
+        if (!locked) customers = repository.customerBalances().sortedBy { it.name.lowercase() }
+        products = allProducts.filter { it.active }
+        keptPrices = purchase.items.associate { it.productId to it.unitPrice }
+        cart.clear()
+        cart.addAll(cartOf(purchase, allProducts))
+        purchaseDate = purchase.purchaseDate
+        onInstallments = purchase.paymentType == PaymentType.INSTALLMENTS
+        installmentCount = if (onInstallments) purchase.installmentCount else InstallmentPlan.MIN_INSTALLMENTS
+        val firstDue = purchase.installments.minByOrNull { it.number }?.dueDate
+        customFirstDueDate = firstDue?.takeIf { it != InstallmentPlan.defaultFirstDueDate(purchase.purchaseDate) }
+        notes = purchase.notes.orEmpty()
+        original = draft()
     }
 
     fun selectCustomer(balance: CustomerBalance) {
@@ -247,7 +336,11 @@ class NewPurchaseViewModel @Inject constructor(
 
     fun add(product: Product) {
         val index = cart.indexOfFirst { it.product.id == product.id }
-        if (index >= 0) cart[index] = cart[index].copy(quantity = cart[index].quantity + 1) else cart += CartItem(product, 1)
+        if (index >= 0) {
+            cart[index] = cart[index].copy(quantity = cart[index].quantity + 1)
+        } else {
+            cart += CartItem(product, 1, keptPrices[product.id] ?: product.price)
+        }
     }
 
     var creatingProduct by mutableStateOf(false)
@@ -288,25 +381,21 @@ class NewPurchaseViewModel @Inject constructor(
         saveError = when {
             customer == null -> AppText.get(R.string.sale_choose_customer)
             cart.isEmpty() -> AppText.get(R.string.sale_add_product)
+            locked -> null
             onInstallments && total.cents < installmentCount -> AppText.get(R.string.sale_amount_too_low, installmentCount)
             onInstallments && firstDueDate.isBefore(purchaseDate) -> AppText.get(R.string.sale_due_before_purchase)
             else -> null
         }
         if (saveError != null || customer == null) return
+        if (editingPurchaseId != null) {
+            saveEdit(editingPurchaseId, customer)
+            return
+        }
         saving = true
         val total = total
         viewModelScope.launch {
             try {
-                val purchaseId = repository.createPurchase(
-                    NewPurchase(
-                        customerId = customer.id,
-                        items = cart.map { NewPurchaseItem(it.product.id, it.quantity) },
-                        installmentCount = if (onInstallments) installmentCount else 1,
-                        purchaseDate = purchaseDate,
-                        firstDueDate = if (onInstallments) firstDueDate else null,
-                        notes = notes.trim().ifEmpty { null },
-                    ),
-                )
+                val purchaseId = repository.createPurchase(newPurchase(customer))
                 // Undoing cancels the sale: it stays in the customer's history as canceled.
                 messages.show(
                     UserMessage(
@@ -316,6 +405,38 @@ class NewPurchaseViewModel @Inject constructor(
                     ),
                 )
                 saved = true
+            } catch (e: Exception) {
+                saveError = friendlyError(e)
+            } finally {
+                saving = false
+            }
+        }
+    }
+
+    private fun newPurchase(customer: Customer) = NewPurchase(
+        customerId = customer.id,
+        items = cart.map { NewPurchaseItem(it.product.id, it.quantity) },
+        installmentCount = if (onInstallments) installmentCount else 1,
+        purchaseDate = purchaseDate,
+        firstDueDate = if (onInstallments) firstDueDate else null,
+        notes = notes.trim().ifEmpty { null },
+    )
+
+    /** With payments only the date and the note are sent; otherwise the whole sale is replaced. */
+    private fun saveEdit(purchaseId: String, customer: Customer) {
+        saving = true
+        viewModelScope.launch {
+            try {
+                if (locked) {
+                    repository.updatePurchaseDetails(purchaseId, purchaseDate, notes.trim().ifEmpty { null })
+                } else {
+                    repository.updatePurchase(purchaseId, newPurchase(customer))
+                }
+                messages.show(UserMessage(AppText.get(R.string.sale_updated)))
+                saved = true
+            } catch (e: PurchaseHasPaymentsException) {
+                // A payment was recorded since the screen opened (on another phone, for example).
+                saveError = AppText.get(R.string.sale_edit_has_payments)
             } catch (e: Exception) {
                 saveError = friendlyError(e)
             } finally {
@@ -382,7 +503,7 @@ fun NewPurchaseScreen(
         ) {
             CircleIconButton(AppIcons.Close, stringResource(R.string.close_without_saving), leave)
             Text(
-                stringResource(R.string.add_sale),
+                stringResource(if (viewModel.isEditing) R.string.sale_edit_title else R.string.add_sale),
                 style = AppTheme.type.pageTitle,
                 color = colors.ink,
                 textAlign = TextAlign.Center,
@@ -402,6 +523,8 @@ fun NewPurchaseScreen(
                         .padding(horizontal = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                    if (viewModel.locked) LockedNotice()
+
                     // Who and when.
                     Row(
                         Modifier.fillMaxWidth().clip(CardShape).background(colors.card).padding(horizontal = 14.dp, vertical = 12.dp),
@@ -423,37 +546,53 @@ fun NewPurchaseScreen(
 
                     // What.
                     Panel(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 12.dp)) {
-                        viewModel.cart.forEach { item ->
-                            CartRow(item, viewModel::changeQuantity)
-                            RowDivider()
+                        viewModel.cart.forEachIndexed { index, item ->
+                            CartRow(item, viewModel::changeQuantity, editable = !viewModel.locked)
+                            if (!viewModel.locked || index < viewModel.cart.lastIndex) RowDivider()
                         }
-                        Row(
-                            Modifier
-                                .padding(top = 10.dp)
-                                .fillMaxWidth()
-                                .heightIn(min = 44.dp)
-                                .clip(PillShape)
-                                .dashedBorder(colors.fieldBorder)
-                                .clickable(role = Role.Button) { picking = true },
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(AppIcons.Plus, contentDescription = null, tint = colors.inverseCard, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.product_add), style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = colors.inverseCard)
+                        if (!viewModel.locked) {
+                            Row(
+                                Modifier
+                                    .padding(top = 10.dp)
+                                    .fillMaxWidth()
+                                    .heightIn(min = 44.dp)
+                                    .clip(PillShape)
+                                    .dashedBorder(colors.fieldBorder)
+                                    .clickable(role = Role.Button) { picking = true },
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(AppIcons.Plus, contentDescription = null, tint = colors.inverseCard, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.product_add), style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = colors.inverseCard)
+                            }
                         }
                     }
 
                     // How.
                     Panel(contentPadding = PaddingValues(14.dp)) {
                         Text(stringResource(R.string.payment_label), style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = colors.muted)
-                        SegmentedChoice(
-                            options = listOf(false to stringResource(R.string.payment_cash), true to stringResource(R.string.payment_installments)),
-                            selected = viewModel.onInstallments,
-                            onSelect = { viewModel.onInstallments = it },
-                            modifier = Modifier.padding(top = 12.dp),
-                        )
-                        if (viewModel.onInstallments) InstallmentOptions(viewModel)
+                        if (viewModel.locked) {
+                            // The plan cannot change while payments exist: it is only described.
+                            Text(
+                                if (viewModel.onInstallments) {
+                                    stringResource(R.string.sale_plan_installments, viewModel.installmentCount)
+                                } else {
+                                    stringResource(R.string.payment_cash)
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                                color = colors.ink,
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
+                        } else {
+                            SegmentedChoice(
+                                options = listOf(false to stringResource(R.string.payment_cash), true to stringResource(R.string.payment_installments)),
+                                selected = viewModel.onInstallments,
+                                onSelect = { viewModel.onInstallments = it },
+                                modifier = Modifier.padding(top = 12.dp),
+                            )
+                            if (viewModel.onInstallments) InstallmentOptions(viewModel)
+                        }
                     }
 
                     if (showNotes || viewModel.notes.isNotEmpty()) {
@@ -492,9 +631,16 @@ fun NewPurchaseScreen(
                         }
                     }
                     PrimaryButton(
-                        text = stringResource(if (viewModel.saving) R.string.action_saving else R.string.sale_save),
+                        text = stringResource(
+                            when {
+                                viewModel.saving -> R.string.action_saving
+                                viewModel.isEditing -> R.string.sale_save_changes
+                                else -> R.string.sale_save
+                            },
+                        ),
                         onClick = viewModel::save,
-                        enabled = !viewModel.saving && viewModel.missing == null,
+                        // An edit with nothing changed has nothing to save.
+                        enabled = !viewModel.saving && viewModel.missing == null && (!viewModel.isEditing || viewModel.hasUnsavedChanges),
                     )
                 }
             }
@@ -503,8 +649,8 @@ fun NewPurchaseScreen(
 
     if (confirmingDiscard) {
         ConfirmDialog(
-            title = stringResource(R.string.sale_discard_title),
-            message = stringResource(R.string.sale_discard_body),
+            title = stringResource(if (viewModel.isEditing) R.string.sale_edit_discard_title else R.string.sale_discard_title),
+            message = stringResource(if (viewModel.isEditing) R.string.sale_edit_discard_body else R.string.sale_discard_body),
             confirmText = stringResource(R.string.sale_discard_confirm),
             dismissText = stringResource(R.string.sale_discard_keep),
             icon = AppIcons.Trash,
@@ -698,20 +844,38 @@ private fun CustomerPicker(
 }
 
 @Composable
-private fun CartRow(item: CartItem, onChange: (CartItem, Int) -> Unit) {
+private fun CartRow(item: CartItem, onChange: (CartItem, Int) -> Unit, editable: Boolean) {
     ListRow(
         title = item.product.name,
-        subtitle = stringResource(R.string.cart_each, item.product.price.format(), item.subtotal.format()),
+        subtitle = stringResource(R.string.cart_each, item.unitPrice.format(), item.subtotal.format()),
         trailing = {
-            Stepper(
-                value = "${item.quantity}",
-                onDecrease = { onChange(item, -1) },
-                onIncrease = { onChange(item, +1) },
-                decreaseLabel = stringResource(R.string.quantity_decrease),
-                increaseLabel = stringResource(R.string.quantity_increase),
-            )
+            if (editable) {
+                Stepper(
+                    value = "${item.quantity}",
+                    onDecrease = { onChange(item, -1) },
+                    onIncrease = { onChange(item, +1) },
+                    decreaseLabel = stringResource(R.string.quantity_decrease),
+                    increaseLabel = stringResource(R.string.quantity_increase),
+                )
+            } else {
+                Text("${item.quantity}×", style = MaterialTheme.typography.titleSmall, color = AppTheme.colors.ink)
+            }
         },
     )
+}
+
+/** Says why only the date and the note can change in a purchase that has payments. */
+@Composable
+private fun LockedNotice() {
+    val colors = AppTheme.colors
+    Row(
+        Modifier.fillMaxWidth().clip(CardShape).background(colors.infoBg).padding(14.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(AppIcons.Info, contentDescription = null, tint = colors.infoText, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(R.string.sale_edit_locked), style = MaterialTheme.typography.bodySmall, color = colors.infoText)
+    }
 }
 
 @Composable
