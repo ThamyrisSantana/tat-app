@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -80,9 +79,9 @@ import br.vendas.app.ui.common.sendImageOnWhatsApp
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.BrandWatermark
-import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.ScreenHeader
+import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.navigation.ReceiptRoute
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.ui.theme.Inter
@@ -159,46 +158,50 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                         Receipt(data.purchase, data.customer, shop)
                     }
                 }
-                Row(
+                val firstName = data.customer.name.trim().substringBefore(' ')
+                Column(
                     Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    // Straight to the customer's chat: the seller only taps send in WhatsApp.
                     PrimaryButton(
-                        text = stringResource(R.string.receipt_send),
+                        text = stringResource(R.string.receipt_send_to, firstName),
                         icon = AppIcons.Chat,
                         dark = true,
                         onClick = {
                             scope.launch {
                                 val bitmap = capture()
                                 val uri = withContext(Dispatchers.IO) { cacheForSharing(context, bitmap, fileName(data)) }
-                                sendToCustomer(context, uri, data.customer)
+                                sendToCustomer(context, uri, data)
                             }
                         },
-                        modifier = Modifier.weight(1f).heightIn(min = 54.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
                     )
-                    CircleIconButton(
-                        AppIcons.Share,
-                        stringResource(R.string.receipt_share),
-                        onClick = {
-                            scope.launch {
-                                val bitmap = capture()
-                                val uri = withContext(Dispatchers.IO) { cacheForSharing(context, bitmap, fileName(data)) }
-                                share(context, uri)
-                            }
-                        },
-                        modifier = Modifier.size(54.dp),
-                    )
-                    CircleIconButton(
-                        AppIcons.Download,
-                        stringResource(R.string.receipt_save_image),
-                        onClick = {
-                            scope.launch {
-                                pendingBitmap = capture()
-                                saveLauncher.launch(fileName(data))
-                            }
-                        },
-                        modifier = Modifier.size(54.dp),
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SecondaryButton(
+                            text = stringResource(R.string.receipt_send_other),
+                            icon = AppIcons.Share,
+                            onClick = {
+                                scope.launch {
+                                    val bitmap = capture()
+                                    val uri = withContext(Dispatchers.IO) { cacheForSharing(context, bitmap, fileName(data)) }
+                                    share(context, uri)
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                        SecondaryButton(
+                            text = stringResource(R.string.receipt_save_image),
+                            icon = AppIcons.Download,
+                            onClick = {
+                                scope.launch {
+                                    pendingBitmap = capture()
+                                    saveLauncher.launch(fileName(data))
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
         }
@@ -375,8 +378,9 @@ private fun cacheForSharing(context: Context, bitmap: Bitmap, name: String): Uri
  * Opens the customer's WhatsApp chat with the receipt attached. Without a
  * number, or without WhatsApp on the phone, the system share sheet opens instead.
  */
-private fun sendToCustomer(context: Context, uri: Uri, customer: Customer) {
-    val caption = context.getString(R.string.receipt_message, customer.name.trim().substringBefore(' '))
+private fun sendToCustomer(context: Context, uri: Uri, data: ReceiptData) {
+    val customer = data.customer
+    val caption = context.getString(R.string.receipt_caption, customer.name.trim().substringBefore(' '), data.purchase.purchaseDate.formatShort())
     if (customer.phone.isNotBlank() && sendImageOnWhatsApp(context, customer.phone, uri, caption)) return
     if (customer.phone.isNotBlank()) Toast.makeText(context, context.getString(R.string.whatsapp_missing), Toast.LENGTH_SHORT).show()
     share(context, uri)
