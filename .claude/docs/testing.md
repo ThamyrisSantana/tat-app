@@ -23,7 +23,7 @@ Database test files: `rls.test.mjs`, `payments.test.mjs`, `purchases.test.mjs`, 
 
 ## Not yet checked on a phone
 
-From 0.8.1 onward: picker X, compact calendar, partial installments, return from background, `ConfirmDialog`, payment texts, the paid-off celebration, the split of an extra payment (after migration 6), editing and deleting a sale (after migrations 7 and 8), sending the receipt to the customer's chat, the discard-sale question. TalkBack and large fonts are untested.
+From 0.8.1 onward: picker X, compact calendar, partial installments, return from background, `ConfirmDialog`, payment texts, the paid-off celebration, the split of an extra payment (after migration 6), editing a sale, deleting a sale (after migration 8), sending the receipt to the customer's chat, the discard-sale question. TalkBack and large fonts are untested.
 
 ## Gaps (from the quality review, tests 5.5/10)
 

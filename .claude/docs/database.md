@@ -21,7 +21,7 @@ The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is w
 | 4 | `20261129000000_drop_single_column_foreign_keys.sql` | fixes PGRST201 | yes |
 | 5 | `20261130000000_shops_and_account_deletion.sql` | `shops` table and `delete_my_account()` | to verify |
 | 6 | `20261201000000_spread_extra_payment.sql` | `register_payment` splits extra money over the future installments | **pending**: until run, the server keeps the old rule while the app's preview shows the new one |
-| 7 | `20261203000000_edit_purchase.sql` | `update_purchase`, `update_purchase_details` | **pending**: needed before installing a build that edits sales |
+| 7 | `20261203000000_edit_purchase.sql` | `update_purchase`, `update_purchase_details` | yes (2026-12-03) |
 | 8 | `20261204000000_delete_purchase.sql` | `delete_purchase`; the bot-message link to a sale becomes `on delete set null` | **pending**: needed before installing a build that deletes sales |
 
 Copies of migrations 7 and 8 were also put in the project files (`migrations/`) for the owner to paste.
