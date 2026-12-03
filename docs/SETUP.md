@@ -12,7 +12,7 @@ Without any of this the app runs in **demo mode**: sample customers and purchase
 ## Connecting to Supabase
 
 1. Create a project at [supabase.com](https://supabase.com) (region South America, São Paulo).
-2. Open **SQL Editor** and run each file in `supabase/migrations/` in name order, one at a time: `20261125000000_initial_schema.sql`, `20261126000000_flexible_payments.sql`, `20261127000000_per_seller_data.sql`, `20261129000000_drop_single_column_foreign_keys.sql`, `20261130000000_shops_and_account_deletion.sql`, then `20261201000000_spread_extra_payment.sql`.
+2. Open **SQL Editor** and run each file in `supabase/migrations/` in name order, one at a time: `20261125000000_initial_schema.sql`, `20261126000000_flexible_payments.sql`, `20261127000000_per_seller_data.sql`, `20261129000000_drop_single_column_foreign_keys.sql`, `20261130000000_shops_and_account_deletion.sql`, `20261201000000_spread_extra_payment.sql`, then `20261203000000_edit_purchase.sql`.
 3. In **Authentication → Sign In / Providers**, turn on **Allow new users to sign up**, and under **Email** keep **Confirm email** on and **Email OTP Length** at 6. Each seller sees only her own customers, products, sales and payments.
 4. In **Authentication → Emails → Templates**, make the e-mails carry the code (`{{ .Token }}`) instead of a link. The app asks for that code.
 
@@ -70,6 +70,8 @@ The client ID is public; the client secret only ever goes into the Supabase dash
 **Projects created before 2026-11-30** run `20261130000000_shops_and_account_deletion.sql` once and follow steps 3 and 4 above. Until then the app still works, but the shop name stays only on the phone. On the first sign-in after the update, a shop name saved on the phone is sent to the server.
 
 **Projects created before 2026-12-01** run `20261201000000_spread_extra_payment.sql` once. Until then, money paid beyond the current installment goes to the next one instead of being split over all future installments (the app's preview already shows the new split).
+
+**Projects created before 2026-12-03** run `20261203000000_edit_purchase.sql` once. Until then, saving an edited purchase fails with an unexpected error.
 
 **Projects that ran `20261127000000_per_seller_data.sql`** must also run `20261129000000_drop_single_column_foreign_keys.sql`: without it Supabase refuses to download sales and payments (error PGRST201) and the app shows no customers.
 
