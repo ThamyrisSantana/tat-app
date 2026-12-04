@@ -205,6 +205,13 @@ class AppFlowTest {
         waitForText("As iniciais aparecem na lista de clientes")
     }
 
+    /** Where the app's coroutine threads are, to tell a screen that never loads from one that is slow. */
+    private fun busyThreads(): String = Thread.getAllStackTraces()
+        .filterKeys { it.name.startsWith("DefaultDispatcher") || it.name == "main" }
+        .entries.joinToString("\n") { (thread, stack) ->
+            "${thread.name} ${thread.state}: " + stack.take(8).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+        }
+
     private fun scrollList(): SemanticsNodeInteraction = compose.onAllNodes(hasScrollAction())[0]
 
     private fun waitForText(text: String, exact: Boolean = false) {
@@ -215,7 +222,7 @@ class AppFlowTest {
         } catch (e: ComposeTimeoutException) {
             // CI only shows the failure text, so put what the screen shows into it.
             val screen = compose.onAllNodes(isRoot()).printToString(maxDepth = Int.MAX_VALUE)
-            throw AssertionError("\"$text\" never appeared. The screen shows:\n$screen", e)
+            throw AssertionError("\"$text\" never appeared. Busy threads:\n${busyThreads()}\nThe screen shows:\n$screen", e)
         }
     }
 }
