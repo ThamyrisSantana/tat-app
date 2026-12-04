@@ -32,6 +32,7 @@ data class SalesSnapshot(
     // Built on first use and kept for the life of this snapshot (it never changes).
     private val customersById by lazy { customers.associateBy { it.customer.id } }
     private val purchasesById by lazy { purchases.associateBy { it.id } }
+
     /** Each customer's purchases, in creation order. */
     private val purchasesByCustomer by lazy { purchases.groupBy { it.customerId } }
     private val paymentsByCustomer by lazy { payments.groupBy { it.customerId } }

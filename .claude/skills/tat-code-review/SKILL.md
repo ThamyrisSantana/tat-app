@@ -24,7 +24,7 @@ Goal: find real bugs and every place the change breaks a rule the owner has fixe
 | # | Rule | Source |
 |---|---|---|
 | 1 | Business rule matches `business-rules.md`; SQL is the source of truth and the app mirror computes the same result | business-rules.md |
-| 2 | Same test cases in Kotlin and in `supabase/tests` for a mirrored rule; new tests registered (`package.json`, `MIGRATIONS`) | testing.md |
+| 2 | Same test cases in Kotlin and in `supabase/tests` for a mirrored rule (in `shared/rule-cases` where the rule has a file); new database test files in `package.json` | testing.md |
 | 3 | No old migration edited; new migration has `search_path = ''`, revoke/grant, RLS by `owner_id`, hints mapped in `SupabaseRemoteDataSource` | supabase/CLAUDE.md |
 | 4 | Money only through SQL functions; `Money.format()` for display; no `Double` for money | architecture.md |
 | 5 | Tokens only: no `Color(0x…)`, `Color.White`, inline `fontSize` in screens | design-system.md |

@@ -20,6 +20,8 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 
 Same day: the owner created the upload key (see [build-and-release.md](build-and-release.md)) and saved the `tat-store-release` skill to her account. The Claude docs were split into `.claude/docs/` with an index in `CLAUDE.md`, and project skills were added in `.claude/skills/` (new feature, DB change, tests, code review, accessibility, security, performance, docs sync, bug triage, dependency updates, DB backup, phone test plan, release PR) (PR #10).
 
+2026-12-04: the code and docs were reorganised so Claude reads and changes the project more reliably (owner's request after a review of how the AI reads the repo). Rules that were only text are now checked by machines: Claude hooks in `.claude/settings.json` (secret files, emulator, old migrations, ktlint on each edit, texts in both languages) and a CI checks job (`scripts/check-strings.mjs`, `scripts/check-migrations.sh`, `scripts/ktlint.sh`, ktlint 1.8.0 approved by the owner). Mirrored money rules share their cases in `shared/rule-cases/` (run by both `SharedRuleCasesTest` and `shared-cases.test.mjs`); the database tests load every migration by themselves; `NewPurchaseScreen.kt` and `design/Components.kt` were split; `ui/common/Components.kt` became `LoadStates.kt`; failed Android CI runs list their errors as `file:line` annotations (`scripts/ci-report.mjs`).
+
 ## Releases
 
 | Version | What changed |

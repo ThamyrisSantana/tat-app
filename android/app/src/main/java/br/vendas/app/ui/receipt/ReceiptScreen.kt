@@ -208,7 +208,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
     }
 }
 
-/// Fixed colors, so the image looks the same on every phone.
+// Fixed colors, so the image looks the same on every phone.
 private val Paper = Color(0xFFFFFFFF)
 private val PaperBox = Color(0xFFF4F3F8)
 private val PaperInk = Color(0xFF15112B)

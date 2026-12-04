@@ -36,10 +36,15 @@ Copy the APK to `dist\vendas-<version>.apk` (git-ignored) and send it to the own
 
 ## CI
 
-`.github/workflows/ci.yml`, on every push to `master` or `feature/**` and every PR to `master`, no secrets:
+`.github/workflows/ci.yml`, on every push to `master`, `feature/**` or `claude/**` and every PR to `master`, no secrets:
 
-- Android job: `testDebugUnitTest`, `lintRelease`, `assembleRelease` (demo mode, debug-signed); reports uploaded on failure.
+- Android job: `testDebugUnitTest`, `lintRelease`, `assembleRelease` (demo mode, debug-signed). On failure, `scripts/ci-report.mjs` lists compile errors, failed tests and lint errors as `file:line` lines at the end of the log, as annotations and in the job summary; the full reports are uploaded as the `android-reports` artifact.
 - Database job: `npm install` and `npm test` in `supabase/tests` (Node 22).
+- Checks job: `node scripts/check-strings.mjs` (every text in pt-BR and English), `scripts/check-migrations.sh` (migrations already in `master` are never changed; new ones are named and ordered right), `scripts/ktlint.sh` (Kotlin style from `android/.editorconfig`; fix with `scripts/ktlint.sh --format`).
+
+Reading a failure from the cloud: `gh api "repos/ThamyrisSantana/tat-app/commits/<sha>/check-runs" --jq '.check_runs[] | "\(.id) \(.name) \(.conclusion)"'`, then `gh api "repos/ThamyrisSantana/tat-app/check-runs/<id>/annotations" --jq '.[] | "\(.path):\(.start_line) \(.title): \(.message)"'`.
+
+`scripts/ktlint.sh` downloads the pinned ktlint 1.8.0 jar from Maven Central once (the owner approved it on 2026-12-04), checks its SHA-256 and keeps it in `~/.cache/tat`.
 
 Latest run on `master`: `gh api "repos/ThamyrisSantana/tat-app/actions/runs?branch=master&per_page=1"`.
 

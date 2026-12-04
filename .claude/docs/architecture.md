@@ -27,8 +27,10 @@ data/        SalesRepository (interface), OfflineFirstRepository, SalesSnapshot 
 di/          Hilt modules
 ui/          VendasApp.kt (RootViewModel, auth gate, navigation, FAB, snackbar, offline banner)
   common/    AppText (strings outside composables), Formatting, Errors (friendlyError), LoadState/AutoLoader,
+             LoadStates (LoadingBox, ErrorBox, EmptyBox, LoadStateContent),
              UserMessages (snackbar bus), WhatsApp, DateField (DateChip + compact CalendarDialog)
-  design/    Components (buttons, panels, rows, pills, tabs, dialog parts, AddButton), ConfirmDialog,
+  design/    Shapes, Layout (headers, panels, links), Cards (hero, KPI, status pill), Buttons, DialogParts,
+             Choices (pill tabs, segmented choice, stepper), Rows (list rows, avatar, notes), ConfirmDialog,
              Charts, AppIcons
   theme/     Theme.kt: AppColors tokens, typography, shapes
   navigation/ Routes.kt
@@ -61,6 +63,7 @@ Known gap: if Android kills the process (long time in the background), a sale be
 - One `@HiltViewModel` per screen; the screen observes `loader` (`AutoLoader`/`LoadState`).
 - Errors go through `friendlyError(e)`; messages through `UserMessages` (with optional undo).
 - Business rules live in `domain/` or `SalesSnapshot` as pure functions with unit tests. Composables only format.
-- Imports sorted ktlint-style, no fully qualified names inline.
+- Style is checked by ktlint (`android/.editorconfig`, `scripts/ktlint.sh`): imports sorted with java/javax/kotlin last, no fully qualified names inline.
+- Keep files small enough to read in one go: a screen's ViewModel goes in its own file once the screen file passes about 500 lines (as `NewPurchaseViewModel.kt` and `PurchasePickers.kt`).
 - Dates use `formatFull/formatShort/formatLong` (locale-aware); money uses `Money.format()`.
 - Lint must report no errors. In composables, use `stringResource` (not `LocalContext.getString`) and `LocalLocale.current.platformLocale` (not `Locale.getDefault()`).

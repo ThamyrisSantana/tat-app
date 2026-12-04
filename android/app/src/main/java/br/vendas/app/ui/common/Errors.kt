@@ -26,9 +26,10 @@ private const val TAG = "Vendas"
 
 /** Turns an exception into a message for the person using the app, in the app's language. */
 fun friendlyError(error: Throwable): String = when (error) {
-    is DuplicatePhoneException -> error.existingCustomerName
-        ?.let { AppText.get(R.string.error_duplicate_phone_named, it) }
-        ?: AppText.get(R.string.error_duplicate_phone)
+    is DuplicatePhoneException ->
+        error.existingCustomerName
+            ?.let { AppText.get(R.string.error_duplicate_phone_named, it) }
+            ?: AppText.get(R.string.error_duplicate_phone)
     is DuplicateProductException -> AppText.get(R.string.error_duplicate_product)
     is InvalidCredentialsException -> AppText.get(R.string.error_invalid_credentials)
     is EmailNotConfirmedException -> AppText.get(R.string.error_email_not_confirmed)
@@ -43,9 +44,10 @@ fun friendlyError(error: Throwable): String = when (error) {
     is InvalidEmailException -> AppText.get(R.string.error_invalid_email)
     is EmailDeliveryException -> AppText.get(R.string.error_email_delivery)
     is PurchaseHasPaymentsException -> AppText.get(R.string.error_purchase_has_payments)
-    is PaymentExceedsOpenAmountException -> error.openAmount
-        ?.let { AppText.get(R.string.error_payment_exceeds_amount, it.format()) }
-        ?: AppText.get(R.string.error_payment_exceeds)
+    is PaymentExceedsOpenAmountException ->
+        error.openAmount
+            ?.let { AppText.get(R.string.error_payment_exceeds_amount, it.format()) }
+            ?: AppText.get(R.string.error_payment_exceeds)
     is NotFoundException -> AppText.get(R.string.error_not_found)
     else -> if (error.isNetworkError()) {
         AppText.get(R.string.error_offline)
