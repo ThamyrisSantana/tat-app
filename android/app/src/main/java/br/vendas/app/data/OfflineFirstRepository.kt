@@ -4,6 +4,7 @@ import br.vendas.app.data.local.SalesDao
 import br.vendas.app.data.local.SyncInfoEntity
 import br.vendas.app.data.local.toLocalData
 import br.vendas.app.data.local.toSnapshot
+import br.vendas.app.data.supabase.RemoteChanges
 import br.vendas.app.data.supabase.SupabaseRemoteDataSource
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
@@ -18,6 +19,7 @@ import br.vendas.app.domain.Product
 import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
+import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,14 +28,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 
 /**
  * Reads come from the copy saved on the phone, refreshed from Supabase when it
- * is older than [STALE_AFTER_MS]. Without internet the saved copy is shown and
- * [syncStatus] says so. Writes always go to Supabase first (they fail offline),
+ * is older than [STALE_AFTER_MS], downloading only what changed since the last
+ * sync. Without internet the saved copy is shown and [syncStatus] says so. Writes always go to Supabase first (they fail offline),
  * then the copy is refreshed.
  */
 class OfflineFirstRepository @Inject constructor(
@@ -54,8 +57,9 @@ class OfflineFirstRepository @Inject constructor(
     @Volatile
     private var cached: SalesSnapshot? = null
 
+    /** Pull to refresh downloads everything, so the seller can always get a clean copy. */
     override suspend fun refresh() {
-        sync(force = true)
+        sync(force = true, full = true)
         _changes.update { it + 1 }
     }
 
@@ -138,10 +142,12 @@ class OfflineFirstRepository @Inject constructor(
     }
 
     /**
-     * Replaces the local copy with the server's. Network failures are tolerated
-     * when a copy exists; other failures (and offline with no copy) are thrown.
+     * Brings the local copy up to date: only what changed since the last sync, or everything when
+     * the copy is new, [full] is asked for, a day has passed since the last full download, or the
+     * server cannot sync incrementally yet. Network failures are tolerated when a copy exists;
+     * other failures (and offline with no copy) are thrown.
      */
-    private suspend fun sync(force: Boolean) = syncMutex.withLock {
+    private suspend fun sync(force: Boolean, full: Boolean = false) = syncMutex.withLock {
         val userId = remote.currentUserId()
         val saved = dao.syncInfo()
         // A copy left by another account (e.g. her session expired and someone else signed
@@ -160,12 +166,37 @@ class OfflineFirstRepository @Inject constructor(
         if (!force && hasCopy && now - lastAttemptMs < STALE_AFTER_MS) return@withLock
         lastAttemptMs = now
 
-        val lastSynced = if (belongsToSomeoneElse) null else saved?.lastSyncedAt?.let(Instant::parse)
+        val savedCopy = if (hasCopy) saved else null
+        val lastSynced = savedCopy?.lastSyncedAt?.let(Instant::parse)
         try {
-            val fresh = remote.fetchSnapshot()
+            val cursor = savedCopy?.cursor?.let(Instant::parse)
+            val lastFull = savedCopy?.lastFullSyncAt?.let(Instant::parse)
+            val fullIsDue = lastFull == null || Duration.between(lastFull, Instant.now()) > FULL_SYNC_EVERY
+            val changed = if (!full && cursor != null && !fullIsDue) fetchChangesOrNull(cursor) else null
             val syncedAt = Instant.now()
-            val before = if (lastSynced != null) cached ?: dao.load().toSnapshot() else null
-            dao.replaceAll(fresh.toLocalData(), SyncInfoEntity(lastSyncedAt = syncedAt.toString(), userId = userId))
+            val before = if (savedCopy != null) cached ?: dao.load().toSnapshot() else null
+
+            val fresh: SalesSnapshot
+            val info: SyncInfoEntity
+            if (changed != null && before != null) {
+                fresh = before.withChanges(changed.changes)
+                info = SyncInfoEntity(
+                    lastSyncedAt = syncedAt.toString(),
+                    userId = userId,
+                    cursor = changed.cursor.toString(),
+                    lastFullSyncAt = savedCopy?.lastFullSyncAt,
+                )
+            } else {
+                val remoteCopy = remote.fetchSnapshot()
+                fresh = remoteCopy.snapshot
+                info = SyncInfoEntity(
+                    lastSyncedAt = syncedAt.toString(),
+                    userId = userId,
+                    cursor = remoteCopy.cursor?.toString(),
+                    lastFullSyncAt = syncedAt.toString(),
+                )
+            }
+            if (fresh == before) dao.saveSyncInfo(info) else dao.replaceAll(fresh.toLocalData(), info)
             cached = fresh
             _syncStatus.value = SyncStatus(offline = false, lastSyncedAt = syncedAt)
             // Someone else (another phone, the bot) changed the data: reload open screens.
@@ -179,8 +210,19 @@ class OfflineFirstRepository @Inject constructor(
         }
     }
 
+    /** Changes since [cursor], or null when the server cannot answer that yet (no migration 9). */
+    private suspend fun fetchChangesOrNull(cursor: Instant): RemoteChanges? =
+        try {
+            remote.fetchChanges(cursor)
+        } catch (e: PostgrestRestException) {
+            null
+        }
+
     private companion object {
         const val STALE_AFTER_MS = 15_000L
+
+        /** A full download now and then repairs anything an incremental sync could have missed. */
+        val FULL_SYNC_EVERY: Duration = Duration.ofHours(24)
     }
 }
 

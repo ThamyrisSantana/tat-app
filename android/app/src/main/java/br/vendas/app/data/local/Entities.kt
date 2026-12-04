@@ -85,4 +85,8 @@ data class SyncInfoEntity(
     @ColumnInfo(name = "last_synced_at") val lastSyncedAt: String,
     /** Account the copy belongs to: another account signing in must never see it. */
     @ColumnInfo(name = "user_id") val userId: String?,
+    /** Server time of the latest change in the copy: the next sync asks only for later ones. Null: download everything. */
+    @ColumnInfo(name = "cursor") val cursor: String? = null,
+    /** When everything was last downloaded; incremental syncs still do it once a day. */
+    @ColumnInfo(name = "last_full_sync_at") val lastFullSyncAt: String? = null,
 )

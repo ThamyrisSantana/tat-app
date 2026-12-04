@@ -12,7 +12,7 @@ Read this when a task adds or runs tests, or asks what has been verified.
 
 Unit test files: `MoneyTest`, `PhoneNumbersTest`, `InstallmentPlanTest`, `PaymentAllocatorTest`, `PaymentCoverageTest`, `JoinNumbersTest`, `ReportsTest`, `SalesSnapshotTest`, `AuthStateTest`, `CartOfTest`, `UnsavedSaleTest`, `DemoEditPurchaseTest`, `DemoDeletePurchaseTest`, `SharedRuleCasesTest`.
 
-Database test files: `rls.test.mjs`, `payments.test.mjs`, `purchases.test.mjs`, `shared-cases.test.mjs`, with `helpers.mjs` (which loads every file in `supabase/migrations` by name order, so a new migration is tested without registering it).
+Database test files: `rls.test.mjs`, `payments.test.mjs`, `purchases.test.mjs`, `shared-cases.test.mjs`, `sync.test.mjs`, with `helpers.mjs` (which loads every file in `supabase/migrations` by name order, so a new migration is tested without registering it).
 
 ## Rules
 

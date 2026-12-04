@@ -42,7 +42,8 @@ A new repository operation goes into `SalesRepository`, then `OfflineFirstReposi
 
 ## Data flow
 
-- **Reads** come from Room, kept in memory after the first load. They are refreshed from Supabase when older than 15 seconds, after every change, and on pull to refresh. Today everything is downloaded on each refresh (incremental sync is on the roadmap).
+- **Reads** come from Room, kept in memory after the first load. They are refreshed from Supabase when older than 15 seconds, after every change, and on pull to refresh.
+- **Incremental sync** (migration 9): a refresh asks only for rows whose `updated_at` is after the saved cursor (the latest server change time in the copy, minus a 10-minute margin for transactions that committed late) and for `deleted_rows` lines, and merges them with `SalesSnapshot.withChanges` (`data/SyncChanges.kt`, unit tested in `SyncChangesTest`). A sale comes with its items and installments, so any change to them moves the sale. Everything is downloaded instead when the copy is new, on pull to refresh, once a day, and when the server lacks migration 9 (the incremental query fails and the app falls back). The cursor and the last full download time live in `sync_info` (Room version 4).
 - Screens build their data off the main thread (`AutoLoader` on `Dispatchers.Default`).
 - **Offline**: the saved copy is shown, with a red banner giving the last update time. Writes need internet.
 - **Writes** go to Supabase first (RPC functions for purchases and payments), then the local copy is refreshed.
