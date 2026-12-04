@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,12 +33,13 @@ import br.vendas.app.domain.Money
 import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.domain.Product
 import br.vendas.app.ui.common.AppText
+import br.vendas.app.ui.common.matchesSearch
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.DialogDismissButton
-import br.vendas.app.ui.design.DialogTitle
 import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.PickerSheet
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.fieldColors
@@ -60,7 +60,7 @@ internal fun CustomerPicker(
     onDismiss: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
-    // Non-null while the dialog shows the "new customer" form.
+    // Non-null while the sheet shows the "new customer" form.
     var newName by remember { mutableStateOf<String?>(null) }
     var newPhone by remember { mutableStateOf("") }
 
@@ -69,7 +69,7 @@ internal fun CustomerPicker(
     // A query made only of digits, spaces and phone symbols is a number, not a name.
     val queryIsNumber = digits.isNotEmpty() && trimmed.all { it.isDigit() || it in " ()-+" }
     val visible = customers.filter {
-        it.name.contains(trimmed, ignoreCase = true) || (queryIsNumber && it.phone.contains(digits))
+        matchesSearch(it.name, trimmed) || (queryIsNumber && it.phone.contains(digits))
     }
     val formName = newName
     val suggestedName = trimmed.split(" ").joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } }
@@ -85,106 +85,12 @@ internal fun CustomerPicker(
         }
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = AppTheme.colors.card,
-        title = { DialogTitle(stringResource(if (formName == null) R.string.picker_who else R.string.add_customer), onClose = onDismiss) },
-        text = {
-            if (formName == null) {
-                Column {
-                    OutlinedTextField(
-                        shape = FieldShape,
-                        colors = fieldColors(),
-                        value = query,
-                        onValueChange = { query = it },
-                        placeholder = { Text(stringResource(R.string.picker_name_or_number)) },
-                        leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = stringResource(R.string.action_clear)) }
-                            }
-                        },
-                        singleLine = true,
-                    )
-                    if (visible.isEmpty()) {
-                        Text(
-                            stringResource(if (customers.isEmpty()) R.string.customers_empty else R.string.customers_none_found),
-                            color = AppTheme.colors.muted,
-                            modifier = Modifier.padding(top = 16.dp),
-                        )
-                    }
-                    LazyColumn(Modifier.heightIn(max = 320.dp).padding(top = 8.dp)) {
-                        items(visible, key = { it.customerId }) { customer ->
-                            Row(
-                                Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(customer) }.padding(vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Avatar(customer.name, size = 36.dp)
-                                Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                                    Text(customer.name, color = AppTheme.colors.ink)
-                                    Text(
-                                        PhoneNumbers.format(customer.phone),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = AppTheme.colors.muted,
-                                    )
-                                }
-                            }
-                            RowDivider()
-                        }
-                    }
-                    PrimaryButton(
-                        text = if (trimmed.isNotEmpty() && !queryIsNumber && visible.none { it.name.equals(trimmed, ignoreCase = true) }) {
-                            stringResource(R.string.register_named, suggestedName)
-                        } else {
-                            stringResource(R.string.add_customer)
-                        },
-                        icon = AppIcons.Plus,
-                        onClick = ::startCreating,
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    )
-                }
-            } else {
-                Column {
-                    OutlinedTextField(
-                        shape = FieldShape,
-                        colors = fieldColors(),
-                        value = formName,
-                        onValueChange = {
-                            newName = it
-                            if (createError != null) onClearCreateError()
-                        },
-                        label = { Text(stringResource(R.string.field_name)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                    )
-                    OutlinedTextField(
-                        shape = FieldShape,
-                        colors = fieldColors(),
-                        value = newPhone,
-                        onValueChange = {
-                            newPhone = it
-                            if (createError != null) onClearCreateError()
-                        },
-                        label = { Text(stringResource(R.string.field_whatsapp)) },
-                        placeholder = { Text(stringResource(R.string.field_whatsapp_placeholder)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                    Text(
-                        stringResource(R.string.picker_customer_saved_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.colors.muted,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                    createError?.let {
-                        Text(it, color = AppTheme.colors.dangerText, modifier = Modifier.padding(top = 8.dp))
-                    }
-                }
-            }
-        },
-        confirmButton = {
+    PickerSheet(
+        title = stringResource(if (formName == null) R.string.picker_who else R.string.add_customer),
+        onDismiss = onDismiss,
+        footer = {
             if (formName != null) {
+                DialogDismissButton(stringResource(R.string.action_back), onClick = { newName = null }, enabled = !creating)
                 DialogConfirmButton(
                     stringResource(R.string.picker_save_choose),
                     onClick = { onCreate(formName, newPhone) },
@@ -193,12 +99,100 @@ internal fun CustomerPicker(
                 )
             }
         },
-        dismissButton = {
-            if (formName != null) {
-                DialogDismissButton(stringResource(R.string.action_back), onClick = { newName = null }, enabled = !creating)
+    ) {
+        if (formName == null) {
+            Column {
+                OutlinedTextField(
+                    shape = FieldShape,
+                    colors = fieldColors(),
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(R.string.picker_name_or_number)) },
+                    leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = stringResource(R.string.action_clear)) }
+                        }
+                    },
+                    singleLine = true,
+                )
+                if (visible.isEmpty()) {
+                    Text(
+                        stringResource(if (customers.isEmpty()) R.string.customers_empty else R.string.customers_none_found),
+                        color = AppTheme.colors.muted,
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
+                }
+                LazyColumn(Modifier.heightIn(max = 360.dp).padding(top = 8.dp)) {
+                    items(visible, key = { it.customerId }) { customer ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(customer) }.padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Avatar(customer.name, size = 36.dp)
+                            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                Text(customer.name, color = AppTheme.colors.ink)
+                                Text(
+                                    PhoneNumbers.format(customer.phone),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = AppTheme.colors.muted,
+                                )
+                            }
+                        }
+                        RowDivider()
+                    }
+                }
+                PrimaryButton(
+                    text = if (trimmed.isNotEmpty() && !queryIsNumber && visible.none { it.name.equals(trimmed, ignoreCase = true) }) {
+                        stringResource(R.string.register_named, suggestedName)
+                    } else {
+                        stringResource(R.string.add_customer)
+                    },
+                    icon = AppIcons.Plus,
+                    onClick = ::startCreating,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                )
             }
-        },
-    )
+        } else {
+            Column {
+                OutlinedTextField(
+                    shape = FieldShape,
+                    colors = fieldColors(),
+                    value = formName,
+                    onValueChange = {
+                        newName = it
+                        if (createError != null) onClearCreateError()
+                    },
+                    label = { Text(stringResource(R.string.field_name)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                )
+                OutlinedTextField(
+                    shape = FieldShape,
+                    colors = fieldColors(),
+                    value = newPhone,
+                    onValueChange = {
+                        newPhone = it
+                        if (createError != null) onClearCreateError()
+                    },
+                    label = { Text(stringResource(R.string.field_whatsapp)) },
+                    placeholder = { Text(stringResource(R.string.field_whatsapp_placeholder)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                Text(
+                    stringResource(R.string.picker_customer_saved_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppTheme.colors.muted,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                createError?.let {
+                    Text(it, color = AppTheme.colors.dangerText, modifier = Modifier.padding(top = 8.dp))
+                }
+            }
+        }
+    }
 }
 
 /**
@@ -216,12 +210,12 @@ internal fun ProductPicker(
     onDismiss: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
-    // Non-null while the dialog shows the "new product" form, holding the name to start with.
+    // Non-null while the sheet shows the "new product" form, holding the name to start with.
     var newProductName by remember { mutableStateOf<String?>(null) }
     var newProductPrice by remember { mutableStateOf("") }
     var formError by remember { mutableStateOf<String?>(null) }
 
-    val visible = products.filter { it.name.contains(query.trim(), ignoreCase = true) }
+    val visible = products.filter { matchesSearch(it.name, query) }
     val creatingName = newProductName
 
     fun startCreating() {
@@ -241,90 +235,12 @@ internal fun ProductPicker(
         if (formError == null && price != null) onCreate(name.trim(), price)
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = AppTheme.colors.card,
-        title = { DialogTitle(stringResource(if (creatingName == null) R.string.picker_choose_product else R.string.add_product), onClose = onDismiss) },
-        text = {
-            if (creatingName == null) {
-                Column {
-                    OutlinedTextField(
-                        shape = FieldShape,
-                        colors = fieldColors(),
-                        value = query,
-                        onValueChange = { query = it },
-                        placeholder = { Text(stringResource(R.string.action_search)) },
-                        leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = stringResource(R.string.action_clear)) }
-                            }
-                        },
-                        singleLine = true,
-                    )
-                    if (visible.isEmpty()) {
-                        Text(
-                            stringResource(if (products.isEmpty()) R.string.products_empty else R.string.products_none_found),
-                            color = AppTheme.colors.muted,
-                            modifier = Modifier.padding(top = 16.dp),
-                        )
-                    }
-                    LazyColumn(Modifier.heightIn(max = 320.dp).padding(top = 8.dp)) {
-                        items(visible, key = { it.id }) { product ->
-                            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(product) }.padding(vertical = 14.dp)) {
-                                Text(product.name, color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
-                                Text(product.price.format(), color = AppTheme.colors.ink)
-                            }
-                            RowDivider()
-                        }
-                    }
-                    val exactMatch = products.any { it.name.equals(query.trim(), ignoreCase = true) }
-                    PrimaryButton(
-                        text = if (query.isNotBlank() && !exactMatch) {
-                            stringResource(R.string.register_named, query.trim().replaceFirstChar { it.uppercase() })
-                        } else {
-                            stringResource(R.string.add_product)
-                        },
-                        icon = AppIcons.Plus,
-                        onClick = ::startCreating,
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    )
-                }
-            } else {
-                Column {
-                    OutlinedTextField(
-                        shape = FieldShape,
-                        colors = fieldColors(),
-                        value = creatingName,
-                        onValueChange = { newProductName = it },
-                        label = { Text(stringResource(R.string.field_name)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    )
-                    OutlinedTextField(
-                        shape = FieldShape,
-                        colors = fieldColors(),
-                        value = newProductPrice,
-                        onValueChange = { newProductPrice = it },
-                        label = { Text(stringResource(R.string.field_price)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                    Text(
-                        stringResource(R.string.picker_product_saved_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.colors.muted,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                    (formError ?: createError)?.let {
-                        Text(it, color = AppTheme.colors.dangerText, modifier = Modifier.padding(top = 8.dp))
-                    }
-                }
-            }
-        },
-        confirmButton = {
+    PickerSheet(
+        title = stringResource(if (creatingName == null) R.string.picker_choose_product else R.string.add_product),
+        onDismiss = onDismiss,
+        footer = {
             if (creatingName != null) {
+                DialogDismissButton(stringResource(R.string.action_back), onClick = { newProductName = null }, enabled = !creating)
                 DialogConfirmButton(
                     stringResource(R.string.picker_save_add),
                     onClick = { save(creatingName) },
@@ -333,10 +249,82 @@ internal fun ProductPicker(
                 )
             }
         },
-        dismissButton = {
-            if (creatingName != null) {
-                DialogDismissButton(stringResource(R.string.action_back), onClick = { newProductName = null }, enabled = !creating)
+    ) {
+        if (creatingName == null) {
+            Column {
+                OutlinedTextField(
+                    shape = FieldShape,
+                    colors = fieldColors(),
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(R.string.action_search)) },
+                    leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = stringResource(R.string.action_clear)) }
+                        }
+                    },
+                    singleLine = true,
+                )
+                if (visible.isEmpty()) {
+                    Text(
+                        stringResource(if (products.isEmpty()) R.string.products_empty else R.string.products_none_found),
+                        color = AppTheme.colors.muted,
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
+                }
+                LazyColumn(Modifier.heightIn(max = 360.dp).padding(top = 8.dp)) {
+                    items(visible, key = { it.id }) { product ->
+                        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(product) }.padding(vertical = 14.dp)) {
+                            Text(product.name, color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
+                            Text(product.price.format(), color = AppTheme.colors.ink)
+                        }
+                        RowDivider()
+                    }
+                }
+                val exactMatch = products.any { it.name.equals(query.trim(), ignoreCase = true) }
+                PrimaryButton(
+                    text = if (query.isNotBlank() && !exactMatch) {
+                        stringResource(R.string.register_named, query.trim().replaceFirstChar { it.uppercase() })
+                    } else {
+                        stringResource(R.string.add_product)
+                    },
+                    icon = AppIcons.Plus,
+                    onClick = ::startCreating,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                )
             }
-        },
-    )
+        } else {
+            Column {
+                OutlinedTextField(
+                    shape = FieldShape,
+                    colors = fieldColors(),
+                    value = creatingName,
+                    onValueChange = { newProductName = it },
+                    label = { Text(stringResource(R.string.field_name)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                )
+                OutlinedTextField(
+                    shape = FieldShape,
+                    colors = fieldColors(),
+                    value = newProductPrice,
+                    onValueChange = { newProductPrice = it },
+                    label = { Text(stringResource(R.string.field_price)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                Text(
+                    stringResource(R.string.picker_product_saved_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppTheme.colors.muted,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                (formError ?: createError)?.let {
+                    Text(it, color = AppTheme.colors.dangerText, modifier = Modifier.padding(top = 8.dp))
+                }
+            }
+        }
+    }
 }

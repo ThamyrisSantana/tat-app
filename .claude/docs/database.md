@@ -23,7 +23,7 @@ The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is w
 | 6 | `20261201000000_spread_extra_payment.sql` | `register_payment` splits extra money over the future installments | **pending**: until run, the server keeps the old rule while the app's preview shows the new one |
 | 7 | `20261203000000_edit_purchase.sql` | `update_purchase`, `update_purchase_details` | yes (2026-12-03) |
 | 8 | `20261204000000_delete_purchase.sql` | `delete_purchase`; the bot-message link to a sale becomes `on delete set null` | **pending**: needed before installing a build that deletes sales |
-| 9 | `20261205000000_incremental_sync.sql` | `updated_at` on purchases and payments (a change to an item or installment moves its sale's), `deleted_rows` (read-only, per seller) filled by triggers when a customer, product, sale or payment is deleted for good | **pending**: without it the app keeps downloading everything (it falls back by itself), so it is safe to install first |
+| 9 | `20261205000000_incremental_sync.sql` | `updated_at` on purchases and payments (a change to an item or installment moves its sale's), `deleted_rows` (read-only, per seller) filled by triggers when a customer, product, sale or payment is deleted for good | Run on 2026-12-04 |
 
 Copies of migrations 7 and 8 were also put in the project files (`migrations/`) for the owner to paste.
 
@@ -44,7 +44,7 @@ None yet (free plan, no automatic downloadable backup). Setting up a nightly enc
 ## Google Cloud OAuth clients
 
 - A Web client (its ID goes in `local.properties` as `google.webClientId`).
-- An Android client for `app.tat` with the **debug** SHA-1 `22:4D:8C:10:AF:55:2B:F4:C9:2E:FE:A7:41:46:72:AE:4E:25:14:7B`.
+- An Android client for `app.tat` with the **debug** SHA-1 `22:4D:8C:10:AF:55:2B:F4:C9:2E:FE:A7:41:46:72:AE:4E:25:14:7B`. Since 2026-12-04 debug builds are `app.tat.debug` (they install beside the real app); "Continuar com Google" in a debug build with Supabase settings would need one more client for that package. Release builds are unaffected.
 - Still needed: an Android client with the **upload key** SHA-1 `B1:F4:79:AF:F7:FF:E1:AF:D1:9F:C9:62:3C:00:31:5D:0D:09:C0:A7`, and one with the **Play App Signing** SHA-1 (shown in Play Console after the first upload). Without them, "Continuar com Google" fails on release and store builds.
 
 ## Tests
