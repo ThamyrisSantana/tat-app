@@ -44,7 +44,7 @@ None yet (free plan, no automatic downloadable backup). Setting up a nightly enc
 ## Google Cloud OAuth clients
 
 - A Web client (its ID goes in `local.properties` as `google.webClientId`).
-- An Android client for `app.tat` with the **debug** SHA-1 `22:4D:8C:10:AF:55:2B:F4:C9:2E:FE:A7:41:46:72:AE:4E:25:14:7B`.
+- An Android client for `app.tat` with the **debug** SHA-1 `22:4D:8C:10:AF:55:2B:F4:C9:2E:FE:A7:41:46:72:AE:4E:25:14:7B`. Since 2026-12-04 debug builds are `app.tat.debug` (they install beside the real app); "Continuar com Google" in a debug build with Supabase settings would need one more client for that package. Release builds are unaffected.
 - Still needed: an Android client with the **upload key** SHA-1 `B1:F4:79:AF:F7:FF:E1:AF:D1:9F:C9:62:3C:00:31:5D:0D:09:C0:A7`, and one with the **Play App Signing** SHA-1 (shown in Play Console after the first upload). Without them, "Continuar com Google" fails on release and store builds.
 
 ## Tests
