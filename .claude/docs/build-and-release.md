@@ -7,7 +7,7 @@ Read this when a task builds the app, signs it, delivers an APK or `.aab`, or to
 - **Not in the cloud container**: dl.google.com is blocked, so the Android SDK and AGP cannot download. Gradle builds, unit tests and lint fail there. Database tests (`npm test`) work.
 - **On the owner's PC**, through Remote Control, in the folder `C:\Users\thamy\projetos\vendas-app`. Build in a separate `git worktree` (for example `..\vendas-app-release`) so her working copy is untouched, and copy `android\local.properties` into it. Check properties only as True/False (`Select-String -Quiet '^release.storeFile='`), never print them.
 - **In CI** (GitHub Actions), in demo mode and debug-signed.
-- **Never run the Android emulator** (about 6 GB of RAM; the PC freezes).
+- **Never run the Android emulator on the owner's PC** (about 6 GB of RAM; it freezes). The UI tests run on an emulator in CI instead (job "UI tests (emulator)", GitHub's runner has 16 GB).
 
 ## Gradle on the PC
 

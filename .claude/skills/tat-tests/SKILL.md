@@ -16,7 +16,7 @@ Read `.claude/docs/testing.md` first. Talk to the owner in pt-BR; code and test 
 | A rule that exists in SQL **and** in the app | the **same cases** on both sides (e.g. `PaymentAllocatorTest` ↔ `payments.test.mjs`) |
 | `DemoRepository` behaviour | `test/.../data/demo/Demo*Test.kt` |
 | A ViewModel decision (what the screen allows, e.g. `UnsavedSaleTest`) | pure helper + JUnit test next to the screen's package |
-| A whole user flow | `android/app/src/androidTest/.../AppFlowTest.kt` (demo data; never run on an emulator) |
+| A whole user flow | `android/app/src/androidTest/.../AppFlowTest.kt` (demo data; runs on an emulator in CI, never on the owner's PC) |
 
 Each test case names the rule in plain words (`fun extraMoneyIsSplitOverFutureInstallments()`), covers the edges (zero, exact amount, leftover cents, last installment, month end, other seller's rows) and asserts exact `Money` values, never floating-point.
 

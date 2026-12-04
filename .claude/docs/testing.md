@@ -7,7 +7,7 @@ Read this when a task adds or runs tests, or asks what has been verified.
 | Kind | Where | How to run | Runs in the cloud? |
 |---|---|---|---|
 | Unit (JUnit 4, 66 tests) | `android/app/src/test` | `./gradlew.bat testDebugUnitTest` | No (Android SDK download is blocked); CI and the owner's PC |
-| UI (Compose + Hilt on demo data, 13 tests) | `android/app/src/androidTest` (`AppFlowTest`) | `connectedDebugAndroidTest` with a phone (USB debugging on); the debug build is `app.tat.debug`, so it installs beside her real TAT and the run never removes it | **Never run yet**; never on an emulator |
+| UI (Compose + Hilt on demo data, 13 tests) | `android/app/src/androidTest` (`AppFlowTest`) | CI job "UI tests (emulator)": an API 34 emulator in pt-BR on GitHub's runner. Also on her phone with USB debugging (the debug build is `app.tat.debug`, so it installs beside her real TAT) | No; CI on every PR (from 2026-12-04). Never an emulator on the owner's PC |
 | Database (PGlite) | `supabase/tests` | `npm test` | Yes |
 
 Unit test files: `MoneyTest`, `PhoneNumbersTest`, `InstallmentPlanTest`, `PaymentAllocatorTest`, `PaymentCoverageTest`, `JoinNumbersTest`, `ReportsTest`, `SalesSnapshotTest`, `AuthStateTest`, `CartOfTest`, `UnsavedSaleTest`, `DemoEditPurchaseTest`, `DemoDeletePurchaseTest`, `SharedRuleCasesTest`.
@@ -28,4 +28,3 @@ From 0.8.1 onward: picker X, compact calendar, partial installments, return from
 ## Gaps (from the quality review, tests 5.5/10)
 
 - No ViewModel or repository unit tests yet (fake `SalesRepository`, coroutines test).
-- UI tests never run (USB phone or Firebase Test Lab).
