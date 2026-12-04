@@ -1,0 +1,55 @@
+{
+  "rule": "Installment plan: public.create_purchase (database) and domain/InstallmentPlan.kt (app).",
+  "how": "A sale of one product priced `total`, bought on `purchase_date`, in `count` installments. `first_due` null means the default (one month after the purchase). `expect` lists each installment in number order.",
+  "cases": [
+    {
+      "name": "the total divides evenly",
+      "total": "60.00", "count": 3, "purchase_date": "2026-03-10", "first_due": "2026-04-10",
+      "expect": [
+        { "amount": "20.00", "due": "2026-04-10" },
+        { "amount": "20.00", "due": "2026-05-10" },
+        { "amount": "20.00", "due": "2026-06-10" }
+      ]
+    },
+    {
+      "name": "the last installment takes the cents that do not divide",
+      "total": "100.00", "count": 3, "purchase_date": "2026-03-10", "first_due": "2026-04-10",
+      "expect": [
+        { "amount": "33.33", "due": "2026-04-10" },
+        { "amount": "33.33", "due": "2026-05-10" },
+        { "amount": "33.34", "due": "2026-06-10" }
+      ]
+    },
+    {
+      "name": "due dates are clamped to the end of shorter months",
+      "total": "90.00", "count": 3, "purchase_date": "2026-01-15", "first_due": "2026-01-31",
+      "expect": [
+        { "amount": "30.00", "due": "2026-01-31" },
+        { "amount": "30.00", "due": "2026-02-28" },
+        { "amount": "30.00", "due": "2026-03-31" }
+      ]
+    },
+    {
+      "name": "without a first due date, the first installment is one month after the purchase",
+      "total": "50.00", "count": 2, "purchase_date": "2026-01-31", "first_due": null,
+      "expect": [
+        { "amount": "25.00", "due": "2026-02-28" },
+        { "amount": "25.00", "due": "2026-03-28" }
+      ]
+    },
+    {
+      "name": "the smallest total for the count gives one cent each",
+      "total": "0.02", "count": 2, "purchase_date": "2026-03-10", "first_due": "2026-04-10",
+      "expect": [
+        { "amount": "0.01", "due": "2026-04-10" },
+        { "amount": "0.01", "due": "2026-05-10" }
+      ]
+    },
+    {
+      "name": "24 installments, the most allowed",
+      "total": "240.10", "count": 24, "purchase_date": "2026-03-10", "first_due": "2026-04-10",
+      "expect_first": { "amount": "10.00", "due": "2026-04-10" },
+      "expect_last": { "amount": "10.10", "due": "2028-03-10" }
+    }
+  ]
+}
