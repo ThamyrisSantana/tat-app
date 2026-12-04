@@ -32,8 +32,8 @@ UI in pt-BR by default, plus English (follows the phone's language). Money is al
 | **Comprovante** (`ui/receipt`) | Receipt image. "Enviar para <nome>" opens the customer's own chat with the image attached (WhatsApp Business first, then WhatsApp; without either, the share sheet). "Outro app" shares with any app and "Salvar imagem" saves to the gallery. |
 | **A receber** (`ui/receivables`) | What is owed per month, overdue items, and the next ones. From the dashboard and from Relatórios. |
 | **Relatórios** (`ui/reports`) | Per month: amount sold, amount received, average ticket, charts, and an "A receber" row. |
-| **Produtos** (`ui/products`) | Name and price. Products are deactivated, never deleted. A new price does not change past sales. Dialog state lives in the ViewModel. |
-| **Ajustes** (`ui/settings`) | Shop name and WhatsApp (on the server), Trocar senha / Criar senha (Google-only accounts can create one), sign out, delete account. |
+| **Produtos** (`ui/products`) | Name and price. Products are deactivated, never deleted. A new price does not change past sales. Dialog state lives in the ViewModel. Above 8 products a search box appears (ignores case and accents). The dialog has the X at the top right and the whole "Produto ativo" row toggles. |
+| **Ajustes** (`ui/settings`) | Three cards: **Sua loja** (shop name and WhatsApp, on the server), **Conta** (Trocar senha / Criar senha, Google-only accounts can create one; sign out; delete account) and **Sobre** (logo, brand line, version). |
 | **Demo mode** | Without Supabase settings the app runs on in-memory sample data, with no login and a banner. UI tests and CI builds use it. |
 
 The add button sits in the same place on every main screen (bottom right, extended FAB): Dashboard "Nova venda", Clientes "Novo cliente", Produtos "Novo produto".
