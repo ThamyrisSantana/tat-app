@@ -14,16 +14,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -58,22 +55,20 @@ import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatShort
+import br.vendas.app.ui.common.matchesSearch
 import br.vendas.app.ui.design.AmountWithPill
-import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CardShape
 import br.vendas.app.ui.design.Panel
-import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.design.PillTabs
 import br.vendas.app.ui.design.ScreenHeader
+import br.vendas.app.ui.design.SearchField
 import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.Tone
-import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.navigation.CustomersRoute
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
-import java.text.Normalizer
 import javax.inject.Inject
 
 enum class CustomerFilter(@StringRes val label: Int) {
@@ -159,16 +154,7 @@ fun CustomerListScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     item {
-                        OutlinedTextField(
-                            value = query,
-                            onValueChange = { query = it },
-                            placeholder = { Text(stringResource(R.string.customers_search)) },
-                            leadingIcon = { Icon(AppIcons.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                            singleLine = true,
-                            shape = PillShape,
-                            colors = fieldColors().copy(unfocusedIndicatorColor = AppTheme.colors.card),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        SearchField(query, onQueryChange = { query = it }, placeholder = stringResource(R.string.customers_search))
                     }
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 4.dp)) {
@@ -253,8 +239,5 @@ private fun matches(customer: CustomerBalance, query: String): Boolean {
     if (query.isBlank()) return true
     val digits = query.filter { it.isDigit() }
     if (digits.length >= 3 && customer.phone.contains(digits)) return true
-    return customer.name.withoutAccents().contains(query.trim().withoutAccents(), ignoreCase = true)
+    return matchesSearch(customer.name, query)
 }
-
-private fun String.withoutAccents(): String =
-    Normalizer.normalize(this, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")

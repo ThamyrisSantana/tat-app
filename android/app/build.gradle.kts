@@ -75,6 +75,12 @@ android {
     }
 
     buildTypes {
+        // Debug builds (UI tests, Android Studio runs) install beside the real app instead of
+        // replacing it, so a test run on the owner's phone never wipes the TAT she uses.
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

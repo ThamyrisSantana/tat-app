@@ -1,6 +1,5 @@
 package br.vendas.app.ui.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -54,12 +52,15 @@ import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.DialogTitle
 import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.MenuRow
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SectionHeader
+import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -242,7 +243,7 @@ fun SettingsScreen(
                 viewModel.error?.let {
                     Text(
                         it,
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                        style = AppTheme.type.message,
                         color = AppTheme.colors.dangerText,
                         modifier = Modifier.padding(start = 4.dp, top = 8.dp),
                     )
@@ -259,62 +260,48 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
             }
-            Panel(contentPadding = PaddingValues(top = 16.dp)) {
-                SectionHeader(stringResource(R.string.settings_about), modifier = Modifier.padding(horizontal = 16.dp))
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    BrandLogo(height = 34.dp)
-                    Spacer(Modifier.weight(1f))
-                    Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = AppTheme.colors.muted)
-                }
-                RowDivider()
-                if (onSignOut != null) {
-                    Row(
-                        Modifier.fillMaxWidth().clickable(role = Role.Button) { editPassword = true }.padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(AppIcons.Lock, contentDescription = null, tint = AppTheme.colors.ink, modifier = Modifier.size(21.dp))
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                stringResource(if (viewModel.hasPassword) R.string.password_change else R.string.password_create),
-                                color = AppTheme.colors.ink,
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                            viewModel.passwordNotice?.let {
-                                Text(it, style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted)
-                            }
-                        }
-                        Icon(AppIcons.ChevronRight, contentDescription = null, tint = AppTheme.colors.muted, modifier = Modifier.size(18.dp))
-                    }
+            if (onSignOut != null) {
+                Panel(contentPadding = PaddingValues(top = 16.dp, bottom = 4.dp)) {
+                    SectionHeader(stringResource(R.string.settings_account), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                    MenuRow(
+                        icon = AppIcons.Lock,
+                        label = stringResource(if (viewModel.hasPassword) R.string.password_change else R.string.password_create),
+                        supporting = viewModel.passwordNotice,
+                        showArrow = true,
+                        onClick = { editPassword = true },
+                    )
                     RowDivider()
-                    Row(
-                        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onSignOut).padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(AppIcons.SignOut, contentDescription = null, tint = AppTheme.colors.dangerText, modifier = Modifier.size(21.dp))
-                        Spacer(Modifier.width(10.dp))
-                        Text(stringResource(R.string.settings_sign_out), color = AppTheme.colors.dangerText, style = MaterialTheme.typography.labelLarge)
-                    }
+                    MenuRow(icon = AppIcons.SignOut, label = stringResource(R.string.settings_sign_out), tone = Tone.DANGER, onClick = onSignOut)
                     if (onDeleteAccount != null) {
                         RowDivider()
-                        Row(
-                            Modifier.fillMaxWidth().clickable(role = Role.Button) { confirmDelete = true }.padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(AppIcons.Trash, contentDescription = null, tint = AppTheme.colors.muted, modifier = Modifier.size(21.dp))
-                            Spacer(Modifier.width(10.dp))
-                            Text(stringResource(R.string.settings_delete_account), color = AppTheme.colors.muted, style = MaterialTheme.typography.labelLarge)
-                        }
+                        MenuRow(
+                            icon = AppIcons.Trash,
+                            label = stringResource(R.string.settings_delete_account),
+                            tone = Tone.NEUTRAL,
+                            onClick = { confirmDelete = true },
+                        )
                     }
-                } else {
+                }
+            }
+            Panel {
+                SectionHeader(stringResource(R.string.settings_about))
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BrandLogo(height = 34.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        stringResource(R.string.brand_line),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AppTheme.colors.muted,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.muted)
+                }
+                if (onSignOut == null) {
                     Text(
                         stringResource(R.string.settings_demo),
                         style = MaterialTheme.typography.bodySmall,
                         color = AppTheme.colors.muted,
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(top = 12.dp),
                     )
                 }
             }
@@ -327,7 +314,13 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
     val creating = !viewModel.hasPassword
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (creating) R.string.password_create else R.string.password_change)) },
+        containerColor = AppTheme.colors.card,
+        title = {
+            DialogTitle(
+                stringResource(if (creating) R.string.password_create else R.string.password_change),
+                onClose = if (viewModel.changingPassword) null else onDismiss,
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (creating) {
@@ -360,7 +353,7 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
                     modifier = Modifier.fillMaxWidth(),
                 )
                 viewModel.passwordError?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium), color = AppTheme.colors.dangerText)
+                    Text(it, style = AppTheme.type.message, color = AppTheme.colors.dangerText)
                 }
             }
         },

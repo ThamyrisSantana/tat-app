@@ -15,7 +15,9 @@
     <string name="action_saved">Salvo</string>
     <string name="action_saving">Salvando…</string>
     <string name="action_search">Buscar</string>
+    <string name="action_clear_search">Limpar busca</string>
     <string name="action_try_again">Tentar de novo</string>
+    <string name="load_failed_title">Não deu para carregar</string>
     <string name="action_undo">Desfazer</string>
     <string name="add_customer">Novo cliente</string>
     <string name="add_product">Novo produto</string>
@@ -225,6 +227,8 @@
     <string name="product_inactive">Inativo</string>
     <string name="product_price_note">Mudar o preço não altera compras já registradas.</string>
     <string name="products_empty">Nenhum produto cadastrado ainda.</string>
+    <string name="products_search">Buscar produto</string>
+    <string name="products_no_match">Nenhum produto com esse nome.</string>
     <string name="products_none_found">Nenhum produto encontrado.</string>
     <string name="products_tab_active">Ativos</string>
     <string name="purchase_all_paid">Todas as parcelas pagas · compra quitada</string>
@@ -323,6 +327,8 @@
     <string name="sale_plan_installments">A prazo em %1$dx</string>
     <string name="sale_updated">Compra atualizada.</string>
     <string name="settings_about">Sobre</string>
+    <string name="settings_account">Conta</string>
+    <string name="brand_line">Você cuida das clientes. O TAT cuida do negócio.</string>
     <string name="settings_delete_account">Excluir conta</string>
     <string name="settings_demo">Modo demonstração: conecte o Supabase para guardar os dados de verdade.</string>
     <string name="settings_on_receipt">No comprovante:\u0020</string>

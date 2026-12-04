@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -167,7 +166,7 @@ fun ReceivablesScreen(
                     }
                 }
                 if (data.months.isEmpty() && data.overdue.isEmpty()) {
-                    item { Panel { EmptyBox(stringResource(R.string.receivables_empty)) } }
+                    item { Panel { EmptyBox(stringResource(R.string.receivables_empty), icon = AppIcons.CalendarCheck) } }
                 }
                 items(data.months, key = { it.first.month.toString() }) { (month, installments) ->
                     val key = month.month.toString()
@@ -194,7 +193,7 @@ private fun ForecastLine(label: String, amount: String, fraction: Float, current
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.muted, modifier = Modifier.width(40.dp))
+        Text(label, style = AppTheme.type.legend, color = colors.muted, modifier = Modifier.width(40.dp))
         Box(Modifier.weight(1f).height(10.dp).clip(PillShape).background(colors.sunken)) {
             Box(
                 Modifier
@@ -204,7 +203,7 @@ private fun ForecastLine(label: String, amount: String, fraction: Float, current
                     .background(if (current) colors.gold else colors.inverseCard),
             )
         }
-        Text(amount, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold), color = colors.ink)
+        Text(amount, style = AppTheme.type.legendAmount, color = colors.ink)
     }
 }
 

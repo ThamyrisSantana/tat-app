@@ -7,7 +7,7 @@ Read this when a task adds or runs tests, or asks what has been verified.
 | Kind | Where | How to run | Runs in the cloud? |
 |---|---|---|---|
 | Unit (JUnit 4, 66 tests) | `android/app/src/test` | `./gradlew.bat testDebugUnitTest` | No (Android SDK download is blocked); CI and the owner's PC |
-| UI (Compose + Hilt on demo data, 14 tests) | `android/app/src/androidTest` (`AppFlowTest`) | `connectedDebugAndroidTest` with a phone | **Never run yet**; never on an emulator |
+| UI (Compose + Hilt on demo data, 13 tests) | `android/app/src/androidTest` (`AppFlowTest`) | `connectedDebugAndroidTest` with a phone (USB debugging on); the debug build is `app.tat.debug`, so it installs beside her real TAT and the run never removes it | **Never run yet**; never on an emulator |
 | Database (PGlite) | `supabase/tests` | `npm test` | Yes |
 
 Unit test files: `MoneyTest`, `PhoneNumbersTest`, `InstallmentPlanTest`, `PaymentAllocatorTest`, `PaymentCoverageTest`, `JoinNumbersTest`, `ReportsTest`, `SalesSnapshotTest`, `AuthStateTest`, `CartOfTest`, `UnsavedSaleTest`, `DemoEditPurchaseTest`, `DemoDeletePurchaseTest`, `SharedRuleCasesTest`.

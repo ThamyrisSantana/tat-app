@@ -147,6 +147,16 @@ data class AppTypography(
     val amount: TextStyle,
     /** Small label over a value ("Total devido"). */
     val overline: TextStyle,
+    /** An error or notice under a field or form ("Informe o nome"). */
+    val message: TextStyle,
+    /** A period being looked at ("dezembro de 2026"), and a rank number in a list. */
+    val periodTitle: TextStyle,
+    /** A chart legend or bar label ("Parcelado · 70%", "dez"). */
+    val legend: TextStyle,
+    /** The amount beside a legend or bar. */
+    val legendAmount: TextStyle,
+    /** An amount that leads a list row ("R$ 420,00" for a top customer). */
+    val amountStrong: TextStyle,
 )
 
 private val TatTypography = AppTypography(
@@ -163,6 +173,11 @@ private val TatTypography = AppTypography(
     ),
     amount = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp, fontFeatureSettings = "tnum"),
     overline = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
+    message = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
+    periodTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 24.sp),
+    legend = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp, fontFeatureSettings = "tnum"),
+    legendAmount = TextStyle(fontFamily = Inter, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 18.sp, fontFeatureSettings = "tnum"),
+    amountStrong = TextStyle(fontFamily = Inter, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 20.sp, fontFeatureSettings = "tnum"),
 )
 
 val LocalAppTypography = staticCompositionLocalOf { TatTypography }

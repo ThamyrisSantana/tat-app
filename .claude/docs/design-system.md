@@ -21,7 +21,7 @@ Use `AppTheme.colors.*` and `AppTheme.type.*` (defined in `ui/theme/Theme.kt`). 
 - `danger*`, `success*`, `warning*`, `info*`
 - `muted`, `faint`, `track`
 
-Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to remove (quality review item 7).
+Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to remove (quality review item 7). Tokens added on 2026-12-04 for it: `message` (error or notice under a field), `periodTitle` (the month in Relatórios, rank numbers), `legend` and `legendAmount` (chart legends and bar labels), `amountStrong` (an amount that leads a row). Relatórios, A receber, Ajustes and the form errors use them; other screens still have inline styles.
 
 ## Components (`ui/design/`)
 
@@ -31,6 +31,10 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 - **Form and picker dialogs** use `DialogTitle(text, onClose)` (X at the top right), `DialogConfirmButton` (violet; `busy` shows a spinner; `danger` makes it red) and `DialogDismissButton` (grey).
 - Any save button shows loading and disabled states.
 - Dates: `DateChip` + compact `CalendarDialog` (`ui/common/DateField`).
+- `IconBadge(icon, tone)`: an icon in a tinted circle. Used by `ConfirmDialog`, the "could not load" screen (`ErrorBox`: badge, title, message, Tentar de novo), empty states (`EmptyBox(message, icon = …)`) and the empty month in Relatórios.
+- `PickerSheet(title, onDismiss, footer) { … }`: a bottom sheet that opens fully, with the X title and buttons on the right; used by the customer and product pickers in Nova venda.
+- `MenuRow`: a settings row (icon, label, optional line under it, optional arrow; `Tone.DANGER` red, `Tone.NEUTRAL` grey).
+- `SearchField`: the pill search box with an X to clear (Clientes, Produtos); matching through `matchesSearch` (`ui/common/TextSearch.kt`, ignores case and accents).
 
 ## Accessibility
 
