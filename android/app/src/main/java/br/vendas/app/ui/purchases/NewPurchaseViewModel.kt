@@ -102,6 +102,7 @@ class NewPurchaseViewModel @Inject constructor(
 
     var customer by mutableStateOf<Customer?>(null)
         private set
+
     /** Customers to pick from, when [canChangeCustomer]. */
     var customers by mutableStateOf<List<CustomerBalance>>(emptyList())
         private set

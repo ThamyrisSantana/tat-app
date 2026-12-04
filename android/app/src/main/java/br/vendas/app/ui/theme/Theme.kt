@@ -132,7 +132,6 @@ val Inter = FontFamily(variable(R.font.inter, 400), variable(R.font.inter, 500),
 /** Titles and amounts. */
 val Sora = FontFamily(variable(R.font.sora, 600), variable(R.font.sora, 700))
 
-
 /** Brand text styles beyond Material's scale. */
 @Immutable
 data class AppTypography(

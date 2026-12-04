@@ -116,6 +116,7 @@ class SettingsViewModel @Inject constructor(
         private set
     var changingPassword by mutableStateOf(false)
         private set
+
     /** Shown under the row after a change, until the screen closes. */
     var passwordNotice by mutableStateOf<String?>(null)
         private set
