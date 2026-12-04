@@ -100,7 +100,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          disable-animations: true
+          # Animations stay on, as on a real phone: with them off, the customer page stayed
+          # on its spinner and the add button had no text in the tests.
+          disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -change-locale pt-BR
           working-directory: android
           script: ./gradlew connectedDebugAndroidTest
