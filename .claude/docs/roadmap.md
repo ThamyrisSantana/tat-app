@@ -4,7 +4,7 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 
 ## Waiting on the owner
 
-1. **Run migrations 6, 8 and 9** in the Supabase SQL Editor and confirm (see [database.md](database.md)); migration 7 was run on 2026-12-03. Without 6 the new payment rule only shows in the preview; without 8, deleting a sale fails on the server; without 9 the app keeps downloading everything on each refresh.
+1. **Run migrations 6 and 8** in the Supabase SQL Editor and confirm (see [database.md](database.md)); migration 7 was run on 2026-12-03 and 9 on 2026-12-04. Without 6 the new payment rule only shows in the preview; without 8, deleting a sale fails on the server.
 2. **Review and merge PR #9** (CD workflow), then add its 7 repository secrets.
 3. **Register the upload key SHA-1** as a Google Android OAuth client, and later the Play App Signing SHA-1.
 4. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.

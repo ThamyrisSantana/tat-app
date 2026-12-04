@@ -23,7 +23,7 @@ The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is w
 | 6 | `20261201000000_spread_extra_payment.sql` | `register_payment` splits extra money over the future installments | **pending**: until run, the server keeps the old rule while the app's preview shows the new one |
 | 7 | `20261203000000_edit_purchase.sql` | `update_purchase`, `update_purchase_details` | yes (2026-12-03) |
 | 8 | `20261204000000_delete_purchase.sql` | `delete_purchase`; the bot-message link to a sale becomes `on delete set null` | **pending**: needed before installing a build that deletes sales |
-| 9 | `20261205000000_incremental_sync.sql` | `updated_at` on purchases and payments (a change to an item or installment moves its sale's), `deleted_rows` (read-only, per seller) filled by triggers when a customer, product, sale or payment is deleted for good | **pending**: without it the app keeps downloading everything (it falls back by itself), so it is safe to install first |
+| 9 | `20261205000000_incremental_sync.sql` | `updated_at` on purchases and payments (a change to an item or installment moves its sale's), `deleted_rows` (read-only, per seller) filled by triggers when a customer, product, sale or payment is deleted for good | Run on 2026-12-04 |
 
 Copies of migrations 7 and 8 were also put in the project files (`migrations/`) for the owner to paste.
 
