@@ -113,9 +113,12 @@ class AppFlowTest {
         compose.onAllNodesWithText("+")[1].performClick()
 
         compose.onNodeWithText("3x").assertIsDisplayed()
-        assertEquals(3, compose.onAllNodesWithText("R$ 20,00").fetchSemanticsNodes().size)
+        // The summary, then one chip per installment ("1ª · 04/01 · R$ 20,00").
+        compose.onNodeWithText("3x de R$ 20,00").assertIsDisplayed()
+        val chips = hasText("ª · ", substring = true) and hasText("R$ 20,00", substring = true)
+        assertEquals(3, compose.onAllNodes(chips).fetchSemanticsNodes().size)
 
-        compose.onNodeWithText("Salvar venda").performScrollTo().performClick()
+        compose.onNodeWithText("Salvar venda").performClick()
         waitForText("R$ 145,00", exact = true)
     }
 
@@ -129,7 +132,7 @@ class AppFlowTest {
 
         compose.onNodeWithText("Adicionar produto").performClick()
         compose.onNodeWithText("Camiseta").performClick()
-        compose.onNodeWithText("Salvar venda").performScrollTo().performClick()
+        compose.onNodeWithText("Salvar venda").performClick()
 
         waitForText("Venda de R$ 60,00 registrada.")
         compose.onNodeWithText("Desfazer").performClick()
@@ -147,9 +150,9 @@ class AppFlowTest {
         compose.onNodeWithText("WhatsApp com DDD").performTextInput("31 91234-5678")
         compose.onNodeWithText("Salvar e escolher").performClick()
 
-        // The new customer is picked: the header and the customer panel show the name.
+        // The new customer is picked: the customer panel shows the name and "Trocar".
         waitForText("Trocar")
-        assertEquals(2, compose.onAllNodesWithText("Carla Dias").fetchSemanticsNodes().size)
+        compose.onNodeWithText("Carla Dias").assertIsDisplayed()
     }
 
     @Test
