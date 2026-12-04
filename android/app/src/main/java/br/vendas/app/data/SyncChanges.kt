@@ -29,8 +29,8 @@ data class SyncChanges(
 fun SalesSnapshot.withChanges(changes: SyncChanges): SalesSnapshot {
     val products = merge(products, changes.products, changes.deletedProductIds) { it.id }
     val renamed = changes.products.associate { it.id to it.name }
-    val purchases = merge(purchases, changes.purchases, changes.deletedPurchaseIds) { it.id }
-        .map { purchase -> if (renamed.isEmpty()) purchase else purchase.withProductNames(renamed) }
+    val merged = merge(purchases, changes.purchases, changes.deletedPurchaseIds) { it.id }
+    val purchases = if (renamed.isEmpty()) merged else merged.map { it.withProductNames(renamed) }
     return SalesSnapshot(
         customers = merge(customers, changes.customers, changes.deletedCustomerIds) { it.customer.id },
         products = products,
