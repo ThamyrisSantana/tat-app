@@ -4,7 +4,7 @@ TAT is an Android "crediário digital": a self-employed seller records her custo
 
 This file is short on purpose. It holds the rules that apply to every task and an index of topic files. **Before starting a task, open the topic files its row in the index names, and only those.** `README.md` is the public overview and `docs/SETUP.md` has the setup steps (Supabase, Google sign-in, release key); neither is repeated here.
 
-Last updated: 2026-12-03. App version 0.8.3 (versionCode 27). Every change goes to `master` through a pull request.
+Last updated: 2026-12-04. App version 0.8.3 (versionCode 27). Every change goes to `master` through a pull request.
 
 ---
 
@@ -60,6 +60,8 @@ Keep this layout when you change docs: a fact lives in exactly one topic file, t
 
 ## Rules from the owner (apply to every task)
 
+Some are also enforced by machines, so a slip fails fast: `.claude/settings.json` blocks secret files, the emulator and edits to old migrations, and formats or checks each edited file (hooks in `.claude/hooks/`); CI checks texts in both languages, append-only migrations and Kotlin style (`scripts/`).
+
 - **Language**: code, comments, commits, branches, PRs and repo docs in English. Chat with the owner in **Portuguese (pt-BR)**. User-facing texts in pt-BR (`res/values/strings.xml`) with English in `res/values-en/strings.xml`; every new text goes into both, and counts use `<plurals>`.
 - **Commits**: small and atomic, Conventional Commits (`feat(ui): …`, `fix(auth): …`, `chore: bump version to x.y.z`), ending with the Co-Authored-By line. Push after committing. A version bump is its own commit.
 - **Never run the Android emulator.** The owner's PC has about 6 GB of RAM and freezes. She tests the APK on her phone.
@@ -80,4 +82,6 @@ Keep this layout when you change docs: a fact lives in exactly one topic file, t
 | Unit tests, lint, release APK | owner's PC (PowerShell, in `android/`) | `./gradlew.bat --stop` then `./gradlew.bat testDebugUnitTest lintRelease assembleRelease --no-build-cache` |
 | Store bundle | owner's PC | add `bundleRelease` (see the `tat-store-release` skill) |
 | Database tests | cloud or PC, in `supabase/tests` | `npm install` (once) then `npm test` |
+| Texts, migrations and Kotlin style checks | cloud or PC (bash), repo root | `node scripts/check-strings.mjs`, `scripts/check-migrations.sh`, `scripts/ktlint.sh` (`--format` fixes) |
+| Why a CI run failed | cloud | annotations of its check runs, one `file:line` per problem (command in `build-and-release.md`) |
 | CI status of `master` | cloud | `gh api "repos/ThamyrisSantana/tat-app/actions/runs?branch=master&per_page=1"` |

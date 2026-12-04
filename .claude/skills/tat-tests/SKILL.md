@@ -31,7 +31,9 @@ Each test case names the rule in plain words (`fun extraMoneyIsSplitOverFutureIn
 | UI | a real phone over USB, or Firebase Test Lab, only with the owner's OK | `./gradlew.bat connectedDebugAndroidTest` |
 
 - The cloud container cannot run Gradle (dl.google.com is blocked). For Kotlin tests from the cloud, push the branch and read the CI result: `gh api "repos/ThamyrisSantana/tat-app/commits/<sha>/check-runs" --jq '.check_runs[] | "\(.name) \(.conclusion)"'`. On failure, download the `android-reports` artifact of that run.
-- A new database test file must be added to the `test` script in `supabase/tests/package.json`, and a new migration to `MIGRATIONS` in `helpers.mjs`, or it silently never runs.
+- A new database test file must be added to the `test` script in `supabase/tests/package.json`, or it silently never runs. Migrations are loaded from the folder by themselves.
+- A mirrored rule's cases go in `shared/rule-cases/*.json` (read by `SharedRuleCasesTest` and `shared-cases.test.mjs`).
+- For a failed CI run, read the annotations (`file:line` per problem) instead of the whole log; the command is in `.claude/docs/build-and-release.md`.
 - After a failure, re-run only what failed while fixing it. Say so in one line.
 - Never skip, `@Ignore` or delete a test to get green.
 

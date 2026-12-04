@@ -194,6 +194,8 @@ With no extra configuration this builds the app in **demo mode**, with sample da
 | Business rules (money, installments, payment split, reports, auth state) | `android/app/src/test` | `.\gradlew.bat testDebugUnitTest` |
 | UI flows on demo data (Compose + Hilt) | `android/app/src/androidTest` | `.\gradlew.bat connectedDebugAndroidTest` |
 | Database: access rules for two sellers, anonymous users and the service role; the payment split | `supabase/tests` | `npm install` then `npm test` |
+| Shared cases for the installment plan and payment split, run by both the app and the database tests | `shared/rule-cases` | (part of the two suites above) |
+| Texts in both languages, append-only migrations, Kotlin style (ktlint) | `scripts/` | `node scripts/check-strings.mjs`, `scripts/check-migrations.sh`, `scripts/ktlint.sh` |
 
 The database tests run every migration on PGlite (Postgres compiled to WebAssembly), so no server is needed. The usual full check before a release is:
 
@@ -226,6 +228,8 @@ android/                       Android app (Gradle)
 supabase/
   migrations/                  Schema, views, RLS and SQL functions, run in name order
   tests/                       Database tests on PGlite
+shared/rule-cases/             Money-rule cases run by both the app and the database tests
+scripts/                       CI checks: texts in both languages, migrations, ktlint, error report
 design/                        Brand SVGs and font licences
 docs/                          Setup guide, screenshots and README assets
 ```

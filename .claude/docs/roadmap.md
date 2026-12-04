@@ -91,9 +91,9 @@ Improvements in priority order:
 
 1. ~~CI on GitHub Actions~~ (done, PR #2).
 2. ViewModel and repository unit tests (fake `SalesRepository`, coroutines test).
-3. ktlint or detekt, enforced in CI.
+3. ~~ktlint or detekt, enforced in CI~~ (done: ktlint, 2026-12-04).
 4. Run the 14 UI tests (USB phone or Firebase Test Lab).
-5. Split big ViewModels and screens (NewPurchaseScreen, PurchaseDetailScreen, CustomerDetailScreen) into smaller composables and files.
+5. Split big ViewModels and screens into smaller files: NewPurchaseScreen and `design/Components.kt` done (2026-12-04); PurchaseDetailScreen and CustomerDetailScreen next.
 6. One generic picker component, and a single due-date formatter.
 7. Typography tokens: remove inline `fontSize`/`copy(...)` from screens.
 8. TalkBack and large-font testing on a phone.

@@ -6,8 +6,8 @@ Read this when a task touches installments, payments, editing, cancelling or del
 
 | Rule | Server (SQL) | App mirror | Tests |
 |---|---|---|---|
-| Installment plan | `public.create_purchase` | `domain/InstallmentPlan.kt` | `InstallmentPlanTest` |
-| Payment split | `public.register_payment` | `domain/PaymentAllocator.kt` | `PaymentAllocatorTest`, `supabase/tests/payments.test.mjs` |
+| Installment plan | `public.create_purchase` | `domain/InstallmentPlan.kt` | `shared/rule-cases/installment-plan.json` (both sides), `InstallmentPlanTest` |
+| Payment split | `public.register_payment` | `domain/PaymentAllocator.kt` | `shared/rule-cases/payments.json` (both sides), `PaymentAllocatorTest`, `payments.test.mjs` |
 | Undo payment | `public.delete_payment` | `DemoRepository` | `payments.test.mjs` |
 | Cancel sale | `public.cancel_purchase` | `DemoRepository` | |
 | Edit sale | `public.update_purchase`, `public.update_purchase_details` | `DemoRepository` | `purchases.test.mjs`, `DemoEditPurchaseTest`, `CartOfTest` |

@@ -21,15 +21,14 @@ Before starting, read `.claude/docs/business-rules.md` and `.claude/docs/databas
    - Errors: `raise exception '...' using errcode = 'P0001', hint = '<snake_case_reason>'` for cases the app must explain.
 
 3. **Database tests** (cloud is fine):
-   - Add the file name to `MIGRATIONS` in `supabase/tests/helpers.mjs`.
-   - Add cases to `payments.test.mjs`, `purchases.test.mjs` or `rls.test.mjs`, including one that proves another seller cannot reach the rows.
+   - Add cases to `payments.test.mjs`, `purchases.test.mjs` or `rls.test.mjs`, including one that proves another seller cannot reach the rows. For a rule the app mirrors (installment plan, payment split), add the cases to `shared/rule-cases/*.json` so both sides run them.
    - A new test file also goes into the `test` script of `supabase/tests/package.json`.
    - `cd supabase/tests && npm install && npm test`. All must pass.
 
 4. **App side** (`android/app/src/main/java/br/vendas/app/`):
    - `data/SalesRepository` gets the operation; `OfflineFirstRepository` / `data/supabase/SupabaseRemoteDataSource` call the RPC and map each `hint` to an exception; then the local copy is refreshed.
    - `data/demo/DemoRepository` mirrors the rule in memory. If the rule computes amounts, put it in `domain/` as a pure function and use it from the demo and any preview.
-   - Unit tests with **the same cases** as the database tests (for example `PaymentAllocatorTest` ↔ `payments.test.mjs`, `DemoEditPurchaseTest` ↔ `purchases.test.mjs`).
+   - Unit tests with **the same cases** as the database tests: through `shared/rule-cases` (`SharedRuleCasesTest`) where the rule has a file there, otherwise by hand (for example `DemoEditPurchaseTest` ↔ `purchases.test.mjs`).
    - Texts in both `res/values/strings.xml` and `res/values-en/strings.xml`; confirmations through `ConfirmDialog`.
    - The cloud cannot build Android: rely on CI, or build on the owner's PC through Remote Control (`.claude/docs/build-and-release.md`).
 
