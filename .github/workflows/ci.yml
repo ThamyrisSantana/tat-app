@@ -105,6 +105,20 @@ jobs:
           working-directory: android
           script: ./gradlew connectedDebugAndroidTest
 
+      # Prints each failed test with the first lines of its error, in the log and the job summary.
+      - name: Failed UI tests
+        if: failure()
+        run: |
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob("android/app/build/outputs/androidTest-results/connected/**/*.xml", recursive=True):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  failure = case.find("failure")
+                  if failure is not None:
+                      lines = (failure.text or "").strip().splitlines()[:12]
+                      print(f"### {case.get('name')}\n```\n" + "\n".join(lines) + "\n```")
+          EOF
+
       - name: Upload UI test reports
         if: always()
         uses: actions/upload-artifact@v4
