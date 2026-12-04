@@ -326,6 +326,8 @@
     <string name="sale_plan_installments">%1$d installments</string>
     <string name="sale_updated">Purchase updated.</string>
     <string name="settings_about">About</string>
+    <string name="settings_account">Account</string>
+    <string name="brand_line">You take care of customers. TAT takes care of business.</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_demo">Demo mode: connect Supabase to keep real data.</string>
     <string name="settings_on_receipt">On the receipt:\u0020</string>

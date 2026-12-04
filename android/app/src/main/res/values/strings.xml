@@ -327,6 +327,8 @@
     <string name="sale_plan_installments">A prazo em %1$dx</string>
     <string name="sale_updated">Compra atualizada.</string>
     <string name="settings_about">Sobre</string>
+    <string name="settings_account">Conta</string>
+    <string name="brand_line">Você cuida das clientes. O TAT cuida do negócio.</string>
     <string name="settings_delete_account">Excluir conta</string>
     <string name="settings_demo">Modo demonstração: conecte o Supabase para guardar os dados de verdade.</string>
     <string name="settings_on_receipt">No comprovante:\u0020</string>

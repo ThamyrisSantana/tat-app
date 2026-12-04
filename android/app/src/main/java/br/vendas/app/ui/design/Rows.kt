@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -194,5 +195,43 @@ fun OverdueAlert(
                 Icon(AppIcons.ChevronRight, contentDescription = null, tint = colors.dangerText, modifier = Modifier.size(18.dp))
             }
         }
+    }
+}
+
+/**
+ * A row of a settings menu: icon, label (with an optional line under it) and, when it opens
+ * something, an arrow. [tone] DANGER paints it red, NEUTRAL grey (for "Excluir conta").
+ */
+@Composable
+fun MenuRow(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    supporting: String? = null,
+    tone: Tone? = null,
+    showArrow: Boolean = false,
+) {
+    val colors = AppTheme.colors
+    val color = when (tone) {
+        Tone.DANGER -> colors.dangerText
+        Tone.NEUTRAL -> colors.muted
+        else -> colors.ink
+    }
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(21.dp))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(label, color = color, style = MaterialTheme.typography.labelLarge)
+            supporting?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.muted) }
+        }
+        if (showArrow) Icon(AppIcons.ChevronRight, contentDescription = null, tint = colors.faint, modifier = Modifier.size(20.dp))
     }
 }

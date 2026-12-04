@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,10 +30,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,6 +56,7 @@ import br.vendas.app.ui.design.Bar
 import br.vendas.app.ui.design.BarChart
 import br.vendas.app.ui.design.HeroCard
 import br.vendas.app.ui.design.IconAction
+import br.vendas.app.ui.design.IconBadge
 import br.vendas.app.ui.design.KpiRow
 import br.vendas.app.ui.design.KpiTile
 import br.vendas.app.ui.design.ListRow
@@ -67,6 +67,7 @@ import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SectionHeader
 import br.vendas.app.ui.design.TileShape
+import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.YearMonth
@@ -192,7 +193,7 @@ private fun MonthSelector(viewModel: ReportsViewModel) {
         IconAction(AppIcons.ChevronLeft, stringResource(R.string.month_previous), viewModel::previous)
         Text(
             viewModel.month.longName(),
-            style = AppTheme.type.sectionTitle.copy(fontSize = 19.sp),
+            style = AppTheme.type.periodTitle,
             color = AppTheme.colors.ink,
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
@@ -243,11 +244,11 @@ private fun PaymentSplit(report: MonthReport) {
                     Spacer(Modifier.width(8.dp))
                     Text(
                         stringResource(R.string.reports_share, label, (amount.cents * 100 / total).toInt()),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                        style = AppTheme.type.legend,
                         color = colors.ink,
                         modifier = Modifier.weight(1f),
                     )
-                    Text(amount.format(), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold), color = colors.ink)
+                    Text(amount.format(), style = AppTheme.type.legendAmount, color = colors.ink)
                 }
             }
         }
@@ -272,7 +273,7 @@ private fun TopProducts(report: MonthReport) {
                     Spacer(Modifier.width(10.dp))
                     Text(
                         pluralStringResource(R.plurals.units_count, product.quantity, product.quantity),
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.labelMedium,
                         color = colors.muted,
                     )
                 }
@@ -292,12 +293,12 @@ private fun TopCustomers(report: MonthReport, onOpenCustomer: (String) -> Unit) 
                 subtitle = pluralStringResource(R.plurals.purchases_count, customer.purchaseCount, customer.purchaseCount),
                 leading = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("${index + 1}", style = AppTheme.type.sectionTitle.copy(fontSize = 18.sp), color = AppTheme.colors.fieldBorder, modifier = Modifier.width(18.dp))
+                        Text("${index + 1}", style = AppTheme.type.periodTitle, color = AppTheme.colors.fieldBorder, modifier = Modifier.width(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Avatar(customer.name, size = 36.dp)
                     }
                 },
-                trailing = { Text(customer.total.format(), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold), color = AppTheme.colors.ink) },
+                trailing = { Text(customer.total.format(), style = AppTheme.type.amountStrong, color = AppTheme.colors.ink) },
                 onClick = { onOpenCustomer(customer.customerId) },
             )
         }
@@ -308,13 +309,13 @@ private fun TopCustomers(report: MonthReport, onOpenCustomer: (String) -> Unit) 
 private fun EmptyMonth(month: YearMonth) {
     Panel(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 32.dp)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(AppIcons.BarChart, contentDescription = null, tint = AppTheme.colors.fieldBorder, modifier = Modifier.size(40.dp))
+            IconBadge(AppIcons.BarChart, Tone.NEUTRAL, size = 48.dp)
             Text(
                 stringResource(R.string.reports_no_sales_in, month.month.getDisplayName(TextStyle.FULL_STANDALONE, LocalLocale.current.platformLocale)),
                 style = AppTheme.type.sectionTitle,
                 color = AppTheme.colors.ink,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
+                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() },
             )
             Text(
                 stringResource(R.string.reports_empty_hint),
