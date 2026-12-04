@@ -1,9 +1,11 @@
 package br.vendas.app
 
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,6 +15,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertEquals
@@ -205,8 +208,14 @@ class AppFlowTest {
     private fun scrollList(): SemanticsNodeInteraction = compose.onAllNodes(hasScrollAction())[0]
 
     private fun waitForText(text: String, exact: Boolean = false) {
-        compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodes(hasText(text, substring = !exact)).fetchSemanticsNodes().isNotEmpty()
+        try {
+            compose.waitUntil(timeoutMillis = 10_000) {
+                compose.onAllNodes(hasText(text, substring = !exact)).fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (e: ComposeTimeoutException) {
+            // CI only shows the failure text, so put what the screen shows into it.
+            val screen = compose.onAllNodes(isRoot(), useUnmergedTree = true).printToString()
+            throw AssertionError("\"$text\" never appeared. The screen shows:\n$screen", e)
         }
     }
 }

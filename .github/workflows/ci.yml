@@ -115,7 +115,7 @@ jobs:
               for case in ET.parse(path).getroot().iter("testcase"):
                   failure = case.find("failure")
                   if failure is not None:
-                      lines = (failure.text or "").strip().splitlines()[:12]
+                      lines = (failure.text or "").strip().splitlines()[:150]
                       print(f"### {case.get('name')}\n```\n" + "\n".join(lines) + "\n```")
           EOF
 
