@@ -67,8 +67,8 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 |---|---|---|
 | Incremental sync | Claude | Built on 2026-12-04 (migration 9); the owner runs the migration |
 | Design round 3 | Claude | Products, product form, Relatórios, Ajustes, error and notice screens |
-| Customer and product pickers as bottom sheets | Claude | Optional |
-| Record sales offline | Claude | Optional |
+| Customer and product pickers as bottom sheets | Claude | Done 2026-12-04 (`PickerSheet`), owner chose it over offline sales |
+| Record sales offline | Claude | Optional; owner decided on 2026-12-04 to leave it for after launch |
 | Run the UI tests on a real phone or Firebase Test Lab | both | |
 
 ### Phase 6: Play Store
