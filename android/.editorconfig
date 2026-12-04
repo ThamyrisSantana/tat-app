@@ -1,0 +1,29 @@
+# Kotlin style checked by ktlint (scripts/ktlint.sh, CI) and used by Android Studio.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{kt,kts}]
+ktlint_code_style = android_studio
+max_line_length = off
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+ij_kotlin_imports_layout = *,java.**,javax.**,kotlin.**,^
+# Composables are named like classes (LoadingBox), which ktlint allows only when told.
+ktlint_function_naming_ignore_when_annotated_with = Composable
+# The codebase writes short calls and signatures on one line and long ones one
+# argument per line, by judgment. These rules would rewrap hundreds of lines
+# against that style, so they are off; everything else in the standard set is on.
+ktlint_standard_argument-list-wrapping = disabled
+ktlint_standard_function-signature = disabled
+ktlint_standard_class-signature = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
+ktlint_standard_function-literal = disabled
+ktlint_standard_binary-expression-wrapping = disabled
+ktlint_standard_multiline-if-else = disabled

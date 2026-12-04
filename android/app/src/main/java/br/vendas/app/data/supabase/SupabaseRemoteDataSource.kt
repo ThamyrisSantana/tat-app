@@ -4,6 +4,7 @@ import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
 import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.SalesSnapshot
+import br.vendas.app.data.SyncChanges
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerInput
 import br.vendas.app.domain.Money
@@ -23,6 +24,8 @@ import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import javax.inject.Inject
@@ -30,21 +33,79 @@ import javax.inject.Inject
 private const val UNIQUE_VIOLATION = "23505"
 private const val PAGE_SIZE = 1000L
 private const val PURCHASE_COLUMNS = "*, purchase_items(*, products(name)), installments(*)"
+private const val PAYMENT_COLUMNS = "*, payment_allocations(installment_id, amount)"
+
+/** How far before the cursor each incremental sync starts asking (see [SupabaseRemoteDataSource.fetchChanges]). */
+private val SYNC_MARGIN: Duration = Duration.ofMinutes(10)
+
+/** The server's whole data set, and where the next incremental sync starts (null: it cannot). */
+data class RemoteSnapshot(val snapshot: SalesSnapshot, val cursor: Instant?)
+
+/** What changed since a cursor, and the cursor for the next time. */
+data class RemoteChanges(val changes: SyncChanges, val cursor: Instant)
+
+/** The latest of PostgREST timestamps, or null when there are none. */
+private fun latestOf(stamps: List<String?>): Instant? = stamps.filterNotNull().maxOfOrNull { OffsetDateTime.parse(it).toInstant() }
 
 /**
- * Talks to Supabase. Reads the signed-in seller's whole data set for the local copy (the
- * database's access rules leave out other sellers' rows); writes one change at a time.
+ * Talks to Supabase. Reads the signed-in seller's data for the local copy, whole or only what
+ * changed (the database's access rules leave out other sellers' rows); writes one change at a time.
  */
 class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseClient) {
 
-    /** Everything the app shows. Paged, since PostgREST returns at most 1000 rows per request. */
-    suspend fun fetchSnapshot(): SalesSnapshot = SalesSnapshot(
-        customers = fetchAll<CustomerDto>("customers", Columns.ALL).map { it.toRecord() },
-        products = fetchAll<ProductDto>("products", Columns.ALL).map { it.toDomain() },
-        purchases = fetchAll<PurchaseDto>("purchases", Columns.raw(PURCHASE_COLUMNS)).map { it.toDomain() },
-        payments = fetchAll<PaymentDto>("payments", Columns.raw("*, payment_allocations(installment_id, amount)"))
-            .map { it.toDomain() },
-    )
+    /**
+     * Everything the app shows, plus the cursor for the next [fetchChanges]: the latest change
+     * time among the rows, or null when the server cannot sync incrementally yet (no migration 9).
+     * Paged, since PostgREST returns at most 1000 rows per request.
+     */
+    suspend fun fetchSnapshot(): RemoteSnapshot {
+        val customers = fetchAll<CustomerDto>("customers", Columns.ALL)
+        val products = fetchAll<ProductDto>("products", Columns.ALL)
+        val purchases = fetchAll<PurchaseDto>("purchases", Columns.raw(PURCHASE_COLUMNS))
+        val payments = fetchAll<PaymentDto>("payments", Columns.raw(PAYMENT_COLUMNS))
+        val stamps = customers.map { it.updatedAt } + products.map { it.updatedAt } +
+            purchases.map { it.updatedAt } + payments.map { it.updatedAt }
+        return RemoteSnapshot(
+            snapshot = SalesSnapshot(
+                customers = customers.map { it.toRecord() },
+                products = products.map { it.toDomain() },
+                purchases = purchases.map { it.toDomain() },
+                payments = payments.map { it.toDomain() },
+            ),
+            cursor = if (stamps.any { it == null }) null else latestOf(stamps),
+        )
+    }
+
+    /**
+     * Rows changed or deleted since [cursor]. Asks from a little earlier than [cursor] because a
+     * row's change time is when its transaction started, and a transaction that started before the
+     * last sync may have committed after it. Fails with a [PostgrestRestException] when the server
+     * lacks migration 9; the caller then downloads everything.
+     */
+    suspend fun fetchChanges(cursor: Instant): RemoteChanges {
+        val since = cursor.minus(SYNC_MARGIN).toString()
+        val deleted = fetchDeletedSince(since)
+        val customers = fetchAll<CustomerDto>("customers", Columns.ALL, changedSince = since)
+        val products = fetchAll<ProductDto>("products", Columns.ALL, changedSince = since)
+        val purchases = fetchAll<PurchaseDto>("purchases", Columns.raw(PURCHASE_COLUMNS), changedSince = since)
+        val payments = fetchAll<PaymentDto>("payments", Columns.raw(PAYMENT_COLUMNS), changedSince = since)
+        val stamps = customers.map { it.updatedAt } + products.map { it.updatedAt } +
+            purchases.map { it.updatedAt } + payments.map { it.updatedAt } + deleted.map { it.deletedAt }
+        fun deletedFrom(table: String) = deleted.filter { it.tableName == table }.map { it.rowId }.toSet()
+        return RemoteChanges(
+            changes = SyncChanges(
+                customers = customers.map { it.toRecord() },
+                products = products.map { it.toDomain() },
+                purchases = purchases.sortedBy { it.createdAt?.let(OffsetDateTime::parse) }.map { it.toDomain() },
+                payments = payments.map { it.toDomain() },
+                deletedCustomerIds = deletedFrom("customers"),
+                deletedProductIds = deletedFrom("products"),
+                deletedPurchaseIds = deletedFrom("purchases"),
+                deletedPaymentIds = deletedFrom("payments"),
+            ),
+            cursor = maxOf(cursor, latestOf(stamps) ?: cursor),
+        )
+    }
 
     /** The signed-in account, or null when there is no saved session. */
     fun currentUserId(): String? = client.auth.currentSessionOrNull()?.user?.id
@@ -177,17 +238,35 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
         }
     }
 
-    private suspend inline fun <reified T : Any> fetchAll(table: String, columns: Columns): List<T> {
+    private suspend inline fun <reified T : Any> fetchAll(table: String, columns: Columns, changedSince: String? = null): List<T> {
         val rows = mutableListOf<T>()
         var from = 0L
         while (true) {
             val page = client.from(table)
                 .select(columns) {
+                    if (changedSince != null) filter { gt("updated_at", changedSince) }
                     order("created_at", Order.ASCENDING)
                     order("id", Order.ASCENDING)
                     range(from, from + PAGE_SIZE - 1)
                 }
                 .decodeList<T>()
+            rows += page
+            if (page.size < PAGE_SIZE) return rows
+            from += PAGE_SIZE
+        }
+    }
+
+    private suspend fun fetchDeletedSince(since: String): List<DeletedRowDto> {
+        val rows = mutableListOf<DeletedRowDto>()
+        var from = 0L
+        while (true) {
+            val page = client.from("deleted_rows")
+                .select(Columns.list("table_name", "row_id", "deleted_at")) {
+                    filter { gt("deleted_at", since) }
+                    order("id", Order.ASCENDING)
+                    range(from, from + PAGE_SIZE - 1)
+                }
+                .decodeList<DeletedRowDto>()
             rows += page
             if (page.size < PAGE_SIZE) return rows
             from += PAGE_SIZE

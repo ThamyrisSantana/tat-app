@@ -426,16 +426,17 @@ private fun StatusBanners(isDemo: Boolean, syncStatus: SyncStatus) {
     val colors = AppTheme.colors
     val message = when {
         isDemo -> stringResource(R.string.banner_demo)
-        syncStatus.offline -> syncStatus.lastSyncedAt
-            ?.atZone(SHOP_ZONE)
-            ?.let {
-                stringResource(
-                    R.string.banner_offline_since,
-                    it.toLocalDate().formatShort(),
-                    it.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)),
-                )
-            }
-            ?: stringResource(R.string.banner_offline)
+        syncStatus.offline ->
+            syncStatus.lastSyncedAt
+                ?.atZone(SHOP_ZONE)
+                ?.let {
+                    stringResource(
+                        R.string.banner_offline_since,
+                        it.toLocalDate().formatShort(),
+                        it.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)),
+                    )
+                }
+                ?: stringResource(R.string.banner_offline)
         else -> null
     } ?: return
     val (background, foreground) = if (isDemo) colors.warningBg to colors.warningText else colors.dangerSolid to colors.onDangerSolid

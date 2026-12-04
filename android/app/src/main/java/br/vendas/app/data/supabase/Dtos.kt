@@ -25,6 +25,7 @@ internal data class CustomerDto(
     val phone: String,
     val notes: String? = null,
     @SerialName("deleted_at") val deletedAt: String? = null,
+    @SerialName("updated_at") val updatedAt: String? = null,
 ) {
     fun toDomain() = Customer(id, name, phone, notes)
 
@@ -44,6 +45,7 @@ internal data class ProductDto(
     val name: String,
     @Serializable(with = MoneySerializer::class) val price: Money,
     val active: Boolean,
+    @SerialName("updated_at") val updatedAt: String? = null,
 ) {
     fun toDomain() = Product(id, name, price, active)
 }
@@ -97,6 +99,8 @@ internal data class PaymentDto(
     @SerialName("paid_on") @Serializable(with = LocalDateSerializer::class) val paidOn: LocalDate,
     val notes: String? = null,
     @SerialName("payment_allocations") val allocations: List<PaymentAllocationDto> = emptyList(),
+    /** Null when the server lacks migration 9 (incremental sync). */
+    @SerialName("updated_at") val updatedAt: String? = null,
 ) {
     fun toDomain() = Payment(
         id = id,
@@ -121,6 +125,9 @@ internal data class PurchaseDto(
     val notes: String? = null,
     @SerialName("purchase_items") val items: List<PurchaseItemDto> = emptyList(),
     val installments: List<InstallmentDto> = emptyList(),
+    @SerialName("created_at") val createdAt: String? = null,
+    /** Null when the server lacks migration 9 (incremental sync). */
+    @SerialName("updated_at") val updatedAt: String? = null,
 ) {
     fun toDomain() = Purchase(
         id = id,
@@ -136,3 +143,11 @@ internal data class PurchaseDto(
         installments = installments.map { it.toDomain() }.sortedBy { it.number },
     )
 }
+
+/** A row deleted for good (public.deleted_rows), so the local copy can drop it too. */
+@Serializable
+internal data class DeletedRowDto(
+    @SerialName("table_name") val tableName: String,
+    @SerialName("row_id") val rowId: String,
+    @SerialName("deleted_at") val deletedAt: String,
+)

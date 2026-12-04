@@ -1,22 +1,16 @@
 // Shared setup for the database tests: the migrations, a minimal Supabase-like
 // auth schema, and small query helpers.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const dir = fileURLToPath(new URL('../migrations/', import.meta.url));
 const read = (name) => readFileSync(dir + name, 'utf8');
 
-/** Every migration, in the order they run on Supabase. */
-export const MIGRATIONS = [
-  '20261125000000_initial_schema.sql',
-  '20261126000000_flexible_payments.sql',
-  '20261127000000_per_seller_data.sql',
-  '20261129000000_drop_single_column_foreign_keys.sql',
-  '20261130000000_shops_and_account_deletion.sql',
-  '20261201000000_spread_extra_payment.sql',
-  '20261203000000_edit_purchase.sql',
-  '20261204000000_delete_purchase.sql',
-].map(read);
+/**
+ * Every migration in supabase/migrations, in the order they run on Supabase
+ * (their names start with a timestamp, so name order is run order).
+ */
+export const MIGRATIONS = readdirSync(dir).filter((name) => name.endsWith('.sql')).sort().map(read);
 
 export const SUPABASE = `
 create schema auth;

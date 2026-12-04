@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node rls.test.mjs && node payments.test.mjs && node purchases.test.mjs"
+    "test": "node rls.test.mjs && node payments.test.mjs && node purchases.test.mjs && node shared-cases.test.mjs && node sync.test.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.0"

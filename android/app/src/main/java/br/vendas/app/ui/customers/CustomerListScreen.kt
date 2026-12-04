@@ -80,7 +80,8 @@ enum class CustomerFilter(@StringRes val label: Int) {
     ALL(R.string.filter_all),
     OVERDUE(R.string.filter_overdue),
     ON_TIME(R.string.on_time),
-    SETTLED(R.string.filter_settled);
+    SETTLED(R.string.filter_settled),
+    ;
 
     fun accepts(customer: CustomerBalance): Boolean = when (this) {
         ALL -> true

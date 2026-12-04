@@ -4,7 +4,7 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 
 ## Waiting on the owner
 
-1. **Run migrations 6 and 8** in the Supabase SQL Editor and confirm (see [database.md](database.md)); migration 7 was run on 2026-12-03. Without 6 the new payment rule only shows in the preview; without 8, deleting a sale fails on the server.
+1. **Run migrations 6, 8 and 9** in the Supabase SQL Editor and confirm (see [database.md](database.md)); migration 7 was run on 2026-12-03. Without 6 the new payment rule only shows in the preview; without 8, deleting a sale fails on the server; without 9 the app keeps downloading everything on each refresh.
 2. **Review and merge PR #9** (CD workflow), then add its 7 repository secrets.
 3. **Register the upload key SHA-1** as a Google Android OAuth client, and later the Play App Signing SHA-1.
 4. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.
@@ -65,7 +65,7 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 
 | Task | Owner | Notes |
 |---|---|---|
-| Incremental sync | Claude | Today everything is downloaded on each refresh |
+| Incremental sync | Claude | Built on 2026-12-04 (migration 9); the owner runs the migration |
 | Design round 3 | Claude | Products, product form, Relatórios, Ajustes, error and notice screens |
 | Customer and product pickers as bottom sheets | Claude | Optional |
 | Record sales offline | Claude | Optional |
@@ -91,9 +91,9 @@ Improvements in priority order:
 
 1. ~~CI on GitHub Actions~~ (done, PR #2).
 2. ViewModel and repository unit tests (fake `SalesRepository`, coroutines test).
-3. ktlint or detekt, enforced in CI.
+3. ~~ktlint or detekt, enforced in CI~~ (done: ktlint, 2026-12-04).
 4. Run the 14 UI tests (USB phone or Firebase Test Lab).
-5. Split big ViewModels and screens (NewPurchaseScreen, PurchaseDetailScreen, CustomerDetailScreen) into smaller composables and files.
+5. Split big ViewModels and screens into smaller files: NewPurchaseScreen and `design/Components.kt` done (2026-12-04); PurchaseDetailScreen and CustomerDetailScreen next.
 6. One generic picker component, and a single due-date formatter.
 7. Typography tokens: remove inline `fontSize`/`copy(...)` from screens.
 8. TalkBack and large-font testing on a phone.

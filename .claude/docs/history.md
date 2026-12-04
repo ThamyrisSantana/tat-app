@@ -8,6 +8,7 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 
 | PR | Change | Details in |
 |---|---|---|
+| (open) | Incremental sync: a refresh downloads only what changed (migration 9, `deleted_rows`, `SyncChanges.kt`) | [architecture.md](architecture.md) |
 | #9 | CD: manual `release.yml` that publishes the signed `.aab` to Google Play | [build-and-release.md](build-and-release.md) |
 | #8 | Delete a sale for good (`delete_purchase`, migration 8, "Apagar venda") | [business-rules.md](business-rules.md) |
 | #7 | Receipt: "Enviar para <nome>", with "Outro app" and "Salvar imagem" as labelled buttons | [product.md](product.md) |
@@ -19,6 +20,8 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 | #1 (2026-12-01) | README rewritten, setup moved to `docs/SETUP.md`, proprietary licence | |
 
 Same day: the owner created the upload key (see [build-and-release.md](build-and-release.md)) and saved the `tat-store-release` skill to her account. The Claude docs were split into `.claude/docs/` with an index in `CLAUDE.md`, and project skills were added in `.claude/skills/` (new feature, DB change, tests, code review, accessibility, security, performance, docs sync, bug triage, dependency updates, DB backup, phone test plan, release PR) (PR #10).
+
+2026-12-04: the code and docs were reorganised so Claude reads and changes the project more reliably (owner's request after a review of how the AI reads the repo). Rules that were only text are now checked by machines: Claude hooks in `.claude/settings.json` (secret files, emulator, old migrations, ktlint on each edit, texts in both languages) and a CI checks job (`scripts/check-strings.mjs`, `scripts/check-migrations.sh`, `scripts/ktlint.sh`, ktlint 1.8.0 approved by the owner). Mirrored money rules share their cases in `shared/rule-cases/` (run by both `SharedRuleCasesTest` and `shared-cases.test.mjs`); the database tests load every migration by themselves; `NewPurchaseScreen.kt` and `design/Components.kt` were split; `ui/common/Components.kt` became `LoadStates.kt`; failed Android CI runs list their errors as `file:line` annotations (`scripts/ci-report.mjs`).
 
 ## Releases
 

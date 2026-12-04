@@ -62,6 +62,10 @@ abstract class SalesDao {
         insertSyncInfo(syncInfo)
     }
 
+    /** Records a sync that found nothing new, without rewriting the copy. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun saveSyncInfo(row: SyncInfoEntity)
+
     @Transaction
     open suspend fun clearAll() {
         clearTables()

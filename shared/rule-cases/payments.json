@@ -1,0 +1,58 @@
+{
+  "rule": "Payment split: public.register_payment (database) and domain/PaymentAllocator.kt (app).",
+  "how": "One sale of `quantity` x `unit_price` in `installments` installments, the first due `first_due_in_days` from today (null: the default, one month after the purchase). Payments are made today, in order, for that sale; `installment` names the installment chosen by number (null: none). After each payment, `expect_paid` is the paid amount of every installment in number order.",
+  "cases": [
+    {
+      "name": "the exact amount pays the oldest installment, then the extra goes to the only future one",
+      "sale": { "unit_price": "20.00", "quantity": 3, "installments": 3, "first_due_in_days": null },
+      "payments": [
+        { "amount": "20.00", "installment": null, "expect_paid": ["20.00", "0.00", "0.00"] },
+        { "amount": "35.00", "installment": null, "expect_paid": ["20.00", "20.00", "15.00"] }
+      ]
+    },
+    {
+      "name": "the extra is split equally over the future installments; less than one stays on the next",
+      "sale": { "unit_price": "20.00", "quantity": 4, "installments": 4, "first_due_in_days": null },
+      "payments": [
+        { "amount": "35.00", "installment": null, "expect_paid": ["20.00", "5.00", "5.00", "5.00"] },
+        { "amount": "10.00", "installment": null, "expect_paid": ["20.00", "15.00", "5.00", "5.00"] }
+      ]
+    },
+    {
+      "name": "paying less leaves the installment partly open",
+      "sale": { "unit_price": "20.00", "quantity": 3, "installments": 3, "first_due_in_days": null },
+      "payments": [
+        { "amount": "12.00", "installment": null, "expect_paid": ["12.00", "0.00", "0.00"] }
+      ]
+    },
+    {
+      "name": "cents that do not divide go to the earliest installments",
+      "sale": { "unit_price": "20.00", "quantity": 3, "installments": 3, "first_due_in_days": null },
+      "payments": [
+        { "amount": "20.01", "installment": null, "expect_paid": ["20.00", "0.01", "0.00"] }
+      ]
+    },
+    {
+      "name": "the chosen installment is paid first; one needing less than its share is settled",
+      "sale": { "unit_price": "20.00", "quantity": 3, "installments": 3, "first_due_in_days": null },
+      "payments": [
+        { "amount": "15.00", "installment": 3, "expect_paid": ["0.00", "0.00", "15.00"] },
+        { "amount": "40.00", "installment": null, "expect_paid": ["20.00", "15.00", "20.00"] }
+      ]
+    },
+    {
+      "name": "overdue installments are paid in full before the rest is split",
+      "sale": { "unit_price": "20.00", "quantity": 4, "installments": 4, "first_due_in_days": -45 },
+      "payments": [
+        { "amount": "70.00", "installment": null, "expect_paid": ["20.00", "20.00", "15.00", "15.00"] }
+      ]
+    },
+    {
+      "name": "paying everything settles every installment",
+      "sale": { "unit_price": "20.00", "quantity": 3, "installments": 3, "first_due_in_days": null },
+      "payments": [
+        { "amount": "60.00", "installment": null, "expect_paid": ["20.00", "20.00", "20.00"] }
+      ]
+    }
+  ]
+}
