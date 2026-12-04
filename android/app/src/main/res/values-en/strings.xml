@@ -14,7 +14,9 @@
     <string name="action_saved">Saved</string>
     <string name="action_saving">Saving…</string>
     <string name="action_search">Search</string>
+    <string name="action_clear_search">Clear search</string>
     <string name="action_try_again">Try again</string>
+    <string name="load_failed_title">Couldn\'t load this</string>
     <string name="action_undo">Undo</string>
     <string name="add_customer">New customer</string>
     <string name="add_product">New product</string>
@@ -224,6 +226,8 @@
     <string name="product_inactive">Inactive</string>
     <string name="product_price_note">Changing the price does not change purchases already recorded.</string>
     <string name="products_empty">No products yet.</string>
+    <string name="products_search">Search products</string>
+    <string name="products_no_match">No product with that name.</string>
     <string name="products_none_found">No product found.</string>
     <string name="products_tab_active">Active</string>
     <string name="purchase_all_paid">All installments paid · purchase paid off</string>

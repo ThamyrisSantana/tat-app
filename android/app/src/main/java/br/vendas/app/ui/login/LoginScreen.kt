@@ -64,7 +64,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -445,7 +444,7 @@ private fun PasswordField(state: TextFieldState, label: String, onDone: () -> Un
 @Composable
 private fun Feedback(viewModel: LoginViewModel) {
     viewModel.error?.let {
-        Text(it, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium), color = AppTheme.colors.dangerText)
+        Text(it, style = AppTheme.type.message, color = AppTheme.colors.dangerText)
     }
     if (viewModel.error == null) viewModel.notice?.let { NoteBox(it) }
 }

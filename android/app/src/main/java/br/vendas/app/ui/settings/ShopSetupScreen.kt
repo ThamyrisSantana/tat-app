@@ -33,7 +33,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -169,7 +168,7 @@ fun ShopSetupScreen(onSignOut: () -> Unit, viewModel: ShopSetupViewModel = hiltV
             )
         }
         viewModel.error?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium), color = colors.dangerText)
+            Text(it, style = AppTheme.type.message, color = colors.dangerText)
         }
         PrimaryButton(
             text = stringResource(if (viewModel.busy) R.string.action_saving else R.string.setup_start),

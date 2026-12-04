@@ -167,7 +167,7 @@ fun ReceivablesScreen(
                     }
                 }
                 if (data.months.isEmpty() && data.overdue.isEmpty()) {
-                    item { Panel { EmptyBox(stringResource(R.string.receivables_empty)) } }
+                    item { Panel { EmptyBox(stringResource(R.string.receivables_empty), icon = AppIcons.CalendarCheck) } }
                 }
                 items(data.months, key = { it.first.month.toString() }) { (month, installments) ->
                     val key = month.month.toString()

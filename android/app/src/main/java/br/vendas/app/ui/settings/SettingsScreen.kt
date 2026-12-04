@@ -242,7 +242,7 @@ fun SettingsScreen(
                 viewModel.error?.let {
                     Text(
                         it,
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                        style = AppTheme.type.message,
                         color = AppTheme.colors.dangerText,
                         modifier = Modifier.padding(start = 4.dp, top = 8.dp),
                     )
@@ -360,7 +360,7 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
                     modifier = Modifier.fillMaxWidth(),
                 )
                 viewModel.passwordError?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium), color = AppTheme.colors.dangerText)
+                    Text(it, style = AppTheme.type.message, color = AppTheme.colors.dangerText)
                 }
             }
         },

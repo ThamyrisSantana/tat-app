@@ -147,6 +147,8 @@ data class AppTypography(
     val amount: TextStyle,
     /** Small label over a value ("Total devido"). */
     val overline: TextStyle,
+    /** An error or notice under a field or form ("Informe o nome"). */
+    val message: TextStyle,
 )
 
 private val TatTypography = AppTypography(
@@ -163,6 +165,7 @@ private val TatTypography = AppTypography(
     ),
     amount = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp, fontFeatureSettings = "tnum"),
     overline = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
+    message = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
 )
 
 val LocalAppTypography = staticCompositionLocalOf { TatTypography }
