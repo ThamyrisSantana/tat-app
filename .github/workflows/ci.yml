@@ -5,7 +5,7 @@ name: CI
 
 on:
   push:
-    branches: [master, "feature/**"]
+    branches: [master, "feature/**", "claude/**"]
   pull_request:
     branches: [master]
   workflow_dispatch:
@@ -25,6 +25,8 @@ jobs:
     defaults:
       run:
         working-directory: android
+        # Explicit bash turns on pipefail, so "| tee" keeps a failing exit code.
+        shell: bash
     steps:
       - uses: actions/checkout@v5
 
@@ -39,14 +41,22 @@ jobs:
       # Validates the Gradle wrapper and caches dependencies (cache is written on master only).
       - uses: gradle/actions/setup-gradle@v4
 
+      # Each step also writes its output to gradle.log for the error report below.
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest
+        run: ./gradlew testDebugUnitTest 2>&1 | tee -a ../gradle.log
 
       - name: Lint
-        run: ./gradlew lintRelease
+        run: ./gradlew lintRelease 2>&1 | tee -a ../gradle.log
 
       - name: Release build (debug-signed, demo mode)
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleRelease 2>&1 | tee -a ../gradle.log
+
+      # Lists compile errors, failed tests and lint errors as file:line lines,
+      # PR annotations and a job summary, instead of a long Gradle log.
+      - name: Error report
+        if: failure()
+        working-directory: .
+        run: node scripts/ci-report.mjs gradle.log
 
       - name: Upload reports on failure
         if: failure()
@@ -77,3 +87,31 @@ jobs:
 
       - name: Database tests
         run: npm test
+
+  checks:
+    name: Checks (texts, migrations, Kotlin style)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The migrations check compares with master.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Texts in pt-BR and English
+        run: node scripts/check-strings.mjs
+
+      - name: Migrations are append-only
+        run: scripts/check-migrations.sh origin/master
+
+      - name: Kotlin style (ktlint; fix with scripts/ktlint.sh --format)
+        run: scripts/ktlint.sh
