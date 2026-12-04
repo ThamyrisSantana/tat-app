@@ -7,7 +7,7 @@ Read this when a task adds or runs tests, or asks what has been verified.
 | Kind | Where | How to run | Runs in the cloud? |
 |---|---|---|---|
 | Unit (JUnit 4, 66 tests) | `android/app/src/test` | `./gradlew.bat testDebugUnitTest` | No (Android SDK download is blocked); CI and the owner's PC |
-| UI (Compose + Hilt on demo data, 13 tests) | `android/app/src/androidTest` (`AppFlowTest`) | CI job "UI tests (emulator)": an API 34 emulator in pt-BR on GitHub's runner. Also on her phone with USB debugging (the debug build is `app.tat.debug`, so it installs beside her real TAT) | No; CI on every PR (from 2026-12-04). Never an emulator on the owner's PC |
+| UI (Compose + Hilt on demo data, 13 tests) | `android/app/src/androidTest` (`AppFlowTest`) | CI job "UI tests (emulator)": an API 34 emulator on GitHub's runner (`HiltTestRunner` sets the app to pt-BR). Also on her phone with USB debugging (the debug build is `app.tat.debug`, so it installs beside her real TAT) | No; CI on every PR (from 2026-12-04). Never an emulator on the owner's PC |
 | Database (PGlite) | `supabase/tests` | `npm test` | Yes |
 
 Unit test files: `MoneyTest`, `PhoneNumbersTest`, `InstallmentPlanTest`, `PaymentAllocatorTest`, `PaymentCoverageTest`, `JoinNumbersTest`, `ReportsTest`, `SalesSnapshotTest`, `AuthStateTest`, `CartOfTest`, `UnsavedSaleTest`, `DemoEditPurchaseTest`, `DemoDeletePurchaseTest`, `SharedRuleCasesTest`.

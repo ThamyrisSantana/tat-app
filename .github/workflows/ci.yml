@@ -70,8 +70,8 @@ jobs:
 
   # The Compose UI tests (AppFlowTest, demo data) on an Android emulator. The emulator
   # runs here because GitHub's runner has 16 GB of RAM; it must never run on the
-  # owner's PC (about 6 GB, it freezes). The tests look for pt-BR texts, so the
-  # emulator starts in pt-BR.
+  # owner's PC (about 6 GB, it freezes). The tests set the app to pt-BR themselves
+  # (HiltTestRunner): changing the emulator's language restarts it right after boot.
   ui-tests:
     name: UI tests (emulator)
     runs-on: ubuntu-latest
@@ -103,7 +103,7 @@ jobs:
           # Animations stay on, as on a real phone: with them off, the customer page stayed
           # on its spinner and the add button had no text in the tests.
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -change-locale pt-BR
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           working-directory: android
           script: ./gradlew connectedDebugAndroidTest
 
