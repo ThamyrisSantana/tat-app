@@ -214,7 +214,7 @@ class AppFlowTest {
             }
         } catch (e: ComposeTimeoutException) {
             // CI only shows the failure text, so put what the screen shows into it.
-            val screen = compose.onAllNodes(isRoot(), useUnmergedTree = true).printToString()
+            val screen = compose.onAllNodes(isRoot()).printToString(maxDepth = Int.MAX_VALUE)
             throw AssertionError("\"$text\" never appeared. The screen shows:\n$screen", e)
         }
     }
