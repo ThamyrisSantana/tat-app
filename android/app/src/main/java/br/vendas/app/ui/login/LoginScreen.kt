@@ -1,88 +1,15 @@
 package br.vendas.app.ui.login
 
-import android.app.Activity
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.isImeVisible
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.TextObfuscationMode
-import androidx.compose.foundation.text.input.maxLength
-import androidx.compose.foundation.text.input.then
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedSecureTextField
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import br.vendas.app.R
-import br.vendas.app.data.AuthGateway
-import br.vendas.app.ui.design.AppIcons
-import br.vendas.app.ui.design.BrandLogo
-import br.vendas.app.ui.design.BrandWatermark
-import br.vendas.app.ui.design.ButtonShape
-import br.vendas.app.ui.design.CircleIconButton
-import br.vendas.app.ui.design.FieldShape
-import br.vendas.app.ui.design.NoteBox
-import br.vendas.app.ui.design.PrimaryButton
-import br.vendas.app.ui.design.TextLink
-import br.vendas.app.ui.design.fieldColors
-import br.vendas.app.ui.theme.AppTheme
+import br.vendas.app.data.demo.DemoAuthGateway
+import br.vendas.app.di.AppConfig
+import br.vendas.app.ui.theme.VendasTheme
 
 @Composable
 fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
@@ -117,291 +44,32 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
     }
 }
 
-/** Violet screen with the form on a white sheet at the bottom; scrolls above the keyboard. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun AuthLayout(hero: @Composable ColumnScope.() -> Unit, form: @Composable ColumnScope.() -> Unit) {
-    val colors = AppTheme.colors
-    LightStatusBarIcons()
-    BoxWithConstraints(Modifier.fillMaxSize().background(colors.inverseCard).imePadding()) {
-        val scroll = rememberScrollState()
-        val keyboardOpen = WindowInsets.isImeVisible
-        LaunchedEffect(keyboardOpen, scroll.maxValue) {
-            if (keyboardOpen) scroll.animateScrollTo(scroll.maxValue)
-        }
-        BrandWatermark(Modifier.align(Alignment.TopEnd).offset(x = 150.dp, y = (-90).dp), size = 420.dp, alpha = 0.12f)
-        Column(Modifier.fillMaxSize().verticalScroll(scroll).heightIn(min = maxHeight)) {
-            Column(
-                Modifier.statusBarsPadding().padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-                content = hero,
-            )
-            Spacer(Modifier.weight(1f))
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                    .background(colors.card)
-                    .navigationBarsPadding()
-                    .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-                content = form,
-            )
-        }
-    }
+/** A real [LoginViewModel] over the demo sign-in, so the previews show the forms as the app does. */
+private fun previewViewModel(step: AuthStep) = LoginViewModel(DemoAuthGateway(), AppConfig(isDemo = true, googleWebClientId = "preview")).apply {
+    email.setTextAndPlaceCursorAtEnd("ana@exemplo.com")
+    if (step != AuthStep.SIGN_IN) open(step)
 }
 
+@Preview(name = "Entrar", showSystemUi = true)
 @Composable
-private fun BrandHero() {
-    val colors = AppTheme.colors
-    Box(Modifier.size(68.dp).clip(RoundedCornerShape(22.dp)).background(colors.card), contentAlignment = Alignment.Center) {
-        BrandLogo(height = 48.dp)
-    }
-    val line1 = stringResource(R.string.hero_line1)
-    val line2 = stringResource(R.string.hero_line2)
-    Text(
-        buildAnnotatedString {
-            append(line1)
-            withStyle(SpanStyle(color = colors.peachLight)) { append(line2) }
-        },
-        style = AppTheme.type.heroAmount.copy(fontSize = 32.sp, lineHeight = 36.sp),
-        color = colors.onInverseCard,
-        modifier = Modifier.semantics { heading() },
-    )
-    Text(
-        stringResource(R.string.hero_tagline),
-        style = MaterialTheme.typography.bodyLarge,
-        color = colors.onInverseMuted,
-    )
+private fun SignInPreview() {
+    VendasTheme { LoginScreen(previewViewModel(AuthStep.SIGN_IN)) }
 }
 
+@Preview(name = "Criar conta", showSystemUi = true)
 @Composable
-private fun StepHero(title: String, subtitle: String, onBack: () -> Unit) {
-    val colors = AppTheme.colors
-    CircleIconButton(AppIcons.Back, contentDescription = stringResource(R.string.action_back), onClick = onBack)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            title,
-            style = AppTheme.type.heroAmount.copy(fontSize = 28.sp, lineHeight = 34.sp),
-            color = colors.onInverseCard,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(subtitle, style = MaterialTheme.typography.bodyLarge, color = colors.onInverseMuted)
-    }
+private fun SignUpPreview() {
+    VendasTheme { LoginScreen(previewViewModel(AuthStep.SIGN_UP)) }
 }
 
+@Preview(name = "Esqueci a senha", showSystemUi = true)
 @Composable
-private fun FormTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), color = AppTheme.colors.ink)
+private fun ForgotPasswordPreview() {
+    VendasTheme { LoginScreen(previewViewModel(AuthStep.FORGOT_PASSWORD)) }
 }
 
+@Preview(name = "Código do e-mail", showSystemUi = true)
 @Composable
-private fun EmailField(state: TextFieldState, imeAction: ImeAction, onDone: () -> Unit = {}) {
-    OutlinedTextField(
-        shape = FieldShape,
-        colors = fieldColors(),
-        state = state,
-        label = { Text(stringResource(R.string.field_email)) },
-        placeholder = { Text(stringResource(R.string.field_email_placeholder)) },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = imeAction),
-        onKeyboardAction = { if (imeAction == ImeAction.Done) onDone() else it() },
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-@Composable
-private fun PasswordField(state: TextFieldState, label: String, onDone: () -> Unit, hint: String? = null) {
-    var visible by remember { mutableStateOf(false) }
-    OutlinedSecureTextField(
-        shape = FieldShape,
-        colors = fieldColors(),
-        state = state,
-        label = { Text(label) },
-        supportingText = hint?.let { { Text(it) } },
-        trailingIcon = {
-            IconButton(onClick = { visible = !visible }) {
-                Icon(
-                    if (visible) AppIcons.EyeOff else AppIcons.Eye,
-                    contentDescription = stringResource(if (visible) R.string.password_hide else R.string.password_show),
-                    modifier = Modifier.size(21.dp),
-                )
-            }
-        },
-        textObfuscationMode = if (visible) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
-        onKeyboardAction = { onDone() },
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-/** Error in red, or good news in a blue box. */
-@Composable
-private fun Feedback(viewModel: LoginViewModel) {
-    viewModel.error?.let {
-        Text(it, style = AppTheme.type.message, color = AppTheme.colors.dangerText)
-    }
-    if (viewModel.error == null) viewModel.notice?.let { NoteBox(it) }
-}
-
-@Composable
-private fun SubmitButton(text: String, busyText: String, viewModel: LoginViewModel, onClick: () -> Unit) {
-    PrimaryButton(
-        text = if (viewModel.busy) busyText else text,
-        onClick = onClick,
-        enabled = !viewModel.busy,
-        dark = true,
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 56.dp),
-    )
-}
-
-/** "Ainda não tem conta? Criar conta" */
-@Composable
-private fun SwitchLine(question: String, action: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        Text(question, style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.muted)
-        TextLink(action, onClick = onClick)
-    }
-}
-
-@Composable
-private fun ColumnScope.SignInForm(viewModel: LoginViewModel) {
-    FormTitle(stringResource(R.string.signin_title))
-    GoogleOption(viewModel, dividerText = stringResource(R.string.signin_divider))
-    EmailField(viewModel.email, ImeAction.Next)
-    PasswordField(viewModel.password, stringResource(R.string.field_password), onDone = viewModel::signIn)
-    TextLink(
-        stringResource(R.string.forgot_link),
-        onClick = { viewModel.open(AuthStep.FORGOT_PASSWORD) },
-        modifier = Modifier.align(Alignment.End).offset(y = (-6).dp),
-    )
-    Feedback(viewModel)
-    SubmitButton(stringResource(R.string.signin_button), stringResource(R.string.signin_busy), viewModel, viewModel::signIn)
-    SwitchLine(stringResource(R.string.signin_no_account), stringResource(R.string.signin_create_account)) { viewModel.open(AuthStep.SIGN_UP) }
-}
-
-@Composable
-private fun ColumnScope.SignUpForm(viewModel: LoginViewModel) {
-    FormTitle(stringResource(R.string.signup_form_title))
-    GoogleOption(viewModel, dividerText = stringResource(R.string.signup_divider))
-    EmailField(viewModel.email, ImeAction.Next)
-    PasswordField(
-        viewModel.password,
-        stringResource(R.string.field_create_password),
-        onDone = viewModel::signUp,
-        hint = stringResource(R.string.password_hint, AuthGateway.MIN_PASSWORD_LENGTH),
-    )
-    Feedback(viewModel)
-    SubmitButton(stringResource(R.string.signup_button), stringResource(R.string.signup_busy), viewModel, viewModel::signUp)
-    SwitchLine(stringResource(R.string.signup_has_account), stringResource(R.string.signin_button)) { viewModel.open(AuthStep.SIGN_IN) }
-}
-
-@Composable
-private fun ColumnScope.ForgotPasswordForm(viewModel: LoginViewModel) {
-    FormTitle(stringResource(R.string.forgot_form_title))
-    EmailField(viewModel.email, ImeAction.Done, onDone = viewModel::sendResetCode)
-    Feedback(viewModel)
-    SubmitButton(stringResource(R.string.forgot_send_code), stringResource(R.string.forgot_sending), viewModel, viewModel::sendResetCode)
-}
-
-/** Code from the e-mail, plus the new password when resetting it. */
-@Composable
-private fun ColumnScope.CodeForm(viewModel: LoginViewModel, askNewPassword: Boolean) {
-    val submit = if (askNewPassword) viewModel::resetPassword else viewModel::confirmEmail
-    FormTitle(stringResource(R.string.code_form_title))
-    OutlinedTextField(
-        shape = FieldShape,
-        colors = fieldColors(),
-        state = viewModel.code,
-        placeholder = { Text("000000", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
-        textStyle = AppTheme.type.heroAmount.copy(fontSize = 26.sp, letterSpacing = 6.sp, textAlign = TextAlign.Center, color = AppTheme.colors.ink),
-        lineLimits = TextFieldLineLimits.SingleLine,
-        inputTransformation = InputTransformation.maxLength(10).then(DigitsOnly),
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.NumberPassword,
-            imeAction = if (askNewPassword) ImeAction.Next else ImeAction.Done,
-        ),
-        onKeyboardAction = { if (askNewPassword) it() else submit() },
-        modifier = Modifier.fillMaxWidth(),
-    )
-    if (askNewPassword) {
-        PasswordField(
-            viewModel.password,
-            stringResource(R.string.field_new_password),
-            onDone = submit,
-            hint = stringResource(R.string.password_hint, AuthGateway.MIN_PASSWORD_LENGTH),
-        )
-    }
-    Feedback(viewModel)
-    SubmitButton(
-        stringResource(if (askNewPassword) R.string.code_save_password else R.string.code_confirm),
-        stringResource(R.string.code_checking),
-        viewModel,
-        submit,
-    )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-        if (viewModel.resendIn > 0) {
-            Text(
-                stringResource(R.string.code_resend_in, viewModel.resendIn),
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
-                color = AppTheme.colors.muted,
-                modifier = Modifier.padding(vertical = 8.dp),
-            )
-        } else {
-            TextLink(stringResource(R.string.code_resend), onClick = viewModel::resendCode)
-        }
-    }
-    Text(
-        stringResource(R.string.code_spam_hint),
-        style = MaterialTheme.typography.bodySmall,
-        color = AppTheme.colors.muted,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-/**
- * "Continuar com Google" at the top of the form, then a divider ([dividerText]) before the e-mail
- * fields. Shows only when the build has a Google client ID.
- */
-@Composable
-private fun GoogleOption(viewModel: LoginViewModel, dividerText: String) {
-    if (!viewModel.googleEnabled) return
-    val context = LocalContext.current
-    val colors = AppTheme.colors
-    OutlinedButton(
-        onClick = { viewModel.signInWithGoogle { clientId -> requestGoogleToken(context, clientId) } },
-        enabled = !viewModel.busy,
-        shape = ButtonShape,
-        border = BorderStroke(1.dp, colors.fieldBorder),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = colors.card, contentColor = colors.ink),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-    ) {
-        Image(painterResource(R.drawable.ic_google), contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(10.dp))
-        Text(stringResource(R.string.google_continue), style = MaterialTheme.typography.labelLarge)
-    }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f).height(1.dp).background(colors.divider))
-        Text(dividerText, style = MaterialTheme.typography.bodySmall, color = colors.muted, modifier = Modifier.padding(horizontal = 12.dp))
-        Box(Modifier.weight(1f).height(1.dp).background(colors.divider))
-    }
-}
-
-/** Keeps only digits, so a pasted "123 456" still works. */
-private val DigitsOnly = InputTransformation {
-    val digits = asCharSequence().filter(Char::isDigit).toString()
-    if (digits.length != length) replace(0, length, digits)
-}
-
-/** White status bar icons while this screen shows, since it sits on violet. */
-@Composable
-private fun LightStatusBarIcons() {
-    val view = LocalView.current
-    if (view.isInEditMode) return
-    DisposableEffect(view) {
-        val window = (view.context as? Activity)?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        controller?.isAppearanceLightStatusBars = false
-        onDispose { controller?.isAppearanceLightStatusBars = true }
-    }
+private fun ConfirmEmailPreview() {
+    VendasTheme { LoginScreen(previewViewModel(AuthStep.CONFIRM_EMAIL)) }
 }
