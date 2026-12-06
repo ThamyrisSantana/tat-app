@@ -1,5 +1,6 @@
 package br.vendas.app.ui.reports
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,8 @@ import androidx.lifecycle.viewModelScope
 import br.vendas.app.R
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.domain.Money
-import br.vendas.app.domain.MonthReport
+import br.vendas.app.domain.PeriodReport
+import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.Reports
 import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
@@ -66,6 +68,7 @@ import br.vendas.app.ui.design.ProgressLine
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SectionHeader
+import br.vendas.app.ui.design.SegmentedChoice
 import br.vendas.app.ui.design.TileShape
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.theme.AppTheme
@@ -77,25 +80,51 @@ import javax.inject.Inject
 
 private const val CHART_MONTHS = 6
 
+/** Whether the screen sums up one month or a whole year. */
+enum class ReportPeriod { MONTH, YEAR }
+
 @HiltViewModel
 class ReportsViewModel @Inject constructor(repository: SalesRepository) : ViewModel() {
     val loader = AutoLoader(viewModelScope, repository.changes) { repository.snapshot() }
 
+    var period by mutableStateOf(ReportPeriod.MONTH)
+        private set
+
     var month by mutableStateOf(YearMonth.from(today()))
+        private set
+
+    var year by mutableStateOf(today().year)
         private set
 
     val currentMonth: YearMonth get() = YearMonth.from(today())
 
+    val canGoForward: Boolean
+        get() = if (period == ReportPeriod.MONTH) month < currentMonth else year < currentMonth.year
+
+    fun choose(period: ReportPeriod) {
+        // Switching to the year shows the year of the month being looked at.
+        if (period == ReportPeriod.YEAR && this.period == ReportPeriod.MONTH) year = month.year
+        this.period = period
+    }
+
     fun previous() {
-        month = month.minusMonths(1)
+        if (period == ReportPeriod.MONTH) month = month.minusMonths(1) else year -= 1
     }
 
     fun next() {
-        if (month < currentMonth) month = month.plusMonths(1)
+        if (!canGoForward) return
+        if (period == ReportPeriod.MONTH) month = month.plusMonths(1) else year += 1
     }
 
     fun select(month: YearMonth) {
         this.month = month
+    }
+
+    /** From the year's chart: open that month's report. */
+    fun openMonth(month: YearMonth) {
+        if (month > currentMonth) return
+        this.month = month
+        period = ReportPeriod.MONTH
     }
 }
 
@@ -107,18 +136,21 @@ fun ReportsScreen(
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
 
+    val isYear = viewModel.period == ReportPeriod.YEAR
+
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(stringResource(R.string.nav_reports), subtitle = stringResource(R.string.reports_subtitle))
+        ScreenHeader(
+            stringResource(R.string.nav_reports),
+            subtitle = stringResource(if (isYear) R.string.reports_subtitle_year else R.string.reports_subtitle),
+        )
         LoadStateContent(state, onRetry = viewModel.loader::retry) { snapshot ->
             val month = viewModel.month
-            val report = remember(snapshot, month) {
-                Reports.monthReport(snapshot.purchases, snapshot.payments, snapshot.customerNames, month)
+            val year = viewModel.year
+            val report = remember(snapshot, isYear, month, year) {
+                if (isYear) Reports.yearReport(snapshot.purchases, snapshot.payments, snapshot.customerNames, year)
+                else Reports.monthReport(snapshot.purchases, snapshot.payments, snapshot.customerNames, month)
             }
-            // The chart ends at the selected month, or at the current one when looking back less than 6 months.
-            val chartEnd = maxOf(month, minOf(viewModel.currentMonth, month.plusMonths(CHART_MONTHS - 1L)))
-            val chartMonths = remember(snapshot, chartEnd) {
-                Reports.salesByMonth(snapshot.purchases, Reports.monthsUpTo(chartEnd, CHART_MONTHS))
-            }
+            val summary = remember(snapshot, year) { Reports.yearSummary(snapshot.purchases, year, today()) }
             val openTotal = remember(snapshot) { snapshot.customerBalances(today()).map { it.openAmount }.sum() }
             val colors = AppTheme.colors
 
@@ -126,31 +158,21 @@ fun ReportsScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                item { MonthSelector(viewModel) }
                 item {
-                    HeroCard(
-                        label = stringResource(R.string.reports_sold_in_month),
-                        amount = report.total.format(),
-                        caption = if (report.purchaseCount == 0) stringResource(R.string.reports_no_sales)
-                        else stringResource(
-                            R.string.two_parts,
-                            pluralStringResource(R.plurals.sales_count, report.purchaseCount, report.purchaseCount),
-                            pluralStringResource(R.plurals.customers_count, report.customerCount, report.customerCount),
+                    SegmentedChoice(
+                        options = listOf(
+                            ReportPeriod.MONTH to stringResource(R.string.reports_period_month),
+                            ReportPeriod.YEAR to stringResource(R.string.reports_period_year),
                         ),
-                    ) {
-                        BarChart(
-                            bars = chartMonths.map {
-                                Bar(it.month.shortName(), it.total.cents, it.total.formatCompact(), highlighted = it.month == month)
-                            },
-                            onBarClick = { viewModel.select(chartMonths[it].month) },
-                            chartHeight = 56.dp,
-                            highlightColor = colors.gold,
-                            barColor = colors.onInverseMuted.copy(alpha = 0.35f),
-                            highlightTextColor = colors.onInverseCard,
-                            textColor = colors.snackbarAction,
-                            showValues = false,
-                        )
-                    }
+                        selected = viewModel.period,
+                        onSelect = viewModel::choose,
+                    )
+                }
+                item { PeriodSelector(viewModel) }
+                if (isYear) {
+                    item { YearHero(summary, report, viewModel.currentMonth, onOpenMonth = viewModel::openMonth) }
+                } else {
+                    item { MonthHero(snapshot.purchases, report, month, viewModel.currentMonth, onSelect = viewModel::select) }
                 }
                 item {
                     Panel(contentPadding = PaddingValues(vertical = 4.dp)) {
@@ -166,9 +188,10 @@ fun ReportsScreen(
                     }
                 }
                 if (report.purchaseCount == 0) {
-                    item { EmptyMonth(month) }
+                    item { if (isYear) EmptyPeriod(year.toString(), R.string.reports_empty_hint_year) else EmptyMonth(month) }
                 } else {
-                    item { Kpis(report) }
+                    item { Kpis(report, isYear) }
+                    if (isYear) item { YearKpis(summary, onOpenMonth = viewModel::openMonth) }
                     item { PaymentSplit(report) }
                     item { TopProducts(report) }
                     item { TopCustomers(report, onOpenCustomer) }
@@ -179,8 +202,55 @@ fun ReportsScreen(
 }
 
 @Composable
-private fun MonthSelector(viewModel: ReportsViewModel) {
-    val canGoForward = viewModel.month < viewModel.currentMonth
+private fun MonthHero(
+    purchases: List<Purchase>,
+    report: PeriodReport,
+    month: YearMonth,
+    currentMonth: YearMonth,
+    onSelect: (YearMonth) -> Unit,
+) {
+    val colors = AppTheme.colors
+    // The chart ends at the selected month, or at the current one when looking back less than 6 months.
+    val chartEnd = maxOf(month, minOf(currentMonth, month.plusMonths(CHART_MONTHS - 1L)))
+    val chartMonths = remember(purchases, chartEnd) {
+        Reports.salesByMonth(purchases, Reports.monthsUpTo(chartEnd, CHART_MONTHS))
+    }
+    HeroCard(
+        label = stringResource(R.string.reports_sold_in_month),
+        amount = report.total.format(),
+        caption = salesCaption(report),
+    ) {
+        BarChart(
+            bars = chartMonths.map {
+                Bar(it.month.shortName(), it.total.cents, it.total.formatCompact(), highlighted = it.month == month)
+            },
+            onBarClick = { onSelect(chartMonths[it].month) },
+            chartHeight = 56.dp,
+            highlightColor = colors.gold,
+            barColor = colors.onInverseMuted.copy(alpha = 0.35f),
+            highlightTextColor = colors.onInverseCard,
+            textColor = colors.snackbarAction,
+            showValues = false,
+        )
+    }
+}
+
+/** "43 vendas · 12 clientes", or "nenhuma venda". */
+@Composable
+internal fun salesCaption(report: PeriodReport): String =
+    if (report.purchaseCount == 0) {
+        stringResource(R.string.reports_no_sales)
+    } else {
+        stringResource(
+            R.string.two_parts,
+            pluralStringResource(R.plurals.sales_count, report.purchaseCount, report.purchaseCount),
+            pluralStringResource(R.plurals.customers_count, report.customerCount, report.customerCount),
+        )
+    }
+
+@Composable
+private fun PeriodSelector(viewModel: ReportsViewModel) {
+    val isYear = viewModel.period == ReportPeriod.YEAR
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -190,25 +260,33 @@ private fun MonthSelector(viewModel: ReportsViewModel) {
             .border(1.dp, AppTheme.colors.cardBorder, TileShape)
             .padding(4.dp),
     ) {
-        IconAction(AppIcons.ChevronLeft, stringResource(R.string.month_previous), viewModel::previous)
+        IconAction(
+            AppIcons.ChevronLeft,
+            stringResource(if (isYear) R.string.year_previous else R.string.month_previous),
+            viewModel::previous,
+        )
         Text(
-            viewModel.month.longName(),
+            if (isYear) viewModel.year.toString() else viewModel.month.longName(),
             style = AppTheme.type.periodTitle,
             color = AppTheme.colors.ink,
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
         )
-        if (canGoForward) IconAction(AppIcons.ChevronRight, stringResource(R.string.month_next), viewModel::next) else Spacer(Modifier.width(44.dp))
+        if (viewModel.canGoForward) {
+            IconAction(AppIcons.ChevronRight, stringResource(if (isYear) R.string.year_next else R.string.month_next), viewModel::next)
+        } else {
+            Spacer(Modifier.width(44.dp))
+        }
     }
 }
 
 @Composable
-private fun Kpis(report: MonthReport) {
+private fun Kpis(report: PeriodReport, isYear: Boolean) {
     KpiRow {
         KpiTile(
             label = stringResource(R.string.reports_received),
             value = report.received.format(),
-            caption = stringResource(R.string.reports_received_caption),
+            caption = stringResource(if (isYear) R.string.reports_received_caption_year else R.string.reports_received_caption),
             valueColor = AppTheme.colors.inverseCard,
             modifier = Modifier.weight(1f),
         )
@@ -221,9 +299,9 @@ private fun Kpis(report: MonthReport) {
     }
 }
 
-/** How the month's sales were paid: one stacked bar and a line per form of payment. */
+/** How the period's sales were paid: one stacked bar and a line per form of payment. */
 @Composable
-private fun PaymentSplit(report: MonthReport) {
+private fun PaymentSplit(report: PeriodReport) {
     val colors = AppTheme.colors
     val total = report.total.cents.coerceAtLeast(1L)
     val parts = listOf(
@@ -256,7 +334,7 @@ private fun PaymentSplit(report: MonthReport) {
 }
 
 @Composable
-private fun TopProducts(report: MonthReport) {
+private fun TopProducts(report: PeriodReport) {
     val colors = AppTheme.colors
     Panel {
         SectionHeader(stringResource(R.string.reports_top_products), modifier = Modifier.padding(bottom = 4.dp))
@@ -283,7 +361,7 @@ private fun TopProducts(report: MonthReport) {
 }
 
 @Composable
-private fun TopCustomers(report: MonthReport, onOpenCustomer: (String) -> Unit) {
+private fun TopCustomers(report: PeriodReport, onOpenCustomer: (String) -> Unit) {
     Panel(contentPadding = PaddingValues(top = 16.dp, bottom = 4.dp)) {
         SectionHeader(stringResource(R.string.reports_top_customers), modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 4.dp))
         report.topCustomers.forEachIndexed { index, customer ->
@@ -307,18 +385,23 @@ private fun TopCustomers(report: MonthReport, onOpenCustomer: (String) -> Unit) 
 
 @Composable
 private fun EmptyMonth(month: YearMonth) {
+    EmptyPeriod(month.month.getDisplayName(TextStyle.FULL_STANDALONE, LocalLocale.current.platformLocale), R.string.reports_empty_hint)
+}
+
+@Composable
+private fun EmptyPeriod(name: String, @StringRes hint: Int) {
     Panel(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 32.dp)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             IconBadge(AppIcons.BarChart, Tone.NEUTRAL, size = 48.dp)
             Text(
-                stringResource(R.string.reports_no_sales_in, month.month.getDisplayName(TextStyle.FULL_STANDALONE, LocalLocale.current.platformLocale)),
+                stringResource(R.string.reports_no_sales_in, name),
                 style = AppTheme.type.sectionTitle,
                 color = AppTheme.colors.ink,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() },
             )
             Text(
-                stringResource(R.string.reports_empty_hint),
+                stringResource(hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = AppTheme.colors.muted,
                 textAlign = TextAlign.Center,
