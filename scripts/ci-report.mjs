@@ -57,6 +57,13 @@ for (const report of ['reports/lint-results-release.xml', 'reports/lint-results-
   }
 }
 
+// 4. Coverage below the minimum (Kover): "Rule 'domain and data line coverage' violated: ...".
+if (log && existsSync(log)) {
+  for (const m of readFileSync(log, 'utf8').matchAll(/^Rule '([^']+)' violated:\s*(.+)$/gm)) {
+    problems.push({ kind: 'Coverage below minimum', file: 'android/app/build.gradle.kts', line: 1, col: 1, message: `${m[1]}: ${m[2]}` });
+  }
+}
+
 if (problems.length === 0) {
   console.log('No compile, test or lint errors found in the reports: read the step log above.');
   process.exit(0);
