@@ -41,6 +41,7 @@ Copy the APK to `dist\vendas-<version>.apk` (git-ignored) and send it to the own
 - Android job: `testDebugUnitTest`, `lintRelease`, `assembleRelease` (demo mode, debug-signed). On failure, `scripts/ci-report.mjs` lists compile errors, failed tests and lint errors as `file:line` lines at the end of the log, as annotations and in the job summary; the full reports are uploaded as the `android-reports` artifact.
 - Database job: `npm install` and `npm test` in `supabase/tests` (Node 22).
 - Checks job: `node scripts/check-strings.mjs` (every text in pt-BR and English), `scripts/check-migrations.sh` (migrations already in `master` are never changed; new ones are named and ordered right), `scripts/ktlint.sh` (Kotlin style from `android/.editorconfig`; fix with `scripts/ktlint.sh --format`).
+- Concurrency: a new push to a PR or branch cancels its older run still in progress; every commit on `master` gets its own run and is never cancelled.
 
 Reading a failure from the cloud: `gh api "repos/ThamyrisSantana/tat-app/commits/<sha>/check-runs" --jq '.check_runs[] | "\(.id) \(.name) \(.conclusion)"'`, then `gh api "repos/ThamyrisSantana/tat-app/check-runs/<id>/annotations" --jq '.[] | "\(.path):\(.start_line) \(.title): \(.message)"'`.
 
