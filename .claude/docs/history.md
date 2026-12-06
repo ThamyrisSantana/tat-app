@@ -8,6 +8,7 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 
 | PR | Change | Details in |
 |---|---|---|
+| (open) | Customer screen shows what she paid in total: "Já pagou X de Y em compras" under Total devido (`totalPaid`, `totalBought` in `domain/Models.kt`) | [product.md](product.md) |
 | #12 | Incremental sync: a refresh downloads only what changed (migration 9, `deleted_rows`, `SyncChanges.kt`) | [architecture.md](architecture.md) |
 | (open) | Design round 3, part 1: notice screens with an icon (`IconBadge`, `ErrorBox`, `EmptyBox`), product search and the app's product dialog, customer and product pickers as bottom sheets (`PickerSheet`), Ajustes split into Sua loja / Conta / Sobre (`MenuRow`), shared `SearchField`, typography tokens for Relatórios and A receber | [design-system.md](design-system.md) |
 | #9 (open) | CD: manual `release.yml` that publishes the signed `.aab` to Google Play | [build-and-release.md](build-and-release.md) |
