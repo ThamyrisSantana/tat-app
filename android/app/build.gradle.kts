@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
+    alias(libs.plugins.kover)
 }
 
 // Local settings come from android/local.properties (never committed):
@@ -22,6 +23,9 @@ val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
+
+/** Minimum line coverage of domain/ and data/ (Kover "core" variant), in percent. Target: 80. */
+val coreMinCoverage = 0
 
 fun buildConfigString(value: String): String = "\"" + value.replace("\"", "\\\"") + "\""
 
@@ -122,6 +126,58 @@ android {
 
 room {
     schemaDirectory("$projectDir/schemas")
+}
+
+// Unit test coverage (Kover). The "debug" report covers the whole app; the "core" variant is
+// the code that unit tests must cover: domain/ and data/ without the Supabase and Room adapters
+// (those are checked by the database tests). CI fails when core drops below the minimum.
+// Raise the minimum as tests are added, never lower it (see .claude/docs/testing.md).
+kover {
+    currentProject {
+        createVariant("core") {
+            add("debug")
+        }
+    }
+    reports {
+        filters {
+            excludes {
+                // Code written by Hilt, Room, Compose and the Android build, and the screens
+                // themselves (composables are checked by the UI tests on the emulator).
+                classes(
+                    "*.BuildConfig",
+                    "*.R",
+                    "*.R$*",
+                    "*Hilt_*",
+                    "*_Factory",
+                    "*_Factory$*",
+                    "*_MembersInjector",
+                    "*_HiltModules*",
+                    "*_GeneratedInjector",
+                    "*_Impl",
+                    "*_Impl$*",
+                    "*ComposableSingletons*",
+                    "hilt_aggregated_deps.*",
+                    "dagger.hilt.internal.*",
+                )
+                annotatedBy("androidx.compose.runtime.Composable", "androidx.compose.ui.tooling.preview.Preview")
+            }
+        }
+        variant("core") {
+            filters {
+                includes {
+                    packages("br.vendas.app.domain", "br.vendas.app.data")
+                }
+                excludes {
+                    packages("br.vendas.app.data.supabase", "br.vendas.app.data.local")
+                }
+            }
+            verify {
+                rule("domain and data line coverage") {
+                    minBound(coreMinCoverage)
+                }
+            }
+        }
+    }
 }
 
 dependencies {
