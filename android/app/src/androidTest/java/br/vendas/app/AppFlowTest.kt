@@ -1,9 +1,11 @@
 package br.vendas.app
 
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,6 +15,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertEquals
@@ -110,9 +113,12 @@ class AppFlowTest {
         compose.onAllNodesWithText("+")[1].performClick()
 
         compose.onNodeWithText("3x").assertIsDisplayed()
-        assertEquals(3, compose.onAllNodesWithText("R$ 20,00").fetchSemanticsNodes().size)
+        // The summary, then one chip per installment ("1ª · 04/01 · R$ 20,00").
+        compose.onNodeWithText("3x de R$ 20,00").assertIsDisplayed()
+        val chips = hasText("ª · ", substring = true) and hasText("R$ 20,00", substring = true)
+        assertEquals(3, compose.onAllNodes(chips).fetchSemanticsNodes().size)
 
-        compose.onNodeWithText("Salvar venda").performScrollTo().performClick()
+        compose.onNodeWithText("Salvar venda").performClick()
         waitForText("R$ 145,00", exact = true)
     }
 
@@ -126,7 +132,7 @@ class AppFlowTest {
 
         compose.onNodeWithText("Adicionar produto").performClick()
         compose.onNodeWithText("Camiseta").performClick()
-        compose.onNodeWithText("Salvar venda").performScrollTo().performClick()
+        compose.onNodeWithText("Salvar venda").performClick()
 
         waitForText("Venda de R$ 60,00 registrada.")
         compose.onNodeWithText("Desfazer").performClick()
@@ -144,9 +150,9 @@ class AppFlowTest {
         compose.onNodeWithText("WhatsApp com DDD").performTextInput("31 91234-5678")
         compose.onNodeWithText("Salvar e escolher").performClick()
 
-        // The new customer is picked: the header and the customer panel show the name.
+        // The new customer is picked: the customer panel shows the name and "Trocar".
         waitForText("Trocar")
-        assertEquals(2, compose.onAllNodesWithText("Carla Dias").fetchSemanticsNodes().size)
+        compose.onNodeWithText("Carla Dias").assertIsDisplayed()
     }
 
     @Test
@@ -202,11 +208,24 @@ class AppFlowTest {
         waitForText("As iniciais aparecem na lista de clientes")
     }
 
+    /** Where the app's coroutine threads are, to tell a screen that never loads from one that is slow. */
+    private fun busyThreads(): String = Thread.getAllStackTraces()
+        .filterKeys { it.name.startsWith("DefaultDispatcher") || it.name == "main" }
+        .entries.joinToString("\n") { (thread, stack) ->
+            "${thread.name} ${thread.state}: " + stack.take(8).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+        }
+
     private fun scrollList(): SemanticsNodeInteraction = compose.onAllNodes(hasScrollAction())[0]
 
     private fun waitForText(text: String, exact: Boolean = false) {
-        compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodes(hasText(text, substring = !exact)).fetchSemanticsNodes().isNotEmpty()
+        try {
+            compose.waitUntil(timeoutMillis = 10_000) {
+                compose.onAllNodes(hasText(text, substring = !exact)).fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (e: ComposeTimeoutException) {
+            // CI only shows the failure text, so put what the screen shows into it.
+            val screen = compose.onAllNodes(isRoot()).printToString(maxDepth = Int.MAX_VALUE)
+            throw AssertionError("\"$text\" never appeared. Busy threads:\n${busyThreads()}\nThe screen shows:\n$screen", e)
         }
     }
 }

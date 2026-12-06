@@ -8,8 +8,9 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 
 | PR | Change | Details in |
 |---|---|---|
+| (open) | UI tests (`AppFlowTest`) run in CI on an emulator, all 13 passing; the emulator stays forbidden on the owner's PC only. First run found: `AppText` not set up under `HiltTestApplication` (runner fixed), the add button's label missing for TalkBack (`AddButton` rebuilt), and three flows out of date with the new sale screen | [testing.md](testing.md) |
+| #13 | Design round 3, part 1: notice screens with an icon (`IconBadge`, `ErrorBox`, `EmptyBox`), product search and the app's product dialog, customer and product pickers as bottom sheets (`PickerSheet`), Ajustes split into Sua loja / Conta / Sobre (`MenuRow`), shared `SearchField`, typography tokens for Relatórios and A receber | [design-system.md](design-system.md) |
 | #12 | Incremental sync: a refresh downloads only what changed (migration 9, `deleted_rows`, `SyncChanges.kt`) | [architecture.md](architecture.md) |
-| (open) | Design round 3, part 1: notice screens with an icon (`IconBadge`, `ErrorBox`, `EmptyBox`), product search and the app's product dialog, customer and product pickers as bottom sheets (`PickerSheet`), Ajustes split into Sua loja / Conta / Sobre (`MenuRow`), shared `SearchField`, typography tokens for Relatórios and A receber | [design-system.md](design-system.md) |
 | #9 (open) | CD: manual `release.yml` that publishes the signed `.aab` to Google Play | [build-and-release.md](build-and-release.md) |
 | #8 | Delete a sale for good (`delete_purchase`, migration 8, "Apagar venda") | [business-rules.md](business-rules.md) |
 | #7 | Receipt: "Enviar para <nome>", with "Outro app" and "Salvar imagem" as labelled buttons | [product.md](product.md) |
