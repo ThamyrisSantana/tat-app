@@ -33,6 +33,7 @@ Each screen's test covers: loading, an error (and retry), saving, and undo where
 - A rule mirrored in the app has its cases in **`shared/rule-cases/*.json`**, read by both `SharedRuleCasesTest` (Kotlin) and `shared-cases.test.mjs` (database). Add a case there, not to one side only; see `shared/rule-cases/README.md`. Today: installment plan and payment split.
 - New business logic goes into `domain/` or `SalesSnapshot` with unit tests; composables only format.
 - After a failure, re-run only what failed while fixing it.
+- **Coverage (Kover 0.9.11, approved by the owner on 2026-12-06)**: CI measures the unit tests' line coverage. The "core" variant is `domain/` and `data/` without `data/supabase` and `data/local` (adapters checked by the database tests); `koverVerifyCore` fails the PR when core drops below `coreMinCoverage` in `app/build.gradle.kts`. Generated code (Hilt, Room, `R`, `BuildConfig`) and `@Composable`/`@Preview` functions are left out. `scripts/coverage-report.mjs` prints core, domain, data, ui and whole-app numbers in the job summary and writes the README badge; the HTML report is the `coverage` artifact. Target 80% for core: raise the minimum when tests are added, never lower it. Locally: `./gradlew.bat koverHtmlReportDebug koverVerifyCore`.
 - CI (`.github/workflows/ci.yml`, details in [build-and-release.md](build-and-release.md)) runs the unit tests, lint, the release build, the database tests and the checks job. A red check means not ready.
 
 ## Not yet checked on a phone
