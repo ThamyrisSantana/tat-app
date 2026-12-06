@@ -24,7 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * End-to-end flows on the real screens with the sample data (see TestDataModule):
+ * End-to-end flows on the real screens with the sample data (see SampleDataModule in TestDataModule.kt):
  * Ana Lima owes R$ 85,00 in 2 installments of R$ 42,50, the first one overdue;
  * Pedro Alves is late too; Maria Silva is up to date.
  */
@@ -68,6 +68,57 @@ class AppFlowTest {
         // The balance tile shows exactly what is left: 85,00 - 50,00.
         waitForText("R$ 35,00", exact = true)
         assertTrue(compose.onAllNodesWithText("Atrasado há", substring = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun paymentCanBeUndoneFromTheMessage() {
+        openCustomer("Ana Lima")
+        compose.onNodeWithText("Registrar pagamento").performClick()
+        compose.onNodeWithText("Valor recebido").performTextClearance()
+        compose.onNodeWithText("Valor recebido").performTextInput("50")
+        compose.onNodeWithText("Registrar R$ 50,00").performScrollTo().performClick()
+
+        waitForText("Pagamento de R$ 50,00 registrado.")
+        waitForText("R$ 35,00", exact = true)
+        compose.onNodeWithText("Desfazer").performClick()
+
+        // Undo removes the payment: the balance is the full R$ 85,00 again.
+        waitForText("Pagamento desfeito.")
+        waitForText("R$ 85,00", exact = true)
+        waitUntilGone("R$ 35,00")
+    }
+
+    @Test
+    fun saleWithoutPaymentsCanBeEdited() {
+        openAnasSale()
+        scrollList().performScrollToNode(hasText("Editar compra"))
+        compose.onNodeWithText("Editar compra").performClick()
+
+        // The edit screen opens with the sale's items; add one more product.
+        waitForText("Salvar alterações")
+        compose.onNodeWithText("Adicionar produto").performClick()
+        compose.onNodeWithText("Camiseta").performClick()
+        compose.onNodeWithText("Salvar alterações").performClick()
+
+        // Back on the sale: R$ 85,00 + R$ 60,00 of the new item.
+        waitForText("Compra atualizada.")
+        waitForText("Compra", exact = true)
+        waitForText("R$ 145,00", exact = true)
+    }
+
+    @Test
+    fun saleWithoutPaymentsCanBeDeleted() {
+        openAnasSale()
+        scrollList().performScrollToNode(hasText("Apagar venda"))
+        compose.onNodeWithText("Apagar venda").performClick()
+        waitForText("Apagar esta venda?")
+        compose.onNodeWithText("Apagar para sempre").performClick()
+
+        // The sale page closes and the sale is gone from Ana's page, with what she owed.
+        waitForText("Venda apagada.")
+        waitForText("Total devido")
+        waitUntilGone("2x Caneca + 1 item")
+        waitForText("R$ 0,00", exact = true)
     }
 
     @Test
@@ -212,6 +263,15 @@ class AppFlowTest {
         waitForText("Total devido")
     }
 
+    /** Ana's only sale (R$ 85,00 in 2x, nothing paid yet), from her "Compras" tab. */
+    private fun openAnasSale() {
+        openCustomer("Ana Lima")
+        compose.onNodeWithText("Compras", substring = true).performClick()
+        scrollList().performScrollToNode(hasText("2x Caneca + 1 item"))
+        compose.onNodeWithText("2x Caneca + 1 item").performClick()
+        waitForText("Compra", exact = true)
+    }
+
     private fun openNewCustomerForm() {
         compose.onNodeWithContentDescription("Clientes").performClick()
         waitForText("Novo cliente")
@@ -227,6 +287,12 @@ class AppFlowTest {
         }
 
     private fun scrollList(): SemanticsNodeInteraction = compose.onAllNodes(hasScrollAction())[0]
+
+    private fun waitUntilGone(text: String) {
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty()
+        }
+    }
 
     private fun waitForText(text: String, exact: Boolean = false) {
         try {
