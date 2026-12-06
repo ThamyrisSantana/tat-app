@@ -69,12 +69,19 @@ internal fun cartOf(purchase: Purchase, products: List<Product>): List<CartItem>
 }
 
 @HiltViewModel
-class NewPurchaseViewModel @Inject constructor(
+class NewPurchaseViewModel internal constructor(
     private val repository: SalesRepository,
     private val messages: UserMessages,
-    savedStateHandle: SavedStateHandle,
+    route: NewPurchaseRoute,
 ) : ViewModel() {
-    private val route = savedStateHandle.toRoute<NewPurchaseRoute>()
+    /** Reads the route the screen was opened with; unit tests pass the route directly. */
+    @Inject
+    constructor(
+        repository: SalesRepository,
+        messages: UserMessages,
+        savedStateHandle: SavedStateHandle,
+    ) : this(repository, messages, savedStateHandle.toRoute<NewPurchaseRoute>())
+
     private val initialCustomerId = route.customerId
 
     /** Set when an existing purchase is being edited instead of a new one recorded. */
