@@ -10,6 +10,7 @@ import br.vendas.app.testing.MainDispatcherRule
 import br.vendas.app.testing.TestTexts.text
 import br.vendas.app.ui.common.UserMessages
 import br.vendas.app.ui.navigation.NewPurchaseRoute
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -26,6 +27,7 @@ import java.time.LocalDate
  * The new-sale screen: loading what it needs, saving, the "Venda registrada · Desfazer" message
  * and what undo does, failures, and editing a sale that already has payments.
  */
+@OptIn(ExperimentalCoroutinesApi::class) // advanceUntilIdle
 class NewPurchaseViewModelTest {
 
     @get:Rule

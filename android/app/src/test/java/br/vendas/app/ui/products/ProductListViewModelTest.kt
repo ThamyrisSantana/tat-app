@@ -7,6 +7,7 @@ import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
 import br.vendas.app.testing.TestTexts.text
 import br.vendas.app.ui.common.LoadState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -19,6 +20,7 @@ import org.junit.Test
 import java.io.IOException
 
 /** The products screen: its list (an AutoLoader) and the dialog that creates or edits a product. */
+@OptIn(ExperimentalCoroutinesApi::class) // advanceUntilIdle
 class ProductListViewModelTest {
 
     @get:Rule
