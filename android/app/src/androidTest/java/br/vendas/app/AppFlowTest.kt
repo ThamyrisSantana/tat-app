@@ -173,6 +173,17 @@ class AppFlowTest {
     }
 
     @Test
+    fun reportsShowTheYearAndOpenItsBestMonth() {
+        compose.onNodeWithContentDescription("Relatórios").performClick()
+        waitForText("Vendido no mês")
+        compose.onNodeWithText("Ano").performClick()
+        waitForText("Vendido no ano")
+        scrollList().performScrollToNode(hasText("Melhor mês"))
+        compose.onNodeWithText("Melhor mês").performClick()
+        waitForText("Vendido no mês")
+    }
+
+    @Test
     fun reportsOpenReceivables() {
         compose.onNodeWithContentDescription("Relatórios").performClick()
         waitForText("Parcelas em aberto, mês a mês")
