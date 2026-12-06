@@ -25,7 +25,7 @@ data/        SalesRepository (interface), OfflineFirstRepository, SalesSnapshot 
   supabase/  remote data source, SupabaseAuthGateway
   demo/      DemoRepository (in-memory data, demo mode)
 di/          Hilt modules
-ui/          VendasApp.kt (RootViewModel, auth gate, navigation, FAB, snackbar, offline banner)
+ui/          VendasApp.kt (auth gate, navigation, FAB, snackbar, offline banner), RootViewModel.kt
   common/    AppText (strings outside composables), Formatting, Errors (friendlyError), LoadState/AutoLoader,
              LoadStates (LoadingBox, ErrorBox, EmptyBox, LoadStateContent),
              UserMessages (snackbar bus), WhatsApp, DateField (DateChip + compact CalendarDialog)
@@ -35,7 +35,7 @@ ui/          VendasApp.kt (RootViewModel, auth gate, navigation, FAB, snackbar, 
   theme/     Theme.kt: AppColors tokens, typography, shapes
   navigation/ Routes.kt
   <area>/    one package per screen area (login, dashboard, customers, purchases, payments, receipt,
-             receivables, reports, products, settings), each with Screen + @HiltViewModel
+             receivables, reports, products, settings), each with <Name>Screen.kt + <Name>ViewModel.kt
 ```
 
 A new repository operation goes into `SalesRepository`, then `OfflineFirstRepository` (Supabase RPC, then refresh), and `DemoRepository` (in-memory mirror of the SQL rule).
@@ -65,6 +65,6 @@ Known gap: if Android kills the process (long time in the background), a sale be
 - Errors go through `friendlyError(e)`; messages through `UserMessages` (with optional undo).
 - Business rules live in `domain/` or `SalesSnapshot` as pure functions with unit tests. Composables only format.
 - Style is checked by ktlint (`android/.editorconfig`, `scripts/ktlint.sh`): imports sorted with java/javax/kotlin last, no fully qualified names inline.
-- Keep files small enough to read in one go: a screen's ViewModel goes in its own file once the screen file passes about 500 lines (as `NewPurchaseViewModel.kt` and `PurchasePickers.kt`).
+- Every ViewModel lives in its own `<Name>ViewModel.kt`, next to its screen, so it can be read and unit tested without the UI. Keep files small enough to read in one go: split large screens into component files (as `PurchasePickers.kt`). `CustomerDetailScreen.kt` and `ReportsScreen.kt` still hold their ViewModels (to be moved).
 - Dates use `formatFull/formatShort/formatLong` (locale-aware); money uses `Money.format()`.
 - Lint must report no errors. In composables, use `stringResource` (not `LocalContext.getString`) and `LocalLocale.current.platformLocale` (not `Locale.getDefault()`).

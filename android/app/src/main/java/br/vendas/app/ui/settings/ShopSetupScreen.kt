@@ -38,14 +38,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import br.vendas.app.R
-import br.vendas.app.data.SettingsRepository
-import br.vendas.app.data.ShopSettings
-import br.vendas.app.domain.PhoneNumbers
-import br.vendas.app.ui.common.AppText
-import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.Panel
@@ -53,54 +46,6 @@ import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.TextLink
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
-import javax.inject.Inject
-
-/** First access: the new account names its shop. */
-@HiltViewModel
-class ShopSetupViewModel @Inject constructor(private val settings: SettingsRepository) : ViewModel() {
-    var name by mutableStateOf("")
-    var phone by mutableStateOf("")
-    var nameError by mutableStateOf<String?>(null)
-        private set
-    var phoneError by mutableStateOf<String?>(null)
-        private set
-    var error by mutableStateOf<String?>(null)
-        private set
-    var busy by mutableStateOf(false)
-        private set
-
-    /** Typing again clears an error as soon as the field holds a valid value, without waiting for Save. */
-    fun updateName(value: String) {
-        name = value
-        if (nameError != null && value.isNotBlank()) nameError = null
-    }
-
-    fun updatePhone(value: String) {
-        phone = value
-        if (phoneError != null && (value.isBlank() || PhoneNumbers.normalize(value) != null)) phoneError = null
-    }
-
-    fun save() {
-        nameError = if (name.isBlank()) AppText.get(R.string.shop_name_required) else null
-        val normalized = if (phone.isBlank()) "" else PhoneNumbers.normalize(phone)
-        phoneError = if (normalized == null) AppText.get(R.string.phone_invalid) else null
-        if (nameError != null || normalized == null || busy) return
-        busy = true
-        error = null
-        viewModelScope.launch {
-            try {
-                // Once saved, the app opens on its own.
-                settings.save(ShopSettings(name = name, phone = normalized))
-            } catch (e: Exception) {
-                error = friendlyError(e)
-            } finally {
-                busy = false
-            }
-        }
-    }
-}
 
 @Composable
 fun ShopSetupScreen(onSignOut: () -> Unit, viewModel: ShopSetupViewModel = hiltViewModel()) {

@@ -34,39 +34,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import br.vendas.app.R
-import br.vendas.app.data.SalesRepository
-import br.vendas.app.data.SalesSnapshot
-import br.vendas.app.domain.Customer
 import br.vendas.app.domain.Installment
 import br.vendas.app.domain.Money
-import br.vendas.app.domain.NewPayment
 import br.vendas.app.domain.Payment
 import br.vendas.app.domain.PaymentType
-import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.PurchaseSource
 import br.vendas.app.domain.today
-import br.vendas.app.ui.common.AppText
-import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
-import br.vendas.app.ui.common.UserMessage
-import br.vendas.app.ui.common.UserMessages
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
-import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ListRow
@@ -77,128 +62,10 @@ import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.SectionHeader
-import br.vendas.app.ui.navigation.PurchaseRoute
-import br.vendas.app.ui.payments.PaidOff
 import br.vendas.app.ui.payments.PaidOffCelebration
-import br.vendas.app.ui.payments.PaymentContext
 import br.vendas.app.ui.payments.PaymentSheet
 import br.vendas.app.ui.payments.paymentCoverageText
-import br.vendas.app.ui.payments.paymentRegisteredMessage
 import br.vendas.app.ui.theme.AppTheme
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
-import java.time.LocalDate
-import javax.inject.Inject
-
-data class PurchaseDetail(
-    val purchase: Purchase,
-    val customer: Customer,
-    val payments: List<Payment>,
-    val snapshot: SalesSnapshot,
-)
-
-@HiltViewModel
-class PurchaseDetailViewModel @Inject constructor(
-    private val repository: SalesRepository,
-    private val messages: UserMessages,
-    savedStateHandle: SavedStateHandle,
-) : ViewModel() {
-    private val purchaseId = savedStateHandle.toRoute<PurchaseRoute>().purchaseId
-
-    val loader = AutoLoader(viewModelScope, repository.changes) {
-        val snapshot = repository.snapshot()
-        val purchase = snapshot.purchase(purchaseId)
-        PurchaseDetail(purchase, snapshot.customer(purchase.customerId), snapshot.paymentsOfPurchase(purchaseId), snapshot)
-    }
-
-    /** Non-null while the payment sheet is open: the context it was opened with. */
-    var paymentContext by mutableStateOf<PaymentContext?>(null)
-        private set
-    var busy by mutableStateOf(false)
-        private set
-    var error by mutableStateOf<String?>(null)
-        private set
-
-    /** Set when a payment just paid a purchase off, to celebrate it. */
-    var paidOff by mutableStateOf<PaidOff?>(null)
-        private set
-
-    fun dismissPaidOff() {
-        paidOff = null
-    }
-
-    fun openPayment(detail: PurchaseDetail, installment: Installment?) {
-        error = null
-        paymentContext = PaymentContext.from(
-            snapshot = detail.snapshot,
-            customerId = detail.purchase.customerId,
-            purchaseId = detail.purchase.id,
-            installmentId = installment?.id,
-            today = today(),
-        )
-    }
-
-    fun closePayment() {
-        paymentContext = null
-    }
-
-    fun registerPayment(amount: Money, paidOn: LocalDate, notes: String?) {
-        val context = paymentContext ?: return
-        act {
-            val paymentId = repository.registerPayment(
-                NewPayment(context.customerId, amount, paidOn, context.purchaseId, context.installmentId, notes),
-            )
-            paymentContext = null
-            messages.show(paymentRegisteredMessage(repository, paymentId, amount))
-            paidOff = PaidOff.of(repository.snapshot(), paymentId)
-        }
-    }
-
-    fun deletePayment(payment: Payment) = act { repository.deletePayment(payment.id) }
-
-    fun cancel(purchase: Purchase) = act { repository.cancelPurchase(purchase.id) }
-
-    /** True from the moment a delete starts until it fails; once it succeeds the screen closes. */
-    var deleting by mutableStateOf(false)
-        private set
-    var deleteError by mutableStateOf<String?>(null)
-        private set
-    var deleted by mutableStateOf(false)
-        private set
-
-    fun clearDeleteError() {
-        deleteError = null
-    }
-
-    fun delete(purchase: Purchase) {
-        deleting = true
-        deleteError = null
-        viewModelScope.launch {
-            try {
-                repository.deletePurchase(purchase.id)
-                messages.show(UserMessage(AppText.get(R.string.sale_deleted)))
-                deleted = true
-            } catch (e: Exception) {
-                deleteError = friendlyError(e)
-                deleting = false
-            }
-        }
-    }
-
-    private fun act(block: suspend () -> Unit) {
-        busy = true
-        error = null
-        viewModelScope.launch {
-            try {
-                block()
-            } catch (e: Exception) {
-                error = friendlyError(e)
-            } finally {
-                busy = false
-            }
-        }
-    }
-}
 
 @Composable
 fun PurchaseDetailScreen(
