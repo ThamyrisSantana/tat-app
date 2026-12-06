@@ -51,6 +51,7 @@
     <string name="customer_remove_body">O cliente some da lista, mas o histórico de compras continua guardado.</string>
     <string name="customer_remove_title">Remover cliente?</string>
     <string name="customer_save">Salvar cliente</string>
+    <string name="customer_total_paid">Já pagou %1$s de %2$s em compras</string>
     <string name="customer_whatsapp">WhatsApp %1$s</string>
     <string name="customers_empty">Nenhum cliente cadastrado ainda.</string>
     <string name="customers_none_found">Nenhum cliente encontrado.</string>
