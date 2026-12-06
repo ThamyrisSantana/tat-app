@@ -36,7 +36,7 @@ UI in pt-BR by default, plus English (follows the phone's language). Money is al
 | **Ajustes** (`ui/settings`) | Three cards: **Sua loja** (shop name and WhatsApp, on the server), **Conta** (Trocar senha / Criar senha, Google-only accounts can create one; sign out; delete account) and **Sobre** (logo, brand line, version). |
 | **Demo mode** | Without Supabase settings the app runs on in-memory sample data, with no login and a banner. UI tests and CI builds use it. |
 
-The add button sits in the same place on every main screen (bottom right, extended FAB): Dashboard "Nova venda", Clientes "Novo cliente", Produtos "Novo produto".
+The add button sits in the same place on every main screen (bottom right, a pill-shaped FAB with a plus icon and its label): Dashboard "Nova venda", Clientes "Novo cliente", Produtos "Novo produto".
 
 Form fields clear their error ("Número inválido" and so on) as soon as the value becomes valid, without another tap on Save.
 

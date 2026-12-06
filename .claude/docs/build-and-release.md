@@ -7,7 +7,7 @@ Read this when a task builds the app, signs it, delivers an APK or `.aab`, or to
 - **Not in the cloud container**: dl.google.com is blocked, so the Android SDK and AGP cannot download. Gradle builds, unit tests and lint fail there. Database tests (`npm test`) work.
 - **On the owner's PC**, through Remote Control, in the folder `C:\Users\thamy\projetos\vendas-app`. Build in a separate `git worktree` (for example `..\vendas-app-release`) so her working copy is untouched, and copy `android\local.properties` into it. Check properties only as True/False (`Select-String -Quiet '^release.storeFile='`), never print them.
 - **In CI** (GitHub Actions), in demo mode and debug-signed.
-- **Never run the Android emulator** (about 6 GB of RAM; the PC freezes).
+- **Never run the Android emulator on the owner's PC** (about 6 GB of RAM; it freezes). The UI tests run on an emulator in CI instead (job "UI tests (emulator)", GitHub's runner has 16 GB).
 
 ## Gradle on the PC
 
@@ -48,9 +48,9 @@ Reading a failure from the cloud: `gh api "repos/ThamyrisSantana/tat-app/commits
 
 Latest run on `master`: `gh api "repos/ThamyrisSantana/tat-app/actions/runs?branch=master&per_page=1"`.
 
-## CD (in review, PR #9)
+## CD
 
-`.github/workflows/release.yml`, run by hand from `master` (Actions → Release → Run workflow), builds the signed `.aab` from repository secrets and sends it to Google Play (`internal` track, `draft` status by default). It refuses to run when a secret is missing and uploads R8's `mapping.txt`. Secrets the owner adds: `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_PASSWORD`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GOOGLE_WEB_CLIENT_ID`, `PLAY_SERVICE_ACCOUNT_JSON`. The first upload to Play must still be manual. Setup steps go in `docs/SETUP.md`, "Publishing from GitHub", once the PR merges.
+`.github/workflows/release.yml`, run by hand from `master` (Actions → Release → Run workflow), builds the signed `.aab` from repository secrets and sends it to Google Play (`internal` track, `draft` status by default). It refuses to run when a secret is missing and uploads R8's `mapping.txt`. Secrets the owner adds: `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_PASSWORD`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GOOGLE_WEB_CLIENT_ID`, `PLAY_SERVICE_ACCOUNT_JSON`. The first upload to Play must still be manual. Setup steps (first manual upload, service account, secrets): `docs/SETUP.md`, "Publishing from GitHub". Not run yet: it needs those steps first.
 
 ## Play Console upload (owner does it)
 

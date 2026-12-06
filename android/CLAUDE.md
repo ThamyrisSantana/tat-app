@@ -2,7 +2,7 @@
 
 Loaded when you work under `android/`. The full picture is in [`.claude/docs/architecture.md`](../.claude/docs/architecture.md) and [`.claude/docs/design-system.md`](../.claude/docs/design-system.md).
 
-- **This folder cannot build in the cloud container** (dl.google.com is blocked). Build on the owner's PC through Remote Control or rely on CI; never start an emulator. See [`.claude/docs/build-and-release.md`](../.claude/docs/build-and-release.md).
+- **This folder cannot build in the cloud container** (dl.google.com is blocked). Build on the owner's PC through Remote Control or rely on CI; never start an emulator there (the UI tests run on one in CI). See [`.claude/docs/build-and-release.md`](../.claude/docs/build-and-release.md).
 - Never read, print or commit `local.properties`.
 - One `@HiltViewModel` per screen; the screen observes `loader` (`AutoLoader`/`LoadState`). Errors through `friendlyError(e)`, messages through `UserMessages`.
 - Business rules go in `domain/` or `SalesSnapshot` as pure functions with unit tests. Composables only format. A rule the database also has must match its SQL function (see [`.claude/docs/business-rules.md`](../.claude/docs/business-rules.md)).

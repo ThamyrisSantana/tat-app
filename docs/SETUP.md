@@ -6,6 +6,7 @@ How to connect TAT to Supabase, turn on Google sign-in, build the app and sign r
 - [Sign in with Google (optional)](#sign-in-with-google-optional)
 - [Building](#building)
 - [Release key](#release-key)
+- [Publishing from GitHub](#publishing-from-github)
 
 Without any of this the app runs in **demo mode**: sample customers and purchases kept in memory, no login, and a banner at the top. That is enough to try the app and to run the UI tests.
 
@@ -131,3 +132,31 @@ Until a release key is configured, the release build is signed with the debug ke
    release.keyPassword=<password>
    ```
 
+
+## Publishing from GitHub
+
+`.github/workflows/release.yml` builds the signed `.aab` and sends it to Google Play. It runs only by hand, from `master`: **Actions → Release → Run workflow**, then pick the track (`internal` for the internal test, `alpha` for the closed test) and the status (`draft` leaves the release for you to roll out in Play Console; `completed` sends it out right away). Bump `versionCode` before each run: Play refuses a version code it has already seen.
+
+### One-time setup
+
+1. **First upload by hand.** Google Play only accepts uploads through the API after the app has a first release. Build the bundle on your computer (`.\gradlew.bat bundleRelease`, with the release key in `local.properties`) and upload `android\app\build\outputs\bundle\release\app-release.aab` in Play Console → **Testing → Internal testing → Create new release**. This also turns on Play App Signing.
+2. **Service account.** In Google Cloud (the same project as the OAuth clients), **IAM & Admin → Service accounts → Create service account** (no roles needed), then **Keys → Add key → JSON**. In Play Console → **Users and permissions → Invite new user**, invite the service account's email with the app's **Release** permissions. Keep the JSON file private and delete it after step 3.
+3. **Repository secrets.** In GitHub → **Settings → Secrets and variables → Actions → New repository secret**, add:
+
+   | Secret | Value |
+   |---|---|
+   | `UPLOAD_KEYSTORE_BASE64` | The upload key in base64 (command below) |
+   | `UPLOAD_KEYSTORE_PASSWORD` | The keystore password |
+   | `UPLOAD_KEY_PASSWORD` | The key password (the same one, unless you chose another) |
+   | `SUPABASE_URL` | Same as `supabase.url` in `local.properties` |
+   | `SUPABASE_ANON_KEY` | Same as `supabase.anonKey` |
+   | `GOOGLE_WEB_CLIENT_ID` | Same as `google.webClientId` |
+   | `PLAY_SERVICE_ACCOUNT_JSON` | The whole content of the service account's JSON file |
+
+   The base64 of the key, copied to the clipboard:
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\chaves\tat-upload.jks")) | Set-Clipboard
+   ```
+
+Secrets are never shown in the logs and are not available to pull requests from forks. The workflow refuses to run when one is missing, so it never publishes a demo-mode or debug-signed build. It also uploads R8's `mapping.txt`, so crash reports in Play Console show readable stack traces.
