@@ -25,7 +25,7 @@ val localProperties = Properties().apply {
 }
 
 /** Minimum line coverage of domain/ and data/ (Kover "core" variant), in percent. Target: 80. */
-val coreMinCoverage = 0
+val coreMinCoverage = 71
 
 fun buildConfigString(value: String): String = "\"" + value.replace("\"", "\\\"") + "\""
 
