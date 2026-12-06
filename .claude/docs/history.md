@@ -8,7 +8,8 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | ViewModels moved out of the screen files into their own `<Name>ViewModel.kt` (no behaviour change), first step of the "pleno" quality plan | [architecture.md](architecture.md) |
+| #17 | ViewModels moved out of the screen files into their own `<Name>ViewModel.kt` (no behaviour change), first step of the "pleno" quality plan | [architecture.md](architecture.md) |
+| #16 | Relatórios shows the year too: Mês / Ano switch, 12-month chart, change on the year before, best month and average per month | [product.md](product.md) |
 | (open) | UI tests (`AppFlowTest`) run in CI on an emulator, all 13 passing; the emulator stays forbidden on the owner's PC only. First run found: `AppText` not set up under `HiltTestApplication` (runner fixed), the add button's label missing for TalkBack (`AddButton` rebuilt), and three flows out of date with the new sale screen | [testing.md](testing.md) |
 | #13 | Design round 3, part 1: notice screens with an icon (`IconBadge`, `ErrorBox`, `EmptyBox`), product search and the app's product dialog, customer and product pickers as bottom sheets (`PickerSheet`), Ajustes split into Sua loja / Conta / Sobre (`MenuRow`), shared `SearchField`, typography tokens for Relatórios and A receber | [design-system.md](design-system.md) |
 | #12 | Incremental sync: a refresh downloads only what changed (migration 9, `deleted_rows`, `SyncChanges.kt`) | [architecture.md](architecture.md) |
