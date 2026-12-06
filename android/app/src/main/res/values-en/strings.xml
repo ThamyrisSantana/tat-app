@@ -50,6 +50,7 @@
     <string name="customer_remove_body">The customer leaves the list, but the purchase history is kept.</string>
     <string name="customer_remove_title">Remove customer?</string>
     <string name="customer_save">Save customer</string>
+    <string name="customer_total_paid">Paid %1$s of %2$s in purchases</string>
     <string name="customer_whatsapp">WhatsApp %1$s</string>
     <string name="customers_empty">No customers yet.</string>
     <string name="customers_none_found">No customer found.</string>

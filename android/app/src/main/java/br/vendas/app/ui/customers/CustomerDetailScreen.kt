@@ -60,8 +60,9 @@ import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.PurchaseSource
 import br.vendas.app.domain.SHOP_ZONE
-import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
+import br.vendas.app.domain.totalBought
+import br.vendas.app.domain.totalPaid
 import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.LoadState
@@ -105,7 +106,8 @@ data class CustomerDetail(
     val payments: List<Payment>,
     val paymentContext: PaymentContext,
 ) {
-    val totalBought: Money get() = purchases.filterNot { it.isCanceled }.map { it.total }.sum()
+    val totalBought: Money get() = purchases.totalBought()
+    val totalPaid: Money get() = purchases.totalPaid()
 }
 
 @HiltViewModel
@@ -285,7 +287,7 @@ fun CustomerDetailScreen(
     }
 }
 
-/** Total owed, notes, and two small boxes: late (or up to date) and the next due date. */
+/** Total owed, what she paid of all she bought, notes, and two small boxes: late (or up to date) and the next due date. */
 @Composable
 private fun SummaryCard(detail: CustomerDetail) {
     val colors = AppTheme.colors
@@ -298,6 +300,13 @@ private fun SummaryCard(detail: CustomerDetail) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Overline(stringResource(R.string.total_owed))
                 Text(balance.openAmount.format(), style = MaterialTheme.typography.headlineLarge, color = colors.ink)
+                if (detail.totalBought > Money.ZERO) {
+                    Text(
+                        stringResource(R.string.customer_total_paid, detail.totalPaid.format(), detail.totalBought.format()),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
+                        color = colors.muted,
+                    )
+                }
             }
             detail.customer.notes?.let {
                 Text(
