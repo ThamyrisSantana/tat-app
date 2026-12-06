@@ -1,6 +1,8 @@
 package br.vendas.app.ui.common
 
+import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -36,7 +38,7 @@ class AutoLoader<T>(
         scope.launch {
             combine(changes, retries) { change, retry -> change to retry }.collectLatest {
                 _state.value = try {
-                    LoadState.Ready(withContext(Dispatchers.Default) { load() })
+                    LoadState.Ready(withContext(workDispatcher) { load() })
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -49,5 +51,15 @@ class AutoLoader<T>(
     fun retry() {
         _state.value = LoadState.Loading
         retries.value += 1
+    }
+
+    companion object {
+        /**
+         * Where [load] runs, off the main thread. Unit tests put their test dispatcher here
+         * (MainDispatcherRule), so a load runs when the test says, not on another thread.
+         */
+        @Volatile
+        @VisibleForTesting
+        var workDispatcher: CoroutineDispatcher = Dispatchers.Default
     }
 }

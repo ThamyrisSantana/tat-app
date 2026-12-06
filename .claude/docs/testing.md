@@ -6,15 +6,27 @@ Read this when a task adds or runs tests, or asks what has been verified.
 
 | Kind | Where | How to run | Runs in the cloud? |
 |---|---|---|---|
-| Unit (JUnit 4, 66 tests) | `android/app/src/test` | `./gradlew.bat testDebugUnitTest` | No (Android SDK download is blocked); CI and the owner's PC |
+| Unit (JUnit 4, 76 tests) | `android/app/src/test` | `./gradlew.bat testDebugUnitTest` | No (Android SDK download is blocked); CI and the owner's PC |
 | UI (Compose + Hilt on demo data, 20 tests) | `android/app/src/androidTest`: `AppFlowTest` (16, demo mode) and `OfflineFlowTest` (4, the app as if connected to Supabase, with a sync status the test sets) | CI job "UI tests (emulator)": an API 34 emulator on GitHub's runner (`HiltTestRunner` sets the app to pt-BR). Also on her phone with USB debugging (the debug build is `app.tat.debug`, so it installs beside her real TAT) | No; CI on every PR (from 2026-12-04). Never an emulator on the owner's PC |
 | Database (PGlite) | `supabase/tests` | `npm test` | Yes |
 
-Unit test files: `MoneyTest`, `PhoneNumbersTest`, `InstallmentPlanTest`, `PaymentAllocatorTest`, `PaymentCoverageTest`, `JoinNumbersTest`, `ReportsTest`, `SalesSnapshotTest`, `AuthStateTest`, `CartOfTest`, `UnsavedSaleTest`, `DemoEditPurchaseTest`, `DemoDeletePurchaseTest`, `SharedRuleCasesTest`.
+Unit test files: `MoneyTest`, `PhoneNumbersTest`, `InstallmentPlanTest`, `PaymentAllocatorTest`, `PaymentCoverageTest`, `JoinNumbersTest`, `ReportsTest`, `SalesSnapshotTest`, `AuthStateTest`, `CartOfTest`, `UnsavedSaleTest`, `DemoEditPurchaseTest`, `DemoDeletePurchaseTest`, `SharedRuleCasesTest`, `ProductListViewModelTest`, `NewPurchaseViewModelTest`.
 
 UI flows covered: dashboard and late installments, partial payment and undoing a payment, receipt, new customer (and a duplicate number), new sale from home and from a customer (with undo), creating a missing product, editing and deleting a sale without payments, Relatórios (month, year, receivables), and the offline banner (with and without a saved copy, gone when the connection returns).
 
 Database test files: `rls.test.mjs`, `payments.test.mjs`, `purchases.test.mjs`, `shared-cases.test.mjs`, `sync.test.mjs`, with `helpers.mjs` (which loads every file in `supabase/migrations` by name order, so a new migration is tested without registering it).
+
+## ViewModel tests
+
+ViewModels are tested on the JVM, without Android, with the helpers in `android/app/src/test/java/br/vendas/app/testing/`:
+
+- `FakeSalesRepository`: the whole `SalesRepository` in memory. Reads answer from a real `SalesSnapshot`; writes bump `changes` like the real repository. `given*` fills it before the test; `failNext` / `failAlways` make operations throw (use `IOException` for "no internet"); `calls` and `lastPurchaseInput` show what the ViewModel asked for.
+- `MainDispatcherRule` (`@get:Rule`): puts one `StandardTestDispatcher` behind `Dispatchers.Main` and `AutoLoader.workDispatcher`, so nothing runs on another thread and the test decides when queued work runs (`advanceUntilIdle()`, or a Turbine `awaitItem()`). It also installs `TestTexts`.
+- `TestTexts`: `AppText` without resources. A text is its id and arguments; compare with `text(R.string.x, args)`.
+- Turbine (`flow.test { awaitItem() }`) for `StateFlow`/`SharedFlow`: `loader.state` goes Loading → Ready/Failed; `UserMessages.messages` carries the "Desfazer" message, whose `undo` the test runs.
+- A ViewModel that reads a navigation route takes the route in an `internal` constructor (as `NewPurchaseViewModel`); the `@Inject` constructor reads it from `SavedStateHandle`, which needs Android.
+
+Each screen's test covers: loading, an error (and retry), saving, and undo where the screen offers it.
 
 ## Rules
 
@@ -29,4 +41,4 @@ From 0.8.1 onward: picker X, compact calendar, partial installments, return from
 
 ## Gaps (from the quality review, tests 5.5/10)
 
-- No ViewModel or repository unit tests yet (fake `SalesRepository`, coroutines test).
+- ViewModel tests cover Produtos and Nova venda only (PR B of the pleno plan). The other ViewModels still need theirs; `DashboardViewModel` and `RootViewModel` first need `SettingsRepository` behind an interface, and `OfflineFirstRepository` has no tests.

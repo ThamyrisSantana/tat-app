@@ -8,6 +8,7 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 
 | PR | Change | Details in |
 |---|---|---|
+| (open) | ViewModel unit tests: `FakeSalesRepository`, `MainDispatcherRule`, `TestTexts`, kotlinx-coroutines-test 1.11.0 and Turbine 1.2.1; first 10 tests for Produtos and Nova venda (loading, error, save, undo). `AutoLoader.workDispatcher` and `AppText.useForTests` added for tests | [testing.md](testing.md) |
 | #20 | Login, new sale, sale detail and Relatórios screens split into parts files with `@Preview`s on demo data; `ReportsViewModel` in its own file (no behaviour change) | [architecture.md](architecture.md) |
 | (open) | CI: a new push cancels the older run of the same PR or branch; `master` runs are never cancelled | [build-and-release.md](build-and-release.md) |
 | #17 | ViewModels moved out of the screen files into their own `<Name>ViewModel.kt` (no behaviour change), first step of the "pleno" quality plan | [architecture.md](architecture.md) |
