@@ -64,7 +64,7 @@ Some are also enforced by machines, so a slip fails fast: `.claude/settings.json
 
 - **Language**: code, comments, commits, branches, PRs and repo docs in English. Chat with the owner in **Portuguese (pt-BR)**. User-facing texts in pt-BR (`res/values/strings.xml`) with English in `res/values-en/strings.xml`; every new text goes into both, and counts use `<plurals>`.
 - **Commits**: small and atomic, Conventional Commits (`feat(ui): …`, `fix(auth): …`, `chore: bump version to x.y.z`), ending with the Co-Authored-By line. Push after committing. A version bump is its own commit.
-- **Never run the Android emulator.** The owner's PC has about 6 GB of RAM and freezes. She tests the APK on her phone.
+- **Never run the Android emulator on the owner's PC.** It has about 6 GB of RAM and freezes. She tests the APK on her phone; the UI tests run on an emulator in CI.
 - **The cloud container cannot build Android** (dl.google.com is blocked). Android builds, unit tests and lint run on the owner's PC through Remote Control, or in CI. Database tests (`supabase/tests`, `npm test`) do run in the cloud. Details in `build-and-release.md`.
 - **CI must be green** before a change counts as ready (`.github/workflows/ci.yml`).
 - **Security** (the repo is public):
