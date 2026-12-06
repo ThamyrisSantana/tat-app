@@ -9,13 +9,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.printToString
-import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.SalesRepository
-import br.vendas.app.data.ShopRemote
 import br.vendas.app.data.SyncStatus
-import br.vendas.app.data.demo.DemoAuthGateway
 import br.vendas.app.data.demo.DemoRepository
-import br.vendas.app.data.demo.DemoShopRemote
 import br.vendas.app.di.AppConfig
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -33,7 +29,7 @@ import java.time.Instant
  * whose banner would hide the offline one), on the sample data, with a sync status the test controls.
  */
 @HiltAndroidTest
-@UninstallModules(TestDataModule::class)
+@UninstallModules(SampleDataModule::class)
 class OfflineFlowTest {
 
     /** The sample data, reporting whatever connection state the test sets. */
@@ -51,12 +47,6 @@ class OfflineFlowTest {
 
     @BindValue @JvmField
     val repository: SalesRepository = ControlledSyncRepository(status)
-
-    @BindValue @JvmField
-    val auth: AuthGateway = DemoAuthGateway()
-
-    @BindValue @JvmField
-    val shop: ShopRemote = DemoShopRemote()
 
     @get:Rule(order = 0)
     val hilt = HiltAndroidRule(this)

@@ -24,7 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * End-to-end flows on the real screens with the sample data (see TestDataModule):
+ * End-to-end flows on the real screens with the sample data (see SampleDataModule in TestDataModule.kt):
  * Ana Lima owes R$ 85,00 in 2 installments of R$ 42,50, the first one overdue;
  * Pedro Alves is late too; Maria Silva is up to date.
  */
