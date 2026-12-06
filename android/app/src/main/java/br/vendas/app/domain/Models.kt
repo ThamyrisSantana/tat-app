@@ -85,6 +85,15 @@ data class Purchase(
     val installmentAmount: Money? get() = installments.firstOrNull()?.amount
 }
 
+/** What a customer bought, canceled sales left out. */
+fun List<Purchase>.totalBought(): Money = filterNot { it.isCanceled }.map { it.total }.sum()
+
+/**
+ * What a customer paid across all her purchases: payments, cash sales and installments marked paid.
+ * Canceled sales are left out (a sale with any amount paid cannot be canceled).
+ */
+fun List<Purchase>.totalPaid(): Money = filterNot { it.isCanceled }.map { it.paidAmount }.sum()
+
 data class PurchaseItem(
     val id: String,
     val productId: String,
