@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -47,11 +46,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -64,20 +61,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import br.vendas.app.R
-import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.AuthState
-import br.vendas.app.data.SalesRepository
-import br.vendas.app.data.SettingsRepository
 import br.vendas.app.data.ShopStatus
 import br.vendas.app.data.SyncStatus
-import br.vendas.app.di.AppConfig
 import br.vendas.app.domain.SHOP_ZONE
-import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.LoadingBox
-import br.vendas.app.ui.common.UserMessage
-import br.vendas.app.ui.common.UserMessages
 import br.vendas.app.ui.common.formatShort
-import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.customers.CustomerDetailScreen
 import br.vendas.app.ui.customers.CustomerFormScreen
 import br.vendas.app.ui.customers.CustomerListScreen
@@ -107,72 +96,10 @@ import br.vendas.app.ui.reports.ReportsScreen
 import br.vendas.app.ui.settings.SettingsScreen
 import br.vendas.app.ui.settings.ShopSetupScreen
 import br.vendas.app.ui.theme.AppTheme
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import javax.inject.Inject
 import kotlin.reflect.KClass
-
-@HiltViewModel
-class RootViewModel @Inject constructor(
-    private val auth: AuthGateway,
-    private val repository: SalesRepository,
-    private val userMessages: UserMessages,
-    private val settings: SettingsRepository,
-    config: AppConfig,
-) : ViewModel() {
-    val isDemo = config.isDemo
-    val authState = auth.state
-    val shopStatus = settings.status
-    val syncStatus = repository.syncStatus
-    val messages = userMessages.messages
-
-    init {
-        // Each time someone signs in, bring her shop from the server.
-        viewModelScope.launch {
-            auth.state.collect { if (it == AuthState.SIGNED_IN) settings.refresh() }
-        }
-    }
-
-    /** Runs the undo here, so it finishes even if the snackbar or the screen that sent it goes away. */
-    fun undo(message: UserMessage) {
-        val undo = message.undo ?: return
-        viewModelScope.launch {
-            val result = try {
-                undo()
-                message.undoneText
-            } catch (e: Exception) {
-                AppText.get(R.string.undo_failed, friendlyError(e))
-            }
-            result?.let { userMessages.show(UserMessage(it)) }
-        }
-    }
-
-    fun signOut() {
-        viewModelScope.launch {
-            auth.signOut()
-            // The saved copy belongs to the signed-in shop: do not leave it on the phone.
-            repository.clearLocalData()
-            settings.clear()
-        }
-    }
-
-    /** Runs here, not in the settings screen, which goes away as soon as the account is gone. */
-    fun deleteAccount(onError: (String) -> Unit) {
-        viewModelScope.launch {
-            try {
-                auth.deleteAccount()
-            } catch (e: Exception) {
-                onError(friendlyError(e))
-                return@launch
-            }
-            repository.clearLocalData()
-            settings.clear()
-        }
-    }
-}
 
 private data class TopLevel(val route: Any, val routeClass: KClass<*>, @StringRes val label: Int, val icon: ImageVector)
 

@@ -1,0 +1,70 @@
+package br.vendas.app.ui.dashboard
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import br.vendas.app.data.SalesRepository
+import br.vendas.app.data.SettingsRepository
+import br.vendas.app.domain.Money
+import br.vendas.app.domain.OpenInstallment
+import br.vendas.app.domain.sum
+import br.vendas.app.domain.today
+import br.vendas.app.ui.common.AutoLoader
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import javax.inject.Inject
+
+data class DashboardData(
+    val totalOpen: Money,
+    val overdueTotal: Money,
+    val dueSoonTotal: Money,
+    /** Late installments, oldest first. */
+    val overdue: List<OpenInstallment>,
+    /** Installments due in the next 7 days. */
+    val upcoming: List<OpenInstallment>,
+    /** WhatsApp number of each customer, to charge from the list. */
+    val phones: Map<String, String>,
+)
+
+@HiltViewModel
+class DashboardViewModel @Inject constructor(
+    private val repository: SalesRepository,
+    settings: SettingsRepository,
+) : ViewModel() {
+    val settings = settings.settings
+
+    val loader = AutoLoader(viewModelScope, repository.changes) {
+        val snapshot = repository.snapshot()
+        val today = today()
+        val open = snapshot.openInstallmentsDueUntil(LocalDate.MAX)
+        val overdue = open.filter { it.installment.isOverdue(today) }
+        val upcoming = open.filter { !it.installment.isOverdue(today) && !it.installment.dueDate.isAfter(today.plusDays(7)) }
+        DashboardData(
+            totalOpen = open.map { it.installment.remaining }.sum(),
+            overdueTotal = overdue.map { it.installment.remaining }.sum(),
+            dueSoonTotal = upcoming.map { it.installment.remaining }.sum(),
+            overdue = overdue,
+            upcoming = upcoming,
+            phones = snapshot.customers.associate { it.customer.id to it.customer.phone },
+        )
+    }
+
+    var refreshing by mutableStateOf(false)
+        private set
+
+    fun refresh() {
+        refreshing = true
+        viewModelScope.launch {
+            try {
+                repository.refresh()
+            } catch (e: Exception) {
+                // The offline banner already tells the user.
+            } finally {
+                refreshing = false
+            }
+        }
+    }
+}

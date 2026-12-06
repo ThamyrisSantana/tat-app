@@ -1,0 +1,76 @@
+package br.vendas.app.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import br.vendas.app.R
+import br.vendas.app.data.AuthGateway
+import br.vendas.app.data.AuthState
+import br.vendas.app.data.SalesRepository
+import br.vendas.app.data.SettingsRepository
+import br.vendas.app.di.AppConfig
+import br.vendas.app.ui.common.AppText
+import br.vendas.app.ui.common.UserMessage
+import br.vendas.app.ui.common.UserMessages
+import br.vendas.app.ui.common.friendlyError
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class RootViewModel @Inject constructor(
+    private val auth: AuthGateway,
+    private val repository: SalesRepository,
+    private val userMessages: UserMessages,
+    private val settings: SettingsRepository,
+    config: AppConfig,
+) : ViewModel() {
+    val isDemo = config.isDemo
+    val authState = auth.state
+    val shopStatus = settings.status
+    val syncStatus = repository.syncStatus
+    val messages = userMessages.messages
+
+    init {
+        // Each time someone signs in, bring her shop from the server.
+        viewModelScope.launch {
+            auth.state.collect { if (it == AuthState.SIGNED_IN) settings.refresh() }
+        }
+    }
+
+    /** Runs the undo here, so it finishes even if the snackbar or the screen that sent it goes away. */
+    fun undo(message: UserMessage) {
+        val undo = message.undo ?: return
+        viewModelScope.launch {
+            val result = try {
+                undo()
+                message.undoneText
+            } catch (e: Exception) {
+                AppText.get(R.string.undo_failed, friendlyError(e))
+            }
+            result?.let { userMessages.show(UserMessage(it)) }
+        }
+    }
+
+    fun signOut() {
+        viewModelScope.launch {
+            auth.signOut()
+            // The saved copy belongs to the signed-in shop: do not leave it on the phone.
+            repository.clearLocalData()
+            settings.clear()
+        }
+    }
+
+    /** Runs here, not in the settings screen, which goes away as soon as the account is gone. */
+    fun deleteAccount(onError: (String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                auth.deleteAccount()
+            } catch (e: Exception) {
+                onError(friendlyError(e))
+                return@launch
+            }
+            repository.clearLocalData()
+            settings.clear()
+        }
+    }
+}

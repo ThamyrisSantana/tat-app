@@ -24,12 +24,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -39,18 +37,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import br.vendas.app.R
-import br.vendas.app.data.SalesRepository
-import br.vendas.app.data.SettingsRepository
-import br.vendas.app.domain.Money
 import br.vendas.app.domain.OpenInstallment
-import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
 import br.vendas.app.ui.common.AppText
-import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatLong
 import br.vendas.app.ui.common.formatShort
@@ -64,71 +55,14 @@ import br.vendas.app.ui.design.KpiRow
 import br.vendas.app.ui.design.KpiTile
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
-import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.SectionHeader
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.theme.AppTheme
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
-import javax.inject.Inject
-
-data class DashboardData(
-    val totalOpen: Money,
-    val overdueTotal: Money,
-    val dueSoonTotal: Money,
-    /** Late installments, oldest first. */
-    val overdue: List<OpenInstallment>,
-    /** Installments due in the next 7 days. */
-    val upcoming: List<OpenInstallment>,
-    /** WhatsApp number of each customer, to charge from the list. */
-    val phones: Map<String, String>,
-)
-
-@HiltViewModel
-class DashboardViewModel @Inject constructor(
-    private val repository: SalesRepository,
-    settings: SettingsRepository,
-) : ViewModel() {
-    val settings = settings.settings
-
-    val loader = AutoLoader(viewModelScope, repository.changes) {
-        val snapshot = repository.snapshot()
-        val today = today()
-        val open = snapshot.openInstallmentsDueUntil(LocalDate.MAX)
-        val overdue = open.filter { it.installment.isOverdue(today) }
-        val upcoming = open.filter { !it.installment.isOverdue(today) && !it.installment.dueDate.isAfter(today.plusDays(7)) }
-        DashboardData(
-            totalOpen = open.map { it.installment.remaining }.sum(),
-            overdueTotal = overdue.map { it.installment.remaining }.sum(),
-            dueSoonTotal = upcoming.map { it.installment.remaining }.sum(),
-            overdue = overdue,
-            upcoming = upcoming,
-            phones = snapshot.customers.associate { it.customer.id to it.customer.phone },
-        )
-    }
-
-    var refreshing by mutableStateOf(false)
-        private set
-
-    fun refresh() {
-        refreshing = true
-        viewModelScope.launch {
-            try {
-                repository.refresh()
-            } catch (e: Exception) {
-                // The offline banner already tells the user.
-            } finally {
-                refreshing = false
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

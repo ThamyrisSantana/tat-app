@@ -20,7 +20,7 @@ Write down in pt-BR, in 3 to 6 lines, what the seller sees and can do, and the e
 ## 3. Screen
 
 - Route: `@Serializable` in `ui/navigation/Routes.kt`, wired in `VendasApp.kt`.
-- Package `ui/<area>/` with `<Name>Screen.kt` and one `@HiltViewModel` exposing `loader` (`AutoLoader`/`LoadState`); heavy work on `Dispatchers.Default`.
+- Package `ui/<area>/` with `<Name>Screen.kt` and one `@HiltViewModel` in `<Name>ViewModel.kt` exposing `loader` (`AutoLoader`/`LoadState`); heavy work on `Dispatchers.Default`.
 - Errors through `friendlyError(e)`; confirmations and undo through `UserMessages` and `ConfirmDialog`.
 - Components from `ui/design/` only: `Panel`, `ListRow`, `PrimaryButton`/`SecondaryButton`, `PillTabs`, `SegmentedChoice`, `AddButton`, `DialogTitle`/`DialogConfirmButton`/`DialogDismissButton`, `DateChip`. Tokens only (`AppTheme.colors.*`, `AppTheme.type.*`).
 - Save buttons: busy and disabled states; a hint says what is missing.

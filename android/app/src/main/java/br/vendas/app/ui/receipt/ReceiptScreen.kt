@@ -13,7 +13,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -56,14 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import br.vendas.app.R
-import br.vendas.app.data.SalesRepository
-import br.vendas.app.data.SettingsRepository
 import br.vendas.app.data.ShopSettings
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.PaymentType
@@ -71,7 +62,6 @@ import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.today
 import br.vendas.app.ui.common.AppText
-import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
@@ -82,34 +72,12 @@ import br.vendas.app.ui.design.BrandWatermark
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
-import br.vendas.app.ui.navigation.ReceiptRoute
-import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.ui.theme.Inter
 import br.vendas.app.ui.theme.Sora
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import javax.inject.Inject
-
-data class ReceiptData(val purchase: Purchase, val customer: Customer)
-
-@HiltViewModel
-class ReceiptViewModel @Inject constructor(
-    repository: SalesRepository,
-    settings: SettingsRepository,
-    savedStateHandle: SavedStateHandle,
-) : ViewModel() {
-    private val purchaseId = savedStateHandle.toRoute<ReceiptRoute>().purchaseId
-    val settings = settings.settings
-
-    val loader = AutoLoader(viewModelScope, repository.changes) {
-        val snapshot = repository.snapshot()
-        val purchase = snapshot.purchase(purchaseId)
-        ReceiptData(purchase, snapshot.customer(purchase.customerId))
-    }
-}
 
 /**
  * Shows the purchase as a receipt. The seller can send it straight to the
