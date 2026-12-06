@@ -288,17 +288,32 @@
     <string name="receivables_title">A receber</string>
     <string name="register_named">Cadastrar \"%1$s\"</string>
     <string name="reports_average_ticket">Ticket médio</string>
+    <string name="reports_best_month">Melhor mês</string>
+    <string name="reports_change_down">%1$d%% a menos que em %2$d</string>
+    <string name="reports_change_down_to_date">%1$d%% a menos que no mesmo período de %2$d</string>
+    <string name="reports_change_same">Igual a %1$d</string>
+    <string name="reports_change_same_to_date">Igual ao mesmo período de %1$d</string>
+    <string name="reports_change_up">%1$d%% a mais que em %2$d</string>
+    <string name="reports_change_up_to_date">%1$d%% a mais que no mesmo período de %2$d</string>
     <string name="reports_empty_hint">Quando você registrar vendas, o resumo do mês aparece aqui.</string>
+    <string name="reports_empty_hint_year">Quando você registrar vendas, o resumo do ano aparece aqui.</string>
     <string name="reports_installments">Parcelado</string>
+    <string name="reports_monthly_average">Média por mês</string>
     <string name="reports_no_sales">nenhuma venda</string>
     <string name="reports_no_sales_in">Nenhuma venda em %1$s</string>
     <string name="reports_payment_method">Forma de pagamento</string>
     <string name="reports_per_sale">por venda</string>
+    <string name="reports_period_month">Mês</string>
+    <string name="reports_period_year">Ano</string>
     <string name="reports_received">Recebido</string>
     <string name="reports_received_caption">pagamentos no mês</string>
+    <string name="reports_received_caption_year">pagamentos no ano</string>
     <string name="reports_share">%1$s · %2$d%%</string>
     <string name="reports_sold_in_month">Vendido no mês</string>
+    <string name="reports_sold_in_year">Vendido no ano</string>
     <string name="reports_subtitle">Como foi o seu mês</string>
+    <string name="reports_subtitle_year">Como foi o seu ano</string>
+    <string name="reports_tap_month">Toque em um mês para ver os detalhes</string>
     <string name="reports_top_customers">Melhores clientes</string>
     <string name="reports_top_products">Produtos mais vendidos</string>
     <string name="reset_subtitle">Digite o código que enviamos para %1$s.</string>
@@ -375,6 +390,8 @@
     <string name="two_parts">%1$s · %2$s</string>
     <string name="undo_failed">Não foi possível desfazer: %1$s</string>
     <string name="whatsapp_missing">Não encontrei o WhatsApp neste celular.</string>
+    <string name="year_next">Próximo ano</string>
+    <string name="year_previous">Ano anterior</string>
     <plurals name="customers_count">
         <item quantity="one">%1$d cliente</item>
         <item quantity="many">%1$d clientes</item>
@@ -434,6 +451,11 @@
         <item quantity="one">%1$d compra</item>
         <item quantity="many">%1$d compras</item>
         <item quantity="other">%1$d compras</item>
+    </plurals>
+    <plurals name="reports_over_months">
+        <item quantity="one">em %1$d mês</item>
+        <item quantity="many">em %1$d meses</item>
+        <item quantity="other">em %1$d meses</item>
     </plurals>
     <plurals name="sales_count">
         <item quantity="one">%1$d venda</item>

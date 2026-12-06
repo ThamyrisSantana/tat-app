@@ -38,8 +38,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import br.vendas.app.ui.theme.AppTheme
 
-/** One bar: its label under the axis, its value and the short text shown above it. */
-data class Bar(val label: String, val value: Long, val valueLabel: String, val highlighted: Boolean = false)
+/**
+ * One bar: its label under the axis, its value and the short text shown above it.
+ * [spokenLabel] is what TalkBack reads instead of a shortened label ("Março" for "M").
+ */
+data class Bar(
+    val label: String,
+    val value: Long,
+    val valueLabel: String,
+    val highlighted: Boolean = false,
+    val spokenLabel: String = label,
+    val clickable: Boolean = true,
+)
 
 /**
  * Vertical bars with rounded tops: the highlighted bar in green, the others in a
@@ -57,20 +67,21 @@ fun BarChart(
     highlightTextColor: Color = AppTheme.colors.inverseCard,
     textColor: Color = AppTheme.colors.muted,
     showValues: Boolean = true,
+    spacing: Dp = 8.dp,
 ) {
     val max = (bars.maxOfOrNull { it.value } ?: 0L).coerceAtLeast(1L)
     Row(
         modifier.fillMaxWidth().semantics {
-            contentDescription = bars.joinToString { "${it.label}: ${it.valueLabel}" }
+            contentDescription = bars.joinToString { "${it.spokenLabel}: ${it.valueLabel}" }
         },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(spacing),
         verticalAlignment = Alignment.Bottom,
     ) {
         bars.forEachIndexed { index, bar ->
             Column(
                 Modifier
                     .weight(1f)
-                    .then(if (onBarClick != null) Modifier.clickable(role = Role.Button) { onBarClick(index) } else Modifier),
+                    .then(if (onBarClick != null && bar.clickable) Modifier.clickable(role = Role.Button) { onBarClick(index) } else Modifier),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (showValues) {
