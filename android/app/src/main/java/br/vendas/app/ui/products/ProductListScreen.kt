@@ -18,7 +18,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,19 +33,13 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import br.vendas.app.R
-import br.vendas.app.data.SalesRepository
 import br.vendas.app.domain.Money
-import br.vendas.app.domain.Product
 import br.vendas.app.ui.common.AppText
-import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.EmptyBox
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
-import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.common.matchesSearch
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.DialogConfirmButton
@@ -56,7 +49,6 @@ import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PillTabs
-import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SearchField
@@ -64,55 +56,6 @@ import br.vendas.app.ui.design.StatusPill
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
-import javax.inject.Inject
-
-@HiltViewModel
-class ProductListViewModel @Inject constructor(private val repository: SalesRepository) : ViewModel() {
-    val loader = AutoLoader(viewModelScope, repository.changes) { repository.products(includeInactive = true) }
-
-    var saving by mutableStateOf(false)
-        private set
-    var error by mutableStateOf<String?>(null)
-        private set
-
-    /** The product open in the dialog, or null when it is closed. */
-    var draft by mutableStateOf<ProductDraft?>(null)
-        private set
-
-    /** "Novo produto". */
-    fun startNew() {
-        error = null
-        draft = ProductDraft(null, "", "", active = true)
-    }
-
-    fun edit(product: Product) {
-        error = null
-        draft = ProductDraft(product.id, product.name, product.price.toInputText(), product.active)
-    }
-
-    fun closeDialog() {
-        if (!saving) draft = null
-    }
-
-    /** Saves the dialog's product and closes it when it worked. */
-    fun save(name: String, price: Money, active: Boolean) {
-        val id = draft?.id
-        saving = true
-        error = null
-        viewModelScope.launch {
-            try {
-                if (id == null) repository.createProduct(name, price) else repository.updateProduct(id, name, price, active)
-                draft = null
-            } catch (e: Exception) {
-                error = friendlyError(e)
-            } finally {
-                saving = false
-            }
-        }
-    }
-}
 
 /** The product being created (id null) or edited in the dialog. */
 data class ProductDraft(val id: String?, val name: String, val price: String, val active: Boolean)

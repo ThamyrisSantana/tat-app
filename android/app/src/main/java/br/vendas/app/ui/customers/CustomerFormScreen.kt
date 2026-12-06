@@ -40,18 +40,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import br.vendas.app.R
-import br.vendas.app.data.DuplicatePhoneException
-import br.vendas.app.data.SalesRepository
-import br.vendas.app.domain.CustomerInput
-import br.vendas.app.domain.PhoneNumbers
-import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.LoadingBox
-import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CircleIconButton
@@ -59,102 +49,7 @@ import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.fieldColors
-import br.vendas.app.ui.navigation.CustomerFormRoute
 import br.vendas.app.ui.theme.AppTheme
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
-import javax.inject.Inject
-
-@HiltViewModel
-class CustomerFormViewModel @Inject constructor(
-    private val repository: SalesRepository,
-    savedStateHandle: SavedStateHandle,
-) : ViewModel() {
-    /** Null when creating a customer. */
-    val customerId: String? = savedStateHandle.toRoute<CustomerFormRoute>().customerId
-
-    var name by mutableStateOf("")
-    var phone by mutableStateOf("")
-    var notes by mutableStateOf("")
-    var nameError by mutableStateOf<String?>(null)
-    var phoneError by mutableStateOf<String?>(null)
-    var generalError by mutableStateOf<String?>(null)
-
-    /** Typing again clears an error as soon as the field holds a valid value, without waiting for Save. */
-    fun updateName(value: String) {
-        name = value
-        if (nameError != null && value.isNotBlank()) nameError = null
-    }
-
-    fun updatePhone(value: String) {
-        phone = value
-        if (phoneError != null && PhoneNumbers.normalize(value) != null) phoneError = null
-    }
-    var loading by mutableStateOf(customerId != null)
-    var saving by mutableStateOf(false)
-
-    /** Set after a successful save or removal: the id of the saved customer, or "" when removed. */
-    var finished by mutableStateOf<String?>(null)
-
-    init {
-        if (customerId != null) {
-            viewModelScope.launch {
-                try {
-                    val customer = repository.customer(customerId)
-                    name = customer.name
-                    phone = PhoneNumbers.format(customer.phone)
-                    notes = customer.notes.orEmpty()
-                } catch (e: Exception) {
-                    generalError = friendlyError(e)
-                } finally {
-                    loading = false
-                }
-            }
-        }
-    }
-
-    fun save() {
-        nameError = if (name.isBlank()) AppText.get(R.string.name_required) else null
-        val normalizedPhone = PhoneNumbers.normalize(phone)
-        phoneError = if (normalizedPhone == null) AppText.get(R.string.phone_invalid) else null
-        if (nameError != null || normalizedPhone == null) return
-
-        val input = CustomerInput(name.trim(), normalizedPhone, notes.trim().ifEmpty { null })
-        saving = true
-        generalError = null
-        viewModelScope.launch {
-            try {
-                finished = if (customerId == null) {
-                    repository.createCustomer(input).id
-                } else {
-                    repository.updateCustomer(customerId, input)
-                    customerId
-                }
-            } catch (e: DuplicatePhoneException) {
-                phoneError = friendlyError(e)
-            } catch (e: Exception) {
-                generalError = friendlyError(e)
-            } finally {
-                saving = false
-            }
-        }
-    }
-
-    fun remove() {
-        val id = customerId ?: return
-        saving = true
-        viewModelScope.launch {
-            try {
-                repository.deactivateCustomer(id)
-                finished = ""
-            } catch (e: Exception) {
-                generalError = friendlyError(e)
-            } finally {
-                saving = false
-            }
-        }
-    }
-}
 
 /**
  * Creates a customer or edits one, depending on the route. [onSaved] gets the
