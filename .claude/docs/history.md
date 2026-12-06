@@ -8,6 +8,7 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 
 | PR | Change | Details in |
 |---|---|---|
+| (open) | Login and sale detail screens split into parts files with `@Preview`s on demo data (no behaviour change) | [architecture.md](architecture.md) |
 | #17 | ViewModels moved out of the screen files into their own `<Name>ViewModel.kt` (no behaviour change), first step of the "pleno" quality plan | [architecture.md](architecture.md) |
 | #16 | Relatórios shows the year too: Mês / Ano switch, 12-month chart, change on the year before, best month and average per month | [product.md](product.md) |
 | (open) | UI tests (`AppFlowTest`) run in CI on an emulator, all 13 passing; the emulator stays forbidden on the owner's PC only. First run found: `AppText` not set up under `HiltTestApplication` (runner fixed), the add button's label missing for TalkBack (`AddButton` rebuilt), and three flows out of date with the new sale screen | [testing.md](testing.md) |
