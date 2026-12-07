@@ -9,4 +9,5 @@ android {
 
 dependencies {
     implementation(libs.sentry.android.core)
+    implementation(libs.kotlinx.coroutines.core)
 }
