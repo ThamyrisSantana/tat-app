@@ -40,7 +40,7 @@ Open item to keep flagging until done: direct insert/update/delete on the money 
 
 - `AndroidManifest.xml`: `allowBackup="false"`, no `usesCleartextTraffic`, only needed permissions, `exported` set explicitly, `FileProvider` paths narrow (receipt images only).
 - Release: `isMinifyEnabled = true`; no debug-only code or demo data reachable when Supabase is configured.
-- Logs: `rg -n "Log\.|println" android/app/src/main/java`. No customer names, phone numbers, amounts, tokens or emails in logs; keep only error types.
+- Logs: `rg -n "Log\.|println" android --glob '*/src/main/java/**'`. No customer names, phone numbers, amounts, tokens or emails in logs; keep only error types.
 - Auth: Google sign-in uses a nonce; tokens stay in supabase-kt's storage; sign-out deletes the Room copy; a different account wipes it.
 - Intents to WhatsApp carry only what the seller chose to send.
 

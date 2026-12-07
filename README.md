@@ -199,7 +199,7 @@ With no extra configuration this builds the app in **demo mode**, with sample da
 
 | Suite | Where | Command |
 |---|---|---|
-| Business rules (money, installments, payment split, reports, auth state) | `android/app/src/test` | `.\gradlew.bat testDebugUnitTest` |
+| Business rules (money, installments, payment split, reports, auth state) and ViewModels | `src/test` of each module (`android/core/*`, `android/feature/*`) | `.\gradlew.bat testDebugUnitTest :core:domain:test` |
 | UI flows on demo data (Compose + Hilt) | `android/app/src/androidTest` | `.\gradlew.bat connectedDebugAndroidTest` |
 | Database: access rules for two sellers, anonymous users and the service role; the payment split | `supabase/tests` | `npm install` then `npm test` |
 | Shared cases for the installment plan and payment split, run by both the app and the database tests | `shared/rule-cases` | (part of the two suites above) |
@@ -208,7 +208,7 @@ With no extra configuration this builds the app in **demo mode**, with sample da
 The database tests run every migration on PGlite (Postgres compiled to WebAssembly), so no server is needed. The usual full check before a release is:
 
 ```powershell
-.\gradlew.bat testDebugUnitTest lintRelease assembleRelease
+.\gradlew.bat testDebugUnitTest :core:domain:test lintRelease assembleRelease
 ```
 
 ## Performance
@@ -236,18 +236,17 @@ Every CI run also measures the release APK (**3.96 MB**: 3.0 MB of code after R8
 ## Project layout
 
 ```
-android/                       Android app (Gradle)
-  app/src/main/java/br/vendas/app/
-    domain/                    Pure Kotlin rules: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports
-    data/                      Repositories, SalesSnapshot, auth
-      local/                   Room database
-      supabase/                Supabase data source and auth
-      demo/                    In-memory sample data
-    di/                        Hilt modules (demo or Supabase)
-    crash/                     Crash reports (Sentry) and the scrubber that removes personal data
-    ui/                        One package per screen area, plus navigation/, common/, design/ and theme/
-  app/src/test/                Unit tests
-  app/src/androidTest/         UI tests
+android/                       Android app (Gradle), one module per layer and screen area (ADR 0013)
+  app/                         Application, navigation host, bottom bar, Hilt wiring (di/); UI tests in src/androidTest
+  core/domain/                 Pure Kotlin rules: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports
+  core/data/                   Repositories, SalesSnapshot, sync, Room copy, offline queue, Supabase, demo data
+  core/crash/                  Crash reports (Sentry) and the scrubber that removes personal data
+  core/designsystem/           Theme, fonts and shared components
+  core/ui/                     Texts (pt-BR and English), loading and error states, routes, payment sheet
+  core/testing/                Fakes and rules for unit tests
+  feature/<area>/              One module per screen area: login, dashboard, customers, purchases, receipt, ...
+  build-logic/                 Convention plugins with the settings every module shares
+  baselineprofile/             Startup benchmarks and the Baseline Profile generator
 supabase/
   migrations/                  Schema, views, RLS and SQL functions, run in name order
   tests/                       Database tests on PGlite

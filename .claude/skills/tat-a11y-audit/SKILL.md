@@ -9,7 +9,7 @@ Read `.claude/docs/design-system.md` first. The target is WCAG 2.2 AA on Android
 
 ## 1. Scope
 
-The whole `android/app/src/main/java/br/vendas/app/ui/`, or only the files changed on the branch (`git diff --name-only origin/master...HEAD -- '*.kt'`) when the ask is about one change.
+The screens and components: `android/feature/*/src/main/java`, `android/core/designsystem` and `android/core/ui` (and `android/app/src/main/java/br/vendas/app/ui/` for the bar and banners), or only the files changed on the branch (`git diff --name-only origin/master...HEAD -- '*.kt'`) when the ask is about one change.
 
 ## 2. Automatic checks (grep, then read each hit)
 
