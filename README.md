@@ -5,7 +5,8 @@
 <h1 align="center">TAT</h1>
 
 <p align="center">
-  <strong>A digital credit book for self-employed sellers.</strong><br>
+  <strong>Business management for self-employed professionals who sell or work on credit.</strong><br>
+  Customers, installments, payments, WhatsApp reminders and receipts, in one Android app that works offline.<br>
   <em>"Você cuida das clientes. O TAT cuida do negócio."</em>
 </p>
 
@@ -17,20 +18,33 @@
   <img alt="Kotlin 2.4" src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white">
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white">
   <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3FCF8E?logo=supabase&logoColor=white">
-  <img alt="Version 0.9.0" src="https://img.shields.io/badge/version-0.9.0-6A3CF5">
+  <a href="https://github.com/ThamyrisSantana/tat-app/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ThamyrisSantana/tat-app?label=release&color=6A3CF5"></a>
   <img alt="License: all rights reserved" src="https://img.shields.io/badge/license-all%20rights%20reserved-15112B">
 </p>
 
 ---
 
-TAT is an Android app for people who sell on credit to friends, neighbours and regular customers. The seller records her customers, what each one bought, the installments still owed and the payments received, and sends payment reminders and receipts over WhatsApp. Her customers never need to install anything.
+**TAT: Gestão do seu negócio** is an Android app for self-employed people in Brazil who sell products or provide services on credit ("fiado" or "crediário") to regular customers: resellers, manicurists, hairdressers, builders and other small businesses. It records each customer, what they bought or hired, the installments still owed and the payments received, and sends payment reminders and receipts over WhatsApp. Customers never need to install anything.
 
 It is **a record of credit sales, not a lending app**: TAT never lends money or charges interest.
 
 The interface is in Brazilian Portuguese, with English following the phone's language. Money is always shown in reais (`R$ 1.234,56`).
 
+### Highlights
+
+- **Money rules in the database.** Installments and payment splitting run as PostgreSQL functions in one transaction, mirrored in pure Kotlin and checked by the same shared test cases on both sides.
+- **Offline first.** The last copy is always on screen; new sales and payments are queued on the phone and sent once, never twice, when the connection returns.
+- **Private by design.** Row level security isolates every account, crash reports carry no personal data, nightly encrypted backups are restored in a drill, and an account can be deleted with all of its data.
+- **Measured quality.** CI runs unit, UI, accessibility and database tests, static analysis, coverage and APK size limits on every pull request; startup time is benchmarked.
+- **Documented decisions.** Every major choice has an [architecture decision record](docs/adr/README.md).
+
+### Status
+
+Version history and notes are under [Releases](https://github.com/ThamyrisSantana/tat-app/releases). The app is in internal testing on Google Play; the public listing is coming soon.
+
 ## Contents
 
+- [Highlights](#highlights)
 - [Screenshots](#screenshots)
 - [Features](#features)
 - [Business rules](#business-rules)
@@ -43,28 +57,19 @@ The interface is in Brazilian Portuguese, with English following the phone's lan
 - [Security and privacy](#security-and-privacy)
 - [Project layout](#project-layout)
 - [Roadmap](#roadmap)
+- [Contact](#contact)
 - [License](#license)
 
 ## Screenshots
 
-> Screenshots are coming soon. They will be taken in **demo mode** (sample data only), so no real customer data appears. See [`docs/screenshots/`](docs/screenshots/README.md) for the list and how to capture them.
-
-<!--
-Uncomment once the images are in docs/screenshots/.
-
 <p align="center">
-  <img src="docs/screenshots/01-dashboard.png" alt="Dashboard" width="200">
-  <img src="docs/screenshots/02-customers.png" alt="Customer list" width="200">
-  <img src="docs/screenshots/03-customer.png" alt="Customer page" width="200">
-  <img src="docs/screenshots/04-new-sale.png" alt="New sale" width="200">
+  <img src="docs/screenshots/store-1-home.png" alt="Home: total to receive, overdue and due in 7 days" width="200">
+  <img src="docs/screenshots/store-2-customer.png" alt="Customer page with installments" width="200">
+  <img src="docs/screenshots/store-3-receipt.png" alt="Receipt to send on WhatsApp" width="200">
+  <img src="docs/screenshots/store-4-reports.png" alt="Monthly and yearly reports" width="200">
 </p>
-<p align="center">
-  <img src="docs/screenshots/05-purchase.png" alt="Purchase" width="200">
-  <img src="docs/screenshots/06-payment.png" alt="Payment sheet" width="200">
-  <img src="docs/screenshots/07-receipt.png" alt="Receipt" width="200">
-  <img src="docs/screenshots/08-reports.png" alt="Reports" width="200">
-</p>
--->
+
+<p align="center"><sub>Google Play images with sample data ("Loja da Ana"); no real customer appears in this repository.</sub></p>
 
 ## Features
 
@@ -81,7 +86,7 @@ Uncomment once the images are in docs/screenshots/.
 | **Receipt** | A receipt image to share on WhatsApp or save to the gallery. |
 | **Receivables and reports** | What is owed per month; amount sold, amount received and average ticket per month, with charts. |
 | **Products** | Name and price. A new price never changes past sales; products are deactivated, never deleted. |
-| **Daily reminder** | Optional, at an hour she picks: one notification a day with how many customers are due today and how many are late, with the amounts (no names, hidden on the lock screen). Built on the phone from the saved copy, so it works offline ([ADR 0014](docs/adr/0013-daily-reminders.md)). |
+| **Daily reminder** | Optional, at an hour she picks: one notification a day with how many customers are due today and how many are late, with the amounts (no names, hidden on the lock screen). Built on the phone from the saved copy, so it works offline ([ADR 0013](docs/adr/0013-daily-reminders.md)). |
 | **Settings** | Shop name and WhatsApp (stored on the server), the daily reminder, change or create a password, sign out, delete the account and all of its data. |
 | **Offline** | The last copy is always shown, with a banner saying when it was updated. New sales and payments are saved on the phone and sent by themselves when the connection returns, never twice. |
 | **Demo mode** | Without Supabase settings the app runs on in-memory sample data, with no login. |
@@ -152,7 +157,7 @@ How the data is protected (threat model, per-seller write limits, nightly backup
   <img src="docs/assets/palette.svg" alt="TAT colour palette: violet #6A3CF5, orange #FF7A2F, deep navy #15112B, white cards on a lilac-grey canvas, and status colours" width="100%">
 </p>
 
-The app is always light, whatever the phone's dark mode. Everything lives in `ui/theme/Theme.kt` (tokens) and `ui/design/` (components); screens use tokens only (`AppTheme.colors.*`, `AppTheme.type.*`) and never raw colours.
+The app is always light, whatever the phone's dark mode. Everything lives in the `:core:designsystem` module: `ui/theme/` (tokens) and `ui/design/` (components); screens use tokens only (`AppTheme.colors.*`, `AppTheme.type.*`) and never raw colours.
 
 **Typography**
 
@@ -168,7 +173,7 @@ The app is always light, whatever the phone's dark mode. Everything lives in `ui
 
 **Shapes**: rounded corners from 10 dp to 28 dp, pill-shaped buttons, white cards on the canvas.
 
-**Components** (`ui/design/`)
+**Components** (`core/designsystem`, `ui/design/`)
 
 | Component | Purpose |
 |---|---|
@@ -264,15 +269,22 @@ docs/                          Setup guide, screenshots and README assets
 - [x] Customers, sales, installments, payments, receipts and reports
 - [x] Offline copy, demo mode, Portuguese and English
 - [x] Self-service accounts, Google sign-in, per-seller data with RLS
-- [ ] Closed test on Google Play
+- [x] Incremental sync and recording sales and payments offline
+- [x] Daily charge reminder, crash reports without personal data, nightly backups
+- [x] Automated delivery to Google Play (internal testing)
+- [ ] Closed test and public listing on Google Play
+- [ ] Wording for service providers as well as sellers
 - [ ] Subscription through Google Play Billing, with a free tier
 - [ ] WhatsApp bot that records a sale from a message (the database tables already exist)
-- [x] Incremental sync and recording sales and payments offline
+
+## Contact
+
+Questions, partnerships or support: **tat.app.contact@gmail.com**. Security problems: please report them privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-Copyright © 2026 Thamyris Santana. **All rights reserved.**
+Copyright © 2026 the TAT team. **All rights reserved.**
 
-This code is published for reference only. No permission is granted to copy, modify, distribute or use it, in whole or in part, without written permission from the author. See [LICENSE](LICENSE).
+This code is published for reference only. No permission is granted to copy, modify, distribute or use it, in whole or in part, without written permission from the TAT team. See [LICENSE](LICENSE).
 
 Third-party components keep their own licences: the Sora and Inter fonts are under the [SIL Open Font License 1.1](design/fonts), and the libraries listed in the tech stack are under the Apache License 2.0 or similar open licences.
