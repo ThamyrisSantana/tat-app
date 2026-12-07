@@ -1,0 +1,88 @@
+# Security
+
+How TAT protects the data it keeps, what it defends against, and what is still open. It is short on purpose: one page a reviewer can read in ten minutes. The decisions behind it are in [`docs/adr/`](adr/README.md); the database details in [`.claude/docs/database.md`](../.claude/docs/database.md).
+
+**Last restore drill: pending the first nightly run** (see [Backups](#backups-and-the-restore-drill)).
+
+## What we protect
+
+| Data | Where | Who may see it |
+|---|---|---|
+| The seller's account (email, Google identity, password hash) | Supabase Auth (`auth.users`) | The seller |
+| Her shop name and WhatsApp number | `shops` | The seller |
+| Her customers' names and WhatsApp numbers, what they bought, what they owe and paid | `customers`, `purchases`, `installments`, `payments` and their child tables | The seller only. Her customers never use the app |
+| A copy of the above on her phone | Room (`vendas.db`, `outbox.db`) in the app's private storage | The seller, on that phone |
+
+Under the LGPD the seller is the **controller** of her customers' data and TAT is the **processor**. Debts are sensitive in practice: a leak can shame a customer in her neighbourhood, and a change to a balance can make the seller charge the wrong amount.
+
+## Threat model
+
+Who could attack, what they could try, and what stops them. "Likely" is judged for a small app on a free plan, with a public repository.
+
+| # | Threat | Likely? | What stops it | Proved by |
+|---|---|---|---|---|
+| T1 | A seller (or someone with her session) reads or changes another seller's data through the public API | Medium: the API URL and anon key ship in every APK | Row Level Security on every table by `owner_id = auth.uid()`; composite foreign keys so a row cannot point at another seller's row; functions run as the caller ([ADR 0004](adr/0004-row-level-security-per-seller.md)) | `supabase/tests/rls.test.mjs` |
+| T2 | A stolen session, a looping bug or a script floods the database with writes (cost, full disk, unusable account) | Medium | Per-seller write limits: 120 new customers, products, sales or payments a minute and 2000 a day, refused with HTTP 429 ([ADR 0010](adr/0010-write-rate-limits.md)) | `supabase/tests/rate-limits.test.mjs` |
+| T3 | Brute force on sign-in, sign-up spam, email bombing through "forgot password" | Medium | Supabase Auth rate limits (per IP and per email), email confirmation, 6-digit codes that expire, minimum password length | Supabase dashboard settings (owner) |
+| T4 | Money changed outside the rules (a payment bigger than the debt, a sale with wrong installments) | Low | Money changes only through SQL functions that validate amounts and lock the rows they change ([ADR 0003](adr/0003-money-rules-in-sql.md)) | `payments.test.mjs`, `purchases.test.mjs`, `shared-cases.test.mjs` |
+| T5 | A secret leaks from the public repository (DB password, service key, signing key) | Medium: the repo is public | Secrets live only in `local.properties` (git-ignored) and GitHub Actions secrets; a Claude Code hook blocks reading secret files; the app holds only the anon key, which is public by design | `.gitignore`, `.claude/settings.json`, the security sweep skill |
+| T6 | Data lost: a bad migration, a mistaken delete, the Supabase project lost | Medium | Nightly encrypted backup in a private repository, restored and compared every night ([ADR 0011](adr/0011-nightly-backups.md)) | The nightly run's restore drill |
+| T7 | Someone with the phone reads the local copy | Low: needs the unlocked phone or root | App-private storage, `allowBackup="false"` (no cloud or adb backup), sign-out deletes the copy, a different account wipes it | `AndroidManifest.xml`, `architecture.md` |
+| T8 | Personal data leaks through crash reports or logs | Low | Sentry only in builds with a DSN, `CrashScrubber` removes emails, phone numbers, quoted values and tokens before sending ([ADR 0008](adr/0008-crash-reports-without-personal-data.md)); the four `Log` calls write only to the phone's own logcat, which other apps cannot read | `CrashScrubberTest` |
+| T9 | A malicious pull request or dependency steals CI secrets | Low | CI runs with `contents: read`, no `pull_request_target`; signing and store secrets only in the manual `release.yml`; Dependabot PRs go through CI | `.github/workflows/` |
+| T10 | Someone deletes a seller's account | Low | `delete_my_account()` acts only on `auth.uid()`; anon cannot call it | `rls.test.mjs` |
+
+Out of scope for now: a compromised Supabase or Google account of the owner (covered by 2FA, an owner task), attacks on the seller's phone itself, and denial of service against Supabase's network (their responsibility).
+
+## Rate limits
+
+| What | Limit | Where |
+|---|---|---|
+| New customers, products, sales and payments, per seller | 120 a minute, 2000 a day | Migration 11 (`20261208000000_write_rate_limits.sql`): trigger `count_seller_write`, settings in `rate_limit_settings` |
+| Sign-in, sign-up, codes and emails | Supabase Auth defaults | Supabase > Authentication > Rate Limits |
+| Reads | None of our own | Accepted risk: reads are filtered by RLS, so a flood only costs bandwidth; revisit with the paid plan |
+
+Past a write limit the API answers **429 Too Many Requests** (`PT429`, hint `rate_limited`). The app's offline queue treats 429 as "try again later" and sends again with backoff, so nothing the seller saved is lost. A sale or payment sent twice with the same id (offline retry) is not inserted again and does not count. The owner can change a limit in the SQL Editor without a new migration (`update public.rate_limit_settings set max_hits = … where bucket = 'minute'`); sellers can neither read nor reset the counters.
+
+## Backups and the restore drill
+
+- **Where**: the private repository `ThamyrisSantana/tat-backups`, workflow `Nightly backup`, every day at 03:30 (Brasília). Never this public repository.
+- **What**: `supabase db dump` of roles, schema and data (including `auth.users`), through the Session pooler.
+- **Encryption**: 7z AES-256 with hidden file names; the password is a GitHub secret of the private repository and is kept in the owner's password manager. The plain files never leave the runner.
+- **Kept**: 30 days, as workflow artifacts of the private repository. Because of this, data a seller deletes can stay in backups for up to 30 days; the privacy policy must say so.
+- **Restore drill, every night**: the dump is loaded into a throwaway Supabase database on the runner, and each table's row count is compared with production. A failed restore or a different count fails the run and GitHub emails the owner. Restoring by hand is described in that repository's README: always into a new project first, never straight into production.
+
+### Restore drill log
+
+Record here the first drill and each drill done by hand (for example before a risky migration). The nightly ones are in the private repository's Actions tab.
+
+| Date | Kind | Result |
+|---|---|---|
+| | | |
+
+## Account deletion (LGPD and Google Play)
+
+1. In the app: **Ajustes > Conta > Excluir conta**. A confirmation dialog says it deletes the shop, customers, sales, payments and products for good.
+2. The app calls `delete_my_account()` (migration 5). It runs as the function owner but only on `auth.uid()`, and deletes, children first: bot records, payment allocations, payments, installments, sale items, sales, customers, products, the shop, then the `auth.users` row. Sessions, identities, `deleted_rows` lines and rate-limit counters go with it (`on delete cascade`).
+3. The app forgets the session and the local copy.
+4. Backups that already hold the account expire within 30 days. A deleted account is never restored from a backup unless the seller asks for it.
+
+Still to do:
+
+- **Deletion without the app** (Google Play requires a web page): a page on GitHub Pages that explains the in-app path and offers an email request, answered within 15 days by running `delete_my_account` for that account. Planned with the privacy policy (roadmap phase 2).
+- **A customer of a seller asks to be forgotten**: today "removing" a customer in the app hides her and keeps her history, because past sales and payments depend on it. The seller (the controller) answers that request; TAT needs a way to erase or anonymise a customer's name and number while keeping the amounts. On the roadmap.
+- **Data export** (the seller's right to portability): roadmap phase 4.
+
+## Open items
+
+| Item | Who | Notes |
+|---|---|---|
+| Revoke direct insert/update/delete on the money tables, so only the functions write them | Claude | Roadmap phase 4 |
+| 2FA on Supabase, GitHub and Play Console | owner | |
+| GitHub secret scanning, push protection, Dependabot alerts and private vulnerability reporting | owner's OK | Repository Settings > Security |
+| Leaked-password protection | owner | Needs Supabase Pro |
+| Deletion web page and customer anonymisation | Claude | See above |
+
+## Reporting a vulnerability
+
+Please do not open a public issue. Use **Report a vulnerability** on the repository's Security tab (private vulnerability reporting), so only the owner sees it. You will get an answer within 7 days.
