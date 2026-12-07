@@ -1,5 +1,7 @@
 package br.vendas.app
 
+import android.Manifest
+import android.os.Build
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,6 +21,7 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
+import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertEquals
@@ -280,6 +283,27 @@ class AppFlowTest {
         compose.onNodeWithText("Vence em 7 dias").performClick()
         waitForText("Previsão de recebimento")
         compose.onNodeWithText("Total a receber").assertIsDisplayed()
+    }
+
+    @Test
+    fun dailyReminderTurnsOnAndChangesItsHour() {
+        // Android 13+ asks for the notification permission; the system dialog is outside the app.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation
+                .grantRuntimePermission(compose.activity.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        }
+        waitForText("Parcelas atrasadas")
+        compose.onNodeWithContentDescription("Ajustes").performClick()
+        waitForText("Lembrete diário de cobranças")
+        compose.onNodeWithText("Lembrete diário de cobranças").performScrollTo().performClick()
+
+        waitForText("09:00")
+        compose.onNodeWithContentDescription("Mais tarde").performScrollTo().performClick()
+        waitForText("10:00")
+        compose.onNodeWithText("Às 10h", substring = true).assertIsDisplayed()
+
+        compose.onNodeWithText("Lembrete diário de cobranças").performScrollTo().performClick()
+        waitUntilGone("10:00")
     }
 
     private fun openCustomer(name: String) {
