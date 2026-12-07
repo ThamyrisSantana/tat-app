@@ -11,25 +11,22 @@ import br.vendas.app.data.SalesSnapshot
 import br.vendas.app.data.ShopRemote
 import br.vendas.app.data.ShopSettings
 import br.vendas.app.data.SyncStatus
+import br.vendas.app.data.buildPurchase
+import br.vendas.app.data.newId
+import br.vendas.app.data.withPayment
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
 import br.vendas.app.domain.CustomerInput
-import br.vendas.app.domain.Installment
-import br.vendas.app.domain.InstallmentPlan
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPayment
 import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
 import br.vendas.app.domain.OpenInstallment
 import br.vendas.app.domain.Payment
-import br.vendas.app.domain.PaymentAllocator
-import br.vendas.app.domain.PaymentType
 import br.vendas.app.domain.Product
 import br.vendas.app.domain.Purchase
-import br.vendas.app.domain.PurchaseItem
 import br.vendas.app.domain.PurchaseSource
 import br.vendas.app.domain.SHOP_ZONE
-import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,9 +34,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.OffsetDateTime
-import java.util.UUID
 
 /**
  * In-memory data used when Supabase is not configured. Starts with six months
@@ -114,7 +109,7 @@ class DemoRepository : SalesRepository {
         val old = data.purchase(purchaseId)
         if (old.hasPayments) throw PurchaseHasPaymentsException()
         val keptPrices = old.items.associate { it.productId to it.unitPrice }
-        val updated = buildPurchase(purchaseId, input, old.source, keptPrices)
+        val updated = data.buildPurchase(purchaseId, input, old.source, keptPrices)
         data = data.copy(purchases = data.purchases.map { if (it.id == purchaseId) updated else it })
     }
 
@@ -185,70 +180,16 @@ class DemoRepository : SalesRepository {
     }
 
     private fun addPurchase(input: NewPurchase, source: PurchaseSource): Purchase {
-        val purchase = buildPurchase(newId(), input, source, keptPrices = emptyMap())
+        val purchase = data.buildPurchase(newId(), input, source)
         data = data.copy(purchases = data.purchases + purchase)
         return purchase
     }
 
-    /** Same rules as public.create_purchase and public.update_purchase; [keptPrices] are the prices of items already sold. */
-    private fun buildPurchase(purchaseId: String, input: NewPurchase, source: PurchaseSource, keptPrices: Map<String, Money>): Purchase {
-        require(input.items.isNotEmpty()) { "A purchase needs at least one item" }
-        val items = input.items.map { item ->
-            val kept = keptPrices[item.productId]
-            val product = data.products.first { it.id == item.productId && (it.active || kept != null) }
-            val price = kept ?: product.price
-            PurchaseItem(newId(), product.id, product.name, item.quantity, price, price * item.quantity)
-        }
-        val total = items.map { it.subtotal }.sum()
-        val installments = if (input.installmentCount > 1) {
-            val firstDue = input.firstDueDate ?: InstallmentPlan.defaultFirstDueDate(input.purchaseDate)
-            InstallmentPlan.calculate(total, input.installmentCount, firstDue).map {
-                Installment(newId(), purchaseId, it.number, it.amount, it.dueDate, paidAt = null)
-            }
-        } else {
-            emptyList()
-        }
-        return Purchase(
-            id = purchaseId,
-            customerId = input.customerId,
-            purchaseDate = input.purchaseDate,
-            paymentType = if (input.installmentCount > 1) PaymentType.INSTALLMENTS else PaymentType.CASH,
-            installmentCount = input.installmentCount,
-            total = total,
-            source = source,
-            canceledAt = null,
-            notes = input.notes,
-            items = items,
-            installments = installments,
-        )
-    }
-
     private fun addPayment(input: NewPayment): Payment {
-        val allocations = PaymentAllocator.allocate(
-            amount = input.amount,
-            candidates = data.allocationCandidates(input.customerId, input.purchaseId),
-            paidOn = input.paidOn,
-            preferredInstallmentId = input.installmentId,
-        )
-        val received = allocations.associate { it.installmentId to it.amount }
-        val paidAt = OffsetDateTime.of(input.paidOn, LocalTime.NOON, SHOP_ZONE.rules.getOffset(input.paidOn.atTime(LocalTime.NOON)))
-        val payment = Payment(newId(), input.customerId, input.amount, input.paidOn, input.notes, allocations)
-        data = data.copy(
-            purchases = data.purchases.map { purchase ->
-                purchase.copy(
-                    installments = purchase.installments.map { installment ->
-                        val amount = received[installment.id] ?: return@map installment
-                        val paid = installment.paidAmount + amount
-                        installment.copy(paidAmount = paid, paidAt = if (paid >= installment.amount) paidAt else null)
-                    },
-                )
-            },
-            payments = data.payments + payment,
-        )
-        return payment
+        val id = newId()
+        data = data.withPayment(id, input)
+        return data.payments.last()
     }
-
-    private fun newId(): String = UUID.randomUUID().toString()
 
     private fun seed() {
         val camiseta = Product(newId(), "Camiseta", Money(6000), active = true)

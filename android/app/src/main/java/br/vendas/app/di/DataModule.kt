@@ -5,14 +5,21 @@ import androidx.room.Room
 import br.vendas.app.BuildConfig
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.OfflineFirstRepository
+import br.vendas.app.data.PendingQueue
+import br.vendas.app.data.PendingSender
+import br.vendas.app.data.SalesRemote
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.ShopRemote
+import br.vendas.app.data.WorkManagerPendingSender
 import br.vendas.app.data.demo.DemoAuthGateway
 import br.vendas.app.data.demo.DemoRepository
 import br.vendas.app.data.demo.DemoShopRemote
 import br.vendas.app.data.local.AppDatabase
+import br.vendas.app.data.local.OutboxDatabase
+import br.vendas.app.data.local.RoomPendingStore
 import br.vendas.app.data.local.SalesDao
 import br.vendas.app.data.supabase.SupabaseAuthGateway
+import br.vendas.app.data.supabase.SupabaseRemoteDataSource
 import br.vendas.app.data.supabase.SupabaseShopRemote
 import dagger.Module
 import dagger.Provides
@@ -101,4 +108,24 @@ object DataModule {
 
     @Provides
     fun provideSalesDao(database: AppDatabase): SalesDao = database.salesDao()
+
+    /**
+     * Unsent sales and payments. Unlike [AppDatabase] it holds data that exists nowhere else, so
+     * it has no destructive fallback: a schema change needs a migration.
+     */
+    @Provides
+    fun provideSalesRemote(source: SupabaseRemoteDataSource): SalesRemote = source
+
+    @Provides
+    @Singleton
+    fun provideOutboxDatabase(@ApplicationContext context: Context): OutboxDatabase =
+        Room.databaseBuilder(context, OutboxDatabase::class.java, OutboxDatabase.NAME).build()
+
+    @Provides
+    @Singleton
+    fun providePendingQueue(database: OutboxDatabase): PendingQueue = PendingQueue(RoomPendingStore(database.outboxDao()))
+
+    @Provides
+    @Singleton
+    fun providePendingSender(sender: WorkManagerPendingSender): PendingSender = sender
 }

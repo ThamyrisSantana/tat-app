@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -30,9 +31,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination
 import br.vendas.app.R
+import br.vendas.app.data.PendingWriteInfo
 import br.vendas.app.data.SyncStatus
 import br.vendas.app.domain.SHOP_ZONE
 import br.vendas.app.ui.common.formatShort
@@ -105,9 +108,14 @@ internal fun NavBar(destination: NavDestination?, onSelect: (TopLevel) -> Unit, 
 }
 
 @Composable
-internal fun StatusBanners(isDemo: Boolean, syncStatus: SyncStatus) {
+internal fun StatusBanners(
+    isDemo: Boolean,
+    syncStatus: SyncStatus,
+    pendingWrites: List<PendingWriteInfo> = emptyList(),
+    onOpenRefused: () -> Unit = {},
+) {
     val colors = AppTheme.colors
-    val message = when {
+    val connection = when {
         isDemo -> stringResource(R.string.banner_demo)
         syncStatus.offline ->
             syncStatus.lastSyncedAt
@@ -121,17 +129,47 @@ internal fun StatusBanners(isDemo: Boolean, syncStatus: SyncStatus) {
                 }
                 ?: stringResource(R.string.banner_offline)
         else -> null
-    } ?: return
-    val (background, foreground) = if (isDemo) colors.warningBg to colors.warningText else colors.dangerSolid to colors.onDangerSolid
-    Column(
-        Modifier
+    }
+    val refused = pendingWrites.any { it.refusal != null }
+    val waiting = pendingWrites.count { it.refusal == null }
+    if (connection == null && !refused && waiting == 0) return
+    Column(Modifier.fillMaxWidth().statusBarsPadding()) {
+        if (connection != null) {
+            val (background, foreground) = if (isDemo) colors.warningBg to colors.warningText else colors.dangerSolid to colors.onDangerSolid
+            BannerLine(connection, background, foreground)
+        }
+        if (refused) {
+            BannerLine(
+                stringResource(R.string.banner_refused),
+                colors.dangerSolid,
+                colors.onDangerSolid,
+                Modifier.clickable(role = Role.Button, onClick = onOpenRefused),
+                // A full touch target (48dp), since this line is a button.
+                verticalPadding = 16.dp,
+            )
+        } else if (waiting > 0) {
+            BannerLine(pluralStringResource(R.plurals.banner_pending, waiting, waiting), colors.warningBg, colors.warningText)
+        }
+    }
+}
+
+@Composable
+private fun BannerLine(
+    text: String,
+    background: Color,
+    foreground: Color,
+    modifier: Modifier = Modifier,
+    verticalPadding: Dp = 6.dp,
+) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = foreground,
+        modifier = modifier
             .fillMaxWidth()
             .background(background)
-            .statusBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 6.dp),
-    ) {
-        Text(message, style = MaterialTheme.typography.labelMedium, color = foreground)
-    }
+            .padding(horizontal = 20.dp, vertical = verticalPadding),
+    )
 }
 
 @Preview(name = "Aviso: modo demonstração", showBackground = true)
@@ -144,6 +182,15 @@ private fun DemoBannerPreview() {
 @Composable
 private fun OfflineBannerPreview() {
     VendasTheme { StatusBanners(isDemo = false, syncStatus = SyncStatus(offline = true, lastSyncedAt = Instant.parse("2026-12-06T13:30:00Z"))) }
+}
+
+@Preview(name = "Aviso: registros aguardando envio", showBackground = true)
+@Composable
+private fun PendingBannerPreview() {
+    val waiting = PendingWriteInfo("1", isPayment = true, customerName = "Ana Lima", amount = null, refusal = null)
+    VendasTheme {
+        StatusBanners(isDemo = false, syncStatus = SyncStatus(offline = true, lastSyncedAt = null), pendingWrites = listOf(waiting, waiting.copy(id = "2")))
+    }
 }
 
 @Preview(name = "Barra de navegação", showBackground = true)

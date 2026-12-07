@@ -80,7 +80,7 @@ Uncomment once the images are in docs/screenshots/.
 | **Receivables and reports** | What is owed per month; amount sold, amount received and average ticket per month, with charts. |
 | **Products** | Name and price. A new price never changes past sales; products are deactivated, never deleted. |
 | **Settings** | Shop name and WhatsApp (stored on the server), change or create a password, sign out, delete the account and all of its data. |
-| **Offline** | The last copy is always shown, with a banner saying when it was updated. |
+| **Offline** | The last copy is always shown, with a banner saying when it was updated. New sales and payments are saved on the phone and sent by themselves when the connection returns, never twice. |
 | **Demo mode** | Without Supabase settings the app runs on in-memory sample data, with no login. |
 
 ## Business rules
@@ -135,7 +135,7 @@ flowchart LR
 
 - **Reads** come from Room and are kept in memory after the first load. They are refreshed from Supabase when older than 15 seconds, after every change and on pull to refresh. Screens build their data off the main thread.
 - **Writes** go to Supabase first, through database functions that run in one transaction, and the local copy is refreshed afterwards.
-- **Offline**, the saved copy is shown with a banner. Writes need internet and fail with a clear message.
+- **Offline**, the saved copy is shown with a banner. New sales and payments go into a queue in Room with an id made on the phone and are sent later by WorkManager; the database functions ignore an id they already have, so a retry never records twice. Other writes need internet and fail with a clear message.
 - **Signing out** deletes the local copy, and a copy that belongs to another account is wiped before anything is shown.
 - **Demo mode**: Hilt swaps in `DemoRepository` when the build has no Supabase settings.
 
@@ -248,7 +248,7 @@ docs/                          Setup guide, screenshots and README assets
 - [ ] Closed test on Google Play
 - [ ] Subscription through Google Play Billing, with a free tier
 - [ ] WhatsApp bot that records a sale from a message (the database tables already exist)
-- [ ] Incremental sync and recording sales offline
+- [x] Incremental sync and recording sales and payments offline
 
 ## License
 

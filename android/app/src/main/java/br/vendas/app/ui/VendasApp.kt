@@ -98,7 +98,9 @@ private fun MainNavigation(root: RootViewModel) {
     val backStack by navController.currentBackStackEntryAsState()
     val destination = backStack?.destination
     val syncStatus by root.syncStatus.collectAsStateWithLifecycle()
-    val signOut: (() -> Unit)? = if (root.isDemo) null else root::signOut
+    val pendingWrites by root.pendingWrites.collectAsStateWithLifecycle()
+    val dialogs = remember { PendingWriteDialogState() }
+    val signOut: (() -> Unit)? = if (root.isDemo) null else ({ dialogs.signOut(pendingWrites, root::signOut) })
     val snackbarHostState = remember { SnackbarHostState() }
 
     val undoLabel = stringResource(R.string.action_undo)
@@ -116,7 +118,7 @@ private fun MainNavigation(root: RootViewModel) {
 
     Scaffold(
         containerColor = AppTheme.colors.canvas,
-        topBar = { StatusBanners(isDemo = root.isDemo, syncStatus = syncStatus) },
+        topBar = { StatusBanners(root.isDemo, syncStatus, pendingWrites, onOpenRefused = { dialogs.showRefused = true }) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             NavHost(
@@ -245,6 +247,8 @@ private fun MainNavigation(root: RootViewModel) {
             }
         }
     }
+
+    PendingWriteDialogs(dialogs, pendingWrites, onDiscard = root::discardPendingWrite, onSignOut = root::signOut)
 }
 
 /** A destination drawn on an opaque background, so screens never show through each other. */

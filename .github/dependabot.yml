@@ -33,6 +33,7 @@ updates:
           - "com.google.dagger*"
           - "androidx.hilt*"
           - "androidx.room*"
+          - "androidx.work*"
       supabase-ktor:
         patterns:
           - "io.github.jan-tennert.supabase*"

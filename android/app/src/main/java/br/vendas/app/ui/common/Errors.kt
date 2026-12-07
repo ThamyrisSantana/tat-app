@@ -17,6 +17,7 @@ import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.ReauthenticationNeededException
 import br.vendas.app.data.SignUpClosedException
 import br.vendas.app.data.TooManyRequestsException
+import br.vendas.app.data.WaitingToBeSentException
 import br.vendas.app.data.WeakPasswordException
 import br.vendas.app.data.isNetworkError
 import br.vendas.app.domain.PaymentExceedsOpenAmountException
@@ -45,6 +46,7 @@ fun friendlyError(error: Throwable): String = when (error) {
     is InvalidEmailException -> AppText.get(R.string.error_invalid_email)
     is EmailDeliveryException -> AppText.get(R.string.error_email_delivery)
     is PurchaseHasPaymentsException -> AppText.get(R.string.error_purchase_has_payments)
+    is WaitingToBeSentException -> AppText.get(R.string.error_waiting_to_be_sent)
     is PaymentExceedsOpenAmountException ->
         error.openAmount
             ?.let { AppText.get(R.string.error_payment_exceeds_amount, it.format()) }

@@ -5,7 +5,6 @@ import br.vendas.app.data.local.SyncInfoEntity
 import br.vendas.app.data.local.toLocalData
 import br.vendas.app.data.local.toSnapshot
 import br.vendas.app.data.supabase.RemoteChanges
-import br.vendas.app.data.supabase.SupabaseRemoteDataSource
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
 import br.vendas.app.domain.CustomerInput
@@ -17,6 +16,7 @@ import br.vendas.app.domain.Payment
 import br.vendas.app.domain.PaymentExceedsOpenAmountException
 import br.vendas.app.domain.Product
 import br.vendas.app.domain.Purchase
+import br.vendas.app.domain.PurchaseSource
 import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
@@ -36,12 +36,18 @@ import javax.inject.Inject
 /**
  * Reads come from the copy saved on the phone, refreshed from Supabase when it
  * is older than [STALE_AFTER_MS], downloading only what changed since the last
- * sync. Without internet the saved copy is shown and [syncStatus] says so. Writes always go to Supabase first (they fail offline),
+ * sync. Without internet the saved copy is shown and [syncStatus] says so.
+ *
+ * New sales and payments go into [queue] with an id made on the phone and are shown at once on
+ * top of the copy; they are sent right away when online, or later by [SendPendingWorker]
+ * (docs/adr/0009-offline-writes.md). Every other write goes to Supabase first (it fails offline),
  * then the copy is refreshed.
  */
 class OfflineFirstRepository @Inject constructor(
-    private val remote: SupabaseRemoteDataSource,
+    private val remote: SalesRemote,
     private val dao: SalesDao,
+    private val queue: PendingQueue,
+    private val sender: PendingSender,
 ) : SalesRepository {
 
     private val _changes = MutableStateFlow(0)
@@ -57,6 +63,16 @@ class OfflineFirstRepository @Inject constructor(
     @Volatile
     private var cached: SalesSnapshot? = null
 
+    /** The last copy with the queue applied, reused while neither changes. */
+    @Volatile
+    private var withQueue: Triple<SalesSnapshot, List<PendingOperation>, SalesSnapshot>? = null
+
+    private val _pendingWrites = MutableStateFlow<List<PendingWriteInfo>>(emptyList())
+    override val pendingWrites: StateFlow<List<PendingWriteInfo>> = _pendingWrites.asStateFlow()
+
+    @Volatile
+    private var pendingPublished = false
+
     /** Pull to refresh downloads everything, so the seller can always get a clean copy. */
     override suspend fun refresh() {
         sync(force = true, full = true)
@@ -64,6 +80,10 @@ class OfflineFirstRepository @Inject constructor(
     }
 
     override suspend fun clearLocalData() {
+        // Unsent writes exist only on the phone; the app warns before signing out with any.
+        sender.cancel()
+        queue.clear()
+        _pendingWrites.value = emptyList()
         syncMutex.withLock {
             dao.clearAll()
             cached = null
@@ -74,7 +94,25 @@ class OfflineFirstRepository @Inject constructor(
 
     override suspend fun snapshot(): SalesSnapshot {
         sync(force = false)
-        return cached ?: dao.load().toSnapshot().also { cached = it }
+        if (!pendingPublished) publishPending()
+        return currentSnapshot()
+    }
+
+    /** The saved copy with the writes still in the queue applied on top. */
+    private suspend fun currentSnapshot(): SalesSnapshot {
+        val base = cached ?: dao.load().toSnapshot().also { cached = it }
+        val operations = queue.current()
+        val saved = withQueue
+        return when {
+            operations.isEmpty() -> base
+            saved != null && saved.first === base && saved.second == operations -> saved.third
+            else -> base.withPending(operations).also { withQueue = Triple(base, operations, it) }
+        }
+    }
+
+    private suspend fun publishPending() {
+        pendingPublished = true
+        _pendingWrites.value = pendingInfo(queue.current(), currentSnapshot())
     }
 
     override suspend fun customerBalances(): List<CustomerBalance> = snapshot().customerBalances(today())
@@ -103,32 +141,121 @@ class OfflineFirstRepository @Inject constructor(
     override suspend fun updateProduct(id: String, name: String, price: Money, active: Boolean) =
         write { remote.updateProduct(id, name, price, active) }
 
-    override suspend fun createPurchase(input: NewPurchase): String = write { remote.createPurchase(input) }
+    override suspend fun createPurchase(input: NewPurchase): String {
+        val id = newId()
+        // Same checks as the server (items, active products) before it goes into the queue.
+        snapshot().buildPurchase(id, input, PurchaseSource.APP)
+        queue.add(PendingSale(id, input))
+        sendNow(id)
+        return id
+    }
 
-    override suspend fun updatePurchase(purchaseId: String, input: NewPurchase) = write { remote.updatePurchase(purchaseId, input) }
+    override suspend fun updatePurchase(purchaseId: String, input: NewPurchase) {
+        ensureSent(purchaseId)
+        write { remote.updatePurchase(purchaseId, input) }
+    }
 
-    override suspend fun updatePurchaseDetails(purchaseId: String, purchaseDate: LocalDate, notes: String?) =
+    override suspend fun updatePurchaseDetails(purchaseId: String, purchaseDate: LocalDate, notes: String?) {
+        ensureSent(purchaseId)
         write { remote.updatePurchaseDetails(purchaseId, purchaseDate, notes) }
+    }
 
-    override suspend fun cancelPurchase(purchaseId: String) = write { remote.cancelPurchase(purchaseId) }
+    override suspend fun cancelPurchase(purchaseId: String) {
+        ensureSent(purchaseId)
+        write { remote.cancelPurchase(purchaseId) }
+    }
 
-    override suspend fun deletePurchase(purchaseId: String) = write { remote.deletePurchase(purchaseId) }
+    override suspend fun deletePurchase(purchaseId: String) {
+        val operations = queue.current()
+        if (operations.any { it.write.id == purchaseId }) {
+            // Not on the server yet: deleting it is dropping it from the queue, as long as no
+            // payment waiting in the queue goes to it (the same rule as for a sent sale).
+            val purchase = currentSnapshot().purchases.firstOrNull { it.id == purchaseId }
+            if (purchase?.hasPayments == true) throw PurchaseHasPaymentsException()
+            if (queue.removeIfNotSent(purchaseId)) {
+                afterQueueChange()
+                return
+            }
+        }
+        write { remote.deletePurchase(purchaseId) }
+    }
 
     override suspend fun registerPayment(input: NewPayment): String {
         // Checked here too so the message can say how much is open; the server checks again.
         val open = snapshot().allocationCandidates(input.customerId, input.purchaseId).map { it.remaining }.sum()
         if (input.amount > open) throw PaymentExceedsOpenAmountException(open)
-        return write { remote.registerPayment(input) }
+        val id = newId()
+        queue.add(PendingPayment(id, input))
+        sendNow(id)
+        return id
     }
 
-    override suspend fun deletePayment(paymentId: String) = write { remote.deletePayment(paymentId) }
+    override suspend fun deletePayment(paymentId: String) {
+        // Undo of a payment still in the queue: it never reaches the server. If it is being sent
+        // right now, this waits for that and then removes it on the server instead.
+        if (queue.removeIfNotSent(paymentId)) {
+            afterQueueChange()
+            return
+        }
+        write { remote.deletePayment(paymentId) }
+    }
 
-    override suspend fun paymentsOfCustomer(customerId: String): List<Payment> = snapshot().paymentsOf(customerId)
+    override suspend fun discardPendingWrite(id: String) {
+        queue.discard(id)
+        afterQueueChange()
+        // The writes after it were waiting for it.
+        if (queue.current().isNotEmpty()) sender.schedule()
+    }
 
-    override suspend fun paymentsOfPurchase(purchaseId: String): List<Payment> = snapshot().paymentsOfPurchase(purchaseId)
+    /**
+     * Sends the queue, oldest first, and refreshes the copy when something went. Called after each
+     * new sale or payment and by [SendPendingWorker]; schedules a retry when something must wait.
+     */
+    suspend fun sendPending(): FlushResult {
+        val result = queue.flush(::send)
+        if (result.waitingToRetry) sender.schedule()
+        if (result.sent > 0) refreshQuietly()
+        afterQueueChange()
+        return result
+    }
 
-    private suspend fun <T> write(block: suspend () -> T): T {
-        val result = block()
+    private suspend fun send(write: PendingWrite) {
+        when (write) {
+            is PendingSale -> remote.createPurchase(write.input, write.id)
+            is PendingPayment -> remote.registerPayment(write.input, write.id)
+        }
+    }
+
+    /**
+     * Tries to send right away. Offline it only schedules the sending, so saving never waits for a
+     * connection timeout. A refusal of this very write is thrown, as an online save always did,
+     * and the write leaves the queue: the seller is still on the form and can fix it.
+     */
+    private suspend fun sendNow(id: String) {
+        if (_syncStatus.value.offline) {
+            sender.schedule()
+            afterQueueChange()
+            return
+        }
+        val refused = sendPending().refused ?: return
+        if (refused.first == id) {
+            queue.discard(id)
+            afterQueueChange()
+            throw refused.second
+        }
+    }
+
+    /** A sale still in the queue can only be changed once the server has it. */
+    private suspend fun ensureSent(purchaseId: String) {
+        if (queue.current().any { it.write.id == purchaseId }) throw WaitingToBeSentException()
+    }
+
+    private suspend fun afterQueueChange() {
+        publishPending()
+        _changes.update { it + 1 }
+    }
+
+    private suspend fun refreshQuietly() {
         // The change is on the server; a failed refresh only means the copy catches up later.
         try {
             sync(force = true)
@@ -137,6 +264,15 @@ class OfflineFirstRepository @Inject constructor(
         } catch (e: Exception) {
             // Ignored on purpose: the next read retries.
         }
+    }
+
+    override suspend fun paymentsOfCustomer(customerId: String): List<Payment> = snapshot().paymentsOf(customerId)
+
+    override suspend fun paymentsOfPurchase(purchaseId: String): List<Payment> = snapshot().paymentsOfPurchase(purchaseId)
+
+    private suspend fun <T> write(block: suspend () -> T): T {
+        val result = block()
+        refreshQuietly()
         _changes.update { it + 1 }
         return result
     }
@@ -199,6 +335,8 @@ class OfflineFirstRepository @Inject constructor(
             if (fresh == before) dao.saveSyncInfo(info) else dao.replaceAll(fresh.toLocalData(), info)
             cached = fresh
             _syncStatus.value = SyncStatus(offline = false, lastSyncedAt = syncedAt)
+            // Back online with writes left from before (the app was closed, or offline): send them.
+            if (queue.operations.value.any { it.refusal == null }) sender.schedule()
             // Someone else (another phone, the bot) changed the data: reload open screens.
             if (before != null && before != fresh) _changes.update { it + 1 }
         } catch (e: CancellationException) {
