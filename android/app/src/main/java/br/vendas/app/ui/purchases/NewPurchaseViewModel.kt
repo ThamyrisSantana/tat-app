@@ -35,6 +35,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
 
 /** [unitPrice] is the product's price, or the price it was sold for when editing a purchase. */
 data class CartItem(val product: Product, val quantity: Int, val unitPrice: Money = product.price) {
@@ -73,6 +75,8 @@ class NewPurchaseViewModel internal constructor(
     private val repository: SalesRepository,
     private val messages: UserMessages,
     route: NewPurchaseRoute,
+    /** Holds the sale being typed, so it survives Android killing the app in the background. */
+    private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     /** Reads the route the screen was opened with; unit tests pass the route directly. */
     @Inject
@@ -80,9 +84,15 @@ class NewPurchaseViewModel internal constructor(
         repository: SalesRepository,
         messages: UserMessages,
         savedStateHandle: SavedStateHandle,
-    ) : this(repository, messages, savedStateHandle.toRoute<NewPurchaseRoute>())
+    ) : this(repository, messages, savedStateHandle.toRoute<NewPurchaseRoute>(), savedStateHandle)
 
     private val initialCustomerId = route.customerId
+
+    /**
+     * The sale typed before Android killed the app, put back once the screen has loaded. While it
+     * waits, nothing is saved, so a failed load cannot overwrite it.
+     */
+    private var pendingRestore: SavedSale? = decodeSavedSale(savedState[SAVED_SALE_KEY])
 
     /** Set when an existing purchase is being edited instead of a new one recorded. */
     val editingPurchaseId: String? = route.purchaseId
@@ -107,7 +117,7 @@ class NewPurchaseViewModel internal constructor(
      */
     val canChangeCustomer: Boolean get() = if (isEditing) !locked else initialCustomerId == null
 
-    var customer by mutableStateOf<Customer?>(null)
+    var customer by savedField<Customer?>(null)
         private set
 
     /** Customers to pick from, when [canChangeCustomer]. */
@@ -118,14 +128,15 @@ class NewPurchaseViewModel internal constructor(
         private set
     var loadError by mutableStateOf<String?>(null)
 
+    /** Change it through [add] and [changeQuantity], which also save it. */
     val cart = mutableStateListOf<CartItem>()
-    var purchaseDate by mutableStateOf(today())
-    var onInstallments by mutableStateOf(false)
-    var installmentCount by mutableStateOf(InstallmentPlan.MIN_INSTALLMENTS)
+    var purchaseDate by savedField(today())
+    var onInstallments by savedField(false)
+    var installmentCount by savedField(InstallmentPlan.MIN_INSTALLMENTS)
 
     /** Null follows the purchase date (one month later). */
-    var customFirstDueDate by mutableStateOf<LocalDate?>(null)
-    var notes by mutableStateOf("")
+    var customFirstDueDate by savedField<LocalDate?>(null)
+    var notes by savedField("")
     var saving by mutableStateOf(false)
     var saveError by mutableStateOf<String?>(null)
     var saved by mutableStateOf(false)
@@ -194,6 +205,7 @@ class NewPurchaseViewModel internal constructor(
                     }
                     products = repository.products()
                 }
+                restoreSavedSale()
             } catch (e: Exception) {
                 loadError = friendlyError(e)
             } finally {
@@ -220,6 +232,56 @@ class NewPurchaseViewModel internal constructor(
         customFirstDueDate = firstDue?.takeIf { it != InstallmentPlan.defaultFirstDueDate(purchase.purchaseDate) }
         notes = purchase.notes.orEmpty()
         original = draft()
+    }
+
+    /**
+     * Compose state that also saves the sale when the seller changes it. Plain `mutableStateOf`
+     * would keep the value only in memory, which Android throws away with the process.
+     */
+    private fun <T> savedField(initial: T) = object : ReadWriteProperty<Any?, T> {
+        private val state = mutableStateOf(initial)
+
+        override fun getValue(thisRef: Any?, property: KProperty<*>): T = state.value
+
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
+            state.value = value
+            persist()
+        }
+    }
+
+    /** Writes the sale being typed to [savedState]. */
+    private fun persist() {
+        if (pendingRestore != null || saved) return
+        savedState[SAVED_SALE_KEY] = SavedSale(
+            customer = customer?.toSaved(),
+            items = cart.map { it.toSaved() },
+            purchaseDate = purchaseDate.toString(),
+            onInstallments = onInstallments,
+            installmentCount = installmentCount,
+            customFirstDueDate = customFirstDueDate?.toString(),
+            notes = notes,
+        ).encode()
+    }
+
+    /**
+     * Puts back the sale typed before the app was killed, over what was just loaded. A customer
+     * fixed by the route stays. A purchase that has payments takes back only its date and note,
+     * the only things it lets the seller change (a payment may have come in meanwhile).
+     */
+    private fun restoreSavedSale() {
+        val sale = pendingRestore ?: return
+        pendingRestore = null
+        if (!locked) {
+            if (canChangeCustomer) customer = sale.customer?.toCustomer()
+            cart.clear()
+            cart.addAll(sale.items.map { it.toCartItem() })
+            onInstallments = sale.onInstallments
+            installmentCount = sale.installmentCount
+            customFirstDueDate = sale.customFirstDueDate()
+        }
+        purchaseDate = sale.purchaseDate()
+        notes = sale.notes
+        persist()
     }
 
     fun selectCustomer(balance: CustomerBalance) {
@@ -266,6 +328,7 @@ class NewPurchaseViewModel internal constructor(
         } else {
             cart += CartItem(product, 1, keptPrices[product.id] ?: product.price)
         }
+        persist()
     }
 
     var creatingProduct by mutableStateOf(false)
@@ -299,6 +362,7 @@ class NewPurchaseViewModel internal constructor(
         val index = cart.indexOf(item)
         val quantity = item.quantity + delta
         if (quantity <= 0) cart.removeAt(index) else cart[index] = item.copy(quantity = quantity)
+        persist()
     }
 
     fun save() {

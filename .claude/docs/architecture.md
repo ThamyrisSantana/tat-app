@@ -53,7 +53,16 @@ A new repository operation goes into `SalesRepository`, then `OfflineFirstReposi
 
 `SupabaseAuthGateway.nextAuthState` keeps the last known state while Supabase reports `Initializing`. Supabase does this every time the app goes to the background (`onStop`); treating it as "loading" used to tear down all screens (fixed in 0.8.2, tests in `AuthStateTest`).
 
-Known gap: if Android kills the process (long time in the background), a sale being typed is lost, because the cart is not saved to `SavedStateHandle`.
+## Surviving process death
+
+Android can kill the app while it sits in the background, then rebuild the screen when the seller comes back, keeping only what was put in the screen's `SavedStateHandle`. The new-sale screen keeps the sale being typed there (`ui/purchases/SavedSale.kt`): customer, cart (with each product's name and prices), date, installments, first due date and note, as one JSON string under `SAVED_SALE_KEY`. A String always fits in the saved-state Bundle, needs no `Parcelable` code, and can be read in a JVM unit test.
+
+- Each field the seller changes is a `savedField` (Compose state that also writes the sale); the cart is saved by `add` and `changeQuantity`.
+- On a rebuilt screen the saved sale waits in `pendingRestore` until the load finishes, then goes over what was loaded. While it waits nothing is written, so a failed load cannot erase it.
+- A customer fixed by the route stays. An edited sale that has payments takes back only its date and note.
+- Tests: `NewPurchaseProcessDeathTest` copies the handle's values into a new handle and builds a new ViewModel, as Android does.
+
+Other screens keep only their route; their search fields and dialogs start empty after process death.
 
 ## WhatsApp
 

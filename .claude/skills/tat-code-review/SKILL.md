@@ -16,7 +16,7 @@ Goal: find real bugs and every place the change breaks a rule the owner has fixe
 
 - Trace each changed path with real values: money in cents, the last installment, month ends (31st → 28/29 Feb), leftover cents, partial payments, overdue vs future, a canceled sale, a sale with payments, offline, demo mode, a different signed-in account.
 - Coroutines: work off the main thread (`AutoLoader` on `Dispatchers.Default`), no blocking calls in composition, errors through `friendlyError`.
-- State: what survives a trip to the background, rotation, process death (the cart does not, known gap).
+- State: what survives a trip to the background, rotation, process death (the sale being typed is kept in `SavedStateHandle`, see architecture.md).
 - Every new repository operation exists in `SalesRepository`, `OfflineFirstRepository` and `DemoRepository`, and refreshes the local copy after a write.
 
 ## 3. Rule checklist (each item: pass, fail with file:line, or n/a)
