@@ -2,15 +2,23 @@
 
 Read this when a task asks what changed, when, or why. Newest first. Add a line here in every PR that changes behaviour; keep the details in the topic file the change belongs to.
 
-## Pull requests on `master` (unreleased, after 0.9.0)
+## Pull requests on `master` (unreleased, after 0.10.0)
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | Versions are published under the repository's Releases: tags `v0.7.4` to `v0.9.0` with pt-BR notes from `docs/releases/`; the new GitHub release workflow tags and releases each new `versionName` merged to `master`, and CI fails a bump without its notes file. README rewritten for the "TAT: Gestão do seu negócio" positioning (sellers and service providers), with highlights, the store screenshots, a release badge, a contact section and no personal name | [build-and-release.md](build-and-release.md) |
+| (open) | Release 0.10.0 (versionCode 29). Release run #5 had failed because Play refuses a versionCode already used (28, uploaded as 0.9.0); the workflow itself worked | [build-and-release.md](build-and-release.md) |
+
+## Pull requests in 0.10.0
+
+Merged after 0.9.0 was uploaded. Released as 0.10.0 (versionCode 29).
+
+| PR | Change | Details in |
+|---|---|---|
+| #46 | Versions are published under the repository's Releases: tags `v0.7.4` to `v0.9.0` with pt-BR notes from `docs/releases/`; the new GitHub release workflow tags and releases each new `versionName` merged to `master`, and CI fails a bump without its notes file. README rewritten for the "TAT: Gestão do seu negócio" positioning (sellers and service providers), with highlights, the store screenshots, a release badge, a contact section and no personal name | [build-and-release.md](build-and-release.md) |
 | #43 | The app is split into Gradle modules: `:core:domain` (pure Kotlin), `:core:data`, `:core:crash`, `:core:reminders`, `:core:designsystem`, `:core:ui`, `:core:testing` and one `:feature:*` per screen area, with convention plugins in `build-logic`; texts move to `core/ui` (component texts to `core/designsystem`); Kover merged from every module; Build time workflow compares master and the branch; ADR 0014 | [architecture.md](architecture.md), [ADR 0014](../../docs/adr/0014-modules.md) |
-| (open) | Privacy policy and account-deletion page (pt-BR) in `site/`, published to GitHub Pages by the new `pages.yml` workflow (https://thamyrissantana.github.io/tat-app/privacidade/ and /excluir-conta/); the workflow refuses to publish while the contact email placeholder is unfilled | [docs/security.md](../../docs/security.md#account-deletion-lgpd-and-google-play) |
-| (open) | Daily charge reminder: a switch and hour in Ajustes (off by default, 9 h); once a day WorkManager reads the copy on the phone, offline, and notifies how many customers are due today and late with the amounts, no names; `POST_NOTIFICATIONS` asked when turned on; ADR 0013 | [architecture.md](architecture.md#daily-charge-reminder), [ADR 0013](../../docs/adr/0013-daily-reminders.md) |
-| (open) | First restore drill passed on 2026-12-07 (all row counts matched); migration 11 confirmed on the server | [docs/security.md](../../docs/security.md#restore-drill-log) |
+| #44, #45 | Privacy policy and account-deletion page (pt-BR) in `site/`, published to GitHub Pages by the new `pages.yml` workflow (https://thamyrissantana.github.io/tat-app/privacidade/ and /excluir-conta/); the workflow refuses to publish while the contact email placeholder is unfilled | [docs/security.md](../../docs/security.md#account-deletion-lgpd-and-google-play) |
+| #42 | Daily charge reminder: a switch and hour in Ajustes (off by default, 9 h); once a day WorkManager reads the copy on the phone, offline, and notifies how many customers are due today and late with the amounts, no names; `POST_NOTIFICATIONS` asked when turned on; ADR 0013 | [architecture.md](architecture.md#daily-charge-reminder), [ADR 0013](../../docs/adr/0013-daily-reminders.md) |
+| #40 | First restore drill passed on 2026-12-07 (all row counts matched); migration 11 confirmed on the server | [docs/security.md](../../docs/security.md#restore-drill-log) |
 | #39 | Security: `docs/security.md` (threat model, rate limits, backups, account deletion flow) and `SECURITY.md`; migration 11 limits writes per seller (120 a minute, 2000 a day, HTTP 429); nightly encrypted backup with a restore drill in the private `tat-backups` repo; ADRs 0010 and 0011 | [docs/security.md](../../docs/security.md) |
 | #37 | New sales and payments work offline: a queue in its own Room database (`outbox.db`), shown at once over the saved copy, sent oldest first by WorkManager with an id made on the phone; migration 10 (`p_id` on `create_purchase` and `register_payment`) makes a retry record nothing twice; banner for unsent and refused records, sign-out warning; WorkManager 2.12.0; ADR 0009 | [architecture.md](architecture.md), [ADR 0009](../../docs/adr/0009-offline-writes.md) |
 | #38 | Performance measured: Baseline Profile (`android/baselineprofile`, Macrobenchmark 1.5.0, `profileinstaller` 1.4.1) generated and measured in the new Performance workflow (cold start 1682 → 1270 ms, −24%, on the CI emulator); CI reports the release APK size against master (3.96 MB, fails past +10%) and the Compose stability report; `compose-stability.conf` marks `java.time`, read-only collections, `SalesSnapshot` and `TopLevel` stable; ADR 0012 | [build-and-release.md](build-and-release.md), [ADR 0012](../../docs/adr/0012-measured-performance.md) |
