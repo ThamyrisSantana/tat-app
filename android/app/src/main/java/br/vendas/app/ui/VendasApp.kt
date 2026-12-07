@@ -1,50 +1,30 @@
 package br.vendas.app.ui
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -63,17 +43,12 @@ import androidx.navigation.toRoute
 import br.vendas.app.R
 import br.vendas.app.data.AuthState
 import br.vendas.app.data.ShopStatus
-import br.vendas.app.data.SyncStatus
-import br.vendas.app.domain.SHOP_ZONE
 import br.vendas.app.ui.common.LoadingBox
-import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.customers.CustomerDetailScreen
 import br.vendas.app.ui.customers.CustomerFormScreen
 import br.vendas.app.ui.customers.CustomerListScreen
 import br.vendas.app.ui.dashboard.DashboardScreen
 import br.vendas.app.ui.design.AddButton
-import br.vendas.app.ui.design.AppIcons
-import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.login.LoginScreen
 import br.vendas.app.ui.navigation.CustomerFormRoute
 import br.vendas.app.ui.navigation.CustomerRoute
@@ -97,18 +72,7 @@ import br.vendas.app.ui.settings.SettingsScreen
 import br.vendas.app.ui.settings.ShopSetupScreen
 import br.vendas.app.ui.theme.AppTheme
 import kotlinx.coroutines.flow.collectLatest
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlin.reflect.KClass
-
-private data class TopLevel(val route: Any, val routeClass: KClass<*>, @StringRes val label: Int, val icon: ImageVector)
-
-private val TOP_LEVEL = listOf(
-    TopLevel(DashboardRoute, DashboardRoute::class, R.string.nav_home, AppIcons.Home),
-    TopLevel(CustomersRoute(), CustomersRoute::class, R.string.nav_customers, AppIcons.Customers),
-    TopLevel(ReportsRoute, ReportsRoute::class, R.string.nav_reports, AppIcons.BarChart),
-    TopLevel(ProductsRoute, ProductsRoute::class, R.string.nav_products, AppIcons.Tag),
-)
 
 @Composable
 fun VendasApp(viewModel: RootViewModel = hiltViewModel()) {
@@ -292,88 +256,12 @@ private inline fun <reified T : Any> NavGraphBuilder.screen(
     }
 }
 
-private fun NavDestination?.isOn(route: KClass<*>): Boolean = this?.hasRoute(route) == true
-
-/** Floating deep-navy pill with every section's icon and name; the current one sits on a white pill. */
-@Composable
-private fun NavBar(destination: NavDestination?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier) {
-    val colors = AppTheme.colors
-    Row(
-        modifier
-            .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
-            .fillMaxWidth()
-            .height(68.dp)
-            .shadow(16.dp, PillShape, ambientColor = colors.navBar, spotColor = colors.navBar)
-            .clip(PillShape)
-            .background(colors.navBar)
-            .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        TOP_LEVEL.forEach { item ->
-            val selected = destination.isOn(item.routeClass)
-            val label = stringResource(item.label)
-            Column(
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clip(PillShape)
-                    .background(if (selected) colors.card else Color.Transparent)
-                    .clickable { onSelect(item) }
-                    .clearAndSetSemantics {
-                        contentDescription = label
-                        role = Role.Tab
-                        this.selected = selected
-                    },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
-            ) {
-                Icon(item.icon, contentDescription = null, tint = if (selected) colors.inverseCard else colors.navInactive, modifier = Modifier.size(22.dp))
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (selected) colors.ink else colors.navInactive,
-                    maxLines = 1,
-                )
-            }
-        }
-    }
-}
+internal fun NavDestination?.isOn(route: KClass<*>): Boolean = this?.hasRoute(route) == true
 
 private fun NavHostController.navigateTopLevel(route: Any) {
     navigate(route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
         restoreState = true
-    }
-}
-
-@Composable
-private fun StatusBanners(isDemo: Boolean, syncStatus: SyncStatus) {
-    val colors = AppTheme.colors
-    val message = when {
-        isDemo -> stringResource(R.string.banner_demo)
-        syncStatus.offline ->
-            syncStatus.lastSyncedAt
-                ?.atZone(SHOP_ZONE)
-                ?.let {
-                    stringResource(
-                        R.string.banner_offline_since,
-                        it.toLocalDate().formatShort(),
-                        it.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)),
-                    )
-                }
-                ?: stringResource(R.string.banner_offline)
-        else -> null
-    } ?: return
-    val (background, foreground) = if (isDemo) colors.warningBg to colors.warningText else colors.dangerSolid to colors.onDangerSolid
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(background)
-            .statusBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 6.dp),
-    ) {
-        Text(message, style = MaterialTheme.typography.labelMedium, color = foreground)
     }
 }

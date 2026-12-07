@@ -25,7 +25,7 @@ data/        SalesRepository (interface), OfflineFirstRepository, SalesSnapshot 
   supabase/  remote data source, SupabaseAuthGateway
   demo/      DemoRepository (in-memory data, demo mode)
 di/          Hilt modules
-ui/          VendasApp.kt (auth gate, navigation, FAB, snackbar, offline banner), RootViewModel.kt
+ui/          VendasApp.kt (auth gate, navigation, FAB, snackbar), AppChrome.kt (nav bar, demo and offline banners), RootViewModel.kt
   common/    AppText (strings outside composables), Formatting, Errors (friendlyError), LoadState/AutoLoader,
              LoadStates (LoadingBox, ErrorBox, EmptyBox, LoadStateContent),
              UserMessages (snackbar bus), WhatsApp, DateField (DateChip + compact CalendarDialog)
@@ -74,6 +74,6 @@ Other screens keep only their route; their search fields and dialogs start empty
 - Errors go through `friendlyError(e)`; messages through `UserMessages` (with optional undo).
 - Business rules live in `domain/` or `SalesSnapshot` as pure functions with unit tests. Composables only format.
 - Style is checked by ktlint (`android/.editorconfig`, `scripts/ktlint.sh`): imports sorted with java/javax/kotlin last, no fully qualified names inline.
-- Every ViewModel lives in its own `<Name>ViewModel.kt`, next to its screen, so it can be read and unit tested without the UI. Keep files small enough to read in one go: a screen file stays under 300 lines, with its pieces in `<Name>Parts.kt` / `<Name>Forms.kt` files (as `PurchasePickers.kt`, `NewPurchaseParts.kt`, `PurchaseDetailParts.kt`, `ReportsParts.kt`, `LoginParts.kt`). Pieces get `@Preview` functions fed with the demo data (`DemoRepository().snapshot()`, or a real ViewModel over `DemoAuthGateway`), never typed-in personal data. Still over 300 lines: `VendasApp.kt` and `CustomerDetailScreen.kt`. `CustomerDetailScreen.kt` still holds its ViewModel (to be moved).
+- Every ViewModel lives in its own `<Name>ViewModel.kt`, next to its screen, so it can be read and unit tested without the UI. Keep files small enough to read in one go: a screen file stays under 300 lines, with its pieces in `<Name>Parts.kt` / `<Name>Forms.kt` files (as `PurchasePickers.kt`, `NewPurchaseParts.kt`, `PurchaseDetailParts.kt`, `CustomerDetailParts.kt`, `ReportsParts.kt`, `ReceiptPaper.kt`, `LoginParts.kt`; the nav bar and banners of `VendasApp.kt` are in `AppChrome.kt`). Pieces get `@Preview` functions fed with the demo data (`DemoRepository().snapshot()`, or a real ViewModel over `DemoAuthGateway`), never typed-in personal data.
 - Dates use `formatFull/formatShort/formatLong` (locale-aware); money uses `Money.format()`.
 - Lint must report no errors. In composables, use `stringResource` (not `LocalContext.getString`) and `LocalLocale.current.platformLocale` (not `Locale.getDefault()`).
