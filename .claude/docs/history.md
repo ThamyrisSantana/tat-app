@@ -2,13 +2,13 @@
 
 Read this when a task asks what changed, when, or why. Newest first. Add a line here in every PR that changes behaviour; keep the details in the topic file the change belongs to.
 
-## Pull requests on `master` (unreleased, after 0.8.3)
+## Pull requests in 0.9.0
 
-All merged on 2026-12-03 unless noted. None has a version bump yet: the next store build gets one.
+All merged on 2026-12-03 unless noted. Released as 0.9.0 (versionCode 28). Pull requests merged after it go in a new section above this one.
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | Architecture decision records in `docs/adr/`: eight records (Supabase, money in cents, money rules in SQL, RLS per seller, offline reads, incremental sync, demo mode, crash reports) and a template; the `tat-adr` skill keeps them current (owner's rule: a changed business rule, technology or architecture decision updates the records in the same PR), wired into docs sync, code review, DB changes and dependency updates; Dependabot skips Kotlin 2.5 until Hilt reads its metadata | [docs/adr](../../docs/adr/README.md) |
+| #33 | Architecture decision records in `docs/adr/`: eight records (Supabase, money in cents, money rules in SQL, RLS per seller, offline reads, incremental sync, demo mode, crash reports) and a template; the `tat-adr` skill keeps them current (owner's rule: a changed business rule, technology or architecture decision updates the records in the same PR), wired into docs sync, code review, DB changes and dependency updates; Dependabot skips Kotlin 2.5 until Hilt reads its metadata | [docs/adr](../../docs/adr/README.md) |
 | #26 | Crash reports with Sentry (`sentry-android-core` 8.67), on only when the build has a DSN, with personal data removed before sending (`crash/CrashScrubber.kt`); `release.yml` takes an optional `SENTRY_DSN` secret | [architecture.md](architecture.md#crash-reports) |
 | #25 | detekt static analysis in CI (new findings fail, 66 existing ones in a baseline) and Dependabot grouped update PRs | [build-and-release.md](build-and-release.md) |
 | #24 | A sale being typed survives Android killing the app in the background: kept in `SavedStateHandle` as JSON (`SavedSale.kt`), with process-death tests | [architecture.md](architecture.md) |
@@ -42,7 +42,8 @@ Same day: the owner created the upload key (see [build-and-release.md](build-and
 
 | Version | What changed |
 |---|---|
-| 0.8.3 (current, versionCode 27) | Extra payment split equally over future installments (migration 6 + `PaymentAllocator` mirror, owner's decision of 2026-12-01); grouped payment descriptions ("dividido entre as parcelas 3 a 5"); updated payment explainer. 51 unit tests then. |
+| 0.9.0 (current, versionCode 28) | Every pull request in the section above: edit and delete a sale (migrations 7 and 8), receipt straight to the customer's WhatsApp, incremental sync (migration 9), design round 3 with bottom-sheet pickers, year view in Relatórios, total paid on the customer screen, the sale being typed survives Android closing the app, crash reports with Sentry without personal data. First release sent to Google Play by `release.yml`. versionCode 27 was uploaded by hand on 2026-12-07 with the same changes under the 0.8.3 name, to turn on Play App Signing. |
+| 0.8.3 (versionCode 27) | Extra payment split equally over future installments (migration 6 + `PaymentAllocator` mirror, owner's decision of 2026-12-01); grouped payment descriptions ("dividido entre as parcelas 3 a 5"); updated payment explainer. 51 unit tests then. |
 | 0.8.2 | Screens kept when the app returns from the background (`SessionStatus.Initializing` ignored after the first answer); `ConfirmDialog`; payment rows say what was paid; paid-off celebration. |
 | 0.8.1 | Picker X button, compact calendar, partial installments show what is left, accessibility roles, contrast, colour tokens, SalesSnapshot tests (37 unit tests). |
 | 0.8.0 | Performance (in-memory cache, off-main-thread loading, smaller APK) and i18n (pt-BR + en). |

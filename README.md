@@ -16,7 +16,7 @@
   <img alt="Kotlin 2.4" src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white">
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white">
   <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3FCF8E?logo=supabase&logoColor=white">
-  <img alt="Version 0.8.3" src="https://img.shields.io/badge/version-0.8.3-6A3CF5">
+  <img alt="Version 0.9.0" src="https://img.shields.io/badge/version-0.9.0-6A3CF5">
   <img alt="License: all rights reserved" src="https://img.shields.io/badge/license-all%20rights%20reserved-15112B">
 </p>
 

@@ -32,7 +32,8 @@ Copy the APK to `dist\vendas-<version>.apk` (git-ignored) and send it to the own
 
 - `versionCode`/`versionName` in `android/app/build.gradle.kts`, bumped in their own commit (`chore: bump version to x.y.z`).
 - Every store upload needs a new, higher `versionCode`; never reuse one already uploaded.
-- Current: 0.8.3 (versionCode 27). No upload to Play Console confirmed yet.
+- Current: 0.9.0 (versionCode 28), the first release sent by `release.yml`.
+- Uploaded to Play: versionCode 27 on 2026-12-07, by hand to internal testing (built by `release.yml` from `master` with the upload switched off; labelled 0.8.3 but with every change listed under 0.9.0 in `history.md`). That upload turned on Play App Signing.
 
 ## CI
 
