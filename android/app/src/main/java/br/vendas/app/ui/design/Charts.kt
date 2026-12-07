@@ -2,7 +2,7 @@ package br.vendas.app.ui.design
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,14 +28,19 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import br.vendas.app.R
 import br.vendas.app.ui.theme.AppTheme
 
 /**
@@ -70,18 +75,31 @@ fun BarChart(
     spacing: Dp = 8.dp,
 ) {
     val max = (bars.maxOfOrNull { it.value } ?: 0L).coerceAtLeast(1L)
+    val openLabels = bars.map { stringResource(R.string.chart_open_bar, it.spokenLabel) }
     Row(
-        modifier.fillMaxWidth().semantics {
-            contentDescription = bars.joinToString { "${it.spokenLabel}: ${it.valueLabel}" }
-        },
+        modifier
+            .fillMaxWidth()
+            // Twelve bars are too narrow to tap one by one (under 48dp each), so the whole chart
+            // is one touch target that opens the bar under the finger, and TalkBack offers one
+            // "Abrir <mês>" action per bar instead of twelve tiny buttons.
+            .then(if (onBarClick != null) Modifier.pointerInput(bars, onBarClick) { tapToBar(bars, onBarClick) } else Modifier)
+            .semantics {
+                contentDescription = bars.joinToString { "${it.spokenLabel}: ${it.valueLabel}" }
+                if (onBarClick != null) {
+                    customActions = bars.mapIndexedNotNull { index, bar ->
+                        if (bar.clickable) CustomAccessibilityAction(openLabels[index]) {
+                            onBarClick(index)
+                            true
+                        } else null
+                    }
+                }
+            },
         horizontalArrangement = Arrangement.spacedBy(spacing),
         verticalAlignment = Alignment.Bottom,
     ) {
-        bars.forEachIndexed { index, bar ->
+        bars.forEach { bar ->
             Column(
-                Modifier
-                    .weight(1f)
-                    .then(if (onBarClick != null && bar.clickable) Modifier.clickable(role = Role.Button) { onBarClick(index) } else Modifier),
+                Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (showValues) {
@@ -182,5 +200,13 @@ fun RankedBar(
             Text(value, style = MaterialTheme.typography.titleSmall, color = AppTheme.colors.ink)
         }
         ProgressLine(fraction, Modifier.padding(start = 22.dp, top = 8.dp), color = AppTheme.colors.tomato, height = 6.dp)
+    }
+}
+
+/** Calls [onBarClick] with the bar under a tap, when that bar can be opened. */
+private suspend fun PointerInputScope.tapToBar(bars: List<Bar>, onBarClick: (Int) -> Unit) {
+    detectTapGestures { offset ->
+        val index = (offset.x / size.width * bars.size).toInt().coerceIn(0, bars.lastIndex)
+        if (bars[index].clickable) onBarClick(index)
     }
 }
