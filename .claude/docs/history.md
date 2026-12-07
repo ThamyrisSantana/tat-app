@@ -8,22 +8,23 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | Crash reports with Sentry (`sentry-android-core` 8.67), on only when the build has a DSN, with personal data removed before sending (`crash/CrashScrubber.kt`); `release.yml` takes an optional `SENTRY_DSN` secret | [architecture.md](architecture.md#crash-reports) |
-| (open) | detekt static analysis in CI (new findings fail, 66 existing ones in a baseline) and Dependabot grouped update PRs | [build-and-release.md](build-and-release.md) |
+| (open) | Architecture decision records in `docs/adr/`: eight records (Supabase, money in cents, money rules in SQL, RLS per seller, offline reads, incremental sync, demo mode, crash reports) and a template; Dependabot skips Kotlin 2.5 until Hilt reads its metadata | [docs/adr](../../docs/adr/README.md) |
+| #26 | Crash reports with Sentry (`sentry-android-core` 8.67), on only when the build has a DSN, with personal data removed before sending (`crash/CrashScrubber.kt`); `release.yml` takes an optional `SENTRY_DSN` secret | [architecture.md](architecture.md#crash-reports) |
+| #25 | detekt static analysis in CI (new findings fail, 66 existing ones in a baseline) and Dependabot grouped update PRs | [build-and-release.md](build-and-release.md) |
 | #24 | A sale being typed survives Android killing the app in the background: kept in `SavedStateHandle` as JSON (`SavedSale.kt`), with process-death tests | [architecture.md](architecture.md) |
 | #23 | Customer detail, receipt and the app frame split into parts with `@Preview`s; `CustomerDetailViewModel` in its own file. No screen file is over 300 lines (no behaviour change) | [architecture.md](architecture.md) |
 | #22 | Unit test coverage with Kover in CI: summary per area, README badge, a minimum for `domain/` and `data/` that fails the PR | [testing.md](testing.md) |
 | #19 | ViewModel unit tests: `FakeSalesRepository`, `MainDispatcherRule`, `TestTexts`, kotlinx-coroutines-test 1.11.0 and Turbine 1.2.1; first 10 tests for Produtos and Nova venda (loading, error, save, undo). `AutoLoader.workDispatcher` and `AppText.useForTests` added for tests | [testing.md](testing.md) |
 | #20 | Login, new sale, sale detail and Relatórios screens split into parts files with `@Preview`s on demo data; `ReportsViewModel` in its own file (no behaviour change) | [architecture.md](architecture.md) |
-| (open) | CI: a new push cancels the older run of the same PR or branch; `master` runs are never cancelled | [build-and-release.md](build-and-release.md) |
+| #21 | CI: a new push cancels the older run of the same PR or branch; `master` runs are never cancelled | [build-and-release.md](build-and-release.md) |
 | #17 | ViewModels moved out of the screen files into their own `<Name>ViewModel.kt` (no behaviour change), first step of the "pleno" quality plan | [architecture.md](architecture.md) |
 | #16 | Relatórios shows the year too: Mês / Ano switch, 12-month chart, change on the year before, best month and average per month | [product.md](product.md) |
-| (open) | UI tests cover the remaining main flows (20 tests): undoing a payment, editing and deleting a sale without payments (`AppFlowTest`), and the offline banner with the saved data still on screen (`OfflineFlowTest`, which runs the app as if connected to Supabase so the demo banner does not hide the offline one) | [testing.md](testing.md) |
+| #18 | UI tests cover the remaining main flows (20 tests): undoing a payment, editing and deleting a sale without payments (`AppFlowTest`), and the offline banner with the saved data still on screen (`OfflineFlowTest`, which runs the app as if connected to Supabase so the demo banner does not hide the offline one) | [testing.md](testing.md) |
 | #15 | Customer screen shows what she paid in total: "Já pagou X de Y em compras" under Total devido (`totalPaid`, `totalBought` in `domain/Models.kt`) | [product.md](product.md) |
 | #14 | UI tests (`AppFlowTest`) run in CI on an emulator, all 13 passing; the emulator stays forbidden on the owner's PC only. First run found: `AppText` not set up under `HiltTestApplication` (runner fixed), the add button's label missing for TalkBack (`AddButton` rebuilt), and three flows out of date with the new sale screen | [testing.md](testing.md) |
 | #13 | Design round 3, part 1: notice screens with an icon (`IconBadge`, `ErrorBox`, `EmptyBox`), product search and the app's product dialog, customer and product pickers as bottom sheets (`PickerSheet`), Ajustes split into Sua loja / Conta / Sobre (`MenuRow`), shared `SearchField`, typography tokens for Relatórios and A receber | [design-system.md](design-system.md) |
 | #12 | Incremental sync: a refresh downloads only what changed (migration 9, `deleted_rows`, `SyncChanges.kt`) | [architecture.md](architecture.md) |
-| #9 (open) | CD: manual `release.yml` that publishes the signed `.aab` to Google Play | [build-and-release.md](build-and-release.md) |
+| #9 | CD: manual `release.yml` that publishes the signed `.aab` to Google Play | [build-and-release.md](build-and-release.md) |
 | #8 | Delete a sale for good (`delete_purchase`, migration 8, "Apagar venda") | [business-rules.md](business-rules.md) |
 | #7 | Receipt: "Enviar para <nome>", with "Outro app" and "Salvar imagem" as labelled buttons | [product.md](product.md) |
 | #6 | Receipt goes straight to the customer's WhatsApp chat (Business first) | [product.md](product.md) |
