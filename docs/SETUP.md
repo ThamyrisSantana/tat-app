@@ -167,7 +167,7 @@ Secrets are never shown in the logs and are not available to pull requests from 
 Release builds can send crash reports to [Sentry](https://sentry.io) without personal data (what is sent: `.claude/docs/architecture.md`, "Crash reports"). Without a DSN the app sends nothing.
 
 1. Create a free Sentry account (Developer plan) and choose the data region (EU or US); the region cannot be changed later.
-2. Create a project for the **Android** platform named `tat`.
+2. Create a project for the **Android** platform (any name works; TAT's is `android`, in the `number-seven-applications` organization).
 3. In the project's **Settings → Security & Privacy**, turn on **Data Scrubber**, **Use Default Scrubbers** and **Prevent Storing of IP Addresses**.
 4. Copy the DSN from **Settings → Client Keys (DSN)**. It looks like `https://<key>@<org>.ingest.<region>.sentry.io/<project>`.
 5. Add it to `android/local.properties` as `sentry.dsn=<DSN>` for builds made on your computer, and as the `SENTRY_DSN` repository secret for `release.yml`. Keep it out of the repository: it is not a password, but anyone who has it can send fake reports.
