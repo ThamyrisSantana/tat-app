@@ -104,6 +104,5 @@ Improvements in priority order:
 
 ## Known gaps and small follow-ups
 
-- A sale being typed is lost if Android kills the process (save the cart in `SavedStateHandle`).
 - README sections "What the app does" and "Design" should mention Relatórios, A receber, Comprovante, editing and deleting a sale, and `ConfirmDialog` the next time public docs are touched.
 - The WhatsApp bot (phase 2) is only discussed; do not build it until the owner asks.
