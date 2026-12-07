@@ -8,6 +8,7 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 
 | PR | Change | Details in |
 |---|---|---|
+| (open) | New sales and payments work offline: a queue in its own Room database (`outbox.db`), shown at once over the saved copy, sent oldest first by WorkManager with an id made on the phone; migration 10 (`p_id` on `create_purchase` and `register_payment`) makes a retry record nothing twice; banner for unsent and refused records, sign-out warning; WorkManager 2.12.0; ADR 0009 | [architecture.md](architecture.md), [ADR 0009](../../docs/adr/0009-offline-writes.md) |
 | (open) | Architecture decision records in `docs/adr/`: eight records (Supabase, money in cents, money rules in SQL, RLS per seller, offline reads, incremental sync, demo mode, crash reports) and a template; the `tat-adr` skill keeps them current (owner's rule: a changed business rule, technology or architecture decision updates the records in the same PR), wired into docs sync, code review, DB changes and dependency updates; Dependabot skips Kotlin 2.5 until Hilt reads its metadata | [docs/adr](../../docs/adr/README.md) |
 | #26 | Crash reports with Sentry (`sentry-android-core` 8.67), on only when the build has a DSN, with personal data removed before sending (`crash/CrashScrubber.kt`); `release.yml` takes an optional `SENTRY_DSN` secret | [architecture.md](architecture.md#crash-reports) |
 | #25 | detekt static analysis in CI (new findings fail, 66 existing ones in a baseline) and Dependabot grouped update PRs | [build-and-release.md](build-and-release.md) |

@@ -24,6 +24,7 @@ The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is w
 | 7 | `20261203000000_edit_purchase.sql` | `update_purchase`, `update_purchase_details` | yes (2026-12-03) |
 | 8 | `20261204000000_delete_purchase.sql` | `delete_purchase`; the bot-message link to a sale becomes `on delete set null` | **pending**: needed before installing a build that deletes sales |
 | 9 | `20261205000000_incremental_sync.sql` | `updated_at` on purchases and payments (a change to an item or installment moves its sale's), `deleted_rows` (read-only, per seller) filled by triggers when a customer, product, sale or payment is deleted for good | Run on 2026-12-04 |
+| 10 | `20261207000000_offline_operation_ids.sql` | `p_id` on `create_purchase` and `register_payment`: the phone makes the id, and a second call with it (or with an id already deleted, found in `deleted_rows`) returns it without recording anything ([ADR 0009](../../docs/adr/0009-offline-writes.md)). It carries migration 6's payment rule, so it applies that too. Run after 6 and 8 | **pending**: run before installing a build with offline sales (until then the app falls back to calls without `p_id`, which are not safe to repeat) |
 
 Copies of migrations 7 and 8 were also put in the project files (`migrations/`) for the owner to paste.
 
@@ -49,4 +50,4 @@ None yet (free plan, no automatic downloadable backup). Setting up a nightly enc
 
 ## Tests
 
-PGlite (Postgres in WebAssembly) in Node, in `supabase/tests`: `rls.test.mjs` (access rules), `payments.test.mjs` (payment split), `purchases.test.mjs` (edit and delete), `sync.test.mjs` (what incremental sync relies on), shared setup in `helpers.mjs`. Run `npm test`; they work in the cloud container.
+PGlite (Postgres in WebAssembly) in Node, in `supabase/tests`: `rls.test.mjs` (access rules), `payments.test.mjs` (payment split), `purchases.test.mjs` (edit and delete), `sync.test.mjs` (what incremental sync relies on), `offline.test.mjs` (a sale or payment sent twice with the same `p_id` is recorded once), shared setup in `helpers.mjs`. Run `npm test`; they work in the cloud container.

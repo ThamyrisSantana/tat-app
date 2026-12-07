@@ -1,6 +1,6 @@
 # 0005. Reads come from a local copy; writes need internet
 
-- **Status:** Accepted. Writes without internet are planned and will get their own record.
+- **Status:** Accepted for reads. The "writes need internet" part is superseded by [0009](0009-offline-writes.md) on 2026-12-07 for sales and payments.
 - **Date:** 2026-11 (recorded 2026-12-07)
 
 ## Context
