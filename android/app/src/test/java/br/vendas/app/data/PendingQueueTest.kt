@@ -3,6 +3,7 @@ package br.vendas.app.data
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPayment
 import br.vendas.app.domain.PaymentExceedsOpenAmountException
+import br.vendas.app.testing.InMemoryPendingStore
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,22 +16,6 @@ import java.time.LocalDate
 
 /** The offline queue's order, retry and refusal rules (docs/adr/0009-offline-writes.md). */
 class PendingQueueTest {
-
-    /** The queue as kept in Room, in a list: what survives the app being closed. */
-    private class ListStore : PendingStore {
-        val rows = mutableListOf<PendingOperation>()
-        override suspend fun load() = rows.toList()
-        override suspend fun add(operation: PendingOperation) {
-            rows += operation
-        }
-        override suspend fun markRefused(id: String, refusal: Refusal) {
-            rows.replaceAll { if (it.write.id == id) it.copy(refusal = refusal) else it }
-        }
-        override suspend fun remove(id: String) {
-            rows.removeAll { it.write.id == id }
-        }
-        override suspend fun clear() = rows.clear()
-    }
 
     /** A server that records what it receives once per id, as the SQL functions do with p_id. */
     private class Server {
@@ -50,7 +35,7 @@ class PendingQueueTest {
     private val day = LocalDate.of(2026, 12, 7)
     private fun payment(id: String, cents: Long = 1000) = PendingPayment(id, NewPayment("ana", Money(cents), day))
 
-    private val store = ListStore()
+    private val store = InMemoryPendingStore()
     private val queue = PendingQueue(store)
     private val server = Server()
 
