@@ -5,7 +5,6 @@ import br.vendas.app.data.local.SyncInfoEntity
 import br.vendas.app.data.local.toLocalData
 import br.vendas.app.data.local.toSnapshot
 import br.vendas.app.data.supabase.RemoteChanges
-import br.vendas.app.data.supabase.SupabaseRemoteDataSource
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
 import br.vendas.app.domain.CustomerInput
@@ -45,7 +44,7 @@ import javax.inject.Inject
  * then the copy is refreshed.
  */
 class OfflineFirstRepository @Inject constructor(
-    private val remote: SupabaseRemoteDataSource,
+    private val remote: SalesRemote,
     private val dao: SalesDao,
     private val queue: PendingQueue,
     private val sender: PendingSender,

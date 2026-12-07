@@ -67,6 +67,7 @@
     <ID>TooManyFunctions:SalesRepository.kt:SalesRepository</ID>
     <ID>TooManyFunctions:SalesSnapshot.kt:SalesSnapshot</ID>
     <ID>TooManyFunctions:SupabaseAuthGateway.kt:SupabaseAuthGateway : AuthGateway</ID>
-    <ID>TooManyFunctions:SupabaseRemoteDataSource.kt:SupabaseRemoteDataSource</ID>
+    <ID>TooManyFunctions:SalesRemote.kt:SalesRemote</ID>
+    <ID>TooManyFunctions:SupabaseRemoteDataSource.kt:SupabaseRemoteDataSource : SalesRemote</ID>
   </CurrentIssues>
 </SmellBaseline>

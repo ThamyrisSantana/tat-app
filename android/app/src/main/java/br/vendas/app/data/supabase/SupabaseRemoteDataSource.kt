@@ -3,6 +3,7 @@ package br.vendas.app.data.supabase
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
 import br.vendas.app.data.PurchaseHasPaymentsException
+import br.vendas.app.data.SalesRemote
 import br.vendas.app.data.SalesSnapshot
 import br.vendas.app.data.SyncChanges
 import br.vendas.app.domain.Customer
@@ -54,14 +55,14 @@ private fun latestOf(stamps: List<String?>): Instant? = stamps.filterNotNull().m
  * Talks to Supabase. Reads the signed-in seller's data for the local copy, whole or only what
  * changed (the database's access rules leave out other sellers' rows); writes one change at a time.
  */
-class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseClient) {
+class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseClient) : SalesRemote {
 
     /**
      * Everything the app shows, plus the cursor for the next [fetchChanges]: the latest change
      * time among the rows, or null when the server cannot sync incrementally yet (no migration 9).
      * Paged, since PostgREST returns at most 1000 rows per request.
      */
-    suspend fun fetchSnapshot(): RemoteSnapshot {
+    override suspend fun fetchSnapshot(): RemoteSnapshot {
         val customers = fetchAll<CustomerDto>("customers", Columns.ALL)
         val products = fetchAll<ProductDto>("products", Columns.ALL)
         val purchases = fetchAll<PurchaseDto>("purchases", Columns.raw(PURCHASE_COLUMNS))
@@ -85,7 +86,7 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
      * last sync may have committed after it. Fails with a [PostgrestRestException] when the server
      * lacks migration 9; the caller then downloads everything.
      */
-    suspend fun fetchChanges(cursor: Instant): RemoteChanges {
+    override suspend fun fetchChanges(cursor: Instant): RemoteChanges {
         val since = cursor.minus(SYNC_MARGIN).toString()
         val deleted = fetchDeletedSince(since)
         val customers = fetchAll<CustomerDto>("customers", Columns.ALL, changedSince = since)
@@ -111,9 +112,9 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
     }
 
     /** The signed-in account, or null when there is no saved session. */
-    fun currentUserId(): String? = client.auth.currentSessionOrNull()?.user?.id
+    override fun currentUserId(): String? = client.auth.currentSessionOrNull()?.user?.id
 
-    suspend fun createCustomer(input: CustomerInput): Customer {
+    override suspend fun createCustomer(input: CustomerInput): Customer {
         ensurePhoneFree(input.phone, exceptId = null)
         return translateUniqueViolation({ DuplicatePhoneException(null) }) {
             client.from("customers")
@@ -123,7 +124,7 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
         }
     }
 
-    suspend fun updateCustomer(id: String, input: CustomerInput) {
+    override suspend fun updateCustomer(id: String, input: CustomerInput) {
         ensurePhoneFree(input.phone, exceptId = id)
         translateUniqueViolation({ DuplicatePhoneException(null) }) {
             client.from("customers")
@@ -131,12 +132,12 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
         }
     }
 
-    suspend fun deactivateCustomer(id: String) {
+    override suspend fun deactivateCustomer(id: String) {
         client.from("customers")
             .update(mapOf("deleted_at" to OffsetDateTime.now().toString())) { filter { eq("id", id) } }
     }
 
-    suspend fun createProduct(name: String, price: Money): Product =
+    override suspend fun createProduct(name: String, price: Money): Product =
         translateUniqueViolation({ DuplicateProductException() }) {
             client.from("products")
                 .insert(ProductWriteDto(name.trim(), price, active = true)) { select() }
@@ -144,7 +145,7 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
                 .toDomain()
         }
 
-    suspend fun updateProduct(id: String, name: String, price: Money, active: Boolean) {
+    override suspend fun updateProduct(id: String, name: String, price: Money, active: Boolean) {
         translateUniqueViolation({ DuplicateProductException() }) {
             client.from("products")
                 .update(ProductWriteDto(name.trim(), price, active)) { filter { eq("id", id) } }
@@ -155,7 +156,7 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
      * Records the sale with [id], made on the phone. Sending the same [id] again returns it without
      * recording twice (migration 10, docs/adr/0009-offline-writes.md).
      */
-    suspend fun createPurchase(input: NewPurchase, id: String): String {
+    override suspend fun createPurchase(input: NewPurchase, id: String): String {
         val parameters = buildJsonObject {
             put("p_customer_id", input.customerId)
             putItems(input)
@@ -168,7 +169,7 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
         return rpcWithId("create_purchase", parameters, id)
     }
 
-    suspend fun updatePurchase(purchaseId: String, input: NewPurchase) {
+    override suspend fun updatePurchase(purchaseId: String, input: NewPurchase) {
         val parameters = buildJsonObject {
             put("p_purchase_id", purchaseId)
             put("p_customer_id", input.customerId)
@@ -186,7 +187,7 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
         }
     }
 
-    suspend fun updatePurchaseDetails(purchaseId: String, purchaseDate: LocalDate, notes: String?) {
+    override suspend fun updatePurchaseDetails(purchaseId: String, purchaseDate: LocalDate, notes: String?) {
         val parameters = buildJsonObject {
             put("p_purchase_id", purchaseId)
             put("p_purchase_date", purchaseDate.toString())
@@ -220,7 +221,7 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
     }
 
     /** Records the payment with [id], made on the phone; the same [id] again records nothing (as [createPurchase]). */
-    suspend fun registerPayment(input: NewPayment, id: String): String {
+    override suspend fun registerPayment(input: NewPayment, id: String): String {
         val parameters = buildJsonObject {
             put("p_customer_id", input.customerId)
             put("p_amount", input.amount.toBigDecimal())
@@ -237,11 +238,11 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
         }
     }
 
-    suspend fun deletePayment(paymentId: String) {
+    override suspend fun deletePayment(paymentId: String) {
         client.postgrest.rpc("delete_payment", buildJsonObject { put("p_payment_id", paymentId) })
     }
 
-    suspend fun cancelPurchase(purchaseId: String) {
+    override suspend fun cancelPurchase(purchaseId: String) {
         try {
             client.postgrest.rpc("cancel_purchase", buildJsonObject { put("p_purchase_id", purchaseId) })
         } catch (e: PostgrestRestException) {
@@ -250,7 +251,7 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
         }
     }
 
-    suspend fun deletePurchase(purchaseId: String) {
+    override suspend fun deletePurchase(purchaseId: String) {
         try {
             client.postgrest.rpc("delete_purchase", buildJsonObject { put("p_purchase_id", purchaseId) })
         } catch (e: PostgrestRestException) {
