@@ -19,6 +19,7 @@ Last updated: 2026-12-07. App version 0.9.0 (versionCode 28). Every change goes 
 | Supabase, SQL, migrations, RLS, auth settings, Google OAuth clients | [`.claude/docs/database.md`](.claude/docs/database.md) |
 | Unit, UI or database tests; what has been verified | [`.claude/docs/testing.md`](.claude/docs/testing.md) |
 | Building, signing, the APK or `.aab`, CI, CD, Play Store upload | [`.claude/docs/build-and-release.md`](.claude/docs/build-and-release.md) |
+| Threat model, rate limits, backups and restore drills, account deletion (LGPD) | [`docs/security.md`](docs/security.md) |
 | What is planned, pending or waiting on the owner | [`.claude/docs/roadmap.md`](.claude/docs/roadmap.md) |
 | What changed in which version or PR, and why | [`.claude/docs/history.md`](.claude/docs/history.md) |
 | Why a big design decision was made, or a new one of that size | [`docs/adr/`](docs/adr/README.md) (one record per decision; add a new one instead of rewriting) |

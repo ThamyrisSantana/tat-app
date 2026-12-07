@@ -4,7 +4,7 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 
 ## Waiting on the owner
 
-1. **Run migrations 6, 8 and 10, in that order,** in the Supabase SQL Editor and confirm (see [database.md](database.md)); migration 7 was run on 2026-12-03 and 9 on 2026-12-04. Without 6 the new payment rule only shows in the preview; without 8, deleting a sale fails on the server; without 10, a sale or payment sent again after a lost answer could be recorded twice. Run 10 before installing a build with offline sales and payments.
+1. **Run migrations 6, 8 and 10, in that order,** in the Supabase SQL Editor and confirm (see [database.md](database.md)); migration 7 was run on 2026-12-03 and 9 on 2026-12-04. Without 6 the new payment rule only shows in the preview; without 8, deleting a sale fails on the server; without 10, a sale or payment sent again after a lost answer could be recorded twice. Run 10 before installing a build with offline sales and payments. Then run migration 11 (write limits per seller); no build depends on it.
 2. **Review and merge PR #9** (CD workflow), then add its 7 repository secrets.
 3. **Register the upload key SHA-1** as a Google Android OAuth client, and later the Play App Signing SHA-1.
 4. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.
@@ -23,7 +23,7 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 |---|---|---|
 | Turn on Play App Signing | owner | Happens with the first `.aab` upload |
 | Build the signed `.aab` | Claude | `tat-store-release` skill; CD workflow once PR #9 merges |
-| Nightly DB backup to a private place | Claude | Never the public repo; `tat-db-backup` skill |
+| Nightly DB backup to a private place | Claude | Built 2026-12-07 in the private `tat-backups` repo, with a nightly restore drill; done once the owner adds its two secrets and the first run passes ([security.md](../../docs/security.md#backups-and-the-restore-drill)) |
 | Custom SMTP with own domain + Resend, then the code-based email templates from `docs/SETUP.md` | both | Required before the closed test; without it, sign-up and reset emails don't reach other people |
 | Watch Supabase usage | owner | Move to Pro (US$ 25/month) with the first subscribers or above 70% of a limit |
 
