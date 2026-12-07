@@ -68,11 +68,11 @@ Other screens keep only their route; their search fields and dialogs start empty
 
 ## Crash reports
 
-`crash/CrashReporting.start` runs in `VendasApplication.onCreate` and starts Sentry only when `BuildConfig.SENTRY_DSN` is set (`sentry.dsn` in `local.properties`, or the `SENTRY_DSN` secret in `release.yml`). Demo builds, CI and the UI tests have no DSN and send nothing. Sentry's automatic start is off in the manifest (`io.sentry.auto-init`), so the options below always apply. Besides crashes and ANRs, `friendlyError` reports the unexpected errors it catches (`CrashReporting.report`).
+`crash/CrashReporting.start` runs in `VendasApplication.onCreate` and starts Sentry only when `BuildConfig.SENTRY_DSN` is set (`sentry.dsn` in `local.properties`, or the `SENTRY_DSN` secret in `release.yml`). Demo builds, CI and the UI tests have no DSN and send nothing. Sentry's automatic start is off in the manifest (`io.sentry.auto-init`), so the options below always apply. Besides crashes and ANRs, `friendlyError` reports the unexpected errors it catches (`CrashReporting.report`, which skips coroutine cancellations).
 
 What a report holds: exception types and stack traces, cleaned messages, app version, Android version, phone model, and breadcrumbs of app and screen state (`app.lifecycle`, `ui.lifecycle`, `device.*`, `network.event`). What it never holds, enforced by `CrashScrubber` in `beforeSend`/`beforeBreadcrumb` (tests in `CrashScrubberTest`):
 
-- no user, install id, IP, e-mail, device name, request or extras (`sendDefaultPii` off, `user` removed);
+- no user, install id (also as device id), IP, e-mail, device name, request or extras (`sendDefaultPii` off, `user` removed);
 - no screenshots, view trees, taps, typed text, logs or sessions;
 - in messages, e-mails, phone numbers and other long digit runs, quoted values, Postgres key details `=(…)`, tokens and keys, request headers and query strings are replaced, and the text is cut at 500 characters.
 
