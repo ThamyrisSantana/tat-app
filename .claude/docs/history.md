@@ -8,6 +8,8 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 |---|---|---|
 | #37 | New sales and payments work offline: a queue in its own Room database (`outbox.db`), shown at once over the saved copy, sent oldest first by WorkManager with an id made on the phone; migration 10 (`p_id` on `create_purchase` and `register_payment`) makes a retry record nothing twice; banner for unsent and refused records, sign-out warning; WorkManager 2.12.0; ADR 0009 | [architecture.md](architecture.md), [ADR 0009](../../docs/adr/0009-offline-writes.md) |
 
+2026-12-07: CD set up end to end. versionCode 27 went to internal testing by hand (Play App Signing on), then 0.9.0 (28) was the first upload by `release.yml`.
+
 ## Pull requests in 0.9.0
 
 All merged on 2026-12-03 unless noted. Released as 0.9.0 (versionCode 28). Pull requests merged after it go in a new section above this one.
