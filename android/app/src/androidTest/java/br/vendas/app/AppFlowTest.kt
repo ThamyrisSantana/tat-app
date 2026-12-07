@@ -161,7 +161,7 @@ class AppFlowTest {
         compose.onNodeWithText("Adicionar produto").performClick()
         compose.onNodeWithText("Camiseta").performClick()
         compose.onNodeWithText("A prazo").performClick()
-        compose.onAllNodesWithText("+")[1].performClick()
+        compose.onNodeWithContentDescription("Mais parcelas").performClick()
 
         compose.onNodeWithText("3x").assertIsDisplayed()
         // The summary, then one chip per installment ("1ª · 04/01 · R$ 20,00").

@@ -174,7 +174,7 @@ fun RankedBar(
 ) {
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("$rank", style = AppTheme.type.sectionTitle, color = AppTheme.colors.faint, modifier = Modifier.width(22.dp))
+            Text("$rank", style = AppTheme.type.sectionTitle, color = AppTheme.colors.muted, modifier = Modifier.width(22.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, color = AppTheme.colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted)
