@@ -2,6 +2,8 @@
 
 Read this when a task asks what changed, when, or why. Newest first. Add a line here in every PR that changes behaviour; keep the details in the topic file the change belongs to.
 
+2026-12-07: CD set up end to end. versionCode 27 went to internal testing by hand (Play App Signing on), then 0.9.0 (28) was the first upload by `release.yml`.
+
 ## Pull requests in 0.9.0
 
 All merged on 2026-12-03 unless noted. Released as 0.9.0 (versionCode 28). Pull requests merged after it go in a new section above this one.
