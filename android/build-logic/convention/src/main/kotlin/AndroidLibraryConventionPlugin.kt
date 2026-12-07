@@ -10,6 +10,9 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         pluginManager.apply("com.android.library")
         extensions.configure<LibraryExtension> {
             configureAndroid(this)
+            // A library has no targetSdk of its own; lint checks it as the app runs it (for
+            // example, POST_NOTIFICATIONS is a runtime permission from Android 13).
+            lint.targetSdk = TatBuild.TARGET_SDK
         }
         configureKover("debug")
         dependencies {
