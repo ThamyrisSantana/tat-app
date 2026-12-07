@@ -17,12 +17,20 @@ if (!existsSync(folder)) {
 const releaseDir = join(folder, 'release');
 const dir = existsSync(releaseDir) ? releaseDir : folder;
 const names = readdirSync(dir);
-const pick = (suffix) => names.find((name) => name.endsWith(`_release${suffix}`)) ?? names.find((name) => name.endsWith(suffix));
+const rootNames = readdirSync(folder);
+/** The file ending in suffix, from release/ first, then from the reports folder itself. */
+function pick(suffix) {
+  const found = (list) => list.find((name) => name.endsWith(`_release${suffix}`)) ?? list.find((name) => name.endsWith(suffix));
+  const inDir = found(names);
+  if (inDir) return join(dir, inDir);
+  const inRoot = found(rootNames);
+  return inRoot ? join(folder, inRoot) : undefined;
+}
 
 const metricsFile = pick('-module.json');
 const classesFile = pick('-classes.txt');
-const metrics = metricsFile ? JSON.parse(readFileSync(join(dir, metricsFile), 'utf8')) : {};
-console.log(`Reports: ${metricsFile ?? 'no metrics'}, ${classesFile ?? 'no classes'} (in ${names.join(', ')})`);
+const metrics = metricsFile ? JSON.parse(readFileSync(metricsFile, 'utf8')) : {};
+console.log(`Reports: ${metricsFile ?? 'no metrics'}, ${classesFile ?? 'no classes'}`);
 
 // Classes never passed to a composable: Android entry points, Room, ViewModels, errors.
 const NOT_UI = /(Exception|ViewModel|_Impl|Database|Activity|Application|Worker|Repository|Remote|Sender|Queue|Result)$/;
@@ -30,7 +38,7 @@ const NOT_UI = /(Exception|ViewModel|_Impl|Database|Activity|Application|Worker|
 // "unstable class Foo {" blocks, with the fields that make them unstable.
 const unstable = [];
 if (classesFile) {
-  const text = readFileSync(join(dir, classesFile), 'utf8');
+  const text = readFileSync(classesFile, 'utf8');
   for (const m of text.matchAll(/^unstable class (\S+) \{([\s\S]*?)^\}/gm)) {
     if (NOT_UI.test(m[1])) continue;
     const fields = [...m[2].matchAll(/^\s*unstable (?:val|var) (\w+): (.+)$/gm)].map((f) => `${f[1]}: ${f[2]}`);
