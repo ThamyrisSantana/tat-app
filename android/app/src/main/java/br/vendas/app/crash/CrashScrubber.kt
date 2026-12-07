@@ -51,13 +51,16 @@ object CrashScrubber {
         return if (cleaned.length > MAX_TEXT_LENGTH) cleaned.take(MAX_TEXT_LENGTH) + "…" else cleaned
     }
 
-    /** The same [event], cleaned: no user, IP, device name, request, extras or personal text. */
+    /** The same [event], cleaned: no user, install id, IP, device name, request, extras or personal text. */
     fun scrubEvent(event: SentryEvent): SentryEvent {
         event.user = null
         event.request = null
         event.serverName = null
         event.extras = null
-        event.contexts.device?.name = null
+        event.contexts.device?.let { device ->
+            device.id = null
+            device.name = null
+        }
         event.exceptions?.forEach { it.value = scrubText(it.value) }
         event.message?.let { message ->
             message.formatted = scrubText(message.formatted)

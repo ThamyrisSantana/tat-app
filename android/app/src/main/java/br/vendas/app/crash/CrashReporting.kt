@@ -4,6 +4,7 @@ import android.content.Context
 import io.sentry.Sentry
 import io.sentry.SentryOptions
 import io.sentry.android.core.SentryAndroid
+import kotlinx.coroutines.CancellationException
 
 /**
  * Crash reports through Sentry, without personal data (see [CrashScrubber]).
@@ -42,6 +43,8 @@ object CrashReporting {
      * The report goes through [CrashScrubber] like a crash.
      */
     fun report(error: Throwable) {
+        // A screen closed while it was working: not an error.
+        if (error is CancellationException) return
         Sentry.captureException(error)
     }
 

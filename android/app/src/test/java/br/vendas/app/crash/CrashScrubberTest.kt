@@ -70,7 +70,7 @@ class CrashScrubberTest {
     }
 
     @Test
-    fun `event loses user, request, server name, extras and device name`() {
+    fun `event loses user, request, server name, extras and device name and id`() {
         val event = SentryEvent().apply {
             user = User().apply {
                 id = "install-id"
@@ -82,6 +82,7 @@ class CrashScrubberTest {
             setExtra("customer", "Maria")
             contexts.setDevice(
                 Device().apply {
+                    id = "install-id"
                     name = "Celular da Maria"
                     model = "Moto G"
                 },
@@ -95,6 +96,7 @@ class CrashScrubberTest {
         assertNull(scrubbed.serverName)
         assertTrue(scrubbed.extras.isNullOrEmpty())
         assertNull(scrubbed.contexts.device?.name)
+        assertNull(scrubbed.contexts.device?.id)
         assertEquals("Moto G", scrubbed.contexts.device?.model)
     }
 
