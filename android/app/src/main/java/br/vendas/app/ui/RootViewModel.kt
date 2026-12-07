@@ -28,6 +28,7 @@ class RootViewModel @Inject constructor(
     val authState = auth.state
     val shopStatus = settings.status
     val syncStatus = repository.syncStatus
+    val pendingWrites = repository.pendingWrites
     val messages = userMessages.messages
 
     init {
@@ -48,6 +49,16 @@ class RootViewModel @Inject constructor(
                 AppText.get(R.string.undo_failed, friendlyError(e))
             }
             result?.let { userMessages.show(UserMessage(it)) }
+        }
+    }
+
+    fun discardPendingWrite(id: String) {
+        viewModelScope.launch {
+            try {
+                repository.discardPendingWrite(id)
+            } catch (e: Exception) {
+                userMessages.show(UserMessage(friendlyError(e)))
+            }
         }
     }
 

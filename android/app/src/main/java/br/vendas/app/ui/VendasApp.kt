@@ -21,7 +21,9 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -98,7 +100,11 @@ private fun MainNavigation(root: RootViewModel) {
     val backStack by navController.currentBackStackEntryAsState()
     val destination = backStack?.destination
     val syncStatus by root.syncStatus.collectAsStateWithLifecycle()
-    val signOut: (() -> Unit)? = if (root.isDemo) null else root::signOut
+    val pendingWrites by root.pendingWrites.collectAsStateWithLifecycle()
+    var askBeforeSignOut by remember { mutableStateOf(false) }
+    var showRefused by remember { mutableStateOf(false) }
+    // Unsent sales and payments exist only on the phone: signing out would erase them.
+    val signOut: (() -> Unit)? = if (root.isDemo) null else ({ if (pendingWrites.isEmpty()) root.signOut() else askBeforeSignOut = true })
     val snackbarHostState = remember { SnackbarHostState() }
 
     val undoLabel = stringResource(R.string.action_undo)
@@ -116,7 +122,7 @@ private fun MainNavigation(root: RootViewModel) {
 
     Scaffold(
         containerColor = AppTheme.colors.canvas,
-        topBar = { StatusBanners(isDemo = root.isDemo, syncStatus = syncStatus) },
+        topBar = { StatusBanners(root.isDemo, syncStatus, pendingWrites, onOpenRefused = { showRefused = true }) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             NavHost(
@@ -244,6 +250,28 @@ private fun MainNavigation(root: RootViewModel) {
                 }
             }
         }
+    }
+
+    val refused = pendingWrites.firstOrNull { it.refusal != null }
+    if (showRefused && refused != null) {
+        RefusedWriteDialog(
+            refused,
+            onDiscard = {
+                showRefused = false
+                root.discardPendingWrite(refused.id)
+            },
+            onDismiss = { showRefused = false },
+        )
+    }
+    if (askBeforeSignOut) {
+        SignOutWithPendingDialog(
+            count = pendingWrites.size,
+            onSignOut = {
+                askBeforeSignOut = false
+                root.signOut()
+            },
+            onDismiss = { askBeforeSignOut = false },
+        )
     }
 }
 

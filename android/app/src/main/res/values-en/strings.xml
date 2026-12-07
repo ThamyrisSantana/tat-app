@@ -25,6 +25,20 @@
     <string name="banner_demo">Demo mode: sample data, erased when the app closes.</string>
     <string name="banner_offline">Offline.</string>
     <string name="banner_offline_since">Offline. Showing data saved on %1$s at %2$s.</string>
+    <string name="banner_refused">A record was not accepted. Tap to see it.</string>
+    <string name="pending_refused_title">Record not sent</string>
+    <string name="pending_refused_payment">Payment of %1$s from %2$s</string>
+    <string name="pending_refused_sale">Sale of %1$s to %2$s</string>
+    <string name="pending_refused_sale_no_amount">Sale to %1$s</string>
+    <string name="pending_someone">a customer</string>
+    <string name="pending_reason_exceeds">The amount is more than what is open now. This payment may have been recorded on another phone already.</string>
+    <string name="pending_reason_not_found">The customer, the purchase or a product no longer exists.</string>
+    <string name="pending_reason_other">The server refused this record.</string>
+    <string name="pending_refused_message">%1$s. %2$s Discard it to send the next records. Record it again if needed.</string>
+    <string name="pending_discard">Discard</string>
+    <string name="pending_keep">Not now</string>
+    <string name="sign_out_pending_title">Sign out with unsent records?</string>
+    <string name="sign_out_pending_confirm">Sign out and erase</string>
     <string name="bar_in_7_days">In 7 days</string>
     <string name="bar_later">Later</string>
     <string name="cart_each">%1$s each · %2$s</string>
@@ -84,6 +98,7 @@
     <string name="error_payment_exceeds_amount">The amount is more than the open total (%1$s).</string>
     <string name="error_provider_disabled">Google sign-in is not available yet. Use e-mail and password.</string>
     <string name="error_purchase_has_payments">Remove this purchase\'s payments first.</string>
+    <string name="error_waiting_to_be_sent">This sale has not been sent yet. It can be changed once the internet is back and it is sent.</string>
     <string name="error_reauthentication">For your security, sign out and back in before changing the password.</string>
     <string name="error_signup_closed">Sign-ups are closed right now. Try again later.</string>
     <string name="error_too_many_requests">Too many attempts in a row. Wait a few minutes and try again.</string>
@@ -391,6 +406,14 @@
     <string name="whatsapp_missing">WhatsApp is not installed on this phone.</string>
     <string name="year_next">Next year</string>
     <string name="year_previous">Previous year</string>
+    <plurals name="banner_pending">
+        <item quantity="one">%d record waiting for internet to be sent.</item>
+        <item quantity="other">%d records waiting for internet to be sent.</item>
+    </plurals>
+    <plurals name="sign_out_pending_message">
+        <item quantity="one">%d sale or payment has not been sent yet and exists only on this phone. Signing out now erases it. Wait for the internet to come back so it is not lost.</item>
+        <item quantity="other">%d sales or payments have not been sent yet and exist only on this phone. Signing out now erases them. Wait for the internet to come back so they are not lost.</item>
+    </plurals>
     <plurals name="customers_count">
         <item quantity="one">%1$d customer</item>
         <item quantity="other">%1$d customers</item>

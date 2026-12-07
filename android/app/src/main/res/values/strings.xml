@@ -26,6 +26,20 @@
     <string name="banner_demo">Modo demonstração: dados de exemplo, apagados ao fechar o app.</string>
     <string name="banner_offline">Sem internet.</string>
     <string name="banner_offline_since">Sem internet. Mostrando dados salvos em %1$s às %2$s.</string>
+    <string name="banner_refused">Um registro não foi aceito. Toque para ver.</string>
+    <string name="pending_refused_title">Registro não enviado</string>
+    <string name="pending_refused_payment">Pagamento de %1$s de %2$s</string>
+    <string name="pending_refused_sale">Venda de %1$s para %2$s</string>
+    <string name="pending_refused_sale_no_amount">Venda para %1$s</string>
+    <string name="pending_someone">uma cliente</string>
+    <string name="pending_reason_exceeds">O valor é maior do que o que está em aberto agora. Talvez esse pagamento já tenha sido registrado em outro celular.</string>
+    <string name="pending_reason_not_found">A cliente, a compra ou um produto não existe mais.</string>
+    <string name="pending_reason_other">O servidor recusou este registro.</string>
+    <string name="pending_refused_message">%1$s. %2$s Descarte para enviar os próximos registros. Se precisar, registre de novo.</string>
+    <string name="pending_discard">Descartar</string>
+    <string name="pending_keep">Agora não</string>
+    <string name="sign_out_pending_title">Sair com registros não enviados?</string>
+    <string name="sign_out_pending_confirm">Sair e apagar</string>
     <string name="bar_in_7_days">Em 7 dias</string>
     <string name="bar_later">Depois</string>
     <string name="cart_each">%1$s cada · %2$s</string>
@@ -85,6 +99,7 @@
     <string name="error_payment_exceeds_amount">O valor é maior que o total em aberto (%1$s).</string>
     <string name="error_provider_disabled">Entrar com Google ainda não está disponível. Use e-mail e senha.</string>
     <string name="error_purchase_has_payments">Remova os pagamentos desta compra primeiro.</string>
+    <string name="error_waiting_to_be_sent">Esta venda ainda não foi enviada. Ela poderá ser alterada quando a internet voltar e o envio terminar.</string>
     <string name="error_reauthentication">Por segurança, saia e entre de novo na conta antes de trocar a senha.</string>
     <string name="error_signup_closed">Novos cadastros estão fechados no momento. Tente mais tarde.</string>
     <string name="error_too_many_requests">Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.</string>
@@ -392,6 +407,16 @@
     <string name="whatsapp_missing">Não encontrei o WhatsApp neste celular.</string>
     <string name="year_next">Próximo ano</string>
     <string name="year_previous">Ano anterior</string>
+    <plurals name="banner_pending">
+        <item quantity="one">%d registro aguardando internet para ser enviado.</item>
+        <item quantity="many">%d registros aguardando internet para serem enviados.</item>
+        <item quantity="other">%d registros aguardando internet para serem enviados.</item>
+    </plurals>
+    <plurals name="sign_out_pending_message">
+        <item quantity="one">%d venda ou pagamento ainda não foi enviado e só existe neste celular. Se sair agora, ele será apagado. Espere a internet voltar para não perder.</item>
+        <item quantity="many">%d vendas ou pagamentos ainda não foram enviados e só existem neste celular. Se sair agora, eles serão apagados. Espere a internet voltar para não perder.</item>
+        <item quantity="other">%d vendas ou pagamentos ainda não foram enviados e só existem neste celular. Se sair agora, eles serão apagados. Espere a internet voltar para não perder.</item>
+    </plurals>
     <plurals name="customers_count">
         <item quantity="one">%1$d cliente</item>
         <item quantity="many">%1$d clientes</item>
