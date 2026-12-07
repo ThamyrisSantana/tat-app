@@ -23,6 +23,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Crash reporting starts in VendasApplication, only when the build has a DSN. -->
+        <meta-data
+            android:name="io.sentry.auto-init"
+            android:value="false" />
+
         <!-- Lets other apps read receipt images the user chooses to share. -->
         <provider
             android:name="androidx.core.content.FileProvider"
