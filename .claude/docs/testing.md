@@ -38,7 +38,7 @@ Each screen's test covers: loading, an error (and retry), saving, and undo where
 
 ## Not yet checked on a phone
 
-From 0.8.1 onward: picker X, compact calendar, partial installments, return from background, `ConfirmDialog`, payment texts, the paid-off celebration, the split of an extra payment (after migration 6), editing a sale, deleting a sale (after migration 8), sending the receipt to the customer's chat, the discard-sale question. TalkBack and large fonts are untested.
+From 0.8.1 onward (all still unchecked in 0.9.0): picker X, compact calendar, partial installments, return from background, `ConfirmDialog`, payment texts, the paid-off celebration, the split of an extra payment (after migration 6), editing a sale, deleting a sale (after migration 8), sending the receipt to the customer's chat, the discard-sale question, the bottom-sheet pickers, the year view in Relatórios, the sale being typed after Android closes the app, and a crash report reaching Sentry without personal data. TalkBack and large fonts are untested.
 
 ## Gaps (from the quality review, tests 5.5/10)
 
