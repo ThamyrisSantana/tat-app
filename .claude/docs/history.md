@@ -8,6 +8,7 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 
 | PR | Change | Details in |
 |---|---|---|
+| (open) | detekt static analysis in CI (new findings fail, 66 existing ones in a baseline) and Dependabot grouped update PRs | [build-and-release.md](build-and-release.md) |
 | #24 | A sale being typed survives Android killing the app in the background: kept in `SavedStateHandle` as JSON (`SavedSale.kt`), with process-death tests | [architecture.md](architecture.md) |
 | #23 | Customer detail, receipt and the app frame split into parts with `@Preview`s; `CustomerDetailViewModel` in its own file. No screen file is over 300 lines (no behaviour change) | [architecture.md](architecture.md) |
 | #22 | Unit test coverage with Kover in CI: summary per area, README badge, a minimum for `domain/` and `data/` that fails the PR | [testing.md](testing.md) |
