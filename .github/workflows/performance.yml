@@ -76,12 +76,29 @@ jobs:
           working-directory: android
           script: |
             ./gradlew :app:generateReleaseBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
-            ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=Macrobenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+            ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=Macrobenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR || echo "BENCHMARK_FAILED=1" >> "$GITHUB_ENV"
+
+      # Prints each failed measurement with the first lines of its error.
+      - name: Failed measurements
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob("android/baselineprofile/build/outputs/androidTest-results/**/*.xml", recursive=True):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  failure = case.find("failure")
+                  if failure is not None:
+                      lines = (failure.text or "").strip().splitlines()[:60]
+                      print(f"### {case.get('name')}\n```\n" + "\n".join(lines) + "\n```")
+          PY
 
       - name: Results
+        if: ${{ !cancelled() && env.BENCHMARK_FAILED != '1' }}
         run: node scripts/benchmark-report.mjs android/baselineprofile/build/outputs benchmark-results.md
 
+      # The profile is pushed even when a measurement failed: generating it is a separate step.
       - name: Push the profile and results to the perf-results branch
+        if: ${{ !cancelled() && hashFiles('android/app/src/release/generated/baselineProfiles/baseline-prof.txt') != '' }}
         env:
           SOURCE: ${{ github.head_ref || github.ref_name }}
         run: |
@@ -91,10 +108,14 @@ jobs:
           git fetch -q --depth 1 origin perf-results && git checkout -q -b perf-results FETCH_HEAD || git checkout -q --orphan perf-results
           rm -rf "$dir" && mkdir -p "$dir"
           cp ../android/app/src/release/generated/baselineProfiles/*.txt "$dir"/
-          cp ../benchmark-results.md "$dir"/
+          [ -f ../benchmark-results.md ] && cp ../benchmark-results.md "$dir"/
           git add -A "$dir"
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "chore: profile and benchmarks for $SOURCE at ${GITHUB_SHA::7}" || exit 0
           git push -q origin perf-results
+
+      - name: Fail when a measurement failed
+        if: env.BENCHMARK_FAILED == '1'
+        run: exit 1
 
       - name: Upload reports
         if: always()
