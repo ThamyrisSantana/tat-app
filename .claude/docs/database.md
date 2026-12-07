@@ -21,14 +21,14 @@ The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is w
 | 3 | `20261127000000_per_seller_data.sql` | `owner_id` on every row, RLS per seller, composite foreign keys | yes |
 | 4 | `20261129000000_drop_single_column_foreign_keys.sql` | fixes PGRST201 | yes |
 | 5 | `20261130000000_shops_and_account_deletion.sql` | `shops` table and `delete_my_account()` | to verify |
-| 6 | `20261201000000_spread_extra_payment.sql` | `register_payment` splits extra money over the future installments | **pending**: until run, the server keeps the old rule while the app's preview shows the new one |
+| 6 | `20261201000000_spread_extra_payment.sql` | `register_payment` splits extra money over the future installments | yes (2026-12-07) |
 | 7 | `20261203000000_edit_purchase.sql` | `update_purchase`, `update_purchase_details` | yes (2026-12-03) |
-| 8 | `20261204000000_delete_purchase.sql` | `delete_purchase`; the bot-message link to a sale becomes `on delete set null` | **pending**: needed before installing a build that deletes sales |
+| 8 | `20261204000000_delete_purchase.sql` | `delete_purchase`; the bot-message link to a sale becomes `on delete set null` | yes (2026-12-07) |
 | 9 | `20261205000000_incremental_sync.sql` | `updated_at` on purchases and payments (a change to an item or installment moves its sale's), `deleted_rows` (read-only, per seller) filled by triggers when a customer, product, sale or payment is deleted for good | Run on 2026-12-04 |
-| 10 | `20261207000000_offline_operation_ids.sql` | `p_id` on `create_purchase` and `register_payment`: the phone makes the id, and a second call with it (or with an id already deleted, found in `deleted_rows`) returns it without recording anything ([ADR 0009](../../docs/adr/0009-offline-writes.md)). It carries migration 6's payment rule, so it applies that too. Run after 6 and 8 | **pending**: run before installing a build with offline sales (until then the app falls back to calls without `p_id`, which are not safe to repeat) |
+| 10 | `20261207000000_offline_operation_ids.sql` | `p_id` on `create_purchase` and `register_payment`: the phone makes the id, and a second call with it (or with an id already deleted, found in `deleted_rows`) returns it without recording anything ([ADR 0009](../../docs/adr/0009-offline-writes.md)). It carries migration 6's payment rule, so it applies that too. Run after 6 and 8 | yes (2026-12-07, after 6 and 8) |
 | 11 | `20261208000000_write_rate_limits.sql` | `rate_limit_settings` and `rate_limits` (no access for sellers) and the `count_seller_write` trigger on customers, products, purchases and payments: past 120 inserts a minute or 2000 a day per seller, a write fails with `PT429` / hint `rate_limited` (HTTP 429) ([ADR 0010](../../docs/adr/0010-write-rate-limits.md)) | yes (2026-12-07, seen in the first backup) |
 
-Copies of migrations 7 and 8 were also put in the project files (`migrations/`) for the owner to paste.
+Copies of migrations 6 to 10 were also put in the project files (`migrations/`) for the owner to paste.
 
 ## Backups
 

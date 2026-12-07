@@ -16,6 +16,7 @@ Read this when a task touches Kotlin code: packages, ViewModels, repositories, d
 | Google sign-in | `androidx.credentials` + `googleid` (`GetSignInWithGoogleOption` with a nonce), then `signInWith(IDToken)` |
 | Fonts | Sora (titles, amounts) and Inter (text) |
 | Crash reports | Sentry (`sentry-android-core` 8.67), only in builds with a DSN, without personal data (see below) |
+| Startup | Baseline Profile in `app/src/release/generated/baselineProfiles/` (made by `android/baselineprofile`, installed by `profileinstaller` 1.4.1 outside the Play Store); measured in CI ([ADR 0012](../../docs/adr/0012-measured-performance.md)) |
 
 ## Code layout (`android/app/src/main/java/br/vendas/app/`)
 
@@ -92,4 +93,5 @@ Customer names typed by the seller only reach a message through those patterns, 
 - Style is checked by ktlint (`android/.editorconfig`, `scripts/ktlint.sh`): imports sorted with java/javax/kotlin last, no fully qualified names inline.
 - Every ViewModel lives in its own `<Name>ViewModel.kt`, next to its screen, so it can be read and unit tested without the UI. Keep files small enough to read in one go: a screen file stays under 300 lines, with its pieces in `<Name>Parts.kt` / `<Name>Forms.kt` files (as `PurchasePickers.kt`, `NewPurchaseParts.kt`, `PurchaseDetailParts.kt`, `CustomerDetailParts.kt`, `ReportsParts.kt`, `ReceiptPaper.kt`, `LoginParts.kt`; the nav bar and banners of `VendasApp.kt` are in `AppChrome.kt`). Pieces get `@Preview` functions fed with the demo data (`DemoRepository().snapshot()`, or a real ViewModel over `DemoAuthGateway`), never typed-in personal data.
 - Dates use `formatFull/formatShort/formatLong` (locale-aware); money uses `Money.format()`.
+- Compose stability: `app/compose-stability.conf` treats `java.time`, Kotlin's read-only collections, `SalesSnapshot` and `TopLevel` as stable, so screens skip redrawing when their data did not change. Hand screens read-only `List`s and never change one after handing it over; build a new list instead. CI lists the remaining unstable classes in the Android job's summary.
 - Lint must report no errors. In composables, use `stringResource` (not `LocalContext.getString`) and `LocalLocale.current.platformLocale` (not `Locale.getDefault()`).

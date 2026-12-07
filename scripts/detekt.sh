@@ -27,7 +27,7 @@ args=(
   --config config/detekt/detekt.yml
   --baseline config/detekt/detekt-baseline.xml
   --analysis-mode light
-  --input app/src/main/java:app/src/test/java:app/src/androidTest/java
+  --input app/src/main/java:app/src/test/java:app/src/androidTest/java:baselineprofile/src/main/java
   --base-path "$root"
 )
 if [ "${1:-}" = "--baseline" ]; then

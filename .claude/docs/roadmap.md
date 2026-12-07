@@ -4,12 +4,10 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 
 ## Waiting on the owner
 
-1. **Run migrations 6, 8 and 10, in that order,** in the Supabase SQL Editor and confirm (see [database.md](database.md)); migration 7 was run on 2026-12-03 and 9 on 2026-12-04. Without 6 the new payment rule only shows in the preview; without 8, deleting a sale fails on the server; without 10, a sale or payment sent again after a lost answer could be recorded twice. Run 10 before installing a build with offline sales and payments. Migration 11 (write limits) is already on the server (2026-12-07).
-2. **Review and merge PR #9** (CD workflow), then add its 7 repository secrets.
-3. **Register the upload key SHA-1** as a Google Android OAuth client, and later the Play App Signing SHA-1.
-4. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.
-5. **Permission to download the npm package `subset-font`** to shrink the Inter font (about 300 KB).
-6. **Subscription model**: price, free trial and free-tier limits.
+1. **Register the upload key SHA-1** as a Google Android OAuth client, and later the Play App Signing SHA-1.
+2. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.
+3. **Permission to download the npm package `subset-font`** to shrink the Inter font (about 300 KB).
+4. **Subscription model**: price, free trial and free-tier limits.
 
 ## Launch checklist
 

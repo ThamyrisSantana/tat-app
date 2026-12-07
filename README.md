@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml/badge.svg?branch=master"></a>
   <a href="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml"><img alt="Unit test coverage of domain and data" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FThamyrisSantana%2Ftat-app%2Fbadges%2Fcoverage.json"></a>
+  <a href="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml"><img alt="Release APK size" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FThamyrisSantana%2Ftat-app%2Fbadges%2Fapk-size.json"></a>
   <img alt="Platform: Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white">
   <img alt="Kotlin 2.4" src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white">
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white">
@@ -38,6 +39,7 @@ The interface is in Brazilian Portuguese, with English following the phone's lan
 - [Design system](#design-system)
 - [Getting started](#getting-started)
 - [Tests](#tests)
+- [Performance](#performance)
 - [Security and privacy](#security-and-privacy)
 - [Project layout](#project-layout)
 - [Roadmap](#roadmap)
@@ -208,6 +210,19 @@ The database tests run every migration on PGlite (Postgres compiled to WebAssemb
 ```powershell
 .\gradlew.bat testDebugUnitTest lintRelease assembleRelease
 ```
+
+## Performance
+
+Sellers use cheap phones on weak mobile data, so startup time and download size are measured, not guessed ([ADR 0012](docs/adr/0012-measured-performance.md)):
+
+| Measure (release build, demo mode) | Without Baseline Profile | With Baseline Profile | Change |
+|---|---|---|---|
+| Cold start to the home screen (time to initial display) | 1682 ms | 1270 ms | **−24%** |
+| Customer list scrolling, typical frame (P50 CPU time) | 67.6 ms | 71.7 ms | within noise |
+
+Measured with Macrobenchmark on the CI's Android 14 emulator (10 runs each, median) on 2026-12-07. An emulator draws in software, so the absolute numbers are slower than a phone's; before and after come from the same emulator in the same run. The [Baseline Profile](android/app/src/release/generated/baselineProfiles) is the code Android compiles ahead of time at install, recorded by [`android/baselineprofile`](android/baselineprofile) while it opens the app and scrolls the customers.
+
+Every CI run also measures the release APK (**3.96 MB**: 3.0 MB of code after R8, 0.7 MB of resources) and fails if it grows more than 10% over `master`, and it lists the classes the Compose compiler cannot skip redrawing for.
 
 ## Security and privacy
 

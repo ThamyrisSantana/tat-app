@@ -1,0 +1,129 @@
+# Generates the Baseline Profile and measures cold start and customer-list scrolling with
+# Macrobenchmark, without and with that profile, on an Android emulator. Run by hand
+# (Actions → Performance → Run workflow) after a change to startup or to the screens the
+# profile covers, and by itself on pull requests that change the measurements. It never
+# runs on the owner's PC (the emulator freezes it).
+#
+# Emulator numbers are not a real phone's, but before and after are measured on the same
+# emulator in the same run, so the change between them is meaningful.
+#
+# The new profile and the results table are pushed to the "perf-results" branch (it holds
+# nothing else), in a folder named after the branch the run measured, so they can be copied
+# into a pull request: the profile goes to android/app/src/release/generated/baselineProfiles/.
+name: Performance
+
+on:
+  workflow_dispatch:
+  # Also when the measurements themselves change in a pull request.
+  pull_request:
+    branches: [master]
+    paths:
+      - "android/baselineprofile/**"
+      - ".github/workflows/performance.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    name: Baseline Profile and Macrobenchmark (emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # android/gradle.properties keeps Gradle small for the owner's PC (1.5 GB); merging the
+      # unminified release build's code needs more. The runner has 16 GB.
+      - name: Give Gradle more memory
+        run: mkdir -p ~/.gradle && echo "org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Builds the test APKs first, so the emulator is up only while it is needed.
+      - name: Build
+        working-directory: android
+        run: ./gradlew :app:assembleNonMinifiedRelease :app:assembleBenchmarkRelease :baselineprofile:assemble
+
+      # 1) records the profile into app/src/release/generated/baselineProfiles;
+      # 2) measures without it and with it (the benchmark build now includes the new profile).
+      # suppressErrors=EMULATOR: Macrobenchmark refuses emulators unless told this is on purpose.
+      - name: Generate the profile and measure
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          working-directory: android
+          script: |
+            ./gradlew :app:generateReleaseBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+            ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=Macrobenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR || echo "BENCHMARK_FAILED=1" >> "$GITHUB_ENV"
+
+      # Prints each failed measurement with the first lines of its error.
+      - name: Failed measurements
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob("android/baselineprofile/build/outputs/androidTest-results/**/*.xml", recursive=True):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  failure = case.find("failure")
+                  if failure is not None:
+                      lines = (failure.text or "").strip().splitlines()[:150]
+                      print(f"### {case.get('name')}\n```\n" + "\n".join(lines) + "\n```")
+          PY
+
+      - name: Results
+        if: ${{ !cancelled() && env.BENCHMARK_FAILED != '1' }}
+        run: node scripts/benchmark-report.mjs android/baselineprofile/build/outputs benchmark-results.md
+
+      # The profile is pushed even when a measurement failed: generating it is a separate step.
+      - name: Push the profile and results to the perf-results branch
+        if: ${{ !cancelled() && hashFiles('android/app/src/release/generated/baselineProfiles/baseline-prof.txt') != '' }}
+        env:
+          SOURCE: ${{ github.head_ref || github.ref_name }}
+        run: |
+          dir="${SOURCE//\//-}"
+          git init -q out && cd out
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin perf-results && git checkout -q -b perf-results FETCH_HEAD || git checkout -q --orphan perf-results
+          rm -rf "$dir" && mkdir -p "$dir"
+          cp ../android/app/src/release/generated/baselineProfiles/*.txt "$dir"/
+          [ -f ../benchmark-results.md ] && cp ../benchmark-results.md "$dir"/
+          git add -A "$dir"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "chore: profile and benchmarks for $SOURCE at ${GITHUB_SHA::7}" || exit 0
+          git push -q origin perf-results
+
+      - name: Fail when a measurement failed
+        if: env.BENCHMARK_FAILED == '1'
+        run: exit 1
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: performance
+          path: |
+            benchmark-results.md
+            android/app/src/release/generated/baselineProfiles/
+            android/baselineprofile/build/outputs/
+          retention-days: 14
