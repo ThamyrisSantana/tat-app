@@ -12,4 +12,5 @@
         <item quantity="one">%1$d customer with an overdue payment</item>
         <item quantity="other">%1$d customers with overdue payments</item>
     </plurals>
+    <string name="chart_open_bar">Open %1$s</string>
 </resources>

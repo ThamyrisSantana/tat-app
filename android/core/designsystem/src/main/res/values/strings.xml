@@ -13,4 +13,5 @@
         <item quantity="many">%1$d clientes com pagamento atrasado</item>
         <item quantity="other">%1$d clientes com pagamento atrasado</item>
     </plurals>
+    <string name="chart_open_bar">Abrir %1$s</string>
 </resources>

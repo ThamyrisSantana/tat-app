@@ -463,5 +463,4 @@
         <item quantity="one">%1$d unit</item>
         <item quantity="other">%1$d units</item>
     </plurals>
-    <string name="chart_open_bar">Open %1$s</string>
 </resources>
