@@ -50,6 +50,18 @@ Copy the APK to `dist\vendas-<version>.apk` (git-ignored) and send it to the own
 
 **Build time workflow** (`.github/workflows/build-time.yml`, on PRs that change the Gradle setup, or by hand from Actions → Build time): checks out master and the branch side by side on one runner and runs `scripts/build-time.sh` on each: a clean `assembleDebug`, then the median of 3 rebuilds after each of four edits (inside a screen, a screen's public functions, inside a business rule, a new public function in a design component), each edit new so nothing comes from a cache. `scripts/build-time-report.mjs` writes the before/after table to the job summary. Never on the owner's PC (it builds about 30 times). ([ADR 0014](../../docs/adr/0014-modules.md))
 
+First measure, PR #43 (2026-12-07, GitHub's 4-core runner, `assembleDebug`, median of 3):
+
+| After this edit | Before (1 module) | After (16 modules) | Change |
+|---|---|---|---|
+| Clean build of the whole app | 44.7 s | 54.2 s | +21% |
+| Edit inside a screen (private change) | 5.1 s | 5.5 s | +8% |
+| Edit a screen's public functions | 4.3 s | 6.3 s | +47% |
+| Edit inside a business rule (domain) | 5.2 s | 4.6 s | −12% |
+| New public function in a design component | 4.1 s | 9.3 s | +128% |
+
+At about 17 500 lines the single module already rebuilt in about 5 s, so the split adds per-module overhead (more tasks, Hilt's KSP run in each module, `ksp.incremental=false`) and only an edit inside a business rule got faster. A change to a shared component's public API now rebuilds every feature. Run the workflow again after large changes to the code or the Gradle setup.
+
 Reading a failure from the cloud: `gh api "repos/ThamyrisSantana/tat-app/commits/<sha>/check-runs" --jq '.check_runs[] | "\(.id) \(.name) \(.conclusion)"'`, then `gh api "repos/ThamyrisSantana/tat-app/check-runs/<id>/annotations" --jq '.[] | "\(.path):\(.start_line) \(.title): \(.message)"'`.
 
 `scripts/ktlint.sh` downloads the pinned ktlint 1.8.0 jar from Maven Central once (the owner approved it on 2026-12-04), checks its SHA-256 and keeps it in `~/.cache/tat`.
