@@ -37,14 +37,19 @@ internal fun Project.configureAndroid(android: CommonExtension) {
 }
 
 /**
- * Kover in every module, merged by :app (see its kover block). Each module has a "core" report
- * variant, so :app can merge them into the report the coverage minimum checks.
+ * Kover in every module, merged by :app (see its kover block). Each module has two report
+ * variants made of its tested build variant ("debug" on Android, "jvm" in :core:domain), so :app
+ * merges the same names from every module: "full" (the whole app) and "core" (narrowed to
+ * domain/ and data/ by :app's filters, the report the coverage minimum checks).
  */
 internal fun Project.configureKover(testedVariant: String) {
     pluginManager.apply("org.jetbrains.kotlinx.kover")
     extensions.configure<KoverProjectExtension> {
         currentProject {
             createVariant("core") {
+                add(testedVariant)
+            }
+            createVariant("full") {
                 add(testedVariant)
             }
         }

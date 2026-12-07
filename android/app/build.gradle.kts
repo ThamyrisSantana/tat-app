@@ -146,13 +146,16 @@ baselineProfile {
 }
 
 // Unit test coverage (Kover), merged here from every module (the kover(project(...)) lines in
-// dependencies). The "debug" report covers the whole app; the "core" variant is the code that
+// dependencies). The "full" report covers the whole app; the "core" variant is the code that
 // unit tests must cover: domain/ and data/ without the Supabase and Room adapters (those are
 // checked by the database tests). CI fails when core drops below the minimum.
 // Raise the minimum as tests are added, never lower it (see .claude/docs/testing.md).
 kover {
     currentProject {
         createVariant("core") {
+            add("debug")
+        }
+        createVariant("full") {
             add("debug")
         }
     }

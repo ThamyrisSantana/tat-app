@@ -29,7 +29,7 @@ Each test case names the rule in plain words (`fun extraMoneyIsSplitOverFutureIn
 | One database file | cloud or PC | `node payments.test.mjs` (inside `supabase/tests`) |
 | Kotlin unit | owner's PC via Remote Control, or CI | `./gradlew.bat testDebugUnitTest :core:domain:test --no-build-cache` |
 | One Kotlin class | owner's PC | `./gradlew.bat :core:domain:test --tests "br.vendas.app.domain.PaymentAllocatorTest"` (a ViewModel test: `:feature:<area>:testDebugUnitTest --tests ...`) |
-| UI | a real phone over USB, or Firebase Test Lab, only with the owner's OK | `./gradlew.bat connectedDebugAndroidTest` |
+| UI | a real phone over USB, or Firebase Test Lab, only with the owner's OK | `./gradlew.bat :app:connectedDebugAndroidTest` |
 
 - The cloud container cannot run Gradle (dl.google.com is blocked). For Kotlin tests from the cloud, push the branch and read the CI result: `gh api "repos/ThamyrisSantana/tat-app/commits/<sha>/check-runs" --jq '.check_runs[] | "\(.name) \(.conclusion)"'`. On failure, download the `android-reports` artifact of that run.
 - A new database test file must be added to the `test` script in `supabase/tests/package.json`, or it silently never runs. Migrations are loaded from the folder by themselves.

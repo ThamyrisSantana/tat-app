@@ -200,7 +200,7 @@ With no extra configuration this builds the app in **demo mode**, with sample da
 | Suite | Where | Command |
 |---|---|---|
 | Business rules (money, installments, payment split, reports, auth state) and ViewModels | `src/test` of each module (`android/core/*`, `android/feature/*`) | `.\gradlew.bat testDebugUnitTest :core:domain:test` |
-| UI flows on demo data (Compose + Hilt) | `android/app/src/androidTest` | `.\gradlew.bat connectedDebugAndroidTest` |
+| UI flows on demo data (Compose + Hilt) | `android/app/src/androidTest` | `.\gradlew.bat :app:connectedDebugAndroidTest` |
 | Database: access rules for two sellers, anonymous users and the service role; the payment split | `supabase/tests` | `npm install` then `npm test` |
 | Shared cases for the installment plan and payment split, run by both the app and the database tests | `shared/rule-cases` | (part of the two suites above) |
 | Texts in both languages, append-only migrations, Kotlin style (ktlint) | `scripts/` | `node scripts/check-strings.mjs`, `scripts/check-migrations.sh`, `scripts/ktlint.sh` |
