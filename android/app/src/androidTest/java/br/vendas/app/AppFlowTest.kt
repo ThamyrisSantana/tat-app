@@ -6,20 +6,24 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
+import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
@@ -36,6 +40,28 @@ class AppFlowTest {
 
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
+
+    /** Every click and text input also checks the whole screen for accessibility problems. */
+    @Before
+    fun enableAccessibilityChecks() {
+        compose.enableAccessibilityChecks()
+    }
+
+    @Test
+    fun everyMainScreenPassesTheAccessibilityChecks() {
+        waitForText("Parcelas atrasadas")
+        compose.onRoot().tryPerformAccessibilityChecks()
+        for ((tab, text) in listOf("Clientes" to "Ana Lima", "Relatórios" to "Recebido", "Produtos" to "Camiseta")) {
+            compose.onNodeWithContentDescription(tab).performClick()
+            waitForText(text)
+            compose.onRoot().tryPerformAccessibilityChecks()
+        }
+        openCustomer("Ana Lima")
+        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onNodeWithText("Nova compra").performClick()
+        waitForText("Adicionar produto")
+        compose.onRoot().tryPerformAccessibilityChecks()
+    }
 
     @Test
     fun dashboardListsLateInstallments() {
@@ -161,7 +187,7 @@ class AppFlowTest {
         compose.onNodeWithText("Adicionar produto").performClick()
         compose.onNodeWithText("Camiseta").performClick()
         compose.onNodeWithText("A prazo").performClick()
-        compose.onAllNodesWithText("+")[1].performClick()
+        compose.onNodeWithContentDescription("Mais parcelas").performClick()
 
         compose.onNodeWithText("3x").assertIsDisplayed()
         // The summary, then one chip per installment ("1ª · 04/01 · R$ 20,00").

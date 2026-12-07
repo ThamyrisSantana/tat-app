@@ -26,6 +26,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -142,14 +145,17 @@ fun Stepper(
 private fun StepperButton(symbol: String, label: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
-            .size(40.dp)
-            .clickable(role = Role.Button, enabled = enabled, onClickLabel = label, onClick = onClick),
+            .size(48.dp)
+            .clickable(role = Role.Button, enabled = enabled, onClick = onClick)
+            // TalkBack reads "Diminuir" / "Aumentar", not the "−" / "+" drawn on the button.
+            .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
         Text(
             symbol,
             style = MaterialTheme.typography.titleLarge,
             color = if (enabled) AppTheme.colors.inverseCard else AppTheme.colors.fieldBorder,
+            modifier = Modifier.clearAndSetSemantics {},
         )
     }
 }

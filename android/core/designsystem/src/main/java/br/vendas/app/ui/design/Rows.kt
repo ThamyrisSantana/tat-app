@@ -95,6 +95,8 @@ fun ListRow(
     Row(
         modifier
             .fillMaxWidth()
+            // A one-line row is 46dp from padding and text alone; tappable rows need 48dp.
+            .heightIn(min = 48.dp)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
