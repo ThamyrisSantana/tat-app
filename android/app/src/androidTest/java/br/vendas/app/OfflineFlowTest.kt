@@ -51,11 +51,10 @@ class OfflineFlowTest {
 
     private val status = MutableStateFlow(SyncStatus(offline = true, lastSyncedAt = Instant.now().minusSeconds(3_600)))
 
-    @BindValue @JvmField
-    val config = AppConfig(isDemo = false)
+    private val pending = MutableStateFlow<List<PendingWriteInfo>>(emptyList())
 
     @BindValue @JvmField
-    private val pending = MutableStateFlow<List<PendingWriteInfo>>(emptyList())
+    val config = AppConfig(isDemo = false)
 
     @BindValue @JvmField
     val repository: SalesRepository = ControlledSyncRepository(status, pending)
