@@ -123,7 +123,7 @@ fun BrandWatermark(modifier: Modifier = Modifier, size: Dp = 170.dp, alpha: Floa
     )
 }
 
-/** A round white icon button (back, edit, settings). */
+/** A round white icon button (back, edit, settings), 48dp so a thumb hits it easily. */
 @Composable
 fun CircleIconButton(
     icon: ImageVector,
@@ -135,7 +135,7 @@ fun CircleIconButton(
 ) {
     Box(
         modifier
-            .size(44.dp)
+            .size(48.dp)
             .clip(CircleShape)
             .background(background)
             .clickable(role = Role.Button, onClick = onClick),
