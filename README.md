@@ -233,6 +233,7 @@ Every CI run also measures the release APK (**3.96 MB**: 3.0 MB of code after R8
 - Deleting the account removes every row of the seller and her login (`public.delete_my_account()`).
 - Crash reports (Sentry) are sent only by builds with a DSN and carry no personal data: no user, IP or device name, and emails, phone numbers and quoted values are removed from messages.
 - The seller is the data controller for her customers' data under the LGPD; TAT is the processor.
+- [Privacy policy](https://thamyrissantana.github.io/tat-app/privacidade/) and [how to delete the account and data](https://thamyrissantana.github.io/tat-app/excluir-conta/) (pt-BR, source in `site/`).
 
 ## Project layout
 

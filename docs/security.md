@@ -69,7 +69,7 @@ Record here the first drill and each drill done by hand (for example before a ri
 
 Still to do:
 
-- **Deletion without the app** (Google Play requires a web page): a page on GitHub Pages that explains the in-app path and offers an email request, answered within 15 days by running `delete_my_account` for that account. Planned with the privacy policy (roadmap phase 2).
+- **Deletion without the app** (Google Play requires a web page): https://thamyrissantana.github.io/tat-app/excluir-conta/ (source `site/excluir-conta/`) explains the in-app path and offers an email request, answered within 15 days by running `delete_my_account` for that account after checking the request comes from the account's email. The privacy policy is at https://thamyrissantana.github.io/tat-app/privacidade/. Both are published by `.github/workflows/pages.yml`; a change to a retention period or processor here must change the policy too.
 - **A customer of a seller asks to be forgotten**: today "removing" a customer in the app hides her and keeps her history, because past sales and payments depend on it. The seller (the controller) answers that request; TAT needs a way to erase or anonymise a customer's name and number while keeping the amounts. On the roadmap.
 - **Data export** (the seller's right to portability): roadmap phase 4.
 
@@ -81,7 +81,7 @@ Still to do:
 | 2FA on Supabase, GitHub and Play Console | owner | |
 | GitHub secret scanning, push protection, Dependabot alerts and private vulnerability reporting | owner's OK | Repository Settings > Security |
 | Leaked-password protection | owner | Needs Supabase Pro |
-| Deletion web page and customer anonymisation | Claude | See above |
+| Customer anonymisation | Claude | See above; the privacy policy says removed customers keep their history until then |
 
 ## Reporting a vulnerability
 
