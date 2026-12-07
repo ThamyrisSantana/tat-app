@@ -17,3 +17,4 @@ Every PR that changes an important decision about business rules, technology or 
 | [0009](0009-offline-writes.md) | Sales and payments are saved offline and sent later, exactly once | Accepted |
 | [0010](0010-write-rate-limits.md) | Per-seller write limits counted in the database | Accepted |
 | [0011](0011-nightly-backups.md) | Nightly encrypted backups with a restore drill, in a private repository | Accepted |
+| [0012](0012-measured-performance.md) | Performance measured in CI (Macrobenchmark, APK size, Compose stability), with a Baseline Profile | Accepted |

@@ -6,8 +6,11 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | Security: `docs/security.md` (threat model, rate limits, backups, account deletion flow) and `SECURITY.md`; migration 11 limits writes per seller (120 a minute, 2000 a day, HTTP 429); nightly encrypted backup with a restore drill in the private `tat-backups` repo; ADRs 0010 and 0011 | [docs/security.md](../../docs/security.md) |
+| #39 | Security: `docs/security.md` (threat model, rate limits, backups, account deletion flow) and `SECURITY.md`; migration 11 limits writes per seller (120 a minute, 2000 a day, HTTP 429); nightly encrypted backup with a restore drill in the private `tat-backups` repo; ADRs 0010 and 0011 | [docs/security.md](../../docs/security.md) |
 | #37 | New sales and payments work offline: a queue in its own Room database (`outbox.db`), shown at once over the saved copy, sent oldest first by WorkManager with an id made on the phone; migration 10 (`p_id` on `create_purchase` and `register_payment`) makes a retry record nothing twice; banner for unsent and refused records, sign-out warning; WorkManager 2.12.0; ADR 0009 | [architecture.md](architecture.md), [ADR 0009](../../docs/adr/0009-offline-writes.md) |
+| #38 | Performance measured: Baseline Profile (`android/baselineprofile`, Macrobenchmark 1.5.0, `profileinstaller` 1.4.1) generated and measured in the new Performance workflow (cold start 1682 → 1270 ms, −24%, on the CI emulator); CI reports the release APK size against master (3.96 MB, fails past +10%) and the Compose stability report; `compose-stability.conf` marks `java.time`, read-only collections, `SalesSnapshot` and `TopLevel` stable; ADR 0012 | [build-and-release.md](build-and-release.md), [ADR 0012](../../docs/adr/0012-measured-performance.md) |
+
+2026-12-07: the owner ran migrations 6, 8 and 10 on the server, in that order.
 
 2026-12-07: CD set up end to end. versionCode 27 went to internal testing by hand (Play App Signing on), then 0.9.0 (28) was the first upload by `release.yml`.
 

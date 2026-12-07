@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
     alias(libs.plugins.kover)
+    alias(libs.plugins.baselineprofile)
 }
 
 // Local settings come from android/local.properties (never committed):
@@ -135,6 +136,25 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+// Compose compiler reports (which composables can skip recomposition, which classes are
+// stable), written to app/build/compose-reports/ only when asked: ./gradlew assembleRelease
+// -PcomposeReports. CI asks for them and sums them up in the job summary. Classes from other
+// libraries that never change are declared stable in compose-stability.conf.
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
+    if (providers.gradleProperty("composeReports").isPresent) {
+        reportsDestination = layout.buildDirectory.dir("compose-reports")
+        metricsDestination = layout.buildDirectory.dir("compose-reports")
+    }
+}
+
+// The Baseline Profile (the code the phone compiles ahead of time, so the app opens faster)
+// comes from the :baselineprofile tests, generated on an emulator by the Performance workflow
+// and committed in src/release/generated/baselineProfiles. Never generated during a normal build.
+baselineProfile {
+    automaticGenerationDuringBuild = false
+}
+
 // Unit test coverage (Kover). The "debug" report covers the whole app; the "core" variant is
 // the code that unit tests must cover: domain/ and data/ without the Supabase and Room adapters
 // (those are checked by the database tests). CI fails when core drops below the minimum.
@@ -215,6 +235,10 @@ dependencies {
     implementation(libs.googleid)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.sentry.android.core)
+    // Installs the Baseline Profile (src/release/generated/baselineProfiles) on phones that
+    // get the app outside the Play Store, such as the test APK.
+    implementation(libs.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
 
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)

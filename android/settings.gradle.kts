@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "vendas-app"
 include(":app")
+include(":baselineprofile")

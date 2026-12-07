@@ -24,6 +24,10 @@ jobs:
     name: Android (unit tests, lint, release build)
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # Compose compiler reports for every compile (lint compiles the release code before the
+      # release build does), summed up after the release build.
+      ORG_GRADLE_PROJECT_composeReports: "true"
     defaults:
       run:
         working-directory: android
@@ -74,6 +78,24 @@ jobs:
       - name: Release build (debug-signed, demo mode)
         run: ./gradlew assembleRelease 2>&1 | tee -a ../gradle.log
 
+      # Size of what a seller downloads, compared with master; fails past +10%.
+      - name: APK size
+        working-directory: .
+        run: node scripts/apk-size.mjs android/app/build/outputs/apk/release/app-release.apk apk-size.json
+
+      - name: Compose stability report
+        working-directory: .
+        run: node scripts/compose-report.mjs
+
+      - name: Upload size and Compose reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: size
+          path: |
+            apk-size.json
+            android/app/build/compose-reports/
+          retention-days: 14
+
       # Lists compile errors, failed tests and lint errors as file:line lines,
       # PR annotations and a job summary, instead of a long Gradle log.
       - name: Error report
@@ -91,8 +113,9 @@ jobs:
             android/app/build/test-results/
           retention-days: 7
 
-  # Publishes the coverage badge for the README: on master only, it commits
-  # coverage-badge.json to the "badges" branch, which holds nothing else. Shields reads it from
+  # Publishes the coverage and APK size badges for the README: on master only, it commits
+  # coverage.json and apk-size.json to the "badges" branch, which holds nothing else. The
+  # APK size there is also what pull requests compare with. Shields reads it from
   # raw.githubusercontent.com. Only this job may write to the repository.
   coverage-badge:
     name: Coverage badge
@@ -107,14 +130,19 @@ jobs:
         with:
           name: coverage
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: size
+
       - name: Commit the badge to the badges branch
         run: |
           git init -q badges && cd badges
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git fetch -q --depth 1 origin badges && git checkout -q -b badges FETCH_HEAD || git checkout -q --orphan badges
           cp ../coverage-badge.json coverage.json
-          git add coverage.json
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "chore: coverage badge for ${GITHUB_SHA::7}" || exit 0
+          cp ../apk-size.json apk-size.json
+          git add coverage.json apk-size.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "chore: coverage and APK size for ${GITHUB_SHA::7}" || exit 0
           git push -q origin badges
 
   # The Compose UI tests (AppFlowTest, demo data) on an Android emulator. The emulator
