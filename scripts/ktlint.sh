@@ -27,4 +27,4 @@ cd "$root/android"
 if [ "${#files[@]}" -gt 0 ]; then
   exec java -jar "$jar" "${format[@]}" --relative "${files[@]}"
 fi
-exec java -jar "$jar" "${format[@]}" --relative "app/src/**/*.kt" "*.kts" "app/*.kts"
+exec java -jar "$jar" "${format[@]}" --relative "app/src/**/*.kt" "baselineprofile/src/**/*.kt" "*.kts" "app/*.kts" "baselineprofile/*.kts"
