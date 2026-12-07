@@ -1,10 +1,10 @@
 # Screenshots
 
-The images used by the main [README](../../README.md). They are not here yet.
+The images used by the main [README](../../README.md).
 
-## Why they are missing
+`store-1-home.png` to `store-4-reports.png` are the Google Play listing images (1080 × 1920): recreations of the real screens with sample data ("Loja da Ana"), shown in the README since 2026-12-07.
 
-The screenshots must show **demo mode only** (sample data, no login), so no real customer data or account details ever reach this public repository. They have not been captured yet because the development machine cannot run the Android emulator, so they have to be taken on a phone.
+Phone captures of every screen are still to be taken. They must show **demo mode only** (sample data, no login), so no real customer data or account details ever reach this public repository, and they are taken on a phone because the development machine cannot run the Android emulator.
 
 ## Files to add
 
@@ -25,4 +25,4 @@ Portrait PNGs from a phone, without cropping, named exactly:
 
 1. Build a debug APK **without** the Supabase lines in `android/local.properties` (comment out `supabase.url` and `supabase.anonKey`, build, then restore them). The app starts in demo mode with a banner at the top.
 2. Install it on the phone, set the phone to Portuguese, and take the screenshots above. Check that the status bar shows no notifications or personal information.
-3. Save the files here and uncomment the screenshot block in the main README.
+3. Save the files here and add them to the screenshot block in the main README.
