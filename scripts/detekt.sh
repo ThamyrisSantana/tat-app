@@ -22,12 +22,14 @@ fi
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root/android"
+# The source folders of every module (app, baselineprofile, core/*, feature/*, build-logic).
+input="$(find . -path ./build -prune -o -path '*/build' -prune -o -type d -path '*/src/*/java' -print -o -type d -path '*/src/main/kotlin' -print | sed 's|^\./||' | sort | paste -sd: -)"
 args=(
   --build-upon-default-config
   --config config/detekt/detekt.yml
   --baseline config/detekt/detekt-baseline.xml
   --analysis-mode light
-  --input app/src/main/java:app/src/test/java:app/src/androidTest/java:baselineprofile/src/main/java
+  --input "$input"
   --base-path "$root"
 )
 if [ "${1:-}" = "--baseline" ]; then

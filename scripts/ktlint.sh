@@ -27,4 +27,5 @@ cd "$root/android"
 if [ "${#files[@]}" -gt 0 ]; then
   exec java -jar "$jar" "${format[@]}" --relative "${files[@]}"
 fi
-exec java -jar "$jar" "${format[@]}" --relative "app/src/**/*.kt" "baselineprofile/src/**/*.kt" "*.kts" "app/*.kts" "baselineprofile/*.kts"
+# Every module (app, baselineprofile, core/*, feature/*) and the convention plugins in build-logic.
+exec java -jar "$jar" "${format[@]}" --relative "**/src/**/*.kt" "**/*.kts" "!**/build/**"
