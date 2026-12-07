@@ -13,18 +13,23 @@ if (!existsSync(folder)) {
   process.exit(1);
 }
 const names = readdirSync(folder);
-const pick = (suffix) =>
-  names.find((name) => name.includes('release') && name.endsWith(suffix)) ?? names.find((name) => name.endsWith(suffix));
+// The release compile's files (app_release-…); debug and test compiles write their own.
+const pick = (suffix) => names.find((name) => name.endsWith(`_release${suffix}`)) ?? names.find((name) => name.endsWith(suffix));
 
 const metricsFile = pick('-module.json');
 const classesFile = pick('-classes.txt');
 const metrics = metricsFile ? JSON.parse(readFileSync(join(folder, metricsFile), 'utf8')) : {};
+console.log(`Reports: ${metricsFile ?? 'no metrics'}, ${classesFile ?? 'no classes'} (in ${names.join(', ')})`);
+
+// Classes never passed to a composable: Android entry points, Room, ViewModels, errors.
+const NOT_UI = /(Exception|ViewModel|_Impl|Database|Activity|Application|Worker|Repository|Remote|Sender|Queue)$/;
 
 // "unstable class Foo {" blocks, with the fields that make them unstable.
 const unstable = [];
 if (classesFile) {
   const text = readFileSync(join(folder, classesFile), 'utf8');
   for (const m of text.matchAll(/^unstable class (\S+) \{([\s\S]*?)^\}/gm)) {
+    if (NOT_UI.test(m[1])) continue;
     const fields = [...m[2].matchAll(/^\s*unstable (?:val|var) (\w+): (.+)$/gm)].map((f) => `${f[1]}: ${f[2]}`);
     unstable.push(`| \`${m[1]}\` | ${fields.map((f) => `\`${f}\``).join(', ') || '—'} |`);
   }
@@ -36,7 +41,7 @@ const lines = [
   '### Compose compiler (release)',
   '',
   `- Restartable composables: ${restartable}, of which skippable: ${skippable}`,
-  `- Unstable classes: ${unstable.length}`,
+  `- Unstable classes that screens may receive: ${unstable.length}`,
   '',
 ];
 if (unstable.length) lines.push('| Unstable class | Unstable fields |', '|---|---|', ...unstable, '');

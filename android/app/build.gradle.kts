@@ -138,9 +138,11 @@ room {
 
 // Compose compiler reports (which composables can skip recomposition, which classes are
 // stable), written to app/build/compose-reports/ only when asked: ./gradlew assembleRelease
-// -PcomposeReports. CI asks for them and sums them up in the job summary.
-if (providers.gradleProperty("composeReports").isPresent) {
-    composeCompiler {
+// -PcomposeReports. CI asks for them and sums them up in the job summary. Classes from other
+// libraries that never change are declared stable in compose-stability.conf.
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
+    if (providers.gradleProperty("composeReports").isPresent) {
         reportsDestination = layout.buildDirectory.dir("compose-reports")
         metricsDestination = layout.buildDirectory.dir("compose-reports")
     }
