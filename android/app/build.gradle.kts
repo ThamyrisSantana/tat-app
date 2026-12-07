@@ -95,6 +95,12 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Libraries bring a few native .so files (none of our code is native). Put their
+            // symbol tables in the .aab so Play can read native crashes and ANRs, and stops
+            // warning that the bundle has no debug symbols.
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
             signingConfig = if (releaseStoreFile != null) {
                 signingConfigs.getByName("release")
             } else {
