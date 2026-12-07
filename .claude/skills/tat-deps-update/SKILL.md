@@ -9,6 +9,9 @@ Versions live in `android/gradle/libs.versions.toml` (plus `android/gradle/wrapp
 
 ## 1. Find what is outdated
 
+Dependabot (`.github/dependabot.yml`) opens grouped PRs weekly; review them with the steps below instead of opening a duplicate. Tools pinned in scripts (ktlint, detekt in `scripts/*.sh`) are not seen by Dependabot: update their version and SHA-256 by hand.
+
+
 - For each entry in `[versions]`, look up the latest **stable** release with a web search on the official source (developer.android.com release notes, kotlinlang.org, github.com/supabase-community/supabase-kt releases, ktor.io, dagger.dev). No alpha, beta or RC unless the owner asks.
 - Prefer versions at least two weeks old.
 - Write a table: library, current, latest stable, kind (patch / minor / major), breaking changes noted in its release notes, security fix (yes/no).

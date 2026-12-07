@@ -1,0 +1,76 @@
+# Dependabot opens update PRs on Monday mornings (São Paulo time), grouped the way the
+# tat-deps-update skill updates by hand, so a red CI points at one cause. Each PR still
+# needs CI green and, for the Android groups, a check on the phone before a store build.
+# Majors of the core libraries are left out of the groups and come one by one.
+version: 2
+
+updates:
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # Must move together: AGP, Kotlin, KSP and the Kotlin compiler plugins.
+      toolchain:
+        patterns:
+          - "com.android.*"
+          - "org.jetbrains.kotlin*"
+          - "com.google.devtools.ksp*"
+      compose-androidx:
+        patterns:
+          - "androidx.compose*"
+          - "androidx.activity*"
+          - "androidx.lifecycle*"
+          - "androidx.navigation*"
+      hilt-room:
+        patterns:
+          - "com.google.dagger*"
+          - "androidx.hilt*"
+          - "androidx.room*"
+      supabase-ktor:
+        patterns:
+          - "io.github.jan-tennert.supabase*"
+          - "io.ktor*"
+          - "org.jetbrains.kotlinx:kotlinx-serialization*"
+      sign-in:
+        patterns:
+          - "androidx.credentials*"
+          - "com.google.android.libraries.identity.googleid*"
+      test-tools:
+        patterns:
+          - "junit*"
+          - "org.jetbrains.kotlinx:kotlinx-coroutines-test"
+          - "app.cash.turbine*"
+          - "androidx.test*"
+          - "org.jetbrains.kotlinx.kover*"
+    ignore:
+      # Majors need the owner's OK and a migration guide (tat-deps-update, step 2).
+      - dependency-name: "io.github.jan-tennert.supabase*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "androidx.room*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: America/Sao_Paulo
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /supabase/tests
+    schedule:
+      interval: monthly
+      timezone: America/Sao_Paulo
+    commit-message:
+      prefix: "chore(deps)"

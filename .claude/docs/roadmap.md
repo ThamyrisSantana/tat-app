@@ -54,7 +54,7 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 |---|---|
 | Money tables changed only through DB functions (revoke direct insert/update/delete) | Claude |
 | 2FA on Supabase, GitHub and Play Console | owner |
-| GitHub secret scanning and Dependabot alerts (needs her OK) | Claude |
+| GitHub secret scanning and Dependabot alerts (needs her OK; Dependabot version updates are on since 2026-12-07) | Claude |
 | Privacy policy (Claude drafts, owner reviews); must name Sentry for crash reports ([architecture.md](architecture.md#crash-reports)) | both |
 | Terms of use, accepted at sign-up | both |
 | Data export and delete | Claude |
