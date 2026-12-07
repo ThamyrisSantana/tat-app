@@ -41,12 +41,16 @@ Copy the APK to `dist\vendas-<version>.apk` (git-ignored) and send it to the own
 - Android job: `testDebugUnitTest`, Kover coverage (see [testing.md](testing.md)), `lintRelease`, `assembleRelease` (demo mode, debug-signed). On failure, `scripts/ci-report.mjs` lists compile errors, failed tests and lint errors as `file:line` lines at the end of the log, as annotations and in the job summary; the full reports are uploaded as the `android-reports` artifact.
 - Coverage badge job: on `master` pushes only, commits `coverage.json` (a Shields endpoint file) to the `badges` branch, which holds nothing else; the README badge reads it from raw.githubusercontent.com. The only CI job with `contents: write`.
 - Database job: `npm install` and `npm test` in `supabase/tests` (Node 22).
-- Checks job: `node scripts/check-strings.mjs` (every text in pt-BR and English), `scripts/check-migrations.sh` (migrations already in `master` are never changed; new ones are named and ordered right), `scripts/ktlint.sh` (Kotlin style from `android/.editorconfig`; fix with `scripts/ktlint.sh --format`).
+- Checks job: `node scripts/check-strings.mjs` (every text in pt-BR and English), `scripts/check-migrations.sh` (migrations already in `master` are never changed; new ones are named and ordered right), `scripts/ktlint.sh` (Kotlin style from `android/.editorconfig`; fix with `scripts/ktlint.sh --format`), `scripts/detekt.sh` (static analysis, see below). detekt findings become annotations and the HTML report is the `detekt-report` artifact.
 - Concurrency: a new push to a PR or branch cancels its older run still in progress; every commit on `master` gets its own run and is never cancelled.
 
 Reading a failure from the cloud: `gh api "repos/ThamyrisSantana/tat-app/commits/<sha>/check-runs" --jq '.check_runs[] | "\(.id) \(.name) \(.conclusion)"'`, then `gh api "repos/ThamyrisSantana/tat-app/check-runs/<id>/annotations" --jq '.[] | "\(.path):\(.start_line) \(.title): \(.message)"'`.
 
 `scripts/ktlint.sh` downloads the pinned ktlint 1.8.0 jar from Maven Central once (the owner approved it on 2026-12-04), checks its SHA-256 and keeps it in `~/.cache/tat`.
+
+**detekt** (2.0.0-alpha.7, the release made for Kotlin 2.4.21 / AGP 9.5.3; approved by the owner on 2026-12-06): `scripts/detekt.sh` downloads the pinned CLI the same way and runs it without the Android build (light analysis), so it works in the cloud container too. Default rules plus `android/config/detekt/detekt.yml` (line length is ktlint's; composables may be long, named like classes and hold design numbers; tests and demo data may hold numbers). The 66 findings that existed on 2026-12-07 are in `detekt-baseline.xml`; only new ones fail. Fix a baselined finding when touching that code, then run `scripts/detekt.sh --baseline` to drop it. Move to the stable 2.0.0 when it is out (`tat-deps-update`).
+
+**Dependabot** (`.github/dependabot.yml`): weekly Gradle PRs on Monday 08:00 São Paulo, in the same groups as the `tat-deps-update` skill (toolchain, Compose/AndroidX, Hilt/Room, Supabase/Ktor, sign-in, test tools); GitHub Actions and the database test packages monthly. Majors of supabase-kt and Room are ignored (they need the owner's OK). Each Dependabot PR is handled like a manual update: CI green, release notes read, phone check before a store build. Dependabot security alerts are a repository setting the owner turns on (Settings → Code security).
 
 Latest run on `master`: `gh api "repos/ThamyrisSantana/tat-app/actions/runs?branch=master&per_page=1"`.
 

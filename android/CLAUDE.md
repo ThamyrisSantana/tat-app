@@ -11,5 +11,5 @@ Loaded when you work under `android/`. The full picture is in [`.claude/docs/arc
 - Every new text in `res/values/strings.xml` (pt-BR) **and** `res/values-en/strings.xml`; counts use `<plurals>`. Use `stringResource` in composables.
 - Money with `Money.format()`, dates with `formatFull/formatShort/formatLong`, locale with `LocalLocale.current.platformLocale`.
 - Every clickable has a `role`, touch targets are at least 48dp, icon buttons have `contentDescription`, headings use `semantics { heading() }`.
-- Style is checked by ktlint in CI (`scripts/ktlint.sh`, rules in `android/.editorconfig`); the Claude hook formats each edited file when the jar is present. No inline fully qualified names. Lint must report no errors.
+- Style is checked by ktlint in CI (`scripts/ktlint.sh`, rules in `android/.editorconfig`); the Claude hook formats each edited file when the jar is present. No inline fully qualified names. Lint must report no errors, and detekt (`scripts/detekt.sh`, rules in `android/config/detekt/`) no new findings.
 - Version bumps (`versionCode`/`versionName` in `app/build.gradle.kts`) are their own commit.
