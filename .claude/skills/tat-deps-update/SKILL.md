@@ -28,7 +28,7 @@ Update in this order, **one group per PR** so a red CI points at one cause:
 6. Credentials + googleid (re-test Google sign-in on the phone).
 7. Test libraries; `@electric-sql/pglite` in `supabase/tests`; GitHub Actions major versions (`actions/checkout`, `setup-java`, `setup-node`, `gradle/actions`).
 
-Majors (for example supabase-kt 3 → 4, Room 2 → 3) get their own PR with the migration guide followed, and need the owner's OK first.
+Majors (for example supabase-kt 3 → 4, Room 2 → 3) get their own PR with the migration guide followed, and need the owner's OK first. Replacing a library with another, or adding one that changes the architecture, also goes through `tat-adr`.
 
 ## 3. Apply
 

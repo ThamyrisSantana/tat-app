@@ -139,6 +139,8 @@ flowchart LR
 - **Signing out** deletes the local copy, and a copy that belongs to another account is wiped before anything is shown.
 - **Demo mode**: Hilt swaps in `DemoRepository` when the build has no Supabase settings.
 
+The reasons behind these choices, with the options that were weighed and what each one costs, are in the [architecture decision records](docs/adr/README.md).
+
 ## Design system
 
 <p align="center">

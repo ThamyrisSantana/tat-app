@@ -21,6 +21,7 @@ Last updated: 2026-12-04. App version 0.8.3 (versionCode 27). Every change goes 
 | Building, signing, the APK or `.aab`, CI, CD, Play Store upload | [`.claude/docs/build-and-release.md`](.claude/docs/build-and-release.md) |
 | What is planned, pending or waiting on the owner | [`.claude/docs/roadmap.md`](.claude/docs/roadmap.md) |
 | What changed in which version or PR, and why | [`.claude/docs/history.md`](.claude/docs/history.md) |
+| Why a big design decision was made, or a new one of that size | [`docs/adr/`](docs/adr/README.md) (one record per decision; add a new one instead of rewriting) |
 
 Nested `CLAUDE.md` files load by themselves when you work in that folder: [`android/CLAUDE.md`](android/CLAUDE.md) (code conventions) and [`supabase/CLAUDE.md`](supabase/CLAUDE.md) (migration rules).
 
@@ -35,6 +36,7 @@ Skills for repeated procedures (`.claude/skills/` in this repo, except the last)
 | `tat-a11y-audit` | Accessibility sweep of the Compose screens |
 | `tat-security-audit` | Security sweep: secrets, RLS and grants, manifest, logs, CI, LGPD |
 | `tat-docs-sync` | Any intentional change to a documented rule, decision, status or command |
+| `tat-adr` | A change to a business rule, technology or architecture decision: new, superseding or updated record in `docs/adr/` |
 | `tat-bug-triage` | Someone reports something wrong in the app: understand, find the cause, reproduce in a test, fix, re-test plan |
 | `tat-perf-audit` | Size, startup, slow screens, data use |
 | `tat-deps-update` | Updating libraries, toolchain or GitHub Actions, one group per PR |
@@ -43,7 +45,7 @@ Skills for repeated procedures (`.claude/skills/` in this repo, except the last)
 | `tat-release-pr` | Preparing a new version: bump, release notes, docs, release PR |
 | `tat-store-release` (owner's account skill) | Building the signed `.aab` and test APK for a Play Store upload, after the release PR merges |
 
-Keep this layout when you change docs: a fact lives in exactly one topic file, this file only points to it. When a task changes a fact on purpose, update its topic file in the same PR and add a line to `history.md` (`tat-docs-sync`). Before calling a change ready, run `tat-code-review` on it.
+Keep this layout when you change docs: a fact lives in exactly one topic file, this file only points to it. When a task changes a fact on purpose, update its topic file in the same PR and add a line to `history.md` (`tat-docs-sync`). When it changes an important decision about business rules, technology or architecture, update the decision records in the same PR (`tat-adr`). Before calling a change ready, run `tat-code-review` on it.
 
 ---
 

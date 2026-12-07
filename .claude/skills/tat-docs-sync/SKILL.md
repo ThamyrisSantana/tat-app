@@ -25,6 +25,7 @@ Docs are retrieved by topic: `CLAUDE.md` holds the rules and an index, each fact
 | Test kind, count, what was verified on a phone | `.claude/docs/testing.md` |
 | Build, signing, CI/CD, version, store upload | `.claude/docs/build-and-release.md` |
 | Something planned, done, or waiting on the owner | `.claude/docs/roadmap.md` (also tick the launch checklist artifact if an item changed) |
+| Why a choice of technology, architecture or rule enforcement was made, or that choice changing | `docs/adr/` (follow `tat-adr`) |
 | Anything above | one line in `.claude/docs/history.md` (PR number, what, link to the topic file) |
 | A rule for every task, a fixed identifier, a command, a new topic file or skill | `CLAUDE.md` (index, rules, commands) |
 | Public facing features, stack, setup | `README.md`, `docs/SETUP.md` |
@@ -43,7 +44,7 @@ Docs are retrieved by topic: `CLAUDE.md` holds the rules and an index, each fact
   ```bash
   python3 - <<'PY'
   import re, os, glob
-  files = ['CLAUDE.md', 'android/CLAUDE.md', 'supabase/CLAUDE.md'] + glob.glob('.claude/docs/*.md') + glob.glob('.claude/skills/*/SKILL.md')
+  files = ['CLAUDE.md', 'android/CLAUDE.md', 'supabase/CLAUDE.md'] + glob.glob('.claude/docs/*.md') + glob.glob('.claude/skills/*/SKILL.md') + glob.glob('docs/adr/*.md')
   for f in files:
       for m in re.findall(r'\]\(([^)#h][^)]*)\)', open(f).read()):
           p = os.path.normpath(os.path.join(os.path.dirname(f), m))

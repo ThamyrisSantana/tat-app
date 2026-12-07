@@ -11,7 +11,7 @@ Before starting, read `.claude/docs/business-rules.md` and `.claude/docs/databas
 
 ## Steps
 
-1. **Decide the rule with the owner** when it changes what a seller sees or pays. Write the decision and its date into `.claude/docs/business-rules.md`.
+1. **Decide the rule with the owner** when it changes what a seller sees or pays. Write the decision and its date into `.claude/docs/business-rules.md`. If it changes how rules are enforced or where they live (see [ADR 0003](../../../docs/adr/0003-money-rules-in-sql.md)), follow `tat-adr` too.
 
 2. **Migration** (cloud is fine):
    - New file `supabase/migrations/YYYYMMDDHHMMSS_<what>.sql`, timestamp after the last one. Never edit an older migration.
