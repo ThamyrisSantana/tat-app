@@ -36,7 +36,7 @@ object CrashScrubber {
         Regex("""(https?://[^\s?]+)\?\S*""") to "$1?[query]",
         // Postgres details such as "Key (owner_id, phone)=(…, 5511…) already exists".
         Regex("""=\([^)]*\)""") to "=(…)",
-        Regex("\"[^\"]*\"") to "\"…\"",
+        Regex(""""[^"]*"""") to """"…"""",
         Regex("'[^']*'") to "'…'",
         // Phone numbers, documents and other long digit runs, with or without separators.
         Regex("""\+?\d[\d ().-]{6,}\d""") to "[number]",
