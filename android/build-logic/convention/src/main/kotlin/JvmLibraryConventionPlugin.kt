@@ -10,6 +10,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 class JvmLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("org.jetbrains.kotlin.jvm")
+        // Android lint for plain Kotlin code, so lintRelease (checkDependencies in :app) covers it.
+        pluginManager.apply("com.android.lint")
         extensions.configure<JavaPluginExtension> {
             sourceCompatibility = TatBuild.JAVA
             targetCompatibility = TatBuild.JAVA
