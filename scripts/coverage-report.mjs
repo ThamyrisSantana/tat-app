@@ -1,5 +1,5 @@
 // Sums up the Kover unit test coverage after CI's unit tests. It reads the Kover XML
-// reports (JaCoCo format) of the "debug" variant (whole app) and the "core" variant
+// reports (JaCoCo format) of the "full" variant (whole app, every module) and the "core" variant
 // (domain/ and data/ without the Supabase and Room adapters), then:
 //   - prints line coverage per area, so the job log shows it;
 //   - writes the same table to the job summary page;
@@ -28,7 +28,7 @@ function packages(file) {
 const percent = ({ missed, covered }) => (missed + covered === 0 ? 0 : (100 * covered) / (missed + covered));
 const sum = (list) => list.reduce((a, b) => ({ missed: a.missed + b.missed, covered: a.covered + b.covered }), { missed: 0, covered: 0 });
 
-const debugXml = join(reports, 'reportDebug.xml');
+const debugXml = join(reports, 'reportFull.xml');
 const coreXml = join(reports, 'reportCore.xml');
 if (!existsSync(debugXml) || !existsSync(coreXml)) {
   console.error(`Kover reports not found in ${reports}`);

@@ -12,7 +12,7 @@ Read `.claude/docs/testing.md` first. Talk to the owner in pt-BR; code and test 
 | The change touches… | Add or update |
 |---|---|
 | A SQL function, table, view or RLS rule | `supabase/tests/*.test.mjs` (and follow `tat-db-change`) |
-| A rule in `domain/` or `SalesSnapshot` | JUnit test in `android/app/src/test/java/br/vendas/app/domain/` or `data/` |
+| A rule in `domain/` or `SalesSnapshot` | JUnit test in `android/core/domain/src/test/java/br/vendas/app/domain/` or `android/core/data/src/test/java/br/vendas/app/data/` |
 | A rule that exists in SQL **and** in the app | the **same cases** on both sides (e.g. `PaymentAllocatorTest` ↔ `payments.test.mjs`) |
 | `DemoRepository` behaviour | `test/.../data/demo/Demo*Test.kt` |
 | A ViewModel decision (what the screen allows, e.g. `UnsavedSaleTest`) | pure helper + JUnit test next to the screen's package |
@@ -27,9 +27,9 @@ Each test case names the rule in plain words (`fun extraMoneyIsSplitOverFutureIn
 |---|---|---|
 | Database | cloud or PC | `cd supabase/tests && npm install --no-audit --no-fund && npm test` |
 | One database file | cloud or PC | `node payments.test.mjs` (inside `supabase/tests`) |
-| Kotlin unit | owner's PC via Remote Control, or CI | `./gradlew.bat testDebugUnitTest --no-build-cache` |
-| One Kotlin class | owner's PC | `./gradlew.bat testDebugUnitTest --tests "br.vendas.app.domain.PaymentAllocatorTest"` |
-| UI | a real phone over USB, or Firebase Test Lab, only with the owner's OK | `./gradlew.bat connectedDebugAndroidTest` |
+| Kotlin unit | owner's PC via Remote Control, or CI | `./gradlew.bat testDebugUnitTest :core:domain:test --no-build-cache` |
+| One Kotlin class | owner's PC | `./gradlew.bat :core:domain:test --tests "br.vendas.app.domain.PaymentAllocatorTest"` (a ViewModel test: `:feature:<area>:testDebugUnitTest --tests ...`) |
+| UI | a real phone over USB, or Firebase Test Lab, only with the owner's OK | `./gradlew.bat :app:connectedDebugAndroidTest` |
 
 - The cloud container cannot run Gradle (dl.google.com is blocked). For Kotlin tests from the cloud, push the branch and read the CI result: `gh api "repos/ThamyrisSantana/tat-app/commits/<sha>/check-runs" --jq '.check_runs[] | "\(.name) \(.conclusion)"'`. On failure, download the `android-reports` artifact of that run.
 - A new database test file must be added to the `test` script in `supabase/tests/package.json`, or it silently never runs. Migrations are loaded from the folder by themselves.

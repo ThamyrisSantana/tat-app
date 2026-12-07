@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the daily reminder notification. The Settings panel's texts are in core/ui. -->
+<resources>
+    <string name="reminder_channel_description">One notification a day with who is due today and who is late.</string>
+    <string name="reminder_channel_name">Collection reminders</string>
+    <string name="reminder_notification_title">Today\'s collections</string>
+    <string name="reminder_separator">" · "</string>
+    <plurals name="reminder_due_today">
+        <item quantity="one">%1$d customer due today (%2$s)</item>
+        <item quantity="other">%1$d customers due today (%2$s)</item>
+    </plurals>
+    <plurals name="reminder_overdue">
+        <item quantity="one">%1$d customer late (%2$s)</item>
+        <item quantity="other">%1$d customers late (%2$s)</item>
+    </plurals>
+</resources>

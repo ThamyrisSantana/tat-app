@@ -1,0 +1,66 @@
+# Measures the debug build time after typical edits on master ("before") and on the pull
+# request ("after"), one after the other on the same runner, so the two numbers compare.
+# Runs on pull requests that change how the project is built, or by hand (Actions > Build
+# time > Run workflow). The table goes to the job summary. See scripts/build-time.sh.
+name: Build time
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - "android/**/*.gradle.kts"
+      - "android/build-logic/**"
+      - "android/gradle/**"
+      - "android/gradle.properties"
+      - "scripts/build-time.sh"
+      - ".github/workflows/build-time.yml"
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Branch or commit to compare with"
+        default: master
+
+permissions:
+  contents: read
+
+# Explicit bash turns on pipefail, so a failed build fails the step despite "| tee".
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: Build time (before and after)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: after
+
+      - uses: actions/checkout@v7
+        with:
+          path: before
+          ref: ${{ github.event.pull_request.base.sha || inputs.base || 'master' }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Measure master
+        run: bash after/scripts/build-time.sh before/android before | tee -a results.tsv
+
+      - name: Measure this branch
+        run: bash after/scripts/build-time.sh after/android after | tee -a results.tsv
+
+      - name: Table
+        run: node after/scripts/build-time-report.mjs results.tsv

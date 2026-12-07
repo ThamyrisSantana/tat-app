@@ -20,16 +20,16 @@ Write down in pt-BR, in 3 to 6 lines, what the seller sees and can do, and the e
 ## 3. Screen
 
 - Route: `@Serializable` in `ui/navigation/Routes.kt`, wired in `VendasApp.kt`.
-- Package `ui/<area>/` with `<Name>Screen.kt` and one `@HiltViewModel` in `<Name>ViewModel.kt` exposing `loader` (`AutoLoader`/`LoadState`); heavy work on `Dispatchers.Default`.
+- A new screen area is a new module `android/feature/<area>/` (`build.gradle.kts` with `id("tat.android.feature")` and namespace `br.vendas.app.feature.<area>`, an `include` in `settings.gradle.kts`, a line in `appModules` in `app/build.gradle.kts`); a screen in an existing area goes into that module. A feature never imports another feature: move shared pieces to `core/ui`. Package `ui/<area>/` with `<Name>Screen.kt` and one `@HiltViewModel` in `<Name>ViewModel.kt` exposing `loader` (`AutoLoader`/`LoadState`); heavy work on `Dispatchers.Default`.
 - Errors through `friendlyError(e)`; confirmations and undo through `UserMessages` and `ConfirmDialog`.
-- Components from `ui/design/` only: `Panel`, `ListRow`, `PrimaryButton`/`SecondaryButton`, `PillTabs`, `SegmentedChoice`, `AddButton`, `DialogTitle`/`DialogConfirmButton`/`DialogDismissButton`, `DateChip`. Tokens only (`AppTheme.colors.*`, `AppTheme.type.*`).
+- Components from `ui/design/` (module `core/designsystem`) only: `Panel`, `ListRow`, `PrimaryButton`/`SecondaryButton`, `PillTabs`, `SegmentedChoice`, `AddButton`, `DialogTitle`/`DialogConfirmButton`/`DialogDismissButton`, `DateChip`. Tokens only (`AppTheme.colors.*`, `AppTheme.type.*`).
 - Save buttons: busy and disabled states; a hint says what is missing.
 - Leaving a screen with typed data asks first (like "Descartar esta venda?").
 - Keep files small: split a screen over about 400 lines into composables in the same package.
 
 ## 4. Text and accessibility
 
-- Every text in `res/values/strings.xml` (pt-BR, the main language) and `res/values-en/strings.xml`; `<plurals>` for counts; money with `Money.format()`, dates with `formatShort/formatFull/formatLong`.
+- Every text in `core/ui/src/main/res/values/strings.xml` (pt-BR, the main language) and `values-en/strings.xml` (import `br.vendas.app.core.ui.R`); `<plurals>` for counts; money with `Money.format()`, dates with `formatShort/formatFull/formatLong`.
 - Roles on clickables, `selectable` for choices, 48dp targets, `contentDescription` on icon buttons, `heading()` on titles. Run `tat-a11y-audit` on the new files.
 
 ## 5. Tests and checks

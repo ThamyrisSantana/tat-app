@@ -1,13 +1,27 @@
-// Checks that every user-facing text exists in both languages: each <string>,
-// <plurals> and <string-array> in res/values/strings.xml (pt-BR) must also be in
-// res/values-en/strings.xml, and the other way round. Texts marked
+// Checks that every user-facing text exists in both languages: in every module that
+// has texts (core/ui holds most of them, core/designsystem those of its components),
+// each <string>, <plurals> and <string-array> in res/values/strings.xml (pt-BR) must
+// also be in res/values-en/strings.xml, and the other way round. A name used in two
+// modules is reported too, since one would hide the other. Texts marked
 // translatable="false" only need the default file. Also checks that a plural
 // defines "one" and "other" in both files.
 // Run: node scripts/check-strings.mjs   (no dependencies; CI runs it too)
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 
-const res = new URL('../android/app/src/main/res/', import.meta.url);
-const read = (dir) => readFileSync(new URL(`${dir}/strings.xml`, res), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+const repo = resolve(new URL('..', import.meta.url).pathname);
+const android = join(repo, 'android');
+/** Every src/main/res folder with a values/strings.xml, in all modules. */
+function resFolders(dir, depth = 0) {
+  const found = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === 'build' || entry.name.startsWith('.')) continue;
+    const path = join(dir, entry.name);
+    if (entry.name === 'res' && existsSync(join(path, 'values/strings.xml'))) found.push(path);
+    else if (depth < 6) found.push(...resFolders(path, depth + 1));
+  }
+  return found;
+}
 
 function entries(xml) {
   const found = new Map();
@@ -26,22 +40,37 @@ function pluralQuantities(xml) {
   return result;
 }
 
-const ptXml = read('values');
-const enXml = read('values-en');
-const pt = entries(ptXml);
-const en = entries(enXml);
 const problems = [];
-
-for (const [key, { translatable }] of pt) {
-  if (translatable && !en.has(key)) problems.push(`${key} is in values/strings.xml (pt-BR) but missing from values-en/strings.xml`);
-}
-for (const key of en.keys()) {
-  if (!pt.has(key)) problems.push(`${key} is in values-en/strings.xml but missing from values/strings.xml (pt-BR)`);
-}
-for (const [file, xml] of [['values', ptXml], ['values-en', enXml]]) {
-  for (const [name, quantities] of pluralQuantities(xml)) {
-    for (const q of ['one', 'other']) {
-      if (!quantities.has(q)) problems.push(`plurals ${name} in ${file}/strings.xml has no quantity="${q}"`);
+const owner = new Map();
+let total = 0;
+const folders = resFolders(android);
+for (const res of folders) {
+  const where = relative(repo, res);
+  const read = (dir) => readFileSync(join(res, dir, 'strings.xml'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  if (!existsSync(join(res, 'values-en/strings.xml'))) {
+    problems.push(`${where}/values-en/strings.xml is missing`);
+    continue;
+  }
+  const ptXml = read('values');
+  const enXml = read('values-en');
+  const pt = entries(ptXml);
+  const en = entries(enXml);
+  total += pt.size;
+  for (const key of pt.keys()) {
+    if (owner.has(key)) problems.push(`${key} is in both ${owner.get(key)} and ${where}`);
+    owner.set(key, where);
+  }
+  for (const [key, { translatable }] of pt) {
+    if (translatable && !en.has(key)) problems.push(`${key} is in ${where}/values/strings.xml (pt-BR) but missing from values-en/strings.xml`);
+  }
+  for (const key of en.keys()) {
+    if (!pt.has(key)) problems.push(`${key} is in ${where}/values-en/strings.xml but missing from values/strings.xml (pt-BR)`);
+  }
+  for (const [file, xml] of [['values', ptXml], ['values-en', enXml]]) {
+    for (const [name, quantities] of pluralQuantities(xml)) {
+      for (const q of ['one', 'other']) {
+        if (!quantities.has(q)) problems.push(`plurals ${name} in ${where}/${file}/strings.xml has no quantity="${q}"`);
+      }
     }
   }
 }
@@ -51,4 +80,4 @@ if (problems.length) {
   for (const p of problems) console.error(`  - ${p}`);
   process.exit(1);
 }
-console.log(`Strings OK: ${pt.size} entries in pt-BR, ${en.size} in English.`);
+console.log(`Strings OK: ${total} texts in ${folders.length} modules (${folders.map((f) => relative(android, f).replace(/\/src\/main\/res$/, '')).join(', ')}), each in pt-BR and English.`);

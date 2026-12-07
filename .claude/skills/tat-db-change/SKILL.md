@@ -25,11 +25,11 @@ Before starting, read `.claude/docs/business-rules.md` and `.claude/docs/databas
    - A new test file also goes into the `test` script of `supabase/tests/package.json`.
    - `cd supabase/tests && npm install && npm test`. All must pass.
 
-4. **App side** (`android/app/src/main/java/br/vendas/app/`):
+4. **App side** (`data/` is in `android/core/data`, `domain/` in `android/core/domain`, screens in `android/feature/<area>`):
    - `data/SalesRepository` gets the operation; `OfflineFirstRepository` / `data/supabase/SupabaseRemoteDataSource` call the RPC and map each `hint` to an exception; then the local copy is refreshed.
    - `data/demo/DemoRepository` mirrors the rule in memory. If the rule computes amounts, put it in `domain/` as a pure function and use it from the demo and any preview.
    - Unit tests with **the same cases** as the database tests: through `shared/rule-cases` (`SharedRuleCasesTest`) where the rule has a file there, otherwise by hand (for example `DemoEditPurchaseTest` ↔ `purchases.test.mjs`).
-   - Texts in both `res/values/strings.xml` and `res/values-en/strings.xml`; confirmations through `ConfirmDialog`.
+   - Texts in both `core/ui/src/main/res/values/strings.xml` and `values-en/strings.xml`; confirmations through `ConfirmDialog`.
    - The cloud cannot build Android: rely on CI, or build on the owner's PC through Remote Control (`.claude/docs/build-and-release.md`).
 
 5. **Docs, same PR**: the rule in `business-rules.md`, the migration row (status **pending**) in `database.md`, the owner's step in `roadmap.md` ("Waiting on the owner"), a line in `history.md`, and the screen in `product.md` if it changed.

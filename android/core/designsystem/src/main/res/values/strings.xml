@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the design system components. The app's other texts are in core/ui. -->
+<resources>
+    <string name="action_back">Voltar</string>
+    <string name="action_clear_search">Limpar busca</string>
+    <string name="action_close">Fechar</string>
+    <string name="names_and_more">%1$s e mais %2$d</string>
+    <string name="overdue_see_customers">Ver clientes atrasados</string>
+    <string name="stepper_decrease">Diminuir</string>
+    <string name="stepper_increase">Aumentar</string>
+    <plurals name="overdue_customers_count">
+        <item quantity="one">%1$d cliente com pagamento atrasado</item>
+        <item quantity="many">%1$d clientes com pagamento atrasado</item>
+        <item quantity="other">%1$d clientes com pagamento atrasado</item>
+    </plurals>
+    <string name="chart_open_bar">Abrir %1$s</string>
+</resources>

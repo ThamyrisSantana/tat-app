@@ -6,6 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
+| #43 | The app is split into Gradle modules: `:core:domain` (pure Kotlin), `:core:data`, `:core:crash`, `:core:reminders`, `:core:designsystem`, `:core:ui`, `:core:testing` and one `:feature:*` per screen area, with convention plugins in `build-logic`; texts move to `core/ui` (component texts to `core/designsystem`); Kover merged from every module; Build time workflow compares master and the branch; ADR 0014 | [architecture.md](architecture.md), [ADR 0014](../../docs/adr/0014-modules.md) |
 | (open) | Privacy policy and account-deletion page (pt-BR) in `site/`, published to GitHub Pages by the new `pages.yml` workflow (https://thamyrissantana.github.io/tat-app/privacidade/ and /excluir-conta/); the workflow refuses to publish while the contact email placeholder is unfilled | [docs/security.md](../../docs/security.md#account-deletion-lgpd-and-google-play) |
 | (open) | Daily charge reminder: a switch and hour in Ajustes (off by default, 9 h); once a day WorkManager reads the copy on the phone, offline, and notifies how many customers are due today and late with the amounts, no names; `POST_NOTIFICATIONS` asked when turned on; ADR 0013 | [architecture.md](architecture.md#daily-charge-reminder), [ADR 0013](../../docs/adr/0013-daily-reminders.md) |
 | (open) | First restore drill passed on 2026-12-07 (all row counts matched); migration 11 confirmed on the server | [docs/security.md](../../docs/security.md#restore-drill-log) |

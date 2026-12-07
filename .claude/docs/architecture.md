@@ -18,30 +18,42 @@ Read this when a task touches Kotlin code: packages, ViewModels, repositories, d
 | Crash reports | Sentry (`sentry-android-core` 8.67), only in builds with a DSN, without personal data (see below) |
 | Startup | Baseline Profile in `app/src/release/generated/baselineProfiles/` (made by `android/baselineprofile`, installed by `profileinstaller` 1.4.1 outside the Play Store); measured in CI ([ADR 0012](../../docs/adr/0012-measured-performance.md)) |
 
-## Code layout (`android/app/src/main/java/br/vendas/app/`)
+## Modules ([ADR 0014](../../docs/adr/0014-modules.md))
+
+The Kotlin packages are the same as before the split; each package now lives in one Gradle module under `android/`:
 
 ```
-domain/      Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, DailyReminder, Models (pure Kotlin, unit tested)
-data/        SalesRepository (interface), OfflineFirstRepository, SalesSnapshot (indexes + shared rules),
-             SettingsRepository (shop), AuthGateway
-  local/     Room database and DAOs
-  supabase/  remote data source, SupabaseAuthGateway
-  demo/      DemoRepository (in-memory data, demo mode)
-di/          Hilt modules
-crash/       CrashReporting (starts Sentry), CrashScrubber (removes personal data from reports)
-reminders/   Daily charge reminder: ReminderSettingsRepository, ReminderWorker, ReminderNotifications
-ui/          VendasApp.kt (auth gate, navigation, FAB, snackbar), AppChrome.kt (nav bar, demo and offline banners), RootViewModel.kt
-  common/    AppText (strings outside composables), Formatting, Errors (friendlyError), LoadState/AutoLoader,
-             LoadStates (LoadingBox, ErrorBox, EmptyBox, LoadStateContent),
-             UserMessages (snackbar bus), WhatsApp, DateField (DateChip + compact CalendarDialog)
-  design/    Shapes, Layout (headers, panels, links), Cards (hero, KPI, status pill), Buttons, DialogParts,
-             Choices (pill tabs, segmented choice, stepper), Rows (list rows, avatar, notes), ConfirmDialog,
-             Charts, AppIcons
-  theme/     Theme.kt: AppColors tokens, typography, shapes
-  navigation/ Routes.kt
-  <area>/    one package per screen area (login, dashboard, customers, purchases, payments, receipt,
-             receivables, reports, products, settings), each with <Name>Screen.kt + <Name>ViewModel.kt
+app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate, navigation, FAB, snackbar),
+                     ui/AppChrome.kt (nav bar, demo and offline banners), RootViewModel, di/DataModule.kt
+                     (Hilt: demo or Supabase, reads BuildConfig); src/androidTest (UI tests)
+core/domain/         domain/: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, DailyReminder, Models
+                     (pure Kotlin JVM module, no Android)
+core/data/           data/: SalesRepository (interface), OfflineFirstRepository, SalesSnapshot (indexes + shared
+                     rules), SettingsRepository (shop), AuthGateway, PendingQueue, SendPendingWorker;
+                     local/ (Room), supabase/ (remote data source, SupabaseAuthGateway), demo/ (DemoRepository);
+                     di/AppConfig (build-time settings the app module fills from BuildConfig); schemas/ (Room)
+core/crash/          crash/: CrashReporting (starts Sentry), CrashScrubber (removes personal data)
+core/reminders/      reminders/: daily charge reminder (ReminderSettingsRepository, ReminderWorker,
+                     ReminderNotifications), di/ReminderModule, the notification's icon and texts
+core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; fonts in res/font) and
+                     ui/design/ (Shapes, Layout, Cards, Buttons, DialogParts, Choices, Rows, ConfirmDialog,
+                     Charts, AppIcons), with the few texts of these components
+core/ui/             ui/common/ (AppText, Formatting, Errors (friendlyError), SignInErrors, LoadState/AutoLoader,
+                     LoadStates, UserMessages, WhatsApp, DateField, TextSearch), ui/navigation/Routes.kt,
+                     ui/payments/ (PaymentSheet, PaidOffCelebration, coverage text: used by two features),
+                     and the app's texts (res/values/strings.xml, res/values-en/strings.xml)
+core/testing/        testing/: FakeSalesRepository, OfflineFakes, MainDispatcherRule, TestTexts (test dependency only)
+feature/<area>/      ui/<area>/: login, dashboard, customers, purchases, receipt, receivables, reports, products,
+                     settings, each with <Name>Screen.kt + <Name>ViewModel.kt
+build-logic/         convention plugins: tat.jvm.library, tat.android.library, tat.android.compose,
+                     tat.android.hilt, tat.android.feature
 ```
+
+Dependencies go one way: `app` → `feature/*` → `core/ui` → `core/designsystem`, `core/data`, `core/crash`; `core/data` → `core/domain`. A feature never depends on another feature: a piece two features share goes to `core/ui` (as the payment sheet) or `core/designsystem`. `internal` means "this module only".
+
+Resources: texts live in `core/ui` (import `br.vendas.app.core.ui.R`), except the design components' own texts in `core/designsystem` (import `br.vendas.app.core.designsystem.R`, or `... as DesignR` in a file that also uses `core.ui.R`); a text name exists in one module only (`check-strings.mjs` checks). Launcher icon, window theme and `file_paths.xml` stay in `app`. `BuildConfig` exists only in `app`; values a feature needs come through `AppConfig`.
+
+A new screen area: a `feature/<area>/build.gradle.kts` with `id("tat.android.feature")` and a namespace, an `include` in `settings.gradle.kts`, and a line in `appModules` in `app/build.gradle.kts`.
 
 A new repository operation goes into `SalesRepository`, then `OfflineFirstRepository` (Supabase RPC, then refresh), and `DemoRepository` (in-memory mirror of the SQL rule).
 
@@ -72,7 +84,7 @@ Other screens keep only their route; their search fields and dialogs start empty
 
 ## Daily charge reminder
 
-[ADR 0013](../../docs/adr/0013-daily-reminders.md). Off by default; Ajustes turns it on and picks the hour (6 to 21, default 9), kept in SharedPreferences `reminder_settings` (a phone setting, not the shop's). `ReminderSettingsRepository` saves the choice and keeps the job in line through `ReminderScheduler` (`WorkManagerReminderScheduler`: unique periodic work `daily-charge-reminder`, 24 h, first run at the next chosen hour from `delayUntilNextReminder`). `ReminderWorker` gets its dependencies through a Hilt `@EntryPoint`, waits up to 15 s for the session to be restored, reads `openInstallmentsDueUntil(today)` from the local copy (offline) and builds `DailyReminder`; it notifies only when someone is due or late, at most once a day (`lastShownOn`), and retries if there is no copy yet. The notification (channel `charge_reminders`) has counts and totals only and is `VISIBILITY_PRIVATE`; a tap opens the app. Android 13+ needs `POST_NOTIFICATIONS`, asked when she turns it on (`ReminderPanel`); refused, it stays off with a line saying why. `RootViewModel` calls `ensureScheduled()` on each sign-in and `stop()` on sign-out and account deletion.
+[ADR 0014](../../docs/adr/0013-daily-reminders.md). Off by default; Ajustes turns it on and picks the hour (6 to 21, default 9), kept in SharedPreferences `reminder_settings` (a phone setting, not the shop's). `ReminderSettingsRepository` saves the choice and keeps the job in line through `ReminderScheduler` (`WorkManagerReminderScheduler`: unique periodic work `daily-charge-reminder`, 24 h, first run at the next chosen hour from `delayUntilNextReminder`). `ReminderWorker` gets its dependencies through a Hilt `@EntryPoint`, waits up to 15 s for the session to be restored, reads `openInstallmentsDueUntil(today)` from the local copy (offline) and builds `DailyReminder`; it notifies only when someone is due or late, at most once a day (`lastShownOn`), and retries if there is no copy yet. The notification (channel `charge_reminders`) has counts and totals only and is `VISIBILITY_PRIVATE`; a tap opens the app. Android 13+ needs `POST_NOTIFICATIONS`, asked when she turns it on (`ReminderPanel`); refused, it stays off with a line saying why. `RootViewModel` calls `ensureScheduled()` on each sign-in and `stop()` on sign-out and account deletion.
 
 ## Crash reports
 
@@ -98,5 +110,5 @@ Customer names typed by the seller only reach a message through those patterns, 
 - Style is checked by ktlint (`android/.editorconfig`, `scripts/ktlint.sh`): imports sorted with java/javax/kotlin last, no fully qualified names inline.
 - Every ViewModel lives in its own `<Name>ViewModel.kt`, next to its screen, so it can be read and unit tested without the UI. Keep files small enough to read in one go: a screen file stays under 300 lines, with its pieces in `<Name>Parts.kt` / `<Name>Forms.kt` files (as `PurchasePickers.kt`, `NewPurchaseParts.kt`, `PurchaseDetailParts.kt`, `CustomerDetailParts.kt`, `ReportsParts.kt`, `ReceiptPaper.kt`, `LoginParts.kt`; the nav bar and banners of `VendasApp.kt` are in `AppChrome.kt`). Pieces get `@Preview` functions fed with the demo data (`DemoRepository().snapshot()`, or a real ViewModel over `DemoAuthGateway`), never typed-in personal data.
 - Dates use `formatFull/formatShort/formatLong` (locale-aware); money uses `Money.format()`.
-- Compose stability: `app/compose-stability.conf` treats `java.time`, Kotlin's read-only collections, `SalesSnapshot` and `TopLevel` as stable, so screens skip redrawing when their data did not change. Hand screens read-only `List`s and never change one after handing it over; build a new list instead. CI lists the remaining unstable classes in the Android job's summary.
+- Compose stability: `android/config/compose-stability.conf` (read by every module through `tat.android.compose`) treats the domain models (`br.vendas.app.domain.*`, compiled without Compose in `:core:domain`, so keep them immutable), `java.time`, Kotlin's read-only collections, `SalesSnapshot` and `TopLevel` as stable, so screens skip redrawing when their data did not change. Hand screens read-only `List`s and never change one after handing it over; build a new list instead. CI lists the remaining unstable classes in the Android job's summary.
 - Lint must report no errors. In composables, use `stringResource` (not `LocalContext.getString`) and `LocalLocale.current.platformLocale` (not `Locale.getDefault()`).

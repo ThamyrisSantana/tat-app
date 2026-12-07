@@ -49,13 +49,13 @@ jobs:
 
       # Each step also writes its output to gradle.log for the error report below.
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest 2>&1 | tee -a ../gradle.log
+        run: ./gradlew testDebugUnitTest :core:domain:test --continue 2>&1 | tee -a ../gradle.log
 
       # Kover reports on the unit tests that just ran (they are not run again). Fails when
       # domain/ and data/ ("core") drop below the minimum set in app/build.gradle.kts.
       - name: Coverage (Kover)
         id: coverage
-        run: ./gradlew koverXmlReportDebug koverHtmlReportDebug koverXmlReportCore koverVerifyCore 2>&1 | tee -a ../gradle.log
+        run: ./gradlew koverXmlReportFull koverHtmlReportFull koverXmlReportCore koverVerifyCore 2>&1 | tee -a ../gradle.log
 
       - name: Coverage summary
         if: ${{ !cancelled() && steps.coverage.outcome != 'skipped' }}
@@ -93,7 +93,7 @@ jobs:
           name: size
           path: |
             apk-size.json
-            android/app/build/compose-reports/
+            android/build/compose-reports/
           retention-days: 14
 
       # Lists compile errors, failed tests and lint errors as file:line lines,
@@ -109,8 +109,8 @@ jobs:
         with:
           name: android-reports
           path: |
-            android/app/build/reports/
-            android/app/build/test-results/
+            android/**/build/reports/
+            android/**/build/test-results/
           retention-days: 7
 
   # Publishes the coverage and APK size badges for the README: on master only, it commits
@@ -181,7 +181,7 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           working-directory: android
-          script: ./gradlew connectedDebugAndroidTest
+          script: ./gradlew :app:connectedDebugAndroidTest
 
       # Prints each failed test with the first lines of its error, in the log and the job summary.
       - name: Failed UI tests

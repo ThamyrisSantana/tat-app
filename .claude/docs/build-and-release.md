@@ -13,7 +13,7 @@ Read this when a task builds the app, signs it, delivers an APK or `.aab`, or to
 
 - `./gradlew.bat --stop` before a build; one build at a time; long builds in the background (a full check takes about 15 minutes).
 - "Failed to store cache entry" → add `--no-build-cache`.
-- Usual check: `./gradlew.bat testDebugUnitTest lintRelease assembleRelease --no-build-cache`. Add `bundleRelease` for the store.
+- Usual check: `./gradlew.bat testDebugUnitTest :core:domain:test lintRelease assembleRelease --no-build-cache`. Add `bundleRelease` for the store.
 
 ## Signing
 
@@ -39,14 +39,28 @@ Copy the APK to `dist\vendas-<version>.apk` (git-ignored) and send it to the own
 
 `.github/workflows/ci.yml`, on every push to `master`, `feature/**` or `claude/**` and every PR to `master`, no secrets:
 
-- Android job: `testDebugUnitTest`, Kover coverage (see [testing.md](testing.md)), `lintRelease`, `assembleRelease` (demo mode, debug-signed). On failure, `scripts/ci-report.mjs` lists compile errors, failed tests and lint errors as `file:line` lines at the end of the log, as annotations and in the job summary; the full reports are uploaded as the `android-reports` artifact.
-- The Android job also writes the Compose compiler reports on every compile (`ORG_GRADLE_PROJECT_composeReports`, see `app/build.gradle.kts`) and sums them up in the job summary (`scripts/compose-report.mjs`: skippable composables, unstable classes a screen may receive), and measures the release APK (`scripts/apk-size.mjs`: size by part, compared with master; warns past +2%, fails past +10%). Both are in the `size` artifact.
+- Android job: `testDebugUnitTest :core:domain:test --continue` (every module's unit tests; `--continue` reports all failing modules in one run), Kover coverage (merged from every module by `:app` see [testing.md](testing.md)), `lintRelease` (from `:app` with `checkDependencies`, so it covers every module), `assembleRelease` (demo mode, debug-signed). On failure, `scripts/ci-report.mjs` lists compile errors, failed tests and lint errors as `file:line` lines at the end of the log, as annotations and in the job summary; the full reports are uploaded as the `android-reports` artifact.
+- The Android job also writes the Compose compiler reports on every compile (`ORG_GRADLE_PROJECT_composeReports`; the `tat.android.compose` convention plugin writes them per module to `android/build/compose-reports/<module>/`) and sums them up in the job summary (`scripts/compose-report.mjs`: skippable composables, unstable classes a screen may receive), and measures the release APK (`scripts/apk-size.mjs`: size by part, compared with master; warns past +2%, fails past +10%). Both are in the `size` artifact.
 - Coverage badge job: on `master` pushes only, commits `coverage.json` and `apk-size.json` (Shields endpoint files) to the `badges` branch, which holds nothing else; the README badges read them from raw.githubusercontent.com, and pull requests compare their APK size with that `apk-size.json`. With the Performance workflow, the only jobs with `contents: write`.
 - Database job: `npm install` and `npm test` in `supabase/tests` (Node 22).
 - Checks job: `node scripts/check-strings.mjs` (every text in pt-BR and English), `scripts/check-migrations.sh` (migrations already in `master` are never changed; new ones are named and ordered right), `scripts/ktlint.sh` (Kotlin style from `android/.editorconfig`; fix with `scripts/ktlint.sh --format`), `scripts/detekt.sh` (static analysis, see below). detekt findings become annotations and the HTML report is the `detekt-report` artifact.
 - Concurrency: a new push to a PR or branch cancels its older run still in progress; every commit on `master` gets its own run and is never cancelled.
 
 **Performance workflow** (`.github/workflows/performance.yml`, by hand from Actions → Performance, and on PRs that change `android/baselineprofile/` or the workflow): on an API 34 emulator it runs `:app:generateReleaseBaselineProfile` (the `BaselineProfileGenerator` journey: open the app, go to Clientes, scroll) and then `:baselineprofile:connectedBenchmarkReleaseAndroidTest` (`StartupBenchmark`: cold start and scrolling, 10 runs each, without and with the profile). `scripts/benchmark-report.mjs` writes the table to the job summary, and the new profile plus `benchmark-results.md` are pushed to the `perf-results` branch in a folder named after the measured branch; copy the profile into `android/app/src/release/generated/baselineProfiles/` in a PR. Gradle gets 4 GB there (the repo keeps 1.5 GB for the owner's PC). Never run these on the owner's PC: they need an emulator. ([ADR 0012](../../docs/adr/0012-measured-performance.md))
+
+**Build time workflow** (`.github/workflows/build-time.yml`, on PRs that change the Gradle setup, or by hand from Actions → Build time): checks out master and the branch side by side on one runner and runs `scripts/build-time.sh` on each: a clean `assembleDebug`, then the median of 3 rebuilds after each of four edits (inside a screen, a screen's public functions, inside a business rule, a new public function in a design component), each edit new so nothing comes from a cache. `scripts/build-time-report.mjs` writes the before/after table to the job summary. Never on the owner's PC (it builds about 30 times). ([ADR 0014](../../docs/adr/0014-modules.md))
+
+First measure, PR #43 (2026-12-07, GitHub's 4-core runner, `assembleDebug`, median of 3):
+
+| After this edit | Before (1 module) | After (16 modules) | Change |
+|---|---|---|---|
+| Clean build of the whole app | 44.7 s | 54.2 s | +21% |
+| Edit inside a screen (private change) | 5.1 s | 5.5 s | +8% |
+| Edit a screen's public functions | 4.3 s | 6.3 s | +47% |
+| Edit inside a business rule (domain) | 5.2 s | 4.6 s | −12% |
+| New public function in a design component | 4.1 s | 9.3 s | +128% |
+
+At about 17 500 lines the single module already rebuilt in about 5 s, so the split adds per-module overhead (more tasks, Hilt's KSP run in each module, `ksp.incremental=false`) and only an edit inside a business rule got faster. A change to a shared component's public API now rebuilds every feature. Run the workflow again after large changes to the code or the Gradle setup.
 
 Reading a failure from the cloud: `gh api "repos/ThamyrisSantana/tat-app/commits/<sha>/check-runs" --jq '.check_runs[] | "\(.id) \(.name) \(.conclusion)"'`, then `gh api "repos/ThamyrisSantana/tat-app/check-runs/<id>/annotations" --jq '.[] | "\(.path):\(.start_line) \(.title): \(.message)"'`.
 

@@ -30,7 +30,7 @@ if (/\.kts?$/.test(file) && file.startsWith('android/')) {
   }
 }
 
-if (/android\/app\/src\/main\/res\/values(-en)?\/strings\.xml$/.test(file)) {
+if (/android\/.+\/src\/main\/res\/values(-en)?\/strings\.xml$/.test(file)) {
   try {
     execFileSync('node', [join(root, 'scripts/check-strings.mjs')], { stdio: 'pipe' });
   } catch (e) {

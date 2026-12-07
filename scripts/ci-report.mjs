@@ -26,20 +26,36 @@ if (log && existsSync(log)) {
   }
 }
 
-// 2. Unit test failures (JUnit XML).
-const tests = join(app, 'test-results/testDebugUnitTest');
-if (existsSync(tests)) {
-  for (const name of readdirSync(tests).filter((n) => n.endsWith('.xml'))) {
-    const xml = readFileSync(join(tests, name), 'utf8');
-    for (const m of xml.matchAll(/<testcase name="([^"]*)" classname="([^"]*)"[^>]*>\s*<failure message="([^"]*)"/g)) {
-      const cls = m[2];
-      const file = `android/app/src/test/java/${cls.replace(/\./g, '/')}.kt`;
-      problems.push({ kind: 'Test failed', file, line: 1, col: 1, message: `${cls.split('.').pop()} > ${unescape(m[1])}: ${unescape(m[3]).slice(0, 400)}` });
+// 2. Unit test failures (JUnit XML), in every module: Android modules write
+// test-results/testDebugUnitTest, the pure Kotlin ones (core/domain) test-results/test.
+function moduleDirs(dir, depth = 0) {
+  const found = [];
+  if (existsSync(join(dir, 'build.gradle.kts')) && dir !== join(repo, 'android')) found.push(dir);
+  if (depth >= 2) return found;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory() && !['build', 'src', 'build-logic', 'gradle', 'config'].includes(entry.name) && !entry.name.startsWith('.')) {
+      found.push(...moduleDirs(join(dir, entry.name), depth + 1));
+    }
+  }
+  return found;
+}
+for (const module of moduleDirs(join(repo, 'android'))) {
+  for (const results of ['build/test-results/testDebugUnitTest', 'build/test-results/test']) {
+    const tests = join(module, results);
+    if (!existsSync(tests)) continue;
+    for (const name of readdirSync(tests).filter((n) => n.endsWith('.xml'))) {
+      const xml = readFileSync(join(tests, name), 'utf8');
+      for (const m of xml.matchAll(/<testcase name="([^"]*)" classname="([^"]*)"[^>]*>\s*<failure message="([^"]*)"/g)) {
+        const cls = m[2];
+        const file = `${rel(module)}/src/test/java/${cls.replace(/\./g, '/')}.kt`;
+        problems.push({ kind: 'Test failed', file, line: 1, col: 1, message: `${cls.split('.').pop()} > ${unescape(m[1])}: ${unescape(m[3]).slice(0, 400)}` });
+      }
     }
   }
 }
 
-// 3. Lint errors (only errors fail the build).
+// 3. Lint errors (only errors fail the build). The app's report covers every module
+// (lint checkDependencies).
 for (const report of ['reports/lint-results-release.xml', 'reports/lint-results-debug.xml']) {
   const path = join(app, report);
   if (!existsSync(path)) continue;

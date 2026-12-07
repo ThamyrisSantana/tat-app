@@ -34,7 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination
-import br.vendas.app.R
+import br.vendas.app.core.ui.R
 import br.vendas.app.data.PendingWriteInfo
 import br.vendas.app.data.SyncStatus
 import br.vendas.app.domain.SHOP_ZONE

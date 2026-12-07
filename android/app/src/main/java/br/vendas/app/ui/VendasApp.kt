@@ -40,7 +40,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import br.vendas.app.R
+import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthState
 import br.vendas.app.data.ShopStatus
 import br.vendas.app.ui.common.LoadingBox

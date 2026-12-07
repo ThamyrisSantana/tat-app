@@ -81,7 +81,7 @@ Uncomment once the images are in docs/screenshots/.
 | **Receipt** | A receipt image to share on WhatsApp or save to the gallery. |
 | **Receivables and reports** | What is owed per month; amount sold, amount received and average ticket per month, with charts. |
 | **Products** | Name and price. A new price never changes past sales; products are deactivated, never deleted. |
-| **Daily reminder** | Optional, at an hour she picks: one notification a day with how many customers are due today and how many are late, with the amounts (no names, hidden on the lock screen). Built on the phone from the saved copy, so it works offline ([ADR 0013](docs/adr/0013-daily-reminders.md)). |
+| **Daily reminder** | Optional, at an hour she picks: one notification a day with how many customers are due today and how many are late, with the amounts (no names, hidden on the lock screen). Built on the phone from the saved copy, so it works offline ([ADR 0014](docs/adr/0013-daily-reminders.md)). |
 | **Settings** | Shop name and WhatsApp (stored on the server), the daily reminder, change or create a password, sign out, delete the account and all of its data. |
 | **Offline** | The last copy is always shown, with a banner saying when it was updated. New sales and payments are saved on the phone and sent by themselves when the connection returns, never twice. |
 | **Demo mode** | Without Supabase settings the app runs on in-memory sample data, with no login. |
@@ -200,8 +200,8 @@ With no extra configuration this builds the app in **demo mode**, with sample da
 
 | Suite | Where | Command |
 |---|---|---|
-| Business rules (money, installments, payment split, reports, auth state) | `android/app/src/test` | `.\gradlew.bat testDebugUnitTest` |
-| UI flows on demo data (Compose + Hilt) | `android/app/src/androidTest` | `.\gradlew.bat connectedDebugAndroidTest` |
+| Business rules (money, installments, payment split, reports, auth state) and ViewModels | `src/test` of each module (`android/core/*`, `android/feature/*`) | `.\gradlew.bat testDebugUnitTest :core:domain:test` |
+| UI flows on demo data (Compose + Hilt) | `android/app/src/androidTest` | `.\gradlew.bat :app:connectedDebugAndroidTest` |
 | Database: access rules for two sellers, anonymous users and the service role; the payment split | `supabase/tests` | `npm install` then `npm test` |
 | Shared cases for the installment plan and payment split, run by both the app and the database tests | `shared/rule-cases` | (part of the two suites above) |
 | Texts in both languages, append-only migrations, Kotlin style (ktlint) | `scripts/` | `node scripts/check-strings.mjs`, `scripts/check-migrations.sh`, `scripts/ktlint.sh` |
@@ -209,7 +209,7 @@ With no extra configuration this builds the app in **demo mode**, with sample da
 The database tests run every migration on PGlite (Postgres compiled to WebAssembly), so no server is needed. The usual full check before a release is:
 
 ```powershell
-.\gradlew.bat testDebugUnitTest lintRelease assembleRelease
+.\gradlew.bat testDebugUnitTest :core:domain:test lintRelease assembleRelease
 ```
 
 ## Performance
@@ -238,18 +238,18 @@ Every CI run also measures the release APK (**3.96 MB**: 3.0 MB of code after R8
 ## Project layout
 
 ```
-android/                       Android app (Gradle)
-  app/src/main/java/br/vendas/app/
-    domain/                    Pure Kotlin rules: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports
-    data/                      Repositories, SalesSnapshot, auth
-      local/                   Room database
-      supabase/                Supabase data source and auth
-      demo/                    In-memory sample data
-    di/                        Hilt modules (demo or Supabase)
-    crash/                     Crash reports (Sentry) and the scrubber that removes personal data
-    ui/                        One package per screen area, plus navigation/, common/, design/ and theme/
-  app/src/test/                Unit tests
-  app/src/androidTest/         UI tests
+android/                       Android app (Gradle), one module per layer and screen area (ADR 0014)
+  app/                         Application, navigation host, bottom bar, Hilt wiring (di/); UI tests in src/androidTest
+  core/domain/                 Pure Kotlin rules: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports
+  core/data/                   Repositories, SalesSnapshot, sync, Room copy, offline queue, Supabase, demo data
+  core/crash/                  Crash reports (Sentry) and the scrubber that removes personal data
+  core/reminders/              Daily charge reminder: settings, background job, notification
+  core/designsystem/           Theme, fonts and shared components
+  core/ui/                     Texts (pt-BR and English), loading and error states, routes, payment sheet
+  core/testing/                Fakes and rules for unit tests
+  feature/<area>/              One module per screen area: login, dashboard, customers, purchases, receipt, ...
+  build-logic/                 Convention plugins with the settings every module shares
+  baselineprofile/             Startup benchmarks and the Baseline Profile generator
 supabase/
   migrations/                  Schema, views, RLS and SQL functions, run in name order
   tests/                       Database tests on PGlite

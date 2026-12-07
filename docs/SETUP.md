@@ -100,7 +100,7 @@ Requirements: JDK 17+ (Android Studio's bundled JBR works) and the Android SDK w
 cd android
 .\gradlew.bat testDebugUnitTest            # business-rule tests
 .\gradlew.bat assembleDebug                # app/build/outputs/apk/debug/app-debug.apk
-.\gradlew.bat connectedDebugAndroidTest    # UI tests, with a phone or emulator connected
+.\gradlew.bat :app:connectedDebugAndroidTest    # UI tests, with a phone or emulator connected
 .\gradlew.bat assembleRelease              # shrunk with R8: app/build/outputs/apk/release/app-release.apk
 ```
 

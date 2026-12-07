@@ -28,3 +28,7 @@ Option 3. `ReminderWorker` runs once a day as unique periodic work (`daily-charg
 - Signing out cancels the job and the notification; signing in again puts it back if it was on (`ReminderSettingsRepository.ensureScheduled`). The choice is a phone setting, not the shop's.
 - Rules are unit tested (`DailyReminderTest`, `ReminderSettingsRepositoryTest`); the Ajustes switch is covered by `AppFlowTest.dailyReminderTurnsOnAndChangesItsHour`. Whether the notification really arrives at the hour is checked on the phone.
 - Files: `domain/DailyReminder.kt`, `reminders/` (settings, worker, notification), `di/ReminderModule.kt`, `ui/settings/ReminderPanel.kt`.
+
+## Updates
+
+- 2026-12-07: the reminder code moved to its own module, `android/core/reminders` (package `reminders/`, `di/ReminderModule.kt`, the notification icon and texts), and `DailyReminder` to `android/core/domain`; the Settings panel stays in `feature/settings` ([ADR 0014](0014-modules.md)).

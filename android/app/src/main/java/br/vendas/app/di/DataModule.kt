@@ -38,14 +38,6 @@ import kotlinx.serialization.json.Json
 import javax.inject.Provider
 import javax.inject.Singleton
 
-/** Settings decided at build time. */
-data class AppConfig(
-    /** True when Supabase is not configured: sample data, no login. */
-    val isDemo: Boolean,
-    /** OAuth Web client ID for "Entrar com Google"; empty hides the button. */
-    val googleWebClientId: String = "",
-)
-
 /**
  * Chooses between the demo data and Supabase. Supabase objects are behind
  * [Provider] so demo mode never creates them. UI tests replace this module.
@@ -60,6 +52,7 @@ object DataModule {
         AppConfig(
             isDemo = BuildConfig.SUPABASE_URL.isBlank() || BuildConfig.SUPABASE_ANON_KEY.isBlank(),
             googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
+            versionName = BuildConfig.VERSION_NAME,
         )
 
     @Provides

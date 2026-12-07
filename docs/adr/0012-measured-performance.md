@@ -24,3 +24,7 @@ Option 2. A `:baselineprofile` module (Macrobenchmark 1.5.0 and the `androidx.ba
 - `android/app/compose-stability.conf` declares `java.time`, Kotlin's read-only collections, `SalesSnapshot` and the bottom bar's `TopLevel` stable. Code that hands a list or a snapshot to a screen must never change it afterwards.
 - The benchmark journeys (`Journeys.kt`) find the bottom bar by its TalkBack names; renaming a tab means updating them.
 - Emulator numbers go in the README as "before and after on the CI emulator", never as a phone's real startup time.
+
+## Updates
+
+- 2026-12-07: the stability file moved to `android/config/compose-stability.conf` and is read by every module; the Compose reports are written per module to `android/build/compose-reports/<module>/` ([ADR 0014](0014-modules.md)).
