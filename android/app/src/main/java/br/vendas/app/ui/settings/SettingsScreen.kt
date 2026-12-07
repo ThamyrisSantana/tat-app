@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.vendas.app.BuildConfig
 import br.vendas.app.R
 import br.vendas.app.data.AuthGateway
@@ -162,6 +163,8 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
             }
+            val reminder by viewModel.reminder.collectAsStateWithLifecycle()
+            ReminderPanel(reminder, onEnabledChange = viewModel::setReminderEnabled, onHourChange = viewModel::changeReminderHour)
             if (onSignOut != null) {
                 Panel(contentPadding = PaddingValues(top = 16.dp, bottom = 4.dp)) {
                     SectionHeader(stringResource(R.string.settings_account), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
