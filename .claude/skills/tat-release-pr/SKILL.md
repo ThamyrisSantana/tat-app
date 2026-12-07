@@ -40,6 +40,8 @@ From the user-facing commits only (`feat`, user-visible `fix`), in plain words f
 
 Put both in the PR body and in `dist/release-notes-<versionName>.md` if building on the PC.
 
+Also write `docs/releases/<versionName>.md` (in commit 2): first line `# TAT <versionName>`, then the version and code, "## Novidades" with the pt-BR changes (may be longer than the store's 500 characters), migrations the server needs, and the contact line, like the files already there. Public text: never the owner's name. CI fails without it, and after the merge the GitHub release workflow turns it into the tag `v<versionName>` and the release on GitHub.
+
 ## 5. Open the PR
 
 Title `chore: release <versionName>`. Body (with the project's attribution header first): version and code, release notes in both languages, migrations the owner must have run, what to test on the phone (use `tat-phone-test-plan`), and "after merge: build with `tat-store-release`". Assign the owner. Watch CI and fix anything red. **Merging needs the owner's OK.**
