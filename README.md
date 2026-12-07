@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml/badge.svg?branch=master"></a>
+  <a href="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml"><img alt="Unit test coverage of domain and data" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FThamyrisSantana%2Ftat-app%2Fbadges%2Fcoverage.json"></a>
   <img alt="Platform: Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white">
   <img alt="Kotlin 2.4" src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white">
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white">
