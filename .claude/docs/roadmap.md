@@ -4,11 +4,10 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 
 ## Waiting on the owner
 
-1. **Run migration 11** (write limits per seller) in the Supabase SQL Editor and confirm (see [database.md](database.md)); 6 to 10 were run by 2026-12-07. No build depends on it.
-2. **Register the upload key SHA-1** as a Google Android OAuth client, and later the Play App Signing SHA-1.
-3. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.
-4. **Permission to download the npm package `subset-font`** to shrink the Inter font (about 300 KB).
-5. **Subscription model**: price, free trial and free-tier limits.
+1. **Register the upload key SHA-1** as a Google Android OAuth client, and later the Play App Signing SHA-1.
+2. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.
+3. **Permission to download the npm package `subset-font`** to shrink the Inter font (about 300 KB).
+4. **Subscription model**: price, free trial and free-tier limits.
 
 ## Launch checklist
 
@@ -22,7 +21,7 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 |---|---|---|
 | Turn on Play App Signing | owner | Happens with the first `.aab` upload |
 | Build the signed `.aab` | Claude | `tat-store-release` skill; CD workflow once PR #9 merges |
-| Nightly DB backup to a private place | Claude | Built 2026-12-07 in the private `tat-backups` repo, with a nightly restore drill; done once the owner adds its two secrets and the first run passes ([security.md](../../docs/security.md#backups-and-the-restore-drill)) |
+| ~~Nightly DB backup to a private place~~ | Claude | Done 2026-12-07: private `tat-backups` repo, nightly restore drill, first run passed ([security.md](../../docs/security.md#backups-and-the-restore-drill)) |
 | Custom SMTP with own domain + Resend, then the code-based email templates from `docs/SETUP.md` | both | Required before the closed test; without it, sign-up and reset emails don't reach other people |
 | Watch Supabase usage | owner | Move to Pro (US$ 25/month) with the first subscribers or above 70% of a limit |
 

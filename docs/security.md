@@ -2,7 +2,7 @@
 
 How TAT protects the data it keeps, what it defends against, and what is still open. It is short on purpose: one page a reviewer can read in ten minutes. The decisions behind it are in [`docs/adr/`](adr/README.md); the database details in [`.claude/docs/database.md`](../.claude/docs/database.md).
 
-**Last restore drill: pending the first nightly run** (see [Backups](#backups-and-the-restore-drill)).
+**Last restore drill: 2026-12-07, passed** (see [Backups](#backups-and-the-restore-drill)).
 
 ## What we protect
 
@@ -58,7 +58,7 @@ Record here the first drill and each drill done by hand (for example before a ri
 
 | Date | Kind | Result |
 |---|---|---|
-| | | |
+| 2026-12-07 | First run of the nightly workflow (started by hand) | Passed: roles, schema and data restored into a local Supabase database (Postgres 17); all 14 public tables and `auth.users` matched production's row counts; encrypted archive 35 KB |
 
 ## Account deletion (LGPD and Google Play)
 
