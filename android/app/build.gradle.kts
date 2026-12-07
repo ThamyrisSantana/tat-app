@@ -199,7 +199,7 @@ kover {
 }
 
 /** Every module, so the app links them and Kover merges their coverage. */
-val modules = listOf(
+val appModules = listOf(
     ":core:domain",
     ":core:data",
     ":core:crash",
@@ -217,7 +217,7 @@ val modules = listOf(
 )
 
 dependencies {
-    modules.forEach {
+    appModules.forEach {
         implementation(project(it))
         kover(project(it))
     }
