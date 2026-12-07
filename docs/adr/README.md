@@ -15,3 +15,5 @@ Every PR that changes an important decision about business rules, technology or 
 | [0007](0007-demo-mode-repository.md) | Demo mode as a full in-memory repository | Accepted |
 | [0008](0008-crash-reports-without-personal-data.md) | Crash reports with Sentry, personal data removed on the phone | Accepted |
 | [0009](0009-offline-writes.md) | Sales and payments are saved offline and sent later, exactly once | Accepted |
+| [0010](0010-write-rate-limits.md) | Per-seller write limits counted in the database | Accepted |
+| [0011](0011-nightly-backups.md) | Nightly encrypted backups with a restore drill, in a private repository | Accepted |

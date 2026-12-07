@@ -141,6 +141,8 @@ flowchart LR
 
 The reasons behind these choices, with the options that were weighed and what each one costs, are in the [architecture decision records](docs/adr/README.md).
 
+How the data is protected (threat model, per-seller write limits, nightly backups with a restore drill, account deletion) is in [docs/security.md](docs/security.md).
+
 ## Design system
 
 <p align="center">

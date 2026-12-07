@@ -5,7 +5,7 @@ description: Security sweep of TAT - secrets in the public repo, Supabase RLS an
 
 # TAT security sweep
 
-The repo is **public**, the data is personal (customers' names, phone numbers, debts) and the seller is the LGPD data controller with TAT as processor. Read `.claude/docs/database.md` first. Report to the owner in pt-BR.
+The repo is **public**, the data is personal (customers' names, phone numbers, debts) and the seller is the LGPD data controller with TAT as processor. Read `docs/security.md` (threat model, limits, backups, account deletion) and `.claude/docs/database.md` first, and update `docs/security.md` in the same PR when a finding changes it. Report to the owner in pt-BR.
 
 ## Never during the sweep
 
@@ -30,6 +30,7 @@ For every function:
 - `security definer` only where needed (today only in migration 5, `delete_my_account`), and then it filters by `auth.uid()` itself.
 - Locks (`for update`) on rows whose money changes; amounts validated (`> 0`, not above what is open).
 - Composite foreign keys keep a row from pointing at another seller's row.
+- A new table that sellers insert into and that can grow without bound gets the `count_seller_write` trigger (write limits, [ADR 0010](../../../docs/adr/0010-write-rate-limits.md)), with a case in `rate-limits.test.mjs`.
 
 Prove isolation with tests: `supabase/tests/rls.test.mjs` must have a case for each new table or function where seller B cannot read, change or call on seller A's rows. Run `npm test` in `supabase/tests`.
 
