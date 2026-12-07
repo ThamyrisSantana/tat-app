@@ -14,7 +14,9 @@ The data is personal (customers, phone numbers, debts) and the repo is **public*
 - Every dump is **encrypted** before it leaves the machine that made it, and the owner keeps the key in her password manager.
 - Ask before downloading any tool.
 
-## 1. Pick the route with the owner (decision card, recommend A)
+Chosen on 2026-12-07: route **B**, repository `ThamyrisSantana/tat-backups`, with a restore drill every night ([ADR 0011](../../../docs/adr/0011-nightly-backups.md), `docs/security.md`). Use the routes below only to revisit that choice.
+
+## 1. Pick the route with the owner (decision card)
 
 - **A. Nightly on her PC** (Windows Task Scheduler): `pg_dump` (from the PostgreSQL client tools) or `supabase db dump`, then encrypt with `age` or 7-Zip AES-256, keep 30 days locally in a folder outside the repo (for example `C:\backups\tat\`) and copy to her private cloud drive. Works only when the PC is on.
 - **B. Nightly in GitHub Actions in a separate _private_ repository** (for example `tat-backups`, created only with her OK): the DB URL as a secret, dump, encrypt with a public `age` key (the private key stays with her), upload to private storage (her Google Drive via rclone, or a private bucket). The private repo holds only the workflow, never dumps.
@@ -31,7 +33,7 @@ The data is personal (customers, phone numbers, debts) and the repo is **public*
 - Restore the latest dump into a scratch database: a free throwaway Supabase project or a local Postgres on her PC. Never into production.
 - Compare row counts per table with production (counts only, no data in the chat).
 - Run `supabase/tests` logic against it if useful, or open the app in a debug build pointed at the scratch project.
-- Write the date and result in `.claude/docs/database.md` ("Backups" section), via `tat-docs-sync`.
+- Write the date and result in the restore drill log of `docs/security.md`, via `tat-docs-sync`.
 
 ## 4. After data loss
 

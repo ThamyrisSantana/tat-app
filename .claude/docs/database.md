@@ -8,6 +8,7 @@ Read this when a task touches SQL, migrations, RLS, Supabase Auth settings or th
 - The app holds only the URL and the **anon key**, in `android/local.properties` (never committed, never read by Claude). Without them the app builds in demo mode.
 - Every table has RLS by `owner_id` (one seller sees only her rows).
 - Money tables (purchases, installments, payments, allocations) are changed through SQL functions. Revoking direct insert/update/delete on them is still to do (roadmap phase 4).
+- Writes are limited per seller (migration 11): 120 new customers, products, sales or payments a minute and 2000 a day, refused with HTTP 429. Threat model, limits, backups and account deletion: [`docs/security.md`](../../docs/security.md).
 
 ## Migrations (`supabase/migrations/`, run in order)
 
@@ -25,12 +26,13 @@ The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is w
 | 8 | `20261204000000_delete_purchase.sql` | `delete_purchase`; the bot-message link to a sale becomes `on delete set null` | **pending**: needed before installing a build that deletes sales |
 | 9 | `20261205000000_incremental_sync.sql` | `updated_at` on purchases and payments (a change to an item or installment moves its sale's), `deleted_rows` (read-only, per seller) filled by triggers when a customer, product, sale or payment is deleted for good | Run on 2026-12-04 |
 | 10 | `20261207000000_offline_operation_ids.sql` | `p_id` on `create_purchase` and `register_payment`: the phone makes the id, and a second call with it (or with an id already deleted, found in `deleted_rows`) returns it without recording anything ([ADR 0009](../../docs/adr/0009-offline-writes.md)). It carries migration 6's payment rule, so it applies that too. Run after 6 and 8 | **pending**: run before installing a build with offline sales (until then the app falls back to calls without `p_id`, which are not safe to repeat) |
+| 11 | `20261208000000_write_rate_limits.sql` | `rate_limit_settings` and `rate_limits` (no access for sellers) and the `count_seller_write` trigger on customers, products, purchases and payments: past 120 inserts a minute or 2000 a day per seller, a write fails with `PT429` / hint `rate_limited` (HTTP 429) ([ADR 0010](../../docs/adr/0010-write-rate-limits.md)) | **pending**: independent of the app; run any time after 10 |
 
 Copies of migrations 7 and 8 were also put in the project files (`migrations/`) for the owner to paste.
 
 ## Backups
 
-None yet (free plan, no automatic downloadable backup). Setting up a nightly encrypted dump in a private place is a roadmap phase 1 item; follow the `tat-db-backup` skill. Record each restore drill here.
+Nightly, encrypted, with a restore drill every night, in the private repository `ThamyrisSantana/tat-backups` ([ADR 0011](../../docs/adr/0011-nightly-backups.md)). How it works, how long backups are kept, and the log of restore drills: [`docs/security.md`](../../docs/security.md#backups-and-the-restore-drill). Changes follow the `tat-db-backup` skill.
 
 ## Bot tables (phase 2)
 
@@ -50,4 +52,4 @@ None yet (free plan, no automatic downloadable backup). Setting up a nightly enc
 
 ## Tests
 
-PGlite (Postgres in WebAssembly) in Node, in `supabase/tests`: `rls.test.mjs` (access rules), `payments.test.mjs` (payment split), `purchases.test.mjs` (edit and delete), `sync.test.mjs` (what incremental sync relies on), `offline.test.mjs` (a sale or payment sent twice with the same `p_id` is recorded once), shared setup in `helpers.mjs`. Run `npm test`; they work in the cloud container.
+PGlite (Postgres in WebAssembly) in Node, in `supabase/tests`: `rls.test.mjs` (access rules), `payments.test.mjs` (payment split), `purchases.test.mjs` (edit and delete), `sync.test.mjs` (what incremental sync relies on), `offline.test.mjs` (a sale or payment sent twice with the same `p_id` is recorded once), `rate-limits.test.mjs` (write limits per seller), shared setup in `helpers.mjs`. Run `npm test`; they work in the cloud container.
