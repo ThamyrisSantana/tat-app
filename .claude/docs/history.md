@@ -8,7 +8,7 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | Architecture decision records in `docs/adr/`: eight records (Supabase, money in cents, money rules in SQL, RLS per seller, offline reads, incremental sync, demo mode, crash reports) and a template; Dependabot skips Kotlin 2.5 until Hilt reads its metadata | [docs/adr](../../docs/adr/README.md) |
+| (open) | Architecture decision records in `docs/adr/`: eight records (Supabase, money in cents, money rules in SQL, RLS per seller, offline reads, incremental sync, demo mode, crash reports) and a template; the `tat-adr` skill keeps them current (owner's rule: a changed business rule, technology or architecture decision updates the records in the same PR), wired into docs sync, code review, DB changes and dependency updates; Dependabot skips Kotlin 2.5 until Hilt reads its metadata | [docs/adr](../../docs/adr/README.md) |
 | #26 | Crash reports with Sentry (`sentry-android-core` 8.67), on only when the build has a DSN, with personal data removed before sending (`crash/CrashScrubber.kt`); `release.yml` takes an optional `SENTRY_DSN` secret | [architecture.md](architecture.md#crash-reports) |
 | #25 | detekt static analysis in CI (new findings fail, 66 existing ones in a baseline) and Dependabot grouped update PRs | [build-and-release.md](build-and-release.md) |
 | #24 | A sale being typed survives Android killing the app in the background: kept in `SavedStateHandle` as JSON (`SavedSale.kt`), with process-death tests | [architecture.md](architecture.md) |

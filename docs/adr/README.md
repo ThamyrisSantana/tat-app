@@ -2,7 +2,7 @@
 
 Each file here records one decision that shaped TAT: the problem, the options that were on the table, what was chosen and what it costs. They are short on purpose, so a new contributor (or a reviewer) can learn why the app looks the way it does without reading the whole history.
 
-A record is never rewritten once accepted. When a decision changes, a new record is added and the old one is marked **Superseded by** the new one. Use [`template.md`](template.md) for a new record and number it after the last one.
+Every PR that changes an important decision about business rules, technology or architecture updates these records (owner's rule, 2026-12-07; the `tat-adr` skill has the steps). An accepted record is not rewritten: when a decision changes, a new record supersedes it and the old one only gets its status changed; when only a consequence changes, the old record gets a dated line under **Updates**. Use [`template.md`](template.md) for a new record and number it after the last one.
 
 | # | Decision | Status |
 |---|---|---|

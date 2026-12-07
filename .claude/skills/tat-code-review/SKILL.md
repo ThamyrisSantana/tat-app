@@ -39,6 +39,7 @@ Goal: find real bugs and every place the change breaks a rule the owner has fixe
 | 14 | Commits small, Conventional Commits, English, attribution lines; version bump in its own commit | CLAUDE.md |
 | 15 | A new migration is called out in the PR body and in `roadmap.md` as an owner step | CLAUDE.md |
 | 16 | CI green on the head commit | build-and-release.md |
+| 17 | A change to a business rule, technology or architecture decision has a new, superseding or updated record in `docs/adr/` (`tat-adr`); no accepted record contradicts the code | docs/adr/README.md |
 
 ## 4. Verify before reporting
 
