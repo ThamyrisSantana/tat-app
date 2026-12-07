@@ -85,9 +85,14 @@ class ReminderSettingsRepository @Inject constructor(
     }
 
     private fun update(new: ReminderSettings) {
-        if (new == _settings.value) return
+        val old = _settings.value
+        if (new == old) return
         store.save(new)
         _settings.value = new
-        if (new.enabled) scheduler.schedule(new.hour, replace = true) else scheduler.cancel()
+        when {
+            new.enabled -> scheduler.schedule(new.hour, replace = true)
+            // A new hour while off waits for the switch; only turning off cancels.
+            old.enabled -> scheduler.cancel()
+        }
     }
 }
