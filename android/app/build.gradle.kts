@@ -2,11 +2,9 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
+    id("tat.android.compose")
+    id("tat.android.hilt")
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
-    alias(libs.plugins.room)
     alias(libs.plugins.kover)
     alias(libs.plugins.baselineprofile)
 }
@@ -125,6 +123,11 @@ android {
         generateLocaleConfig = true
     }
 
+    // lintRelease also checks the code of the modules the app is built from.
+    lint {
+        checkDependencies = true
+    }
+
     packaging {
         resources {
             excludes += listOf("/META-INF/**/LICENSE*", "/META-INF/NOTICE*", "/META-INF/native-image/**", "DebugProbesKt.bin")
@@ -132,21 +135,8 @@ android {
     }
 }
 
-room {
-    schemaDirectory("$projectDir/schemas")
-}
-
-// Compose compiler reports (which composables can skip recomposition, which classes are
-// stable), written to app/build/compose-reports/ only when asked: ./gradlew assembleRelease
-// -PcomposeReports. CI asks for them and sums them up in the job summary. Classes from other
-// libraries that never change are declared stable in compose-stability.conf.
-composeCompiler {
-    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
-    if (providers.gradleProperty("composeReports").isPresent) {
-        reportsDestination = layout.buildDirectory.dir("compose-reports")
-        metricsDestination = layout.buildDirectory.dir("compose-reports")
-    }
-}
+// Compose compiler reports and the stability file (config/compose-stability.conf) are set for
+// every module by the tat.android.compose convention plugin (build-logic).
 
 // The Baseline Profile (the code the phone compiles ahead of time, so the app opens faster)
 // comes from the :baselineprofile tests, generated on an emulator by the Performance workflow
@@ -155,9 +145,10 @@ baselineProfile {
     automaticGenerationDuringBuild = false
 }
 
-// Unit test coverage (Kover). The "debug" report covers the whole app; the "core" variant is
-// the code that unit tests must cover: domain/ and data/ without the Supabase and Room adapters
-// (those are checked by the database tests). CI fails when core drops below the minimum.
+// Unit test coverage (Kover), merged here from every module (the kover(project(...)) lines in
+// dependencies). The "debug" report covers the whole app; the "core" variant is the code that
+// unit tests must cover: domain/ and data/ without the Supabase and Room adapters (those are
+// checked by the database tests). CI fails when core drops below the minimum.
 // Raise the minimum as tests are added, never lower it (see .claude/docs/testing.md).
 kover {
     currentProject {
@@ -207,45 +198,53 @@ kover {
     }
 }
 
+/** Every module, so the app links them and Kover merges their coverage. */
+val modules = listOf(
+    ":core:domain",
+    ":core:data",
+    ":core:crash",
+    ":core:designsystem",
+    ":core:ui",
+    ":feature:login",
+    ":feature:dashboard",
+    ":feature:customers",
+    ":feature:purchases",
+    ":feature:receipt",
+    ":feature:receivables",
+    ":feature:reports",
+    ":feature:products",
+    ":feature:settings",
+)
+
 dependencies {
+    modules.forEach {
+        implementation(project(it))
+        kover(project(it))
+    }
+
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
-    implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.navigation.compose)
-
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.viewmodel.compose)
 
+    // The app builds the Supabase client and the Room databases (di/DataModule.kt).
     implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
-    ksp(libs.room.compiler)
     implementation(libs.work.runtime.ktx)
-
     implementation(platform(libs.supabase.bom))
     implementation(libs.supabase.postgrest)
     implementation(libs.supabase.auth)
     implementation(libs.ktor.client.okhttp)
-    implementation(libs.credentials)
-    implementation(libs.credentials.play.services.auth)
-    implementation(libs.googleid)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.sentry.android.core)
     // Installs the Baseline Profile (src/release/generated/baselineProfiles) on phones that
     // get the app outside the Play Store, such as the test APK.
     implementation(libs.profileinstaller)
     baselineProfile(project(":baselineprofile"))
 
-    debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.turbine)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)

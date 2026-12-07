@@ -2,7 +2,7 @@ package br.vendas.app.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import br.vendas.app.R
+import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.AuthState
 import br.vendas.app.data.SalesRepository

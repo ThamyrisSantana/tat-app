@@ -8,7 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import br.vendas.app.R
+import br.vendas.app.core.ui.R
 import br.vendas.app.data.PendingWriteInfo
 import br.vendas.app.data.Refusal
 import br.vendas.app.domain.Money

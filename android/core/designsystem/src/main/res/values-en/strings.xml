@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the design system components. The app's other texts are in core/ui. -->
+<resources>
+    <string name="action_back">Back</string>
+    <string name="action_clear_search">Clear search</string>
+    <string name="action_close">Close</string>
+    <string name="names_and_more">%1$s and %2$d more</string>
+    <string name="overdue_see_customers">See overdue customers</string>
+    <string name="stepper_decrease">Decrease</string>
+    <string name="stepper_increase">Increase</string>
+    <plurals name="overdue_customers_count">
+        <item quantity="one">%1$d customer with an overdue payment</item>
+        <item quantity="other">%1$d customers with overdue payments</item>
+    </plurals>
+</resources>

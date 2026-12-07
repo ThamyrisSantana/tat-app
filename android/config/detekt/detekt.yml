@@ -12,8 +12,8 @@ style:
     ignoreAnnotated: ['Composable', 'Preview']
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true
-    # Tests and the demo data spell out their example values.
-    excludes: ['**/test/**', '**/androidTest/**', '**/data/demo/**']
+    # Tests, the test helpers (core/testing) and the demo data spell out their example values.
+    excludes: ['**/test/**', '**/androidTest/**', '**/core/testing/**', '**/data/demo/**']
 
 naming:
   FunctionNaming:
@@ -21,6 +21,9 @@ naming:
     ignoreAnnotated: ['Composable']
 
 complexity:
+  TooManyFunctions:
+    # Fakes in core/testing implement whole interfaces, as test code does (excluded by default).
+    excludes: ['**/test/**', '**/androidTest/**', '**/core/testing/**']
   LongMethod:
     # A screen is one long composable by nature; its pieces are split into *Parts.kt files.
     ignoreAnnotated: ['Composable']

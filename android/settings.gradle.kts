@@ -1,4 +1,6 @@
 pluginManagement {
+    // Convention plugins shared by the modules (tat.android.library, tat.android.feature, ...).
+    includeBuild("build-logic")
     repositories {
         google()
         mavenCentral()
@@ -15,5 +17,23 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "vendas-app"
+
+// Modules (see docs/adr/0013-modules.md): the app joins the features; a feature uses the
+// core modules and never another feature.
 include(":app")
 include(":baselineprofile")
+include(":core:domain")
+include(":core:data")
+include(":core:crash")
+include(":core:designsystem")
+include(":core:ui")
+include(":core:testing")
+include(":feature:login")
+include(":feature:dashboard")
+include(":feature:customers")
+include(":feature:purchases")
+include(":feature:receipt")
+include(":feature:receivables")
+include(":feature:reports")
+include(":feature:products")
+include(":feature:settings")
