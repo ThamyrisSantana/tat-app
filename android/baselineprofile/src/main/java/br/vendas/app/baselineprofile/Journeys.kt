@@ -46,6 +46,5 @@ private fun MacrobenchmarkScope.screen(): String = ByteArrayOutputStream().use {
     device.dumpWindowHierarchy(out)
     out.toString(Charsets.UTF_8.name())
         .lineSequence()
-        .filter { "text=\"\"" !in it || "content-desc=\"\"" !in it }
         .joinToString("\n") { it.trim().take(MAX_LINE) }
 }
