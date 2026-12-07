@@ -12,22 +12,25 @@ if (!existsSync(folder)) {
   console.error(`Compose reports not found in ${folder}`);
   process.exit(1);
 }
-const names = readdirSync(folder);
-// The release compile's files (app_release-…); debug and test compiles write their own.
+// Each compile writes its own folder (release/, debug/, debugUnitTest/); older compilers wrote
+// app_release-… files side by side.
+const releaseDir = join(folder, 'release');
+const dir = existsSync(releaseDir) ? releaseDir : folder;
+const names = readdirSync(dir);
 const pick = (suffix) => names.find((name) => name.endsWith(`_release${suffix}`)) ?? names.find((name) => name.endsWith(suffix));
 
 const metricsFile = pick('-module.json');
 const classesFile = pick('-classes.txt');
-const metrics = metricsFile ? JSON.parse(readFileSync(join(folder, metricsFile), 'utf8')) : {};
+const metrics = metricsFile ? JSON.parse(readFileSync(join(dir, metricsFile), 'utf8')) : {};
 console.log(`Reports: ${metricsFile ?? 'no metrics'}, ${classesFile ?? 'no classes'} (in ${names.join(', ')})`);
 
 // Classes never passed to a composable: Android entry points, Room, ViewModels, errors.
-const NOT_UI = /(Exception|ViewModel|_Impl|Database|Activity|Application|Worker|Repository|Remote|Sender|Queue)$/;
+const NOT_UI = /(Exception|ViewModel|_Impl|Database|Activity|Application|Worker|Repository|Remote|Sender|Queue|Result)$/;
 
 // "unstable class Foo {" blocks, with the fields that make them unstable.
 const unstable = [];
 if (classesFile) {
-  const text = readFileSync(join(folder, classesFile), 'utf8');
+  const text = readFileSync(join(dir, classesFile), 'utf8');
   for (const m of text.matchAll(/^unstable class (\S+) \{([\s\S]*?)^\}/gm)) {
     if (NOT_UI.test(m[1])) continue;
     const fields = [...m[2].matchAll(/^\s*unstable (?:val|var) (\w+): (.+)$/gm)].map((f) => `${f[1]}: ${f[2]}`);
