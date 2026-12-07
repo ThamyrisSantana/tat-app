@@ -21,6 +21,7 @@ Last updated: 2026-12-04. App version 0.8.3 (versionCode 27). Every change goes 
 | Building, signing, the APK or `.aab`, CI, CD, Play Store upload | [`.claude/docs/build-and-release.md`](.claude/docs/build-and-release.md) |
 | What is planned, pending or waiting on the owner | [`.claude/docs/roadmap.md`](.claude/docs/roadmap.md) |
 | What changed in which version or PR, and why | [`.claude/docs/history.md`](.claude/docs/history.md) |
+| Why a big design decision was made, or a new one of that size | [`docs/adr/`](docs/adr/README.md) (one record per decision; add a new one instead of rewriting) |
 
 Nested `CLAUDE.md` files load by themselves when you work in that folder: [`android/CLAUDE.md`](android/CLAUDE.md) (code conventions) and [`supabase/CLAUDE.md`](supabase/CLAUDE.md) (migration rules).
 
