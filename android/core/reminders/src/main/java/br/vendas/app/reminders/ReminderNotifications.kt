@@ -75,10 +75,6 @@ object ReminderNotifications {
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
-        try {
-            manager.notify(NOTIFICATION_ID, notification)
-        } catch (ignored: SecurityException) {
-            // The seller turned notifications off between the check above and now: nothing to show.
-        }
+        manager.notify(NOTIFICATION_ID, notification)
     }
 }
