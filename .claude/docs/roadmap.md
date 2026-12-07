@@ -55,10 +55,10 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 | Money tables changed only through DB functions (revoke direct insert/update/delete) | Claude |
 | 2FA on Supabase, GitHub and Play Console | owner |
 | GitHub secret scanning and Dependabot alerts (needs her OK) | Claude |
-| Privacy policy (Claude drafts, owner reviews) | both |
+| Privacy policy (Claude drafts, owner reviews); must name Sentry for crash reports ([architecture.md](architecture.md#crash-reports)) | both |
 | Terms of use, accepted at sign-up | both |
 | Data export and delete | Claude |
-| Crash reporting (Sentry or Crashlytics) | Claude |
+| Crash reporting: Sentry built (2026-12-07); owner creates the Sentry account and adds the `SENTRY_DSN` secret (`docs/SETUP.md`, "Crash reports") | both |
 | Leaked-password protection (Supabase Pro) | owner, optional |
 
 ### Phase 5: scale and polish

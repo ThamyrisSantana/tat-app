@@ -14,6 +14,7 @@ Read this when a task touches Kotlin code: packages, ViewModels, repositories, d
 | Backend | Supabase (Postgres, Auth, RLS) through supabase-kt 3.9 (postgrest, auth) and Ktor |
 | Google sign-in | `androidx.credentials` + `googleid` (`GetSignInWithGoogleOption` with a nonce), then `signInWith(IDToken)` |
 | Fonts | Sora (titles, amounts) and Inter (text) |
+| Crash reports | Sentry (`sentry-android-core` 8.67), only in builds with a DSN, without personal data (see below) |
 
 ## Code layout (`android/app/src/main/java/br/vendas/app/`)
 
@@ -25,6 +26,7 @@ data/        SalesRepository (interface), OfflineFirstRepository, SalesSnapshot 
   supabase/  remote data source, SupabaseAuthGateway
   demo/      DemoRepository (in-memory data, demo mode)
 di/          Hilt modules
+crash/       CrashReporting (starts Sentry), CrashScrubber (removes personal data from reports)
 ui/          VendasApp.kt (auth gate, navigation, FAB, snackbar), AppChrome.kt (nav bar, demo and offline banners), RootViewModel.kt
   common/    AppText (strings outside composables), Formatting, Errors (friendlyError), LoadState/AutoLoader,
              LoadStates (LoadingBox, ErrorBox, EmptyBox, LoadStateContent),
@@ -63,6 +65,18 @@ Android can kill the app while it sits in the background, then rebuild the scree
 - Tests: `NewPurchaseProcessDeathTest` copies the handle's values into a new handle and builds a new ViewModel, as Android does.
 
 Other screens keep only their route; their search fields and dialogs start empty after process death.
+
+## Crash reports
+
+`crash/CrashReporting.start` runs in `VendasApplication.onCreate` and starts Sentry only when `BuildConfig.SENTRY_DSN` is set (`sentry.dsn` in `local.properties`, or the `SENTRY_DSN` secret in `release.yml`). Demo builds, CI and the UI tests have no DSN and send nothing. Sentry's automatic start is off in the manifest (`io.sentry.auto-init`), so the options below always apply. Besides crashes and ANRs, `friendlyError` reports the unexpected errors it catches (`CrashReporting.report`).
+
+What a report holds: exception types and stack traces, cleaned messages, app version, Android version, phone model, and breadcrumbs of app and screen state (`app.lifecycle`, `ui.lifecycle`, `device.*`, `network.event`). What it never holds, enforced by `CrashScrubber` in `beforeSend`/`beforeBreadcrumb` (tests in `CrashScrubberTest`):
+
+- no user, install id, IP, e-mail, device name, request or extras (`sendDefaultPii` off, `user` removed);
+- no screenshots, view trees, taps, typed text, logs or sessions;
+- in messages, e-mails, phone numbers and other long digit runs, quoted values, Postgres key details `=(…)`, tokens and keys, request headers and query strings are replaced, and the text is cut at 500 characters.
+
+Customer names typed by the seller only reach a message through those patterns, so a new exception that puts personal data in its message must quote it or be covered by a new pattern and test. The privacy policy must name Sentry as a processor of these crash reports. Stack traces of release builds are obfuscated by R8 until the mapping file is uploaded to Sentry (not set up yet).
 
 ## WhatsApp
 
