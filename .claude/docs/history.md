@@ -8,7 +8,8 @@ All merged on 2026-12-03 unless noted. None has a version bump yet: the next sto
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | Unit test coverage with Kover in CI: summary per area, README badge, a minimum for `domain/` and `data/` that fails the PR | [testing.md](testing.md) |
+| (open) | Customer detail, receipt and the app frame split into parts with `@Preview`s; `CustomerDetailViewModel` in its own file. No screen file is over 300 lines (no behaviour change) | [architecture.md](architecture.md) |
+| #22 | Unit test coverage with Kover in CI: summary per area, README badge, a minimum for `domain/` and `data/` that fails the PR | [testing.md](testing.md) |
 | (open) | ViewModel unit tests: `FakeSalesRepository`, `MainDispatcherRule`, `TestTexts`, kotlinx-coroutines-test 1.11.0 and Turbine 1.2.1; first 10 tests for Produtos and Nova venda (loading, error, save, undo). `AutoLoader.workDispatcher` and `AppText.useForTests` added for tests | [testing.md](testing.md) |
 | #20 | Login, new sale, sale detail and Relatórios screens split into parts files with `@Preview`s on demo data; `ReportsViewModel` in its own file (no behaviour change) | [architecture.md](architecture.md) |
 | (open) | CI: a new push cancels the older run of the same PR or branch; `master` runs are never cancelled | [build-and-release.md](build-and-release.md) |
