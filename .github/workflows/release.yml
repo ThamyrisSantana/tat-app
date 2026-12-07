@@ -9,6 +9,7 @@
 #   SUPABASE_ANON_KEY          the anon public key
 #   GOOGLE_WEB_CLIENT_ID       the Web client ID for "Continuar com Google"
 #   PLAY_SERVICE_ACCOUNT_JSON  JSON key of the Google Cloud service account with Play Console access
+#   SENTRY_DSN                 optional: the Sentry project's DSN; without it the build has no crash reports
 # See docs/SETUP.md, "Publishing from GitHub".
 name: Release
 
@@ -68,6 +69,7 @@ jobs:
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           PLAY_UPLOAD: ${{ inputs.play_upload }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: |
           # Without these the build would silently fall back to the debug key or to demo mode.
           required="UPLOAD_KEYSTORE_BASE64 UPLOAD_KEYSTORE_PASSWORD UPLOAD_KEY_PASSWORD SUPABASE_URL SUPABASE_ANON_KEY GOOGLE_WEB_CLIENT_ID"
@@ -76,6 +78,7 @@ jobs:
           for name in $required; do
             if [ -z "${!name}" ]; then echo "::error::Missing repository secret $name"; missing=1; fi
           done
+          if [ -z "$SENTRY_DSN" ]; then echo "::warning::No SENTRY_DSN secret: this build will not send crash reports."; fi
           exit $missing
 
       - name: Write signing key and local.properties
@@ -86,6 +89,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: |
           keystore="$RUNNER_TEMP/tat-upload.jks"
           printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$keystore"
@@ -95,6 +99,7 @@ jobs:
             echo "supabase.url=$(esc "$SUPABASE_URL")"
             echo "supabase.anonKey=$(esc "$SUPABASE_ANON_KEY")"
             echo "google.webClientId=$(esc "$GOOGLE_WEB_CLIENT_ID")"
+            echo "sentry.dsn=$(esc "$SENTRY_DSN")"
             echo "release.storeFile=$keystore"
             echo "release.storePassword=$(esc "$UPLOAD_KEYSTORE_PASSWORD")"
             echo "release.keyAlias=tat-upload"
