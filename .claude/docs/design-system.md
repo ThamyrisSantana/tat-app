@@ -43,4 +43,9 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 - Text contrast meets WCAG AA.
 - Headings use `semantics { heading() }`.
 - Icon buttons have `contentDescription`.
-- Not yet tested with TalkBack or large fonts on a phone.
+- Tappable list rows (`ListRow`) are at least 48dp tall; round icon buttons and the − / + stepper buttons are 48dp.
+- The stepper's buttons are named for TalkBack ("Mais parcelas", "Aumentar quantidade"), not read as "plus".
+- `BarChart` with `onBarClick` is one touch target (the tap opens the bar under the finger) with one TalkBack custom action per bar ("Abrir janeiro"), because twelve bars are narrower than 48dp each.
+- `faint` (3.4:1 on white) is only for disabled content and decorative icons, never for text.
+- Checked by machine: every UI test calls `enableAccessibilityChecks()` (`androidx.compose.ui:ui-test-junit4-accessibility`, Google's Accessibility Test Framework), so a missing label, a small touch target or low contrast on any screen a test touches fails CI.
+- Not yet tested with TalkBack or large fonts (200%) on a phone.

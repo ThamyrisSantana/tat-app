@@ -179,7 +179,7 @@ The app is always light, whatever the phone's dark mode. Everything lives in `ui
 | `DialogTitle`, `DialogConfirmButton`, `DialogDismissButton` | Form and picker dialogs, with a close button at the top right. |
 | `Charts`, `AppIcons` | Report charts and the icon set. |
 
-**Accessibility**: every clickable has a role, touch targets are at least 48 dp, text contrast meets WCAG AA, headings are marked as headings, and icon buttons have content descriptions.
+**Accessibility**: every clickable has a role, touch targets are at least 48 dp, text contrast meets WCAG AA, headings are marked as headings, and icon buttons have content descriptions. This is checked by machine: every UI test runs Google's Accessibility Test Framework on each screen it touches (labels, touch target size, contrast), and one test walks through Início, Clientes, Relatórios, Produtos, a customer and Nova venda. Zero findings since 2026-12-07; a new one fails the pull request. The year chart's twelve bars, too narrow to tap one by one, are a single touch target with an "Abrir <mês>" TalkBack action per month.
 
 Brand sources (symbol, wordmark, "paid" seal) are SVGs in [`design/brand/`](design/brand), converted to Android vectors by `design/svg2vd.mjs`.
 
