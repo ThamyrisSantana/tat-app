@@ -25,7 +25,8 @@ internal fun MacrobenchmarkScope.waitForHome() {
 
 /** Opens Clientes from Início and scrolls the list down and back up. */
 internal fun MacrobenchmarkScope.scrollCustomers() {
-    device.findObject(CUSTOMERS_TAB).click()
+    val tab = device.wait(Until.findObject(CUSTOMERS_TAB), WAIT_MS) ?: error("Clientes tab not found")
+    tab.click()
     device.waitForIdle()
     val list = device.wait(Until.findObject(By.scrollable(true)), WAIT_MS) ?: error("Customer list did not appear")
     list.setGestureMargin(device.displayWidth / EDGE_FRACTION)
