@@ -6,6 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
+| (open) | Daily charge reminder: a switch and hour in Ajustes (off by default, 9 h); once a day WorkManager reads the copy on the phone, offline, and notifies how many customers are due today and late with the amounts, no names; `POST_NOTIFICATIONS` asked when turned on; ADR 0013 | [architecture.md](architecture.md#daily-charge-reminder), [ADR 0013](../../docs/adr/0013-daily-reminders.md) |
 | (open) | First restore drill passed on 2026-12-07 (all row counts matched); migration 11 confirmed on the server | [docs/security.md](../../docs/security.md#restore-drill-log) |
 | #39 | Security: `docs/security.md` (threat model, rate limits, backups, account deletion flow) and `SECURITY.md`; migration 11 limits writes per seller (120 a minute, 2000 a day, HTTP 429); nightly encrypted backup with a restore drill in the private `tat-backups` repo; ADRs 0010 and 0011 | [docs/security.md](../../docs/security.md) |
 | #37 | New sales and payments work offline: a queue in its own Room database (`outbox.db`), shown at once over the saved copy, sent oldest first by WorkManager with an id made on the phone; migration 10 (`p_id` on `create_purchase` and `register_payment`) makes a retry record nothing twice; banner for unsent and refused records, sign-out warning; WorkManager 2.12.0; ADR 0009 | [architecture.md](architecture.md), [ADR 0009](../../docs/adr/0009-offline-writes.md) |
