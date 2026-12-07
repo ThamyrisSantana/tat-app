@@ -1,0 +1,72 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:NewPurchaseScreen.kt:!viewModel.loading &amp;&amp; viewModel.canChangeCustomer &amp;&amp; viewModel.customer == null &amp;&amp; !askedForCustomer</ID>
+    <ID>CyclomaticComplexMethod:Errors.kt:fun friendlyError: String</ID>
+    <ID>CyclomaticComplexMethod:OfflineFirstRepository.kt:OfflineFirstRepository$private suspend fun sync</ID>
+    <ID>CyclomaticComplexMethod:SupabaseAuthGateway.kt:SupabaseAuthGateway$private inline fun &lt;T&gt; translateErrors: T</ID>
+    <ID>ExplicitItLambdaMultipleParameters:Mappers.kt:{ index, it -&gt; PurchaseEntity( id = it.id, customerId = it.customerId, purchaseDate = it.purchaseDate.toString(), paymentType = it.paymentType.name, installmentCount = it.installmentCount, totalCents = it.total.cents, source = it.source.name, canceledAt = it.canceledAt?.toString(), notes = it.notes, sortOrder = index, ) }</ID>
+    <ID>MagicNumber:AppIcons.kt:AppIcons$24f</ID>
+    <ID>MagicNumber:CustomerListScreen.kt:3</ID>
+    <ID>MagicNumber:Formatting.kt:1_000</ID>
+    <ID>MagicNumber:Formatting.kt:1_000_000</ID>
+    <ID>MagicNumber:LoginViewModel.kt:LoginViewModel$1_000</ID>
+    <ID>MagicNumber:PaymentCoverageText.kt:3</ID>
+    <ID>MagicNumber:PhoneNumbers.kt:PhoneNumbers$10</ID>
+    <ID>MagicNumber:PhoneNumbers.kt:PhoneNumbers$11</ID>
+    <ID>MagicNumber:PhoneNumbers.kt:PhoneNumbers$12</ID>
+    <ID>MagicNumber:PhoneNumbers.kt:PhoneNumbers$13</ID>
+    <ID>MagicNumber:PhoneNumbers.kt:PhoneNumbers$8</ID>
+    <ID>MagicNumber:PhoneNumbers.kt:PhoneNumbers$9</ID>
+    <ID>MagicNumber:ReceiptScreen.kt:100</ID>
+    <ID>MagicNumber:Reports.kt:Reports$100.0</ID>
+    <ID>MagicNumber:Reports.kt:Reports$12</ID>
+    <ID>MatchingDeclarationName:AppChrome.kt:TopLevel</ID>
+    <ID>MatchingDeclarationName:PaidOffCelebration.kt:PaidOff</ID>
+    <ID>MatchingDeclarationName:PaymentSheet.kt:PaymentContext</ID>
+    <ID>MatchingDeclarationName:ProductListScreen.kt:ProductDraft</ID>
+    <ID>ReturnCount:CustomerListScreen.kt:private fun matches: Boolean</ID>
+    <ID>ReturnCount:Money.kt:Money.Companion$fun parse: Money?</ID>
+    <ID>ReturnCount:PhoneNumbers.kt:PhoneNumbers$fun format: String</ID>
+    <ID>ReturnCount:PhoneNumbers.kt:PhoneNumbers$fun normalize: String?</ID>
+    <ID>StringShouldBeRawString:AppFlowTest.kt:AppFlowTest$"\"$text\" never appeared. Busy threads:\n${busyThreads()}\nThe screen shows:\n$screen"</ID>
+    <ID>StringShouldBeRawString:LoginViewModel.kt:LoginViewModel.Companion$"^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"</ID>
+    <ID>StringShouldBeRawString:OfflineFlowTest.kt:OfflineFlowTest$"\"$text\" never appeared. The screen shows:\n$screen"</ID>
+    <ID>SwallowedException:CustomerListViewModel.kt:CustomerListViewModel$e: Exception</ID>
+    <ID>SwallowedException:DashboardViewModel.kt:DashboardViewModel$e: Exception</ID>
+    <ID>SwallowedException:GoogleSignIn.kt:e: NoCredentialException</ID>
+    <ID>SwallowedException:LoginViewModel.kt:LoginViewModel$e: EmailNotConfirmedException</ID>
+    <ID>SwallowedException:NewPurchaseViewModel.kt:NewPurchaseViewModel$e: PurchaseHasPaymentsException</ID>
+    <ID>SwallowedException:OfflineFirstRepository.kt:OfflineFirstRepository$e: Exception</ID>
+    <ID>SwallowedException:OfflineFirstRepository.kt:OfflineFirstRepository$e: PostgrestRestException</ID>
+    <ID>SwallowedException:SupabaseAuthGateway.kt:SupabaseAuthGateway$e: AuthWeakPasswordException</ID>
+    <ID>SwallowedException:WhatsApp.kt:e: ActivityNotFoundException</ID>
+    <ID>ThrowsCount:GoogleSignIn.kt:suspend fun requestGoogleToken: GoogleToken?</ID>
+    <ID>TooGenericExceptionCaught:CustomerDetailViewModel.kt:CustomerDetailViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CustomerFormViewModel.kt:CustomerFormViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CustomerListViewModel.kt:CustomerListViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DashboardViewModel.kt:DashboardViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LoadState.kt:AutoLoader$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LoginViewModel.kt:LoginViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:NewPurchaseViewModel.kt:NewPurchaseViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:OfflineFirstRepository.kt:OfflineFirstRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ProductListViewModel.kt:ProductListViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PurchaseDetailViewModel.kt:PurchaseDetailViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:RootViewModel.kt:RootViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SettingsRepository.kt:SettingsRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SettingsViewModel.kt:SettingsViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ShopSetupViewModel.kt:ShopSetupViewModel$e: Exception</ID>
+    <ID>TooManyFunctions:CustomerDetailParts.kt:br.vendas.app.ui.customers.CustomerDetailParts.kt</ID>
+    <ID>TooManyFunctions:DemoRepository.kt:DemoRepository : SalesRepository</ID>
+    <ID>TooManyFunctions:LoginViewModel.kt:LoginViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:NewPurchaseParts.kt:br.vendas.app.ui.purchases.NewPurchaseParts.kt</ID>
+    <ID>TooManyFunctions:NewPurchaseViewModel.kt:NewPurchaseViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:OfflineFirstRepository.kt:OfflineFirstRepository : SalesRepository</ID>
+    <ID>TooManyFunctions:SalesDao.kt:SalesDao</ID>
+    <ID>TooManyFunctions:SalesRepository.kt:SalesRepository</ID>
+    <ID>TooManyFunctions:SalesSnapshot.kt:SalesSnapshot</ID>
+    <ID>TooManyFunctions:SupabaseAuthGateway.kt:SupabaseAuthGateway : AuthGateway</ID>
+    <ID>TooManyFunctions:SupabaseRemoteDataSource.kt:SupabaseRemoteDataSource</ID>
+  </CurrentIssues>
+</SmellBaseline>

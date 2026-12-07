@@ -1,0 +1,28 @@
+# detekt: static analysis on top of its default rules (buildUponDefaultConfig).
+# Only the differences from the defaults are here, each with its reason.
+# Findings that existed when detekt was added are listed in detekt-baseline.xml;
+# a new finding fails CI. Fix it, or change a rule here with the reason.
+
+style:
+  # Line length and layout belong to ktlint (android/.editorconfig, max_line_length = off).
+  MaxLineLength:
+    active: false
+  MagicNumber:
+    # Sizes, colours and offsets in composables are design values, not magic numbers.
+    ignoreAnnotated: ['Composable', 'Preview']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    # Tests and the demo data spell out their example values.
+    excludes: ['**/test/**', '**/androidTest/**', '**/data/demo/**']
+
+naming:
+  FunctionNaming:
+    # Composables are named like classes (LoadingBox), as in the ktlint setup.
+    ignoreAnnotated: ['Composable']
+
+complexity:
+  LongMethod:
+    # A screen is one long composable by nature; its pieces are split into *Parts.kt files.
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
