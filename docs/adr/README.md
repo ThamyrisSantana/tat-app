@@ -14,3 +14,4 @@ Every PR that changes an important decision about business rules, technology or 
 | [0006](0006-incremental-sync.md) | Incremental sync with a time cursor and a deleted-rows log | Accepted |
 | [0007](0007-demo-mode-repository.md) | Demo mode as a full in-memory repository | Accepted |
 | [0008](0008-crash-reports-without-personal-data.md) | Crash reports with Sentry, personal data removed on the phone | Accepted |
+| [0009](0009-offline-writes.md) | Sales and payments are saved offline and sent later, exactly once | Accepted |
