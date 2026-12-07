@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.util.Properties
 
 plugins {
@@ -145,6 +146,14 @@ composeCompiler {
     if (providers.gradleProperty("composeReports").isPresent) {
         reportsDestination = layout.buildDirectory.dir("compose-reports")
         metricsDestination = layout.buildDirectory.dir("compose-reports")
+    }
+}
+
+// The reports are not outputs of the compile task, so a compile restored from the build cache
+// (a PR that changes no Kotlin) would leave them missing. Compile for real when they are asked for.
+if (providers.gradleProperty("composeReports").isPresent) {
+    tasks.withType<KotlinCompile>().configureEach {
+        outputs.doNotCacheIf("Compose compiler reports are written outside the task outputs") { true }
     }
 }
 

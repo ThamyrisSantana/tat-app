@@ -6,6 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
+| (open) | Privacy policy and account-deletion page (pt-BR) in `site/`, published to GitHub Pages by the new `pages.yml` workflow (https://thamyrissantana.github.io/tat-app/privacidade/ and /excluir-conta/); the workflow refuses to publish while the contact email placeholder is unfilled | [docs/security.md](../../docs/security.md#account-deletion-lgpd-and-google-play) |
 | (open) | Daily charge reminder: a switch and hour in Ajustes (off by default, 9 h); once a day WorkManager reads the copy on the phone, offline, and notifies how many customers are due today and late with the amounts, no names; `POST_NOTIFICATIONS` asked when turned on; ADR 0013 | [architecture.md](architecture.md#daily-charge-reminder), [ADR 0013](../../docs/adr/0013-daily-reminders.md) |
 | (open) | First restore drill passed on 2026-12-07 (all row counts matched); migration 11 confirmed on the server | [docs/security.md](../../docs/security.md#restore-drill-log) |
 | #39 | Security: `docs/security.md` (threat model, rate limits, backups, account deletion flow) and `SECURITY.md`; migration 11 limits writes per seller (120 a minute, 2000 a day, HTTP 429); nightly encrypted backup with a restore drill in the private `tat-backups` repo; ADRs 0010 and 0011 | [docs/security.md](../../docs/security.md) |

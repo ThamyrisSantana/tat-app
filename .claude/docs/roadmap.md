@@ -30,7 +30,7 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 | Task | Owner | Notes |
 |---|---|---|
 | Finish Supabase setup | owner | Migration 5, sign-ups on, confirm email on (verify) |
-| Account-deletion web page | Claude | With the privacy page, on GitHub Pages |
+| ~~Account-deletion web page~~ | Claude | Done 2026-12-07: https://thamyrissantana.github.io/tat-app/excluir-conta/ (owner turns on Pages, source GitHub Actions, and gives the contact email) |
 | Google Android clients for the upload key and the Play signing key | both | |
 
 ### Phase 3: subscription (Google Play Billing, Google keeps 15%)
@@ -53,7 +53,7 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 | Money tables changed only through DB functions (revoke direct insert/update/delete) | Claude |
 | 2FA on Supabase, GitHub and Play Console | owner |
 | GitHub secret scanning and Dependabot alerts (needs her OK; Dependabot version updates are on since 2026-12-07) | Claude |
-| Privacy policy (Claude drafts, owner reviews); must name Sentry for crash reports ([architecture.md](architecture.md#crash-reports)) | both |
+| Privacy policy: drafted 2026-12-07 at https://thamyrissantana.github.io/tat-app/privacidade/ (`site/privacidade/`, names Supabase, Google, Sentry and GitHub backups); owner reviews | both |
 | Terms of use, accepted at sign-up | both |
 | Data export and delete | Claude |
 | Crash reporting: Sentry built (2026-12-07); owner creates the Sentry account and adds the `SENTRY_DSN` secret (`docs/SETUP.md`, "Crash reports") | both |
@@ -76,7 +76,7 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 | 12 testers in a closed test for 14 days in a row | owner | Mandatory for new personal accounts |
 | Store graphics | Claude | Icon 512×512, feature graphic 1024×500, 4 to 8 screenshots (demo mode only) |
 | Short and full descriptions, Business category | both | Claude writes, owner reviews |
-| Publish the privacy and account-deletion pages | Claude | |
+| Publish the privacy and account-deletion pages | both | `pages.yml`; owner sets Settings > Pages > Source to GitHub Actions; URLs go in Play Console (App content > Privacy policy, and Data safety > Delete account URL) |
 | Play Console forms | both | Data safety, content rating, audience, ads |
 | Make clear it is credit sales, not lending | both | |
 | Submit: closed test, then production | owner | |

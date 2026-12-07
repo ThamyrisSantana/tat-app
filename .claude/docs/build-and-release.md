@@ -60,6 +60,8 @@ Latest run on `master`: `gh api "repos/ThamyrisSantana/tat-app/actions/runs?bran
 
 ## CD
 
+**Pages workflow** (`.github/workflows/pages.yml`, on `master` pushes that change `site/`): publishes `site/` (privacy policy and account-deletion page) to GitHub Pages; fails while `__CONTATO__` is still in a page. Needs Settings > Pages > Source = GitHub Actions.
+
 `.github/workflows/release.yml`, run by hand from `master` (Actions → Release → Run workflow), builds the signed `.aab` from repository secrets and sends it to Google Play (`internal` track, `draft` status by default). It refuses to run when a secret is missing and uploads R8's `mapping.txt`. Secrets the owner adds: `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_PASSWORD`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GOOGLE_WEB_CLIENT_ID`, `PLAY_SERVICE_ACCOUNT_JSON`, and optionally `SENTRY_DSN` (without it the build has no crash reports and the run shows a warning). The first upload to Play must still be manual. Setup steps (first manual upload, service account, secrets): `docs/SETUP.md`, "Publishing from GitHub". Working since 2026-12-07: every secret is set, the service account `github-release` (Google Cloud project "TAT App") can release to testing tracks, and 0.9.0 (versionCode 28) was its first upload, as a draft on internal testing.
 
 ## Play Console upload (owner does it)
