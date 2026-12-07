@@ -81,7 +81,8 @@ Uncomment once the images are in docs/screenshots/.
 | **Receipt** | A receipt image to share on WhatsApp or save to the gallery. |
 | **Receivables and reports** | What is owed per month; amount sold, amount received and average ticket per month, with charts. |
 | **Products** | Name and price. A new price never changes past sales; products are deactivated, never deleted. |
-| **Settings** | Shop name and WhatsApp (stored on the server), change or create a password, sign out, delete the account and all of its data. |
+| **Daily reminder** | Optional, at an hour she picks: one notification a day with how many customers are due today and how many are late, with the amounts (no names, hidden on the lock screen). Built on the phone from the saved copy, so it works offline ([ADR 0013](docs/adr/0013-daily-reminders.md)). |
+| **Settings** | Shop name and WhatsApp (stored on the server), the daily reminder, change or create a password, sign out, delete the account and all of its data. |
 | **Offline** | The last copy is always shown, with a banner saying when it was updated. New sales and payments are saved on the phone and sent by themselves when the connection returns, never twice. |
 | **Demo mode** | Without Supabase settings the app runs on in-memory sample data, with no login. |
 

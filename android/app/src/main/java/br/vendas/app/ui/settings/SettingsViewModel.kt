@@ -10,6 +10,7 @@ import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.SettingsRepository
 import br.vendas.app.data.ShopSettings
 import br.vendas.app.domain.PhoneNumbers
+import br.vendas.app.reminders.ReminderSettingsRepository
 import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.friendlyError
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,7 +21,16 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val repository: SettingsRepository,
     private val auth: AuthGateway,
+    private val reminders: ReminderSettingsRepository,
 ) : ViewModel() {
+    /** The daily charge reminder: on or off, and at what hour. */
+    val reminder = reminders.settings
+
+    /** Called once the notification permission is settled: turning on without it would show nothing. */
+    fun setReminderEnabled(enabled: Boolean) = reminders.setEnabled(enabled)
+
+    fun changeReminderHour(by: Int) = reminders.setHour(reminder.value.hour + by)
+
     private val current = repository.settings.value
     var name by mutableStateOf(current.name)
     var phone by mutableStateOf(current.phone.takeIf { it.isNotBlank() }?.let(PhoneNumbers::format).orEmpty())

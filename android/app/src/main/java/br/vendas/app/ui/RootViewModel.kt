@@ -8,6 +8,7 @@ import br.vendas.app.data.AuthState
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SettingsRepository
 import br.vendas.app.di.AppConfig
+import br.vendas.app.reminders.ReminderSettingsRepository
 import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.UserMessages
@@ -22,6 +23,7 @@ class RootViewModel @Inject constructor(
     private val repository: SalesRepository,
     private val userMessages: UserMessages,
     private val settings: SettingsRepository,
+    private val reminders: ReminderSettingsRepository,
     config: AppConfig,
 ) : ViewModel() {
     val isDemo = config.isDemo
@@ -32,9 +34,14 @@ class RootViewModel @Inject constructor(
     val messages = userMessages.messages
 
     init {
-        // Each time someone signs in, bring her shop from the server.
+        // Each time someone signs in, bring her shop from the server and put the daily reminder back.
         viewModelScope.launch {
-            auth.state.collect { if (it == AuthState.SIGNED_IN) settings.refresh() }
+            auth.state.collect {
+                if (it == AuthState.SIGNED_IN) {
+                    reminders.ensureScheduled()
+                    settings.refresh()
+                }
+            }
         }
     }
 
@@ -65,6 +72,7 @@ class RootViewModel @Inject constructor(
     fun signOut() {
         viewModelScope.launch {
             auth.signOut()
+            reminders.stop()
             // The saved copy belongs to the signed-in shop: do not leave it on the phone.
             repository.clearLocalData()
             settings.clear()
@@ -80,6 +88,7 @@ class RootViewModel @Inject constructor(
                 onError(friendlyError(e))
                 return@launch
             }
+            reminders.stop()
             repository.clearLocalData()
             settings.clear()
         }

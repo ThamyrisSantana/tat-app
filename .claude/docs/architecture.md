@@ -11,7 +11,7 @@ Read this when a task touches Kotlin code: packages, ViewModels, repositories, d
 | Navigation | Navigation Compose 2.10 with type-safe `@Serializable` routes (`ui/navigation/Routes.kt`) |
 | DI | Hilt (`di/`), which picks the demo or Supabase implementation |
 | Local data | Room (offline copy) + an in-memory `SalesSnapshot` cache |
-| Background work | WorkManager 2.12 (`SendPendingWorker` sends unsent sales and payments) |
+| Background work | WorkManager 2.12 (`SendPendingWorker` sends unsent sales and payments; `ReminderWorker` shows the daily charge reminder) |
 | Backend | Supabase (Postgres, Auth, RLS) through supabase-kt 3.9 (postgrest, auth) and Ktor |
 | Google sign-in | `androidx.credentials` + `googleid` (`GetSignInWithGoogleOption` with a nonce), then `signInWith(IDToken)` |
 | Fonts | Sora (titles, amounts) and Inter (text) |
@@ -21,7 +21,7 @@ Read this when a task touches Kotlin code: packages, ViewModels, repositories, d
 ## Code layout (`android/app/src/main/java/br/vendas/app/`)
 
 ```
-domain/      Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, Models (pure Kotlin, unit tested)
+domain/      Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, DailyReminder, Models (pure Kotlin, unit tested)
 data/        SalesRepository (interface), OfflineFirstRepository, SalesSnapshot (indexes + shared rules),
              SettingsRepository (shop), AuthGateway
   local/     Room database and DAOs
@@ -29,6 +29,7 @@ data/        SalesRepository (interface), OfflineFirstRepository, SalesSnapshot 
   demo/      DemoRepository (in-memory data, demo mode)
 di/          Hilt modules
 crash/       CrashReporting (starts Sentry), CrashScrubber (removes personal data from reports)
+reminders/   Daily charge reminder: ReminderSettingsRepository, ReminderWorker, ReminderNotifications
 ui/          VendasApp.kt (auth gate, navigation, FAB, snackbar), AppChrome.kt (nav bar, demo and offline banners), RootViewModel.kt
   common/    AppText (strings outside composables), Formatting, Errors (friendlyError), LoadState/AutoLoader,
              LoadStates (LoadingBox, ErrorBox, EmptyBox, LoadStateContent),
@@ -68,6 +69,10 @@ Android can kill the app while it sits in the background, then rebuild the scree
 - Tests: `NewPurchaseProcessDeathTest` copies the handle's values into a new handle and builds a new ViewModel, as Android does.
 
 Other screens keep only their route; their search fields and dialogs start empty after process death.
+
+## Daily charge reminder
+
+[ADR 0013](../../docs/adr/0013-daily-reminders.md). Off by default; Ajustes turns it on and picks the hour (6 to 21, default 9), kept in SharedPreferences `reminder_settings` (a phone setting, not the shop's). `ReminderSettingsRepository` saves the choice and keeps the job in line through `ReminderScheduler` (`WorkManagerReminderScheduler`: unique periodic work `daily-charge-reminder`, 24 h, first run at the next chosen hour from `delayUntilNextReminder`). `ReminderWorker` gets its dependencies through a Hilt `@EntryPoint`, waits up to 15 s for the session to be restored, reads `openInstallmentsDueUntil(today)` from the local copy (offline) and builds `DailyReminder`; it notifies only when someone is due or late, at most once a day (`lastShownOn`), and retries if there is no copy yet. The notification (channel `charge_reminders`) has counts and totals only and is `VISIBILITY_PRIVATE`; a tap opens the app. Android 13+ needs `POST_NOTIFICATIONS`, asked when she turns it on (`ReminderPanel`); refused, it stays off with a line saying why. `RootViewModel` calls `ensureScheduled()` on each sign-in and `stop()` on sign-out and account deletion.
 
 ## Crash reports
 

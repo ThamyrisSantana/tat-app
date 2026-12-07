@@ -493,4 +493,28 @@
         <item quantity="other">%1$d unidades</item>
     </plurals>
     <string name="chart_open_bar">Abrir %1$s</string>
+    <string name="reminder_section">Lembretes</string>
+    <string name="reminder_switch">Lembrete diário de cobranças</string>
+    <string name="reminder_switch_supporting">Às %1$dh, avisa quem vence hoje e quem está atrasado</string>
+    <string name="reminder_hour">Horário</string>
+    <string name="reminder_hour_value">%1$02d:00</string>
+    <string name="reminder_earlier">Mais cedo</string>
+    <string name="reminder_later">Mais tarde</string>
+    <string name="reminder_permission_denied">Sem permissão para notificações, o lembrete fica desligado. Para ligar, permita as notificações do TAT nas configurações do celular.</string>
+    <string name="reminder_notifications_off">As notificações do TAT estão desligadas nas configurações do celular. Ligue-as para receber o lembrete.</string>
+    <string name="reminder_privacy_note">O aviso mostra só quantidades e valores, sem nomes de clientes, e fica escondido na tela de bloqueio.</string>
+    <string name="reminder_channel_name">Lembretes de cobrança</string>
+    <string name="reminder_channel_description">Um aviso por dia com quem vence hoje e quem está atrasado.</string>
+    <string name="reminder_notification_title">Cobranças de hoje</string>
+    <string name="reminder_separator">" · "</string>
+    <plurals name="reminder_due_today">
+        <item quantity="one">%1$d cliente vence hoje (%2$s)</item>
+        <item quantity="many">%1$d clientes vencem hoje (%2$s)</item>
+        <item quantity="other">%1$d clientes vencem hoje (%2$s)</item>
+    </plurals>
+    <plurals name="reminder_overdue">
+        <item quantity="one">%1$d cliente em atraso (%2$s)</item>
+        <item quantity="many">%1$d clientes em atraso (%2$s)</item>
+        <item quantity="other">%1$d clientes em atraso (%2$s)</item>
+    </plurals>
 </resources>
