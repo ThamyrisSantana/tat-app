@@ -24,6 +24,10 @@ jobs:
     name: Android (unit tests, lint, release build)
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # Compose compiler reports for every compile (lint compiles the release code before the
+      # release build does), summed up after the release build.
+      ORG_GRADLE_PROJECT_composeReports: "true"
     defaults:
       run:
         working-directory: android
@@ -71,9 +75,8 @@ jobs:
       - name: Lint
         run: ./gradlew lintRelease 2>&1 | tee -a ../gradle.log
 
-      # Also writes the Compose compiler reports (-PcomposeReports), summed up below.
       - name: Release build (debug-signed, demo mode)
-        run: ./gradlew assembleRelease -PcomposeReports 2>&1 | tee -a ../gradle.log
+        run: ./gradlew assembleRelease 2>&1 | tee -a ../gradle.log
 
       # Size of what a seller downloads, compared with master; fails past +10%.
       - name: APK size
