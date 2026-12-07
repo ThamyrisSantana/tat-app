@@ -19,7 +19,9 @@ import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -31,6 +33,7 @@ import java.time.OffsetDateTime
 import javax.inject.Inject
 
 private const val UNIQUE_VIOLATION = "23505"
+private const val FUNCTION_NOT_FOUND = "PGRST202"
 private const val PAGE_SIZE = 1000L
 private const val PURCHASE_COLUMNS = "*, purchase_items(*, products(name)), installments(*)"
 private const val PAYMENT_COLUMNS = "*, payment_allocations(installment_id, amount)"
@@ -148,7 +151,11 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
         }
     }
 
-    suspend fun createPurchase(input: NewPurchase): String {
+    /**
+     * Records the sale with [id], made on the phone. Sending the same [id] again returns it without
+     * recording twice (migration 10, docs/adr/0009-offline-writes.md).
+     */
+    suspend fun createPurchase(input: NewPurchase, id: String): String {
         val parameters = buildJsonObject {
             put("p_customer_id", input.customerId)
             putItems(input)
@@ -158,7 +165,7 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
             put("p_source", "app")
             input.notes?.let { put("p_notes", it) }
         }
-        return client.postgrest.rpc("create_purchase", parameters).decodeAs<String>()
+        return rpcWithId("create_purchase", parameters, id)
     }
 
     suspend fun updatePurchase(purchaseId: String, input: NewPurchase) {
@@ -188,6 +195,19 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
         client.postgrest.rpc("update_purchase_details", parameters)
     }
 
+    /**
+     * Calls [function] with `p_id`. A server without migration 10 does not know that parameter
+     * (PostgREST answers PGRST202, "function not found"): then the call goes without it, as before,
+     * and the server makes the id. That call is not safe to repeat, which is why the migration matters.
+     */
+    private suspend fun rpcWithId(function: String, parameters: JsonObject, id: String): String =
+        try {
+            client.postgrest.rpc(function, JsonObject(parameters + ("p_id" to JsonPrimitive(id)))).decodeAs<String>()
+        } catch (e: PostgrestRestException) {
+            if (e.code != FUNCTION_NOT_FOUND) throw e
+            client.postgrest.rpc(function, parameters).decodeAs<String>()
+        }
+
     private fun JsonObjectBuilder.putItems(input: NewPurchase) {
         putJsonArray("p_items") {
             input.items.forEach { item ->
@@ -199,7 +219,8 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
         }
     }
 
-    suspend fun registerPayment(input: NewPayment): String {
+    /** Records the payment with [id], made on the phone; the same [id] again records nothing (as [createPurchase]). */
+    suspend fun registerPayment(input: NewPayment, id: String): String {
         val parameters = buildJsonObject {
             put("p_customer_id", input.customerId)
             put("p_amount", input.amount.toBigDecimal())
@@ -209,7 +230,7 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
             input.notes?.let { put("p_notes", it) }
         }
         try {
-            return client.postgrest.rpc("register_payment", parameters).decodeAs<String>()
+            return rpcWithId("register_payment", parameters, id)
         } catch (e: PostgrestRestException) {
             if (e.hint == "payment_exceeds_open_amount") throw PaymentExceedsOpenAmountException(null)
             throw e

@@ -10,7 +10,9 @@ import br.vendas.app.domain.OpenInstallment
 import br.vendas.app.domain.Payment
 import br.vendas.app.domain.Product
 import br.vendas.app.domain.Purchase
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.time.Instant
 import java.time.LocalDate
 
@@ -29,6 +31,12 @@ interface SalesRepository {
     val changes: StateFlow<Int>
 
     val syncStatus: StateFlow<SyncStatus>
+
+    /** Sales and payments saved on the phone that the server has not confirmed yet. None in demo mode. */
+    val pendingWrites: StateFlow<List<PendingWriteInfo>> get() = NO_PENDING_WRITES
+
+    /** Drops a write the server refused, so the ones after it can be sent. */
+    suspend fun discardPendingWrite(id: String) = Unit
 
     /** Fetches fresh data from the server now (pull to refresh). */
     suspend fun refresh()
@@ -111,3 +119,8 @@ class DuplicatePhoneException(val existingCustomerName: String?) : Exception("Ph
 class DuplicateProductException : Exception("Product name already in use")
 
 class PurchaseHasPaymentsException : Exception("Remove the payments first")
+
+/** The sale is still waiting to be sent; it can be changed once the server has it. */
+class WaitingToBeSentException : Exception("Not sent to the server yet")
+
+private val NO_PENDING_WRITES: StateFlow<List<PendingWriteInfo>> = MutableStateFlow(emptyList<PendingWriteInfo>()).asStateFlow()
