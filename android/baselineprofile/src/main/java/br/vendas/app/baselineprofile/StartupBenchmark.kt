@@ -51,7 +51,8 @@ class StartupBenchmark {
         packageName = PACKAGE_NAME,
         metrics = listOf(FrameTimingMetric()),
         compilationMode = mode,
-        startupMode = StartupMode.COLD,
+        // No startup mode: with one, Macrobenchmark closes the app between the setup (which
+        // opens it) and the measured scroll.
         iterations = ITERATIONS,
         setupBlock = {
             pressHome()
