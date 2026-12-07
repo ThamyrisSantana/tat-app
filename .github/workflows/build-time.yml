@@ -23,6 +23,11 @@ on:
 permissions:
   contents: read
 
+# Explicit bash turns on pipefail, so a failed build fails the step despite "| tee".
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
