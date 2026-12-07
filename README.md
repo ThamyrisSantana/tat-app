@@ -107,6 +107,7 @@ The database functions are the source of truth. The app mirrors them in pure Kot
 | Google sign-in | `androidx.credentials` and Google ID (`GetSignInWithGoogleOption` with a nonce) |
 | Serialization | kotlinx.serialization |
 | Build | Android Gradle Plugin 9.5, compileSdk and targetSdk 37, minSdk 26, R8 in release |
+| Crash reports | [Sentry](https://sentry.io) Android SDK, without personal data |
 | Tests | JUnit 4, Compose UI tests with Hilt, [PGlite](https://pglite.dev) for database tests |
 | Fonts | [Sora](https://fonts.google.com/specimen/Sora) and [Inter](https://rsms.me/inter/) |
 
@@ -210,6 +211,7 @@ The database tests run every migration on PGlite (Postgres compiled to WebAssemb
 - The app holds only the Supabase URL and the public `anon` key, read from `android/local.properties`, which is never committed.
 - Purchases and payments are written through database functions that run in a single transaction.
 - Deleting the account removes every row of the seller and her login (`public.delete_my_account()`).
+- Crash reports (Sentry) are sent only by builds with a DSN and carry no personal data: no user, IP or device name, and emails, phone numbers and quoted values are removed from messages.
 - The seller is the data controller for her customers' data under the LGPD; TAT is the processor.
 
 ## Project layout
@@ -223,6 +225,7 @@ android/                       Android app (Gradle)
       supabase/                Supabase data source and auth
       demo/                    In-memory sample data
     di/                        Hilt modules (demo or Supabase)
+    crash/                     Crash reports (Sentry) and the scrubber that removes personal data
     ui/                        One package per screen area, plus navigation/, common/, design/ and theme/
   app/src/test/                Unit tests
   app/src/androidTest/         UI tests

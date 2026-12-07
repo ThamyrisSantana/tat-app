@@ -2,6 +2,7 @@ package br.vendas.app.ui.common
 
 import android.util.Log
 import br.vendas.app.R
+import br.vendas.app.crash.CrashReporting
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
@@ -53,6 +54,7 @@ fun friendlyError(error: Throwable): String = when (error) {
         AppText.get(R.string.error_offline)
     } else {
         Log.e(TAG, "Unexpected error", error)
+        CrashReporting.report(error)
         AppText.get(R.string.error_unexpected)
     }
 }

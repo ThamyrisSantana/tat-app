@@ -14,6 +14,7 @@ plugins {
 //   supabase.url=https://<project>.supabase.co
 //   supabase.anonKey=<anon public key>
 //   google.webClientId=<Web client ID>.apps.googleusercontent.com   (optional: "Entrar com Google")
+//   sentry.dsn=https://<key>@<org>.ingest.<region>.sentry.io/<project>   (optional: crash reports)
 //   release.storeFile=C:/chaves/tat-upload.jks
 //   release.storePassword=...
 //   release.keyAlias=tat-upload
@@ -64,6 +65,12 @@ android {
             "String",
             "GOOGLE_WEB_CLIENT_ID",
             buildConfigString(localProperties.getProperty("google.webClientId", "")),
+        )
+        // Empty turns crash reporting off (demo builds, CI, UI tests).
+        buildConfigField(
+            "String",
+            "SENTRY_DSN",
+            buildConfigString(localProperties.getProperty("sentry.dsn", "")),
         )
     }
 
@@ -206,6 +213,7 @@ dependencies {
     implementation(libs.credentials.play.services.auth)
     implementation(libs.googleid)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.sentry.android.core)
 
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)

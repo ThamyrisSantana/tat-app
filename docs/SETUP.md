@@ -152,6 +152,7 @@ Until a release key is configured, the release build is signed with the debug ke
    | `SUPABASE_ANON_KEY` | Same as `supabase.anonKey` |
    | `GOOGLE_WEB_CLIENT_ID` | Same as `google.webClientId` |
    | `PLAY_SERVICE_ACCOUNT_JSON` | The whole content of the service account's JSON file |
+   | `SENTRY_DSN` | Optional: the DSN from "Crash reports" below |
 
    The base64 of the key, copied to the clipboard:
 
@@ -160,3 +161,13 @@ Until a release key is configured, the release build is signed with the debug ke
    ```
 
 Secrets are never shown in the logs and are not available to pull requests from forks. The workflow refuses to run when one is missing, so it never publishes a demo-mode or debug-signed build. It also uploads R8's `mapping.txt`, so crash reports in Play Console show readable stack traces.
+
+## Crash reports (Sentry, optional)
+
+Release builds can send crash reports to [Sentry](https://sentry.io) without personal data (what is sent: `.claude/docs/architecture.md`, "Crash reports"). Without a DSN the app sends nothing.
+
+1. Create a free Sentry account (Developer plan) and choose the data region (EU or US); the region cannot be changed later.
+2. Create a project for the **Android** platform (any name works; TAT's is `android`, in the `number-seven-applications` organization).
+3. In the project's **Settings → Security & Privacy**, turn on **Data Scrubber**, **Use Default Scrubbers** and **Prevent Storing of IP Addresses**.
+4. Copy the DSN from **Settings → Client Keys (DSN)**. It looks like `https://<key>@<org>.ingest.<region>.sentry.io/<project>`.
+5. Add it to `android/local.properties` as `sentry.dsn=<DSN>` for builds made on your computer, and as the `SENTRY_DSN` repository secret for `release.yml`. Keep it out of the repository: it is not a password, but anyone who has it can send fake reports.
