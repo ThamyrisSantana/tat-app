@@ -151,11 +151,12 @@ private fun CustomerCard(customer: CustomerBalance, today: java.time.LocalDate, 
             },
         )
         Spacer(Modifier.width(12.dp))
+        val nextDueDate = customer.nextDueDate
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(customer.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 when {
-                    customer.nextDueDate != null -> stringResource(R.string.installment_due, customer.nextDueDate.formatShort())
+                    nextDueDate != null -> stringResource(R.string.installment_due, nextDueDate.formatShort())
                     owes -> PhoneNumbers.format(customer.phone)
                     else -> stringResource(R.string.nothing_open)
                 },

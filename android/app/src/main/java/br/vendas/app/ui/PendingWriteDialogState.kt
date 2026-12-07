@@ -64,9 +64,10 @@ internal fun PendingWriteDialogs(
 @Composable
 internal fun RefusedWriteDialog(write: PendingWriteInfo, onDiscard: () -> Unit, onDismiss: () -> Unit) {
     val name = write.customerName ?: stringResource(R.string.pending_someone)
+    val amount = write.amount
     val what = when {
         write.isPayment -> stringResource(R.string.pending_refused_payment, write.amount?.format().orEmpty(), name)
-        write.amount != null -> stringResource(R.string.pending_refused_sale, write.amount.format(), name)
+        amount != null -> stringResource(R.string.pending_refused_sale, amount.format(), name)
         else -> stringResource(R.string.pending_refused_sale_no_amount, name)
     }
     val why = when (write.refusal) {
