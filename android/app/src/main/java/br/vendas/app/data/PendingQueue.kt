@@ -53,9 +53,11 @@ class PendingQueue(private val store: PendingStore) {
     suspend fun current(): List<PendingOperation> = state.withLock { loadedOperations() }
 
     suspend fun add(write: PendingWrite, now: Instant = Instant.now()) = state.withLock {
+        // Loaded before adding, so a first add does not read the new row back as well.
+        val before = loadedOperations()
         val operation = PendingOperation(write, now)
         store.add(operation)
-        _operations.value = loadedOperations() + operation
+        _operations.value = before + operation
     }
 
     /**
