@@ -4,6 +4,6 @@ Measured on sdk_gphone64_x86_64, Android API 34, demo mode, release build, 10 ru
 
 | Measure | Without profile | With Baseline Profile | Change |
 |---|---|---|---|
-| Cold start to Início (time to initial display) | 1682 ms | 1270 ms | −24% |
-| Customer list: typical frame (P50 CPU time) | 67.6 ms | 71.7 ms | +6% |
-| Customer list: slow frames (P90 CPU time) | 102.5 ms | 104.5 ms | +2% |
+| Cold start to Início (time to initial display) | 1757 ms | 1367 ms | −22% |
+| Customer list: typical frame (P50 CPU time) | 82.4 ms | 81.3 ms | −1% |
+| Customer list: slow frames (P90 CPU time) | 116.1 ms | 127.0 ms | +9% |
