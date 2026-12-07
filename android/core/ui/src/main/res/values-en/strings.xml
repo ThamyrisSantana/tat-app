@@ -463,4 +463,14 @@
         <item quantity="one">%1$d unit</item>
         <item quantity="other">%1$d units</item>
     </plurals>
+    <string name="reminder_section">Reminders</string>
+    <string name="reminder_switch">Daily collection reminder</string>
+    <string name="reminder_switch_supporting">At %1$d:00, shows who is due today and who is late</string>
+    <string name="reminder_hour">Time</string>
+    <string name="reminder_hour_value">%1$02d:00</string>
+    <string name="reminder_earlier">Earlier</string>
+    <string name="reminder_later">Later</string>
+    <string name="reminder_permission_denied">Without permission for notifications, the reminder stays off. To turn it on, allow TAT notifications in the phone settings.</string>
+    <string name="reminder_notifications_off">TAT notifications are turned off in the phone settings. Turn them on to get the reminder.</string>
+    <string name="reminder_privacy_note">The notification shows only counts and amounts, no customer names, and stays hidden on the lock screen.</string>
 </resources>

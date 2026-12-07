@@ -18,7 +18,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "vendas-app"
 
-// Modules (see docs/adr/0013-modules.md): the app joins the features; a feature uses the
+// Modules (see docs/adr/0014-modules.md): the app joins the features; a feature uses the
 // core modules and never another feature.
 include(":app")
 include(":baselineprofile")
@@ -27,6 +27,7 @@ include(":core:data")
 include(":core:crash")
 include(":core:designsystem")
 include(":core:ui")
+include(":core:reminders")
 include(":core:testing")
 include(":feature:login")
 include(":feature:dashboard")

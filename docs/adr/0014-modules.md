@@ -1,4 +1,4 @@
-# 0013. The app is split into core and feature modules
+# 0014. The app is split into core and feature modules
 
 - **Status:** Accepted
 - **Date:** 2026-12-07
@@ -22,6 +22,7 @@ Option 3. Modules, with the Kotlin packages unchanged:
 | `:core:domain` | Business rules (`domain/`), pure Kotlin: no Android | nothing |
 | `:core:data` | Repository, sync, Room copy, offline queue, Supabase and demo (`data/`), `AppConfig` | domain |
 | `:core:crash` | Sentry and the personal-data scrubber (`crash/`) | nothing |
+| `:core:reminders` | The daily charge reminder ([ADR 0013](0013-daily-reminders.md)): settings, WorkManager job, notification and its texts (`reminders/`) | domain, data, ui |
 | `:core:designsystem` | Theme, fonts, shared components (`ui/theme`, `ui/design`) and their few texts | domain |
 | `:core:ui` | The app's texts, loading states, errors, formatting, WhatsApp, routes, the payment sheet (`ui/common`, `ui/navigation`, `ui/payments`) | domain, data, designsystem, crash |
 | `:core:testing` | Fakes and rules for unit tests (`testing/`), only a test dependency | domain, data, ui |

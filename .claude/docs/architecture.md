@@ -11,14 +11,14 @@ Read this when a task touches Kotlin code: packages, ViewModels, repositories, d
 | Navigation | Navigation Compose 2.10 with type-safe `@Serializable` routes (`ui/navigation/Routes.kt`) |
 | DI | Hilt (`di/`), which picks the demo or Supabase implementation |
 | Local data | Room (offline copy) + an in-memory `SalesSnapshot` cache |
-| Background work | WorkManager 2.12 (`SendPendingWorker` sends unsent sales and payments) |
+| Background work | WorkManager 2.12 (`SendPendingWorker` sends unsent sales and payments; `ReminderWorker` shows the daily charge reminder) |
 | Backend | Supabase (Postgres, Auth, RLS) through supabase-kt 3.9 (postgrest, auth) and Ktor |
 | Google sign-in | `androidx.credentials` + `googleid` (`GetSignInWithGoogleOption` with a nonce), then `signInWith(IDToken)` |
 | Fonts | Sora (titles, amounts) and Inter (text) |
 | Crash reports | Sentry (`sentry-android-core` 8.67), only in builds with a DSN, without personal data (see below) |
 | Startup | Baseline Profile in `app/src/release/generated/baselineProfiles/` (made by `android/baselineprofile`, installed by `profileinstaller` 1.4.1 outside the Play Store); measured in CI ([ADR 0012](../../docs/adr/0012-measured-performance.md)) |
 
-## Modules ([ADR 0013](../../docs/adr/0013-modules.md))
+## Modules ([ADR 0014](../../docs/adr/0014-modules.md))
 
 The Kotlin packages are the same as before the split; each package now lives in one Gradle module under `android/`:
 
@@ -26,13 +26,15 @@ The Kotlin packages are the same as before the split; each package now lives in 
 app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate, navigation, FAB, snackbar),
                      ui/AppChrome.kt (nav bar, demo and offline banners), RootViewModel, di/DataModule.kt
                      (Hilt: demo or Supabase, reads BuildConfig); src/androidTest (UI tests)
-core/domain/         domain/: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, Models
+core/domain/         domain/: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, DailyReminder, Models
                      (pure Kotlin JVM module, no Android)
 core/data/           data/: SalesRepository (interface), OfflineFirstRepository, SalesSnapshot (indexes + shared
                      rules), SettingsRepository (shop), AuthGateway, PendingQueue, SendPendingWorker;
                      local/ (Room), supabase/ (remote data source, SupabaseAuthGateway), demo/ (DemoRepository);
                      di/AppConfig (build-time settings the app module fills from BuildConfig); schemas/ (Room)
 core/crash/          crash/: CrashReporting (starts Sentry), CrashScrubber (removes personal data)
+core/reminders/      reminders/: daily charge reminder (ReminderSettingsRepository, ReminderWorker,
+                     ReminderNotifications), di/ReminderModule, the notification's icon and texts
 core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; fonts in res/font) and
                      ui/design/ (Shapes, Layout, Cards, Buttons, DialogParts, Choices, Rows, ConfirmDialog,
                      Charts, AppIcons), with the few texts of these components
@@ -79,6 +81,10 @@ Android can kill the app while it sits in the background, then rebuild the scree
 - Tests: `NewPurchaseProcessDeathTest` copies the handle's values into a new handle and builds a new ViewModel, as Android does.
 
 Other screens keep only their route; their search fields and dialogs start empty after process death.
+
+## Daily charge reminder
+
+[ADR 0014](../../docs/adr/0013-daily-reminders.md). Off by default; Ajustes turns it on and picks the hour (6 to 21, default 9), kept in SharedPreferences `reminder_settings` (a phone setting, not the shop's). `ReminderSettingsRepository` saves the choice and keeps the job in line through `ReminderScheduler` (`WorkManagerReminderScheduler`: unique periodic work `daily-charge-reminder`, 24 h, first run at the next chosen hour from `delayUntilNextReminder`). `ReminderWorker` gets its dependencies through a Hilt `@EntryPoint`, waits up to 15 s for the session to be restored, reads `openInstallmentsDueUntil(today)` from the local copy (offline) and builds `DailyReminder`; it notifies only when someone is due or late, at most once a day (`lastShownOn`), and retries if there is no copy yet. The notification (channel `charge_reminders`) has counts and totals only and is `VISIBILITY_PRIVATE`; a tap opens the app. Android 13+ needs `POST_NOTIFICATIONS`, asked when she turns it on (`ReminderPanel`); refused, it stays off with a line saying why. `RootViewModel` calls `ensureScheduled()` on each sign-in and `stop()` on sign-out and account deletion.
 
 ## Crash reports
 
