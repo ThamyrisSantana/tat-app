@@ -1,0 +1,48 @@
+# Publishes each new app version under the repository's Releases.
+# On master pushes that change versionName (android/app/build.gradle.kts) or docs/releases/,
+# every docs/releases/<version>.md without a tag gets the tag v<version>, on the commit that
+# set that versionName, and a GitHub release with that text (scripts/github-releases.sh).
+# Versions already tagged are skipped, so re-runs and unrelated pushes do nothing.
+# Nothing is attached: no APK, no .aab, no key.
+# Store uploads stay in release.yml.
+name: GitHub release
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - android/app/build.gradle.kts
+      - docs/releases/**
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: github-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag and release new versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Only from master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Run it from master (it was started from ${GITHUB_REF})."
+          exit 1
+
+      - uses: actions/checkout@v7
+        with:
+          # Each tag goes on the commit that set its version, so the whole history is needed.
+          fetch-depth: 0
+
+      - name: The current version has its notes
+        run: scripts/release-version.sh
+
+      - name: Create the missing tags and releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/github-releases.sh

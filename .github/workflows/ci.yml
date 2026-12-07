@@ -252,6 +252,9 @@ jobs:
       - name: Migrations are append-only
         run: scripts/check-migrations.sh origin/master
 
+      - name: Release notes for the current version (docs/releases)
+        run: scripts/release-version.sh
+
       - name: Kotlin style (ktlint; fix with scripts/ktlint.sh --format)
         run: scripts/ktlint.sh
 
