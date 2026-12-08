@@ -146,13 +146,13 @@ class NewPurchaseProcessDeathTest {
         val handleAfter = keptAfterDeath(handle)
         val after = newSale(handle = handleAfter)
         advanceUntilIdle()
-        assertNotNull(after.loadError)
+        assertNotNull(after.loadFailure)
 
         // Killed again before the seller tries again: the sale is still saved.
         val afterTwice = afterProcessDeath(handleAfter)
         advanceUntilIdle()
 
-        assertNull(afterTwice.loadError)
+        assertNull(afterTwice.loadFailure)
         assertEquals(listOf(batom.id), afterTwice.cart.map { it.product.id })
         assertEquals("Pagar no Pix", afterTwice.notes)
     }
