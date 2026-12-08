@@ -15,6 +15,7 @@ Read this when a task touches Kotlin code: packages, ViewModels, repositories, d
 | Backend | Supabase (Postgres, Auth, RLS) through supabase-kt 3.9 (postgrest, auth) and Ktor |
 | Google sign-in | `androidx.credentials` + `googleid` (`GetSignInWithGoogleOption` with a nonce), then `signInWith(IDToken)` |
 | Fonts | Sora (titles, amounts) and Inter (text) |
+| App updates | Google Play In-App Updates (`com.google.android.play:app-update` 2.1.0), flexible flow, in `:core:updates` ([ADR 0017](../../docs/adr/0017-in-app-updates.md)) |
 | Crash reports | Sentry (`sentry-android-core` 8.67), only in builds with a DSN, without personal data (see below) |
 | Startup | Baseline Profile in `app/src/release/generated/baselineProfiles/` (made by `android/baselineprofile`, installed by `profileinstaller` 1.4.1 outside the Play Store); measured in CI ([ADR 0012](../../docs/adr/0012-measured-performance.md)) |
 
@@ -24,7 +25,7 @@ The Kotlin packages are the same as before the split; each package now lives in 
 
 ```
 app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate, navigation, FAB, snackbar),
-                     ui/AppChrome.kt (nav bar, demo and offline banners), RootViewModel, di/DataModule.kt
+                     ui/AppChrome.kt (nav bar, demo, offline and update banners), RootViewModel, di/DataModule.kt
                      (Hilt: demo or Supabase, reads BuildConfig); src/androidTest (UI tests)
 core/domain/         domain/: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, DailyReminder, Models
                      (pure Kotlin JVM module, no Android)
@@ -35,6 +36,8 @@ core/data/           data/: SalesRepository (interface), OfflineFirstRepository,
 core/crash/          crash/: CrashReporting (starts Sentry), CrashScrubber (removes personal data)
 core/reminders/      reminders/: daily charge reminder (ReminderSettingsRepository, ReminderWorker,
                      ReminderNotifications), di/ReminderModule, the notification's icon and texts
+core/updates/        updates/: "Atualização disponível" (AppUpdateViewModel asks Play on every resume, UpdateState,
+                     UpdateBanner shown by AppChrome's StatusBanners), di/UpdateModule (AppUpdateManager), its texts
 core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; fonts in res/font) and
                      ui/design/ (Shapes, Layout, Cards, Buttons, DialogParts, Choices, Rows, ConfirmDialog,
                      Charts, AppIcons), with the few texts of these components

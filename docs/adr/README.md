@@ -22,3 +22,4 @@ Every PR that changes an important decision about business rules, technology or 
 | [0014](0014-modules.md) | The app is split into core and feature modules, with convention plugins | Accepted |
 | [0015](0015-screen-states.md) | One way to show loading, errors and empty screens on every screen | Accepted |
 | [0016](0016-delete-unsold-products.md) | A product never sold can be deleted; a sold one is only turned off | Accepted |
+| [0017](0017-in-app-updates.md) | "Atualização disponível" through Google Play In-App Updates (flexible flow) | Accepted |
