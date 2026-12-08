@@ -6,7 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | README says plainly, near the top, that TAT is built with Claude Code as a pair programmer and what the team itself decides and tests | |
+| (open) | README says plainly, near the top, that TAT is built with Claude Code as a pair programmer and what the team itself decides and tests. New Demo media workflow films the app on the emulator (`DemoTourTest`) for the README's GIF and real screenshots | [build-and-release.md](build-and-release.md) |
 | #57 | Products: "Apagar produto" is off, with the reason under it, for a product already in a sale, instead of failing after the tap (ADR 0016 update) | [product.md](product.md), [ADR 0016](../../docs/adr/0016-delete-unsold-products.md) |
 | (open) | Release 0.11.0 (versionCode 30), prepared on `release/v0.11.0`; version branches are now named `release/v<version>` and every release PR description follows the structure in `tat-release-pr`. Release run #7 had failed because versionCode 29 was already uploaded (0.10.0, run #6) | [build-and-release.md](build-and-release.md) |
 | #58 | Avisos screen (`feature/notices`): the daily reminders received on the phone, opened from a bell with an unread dot on Início or by tapping the notification; opening it marks them read and clears the notification and the icon dot. Ajustes has a "Notificações do TAT no celular" link to the phone's notification settings, and the reminder panel re-reads them on return. The notification icon is the TAT symbol. UI tests save screenshots (CI artifact `ui-screenshots`) | [product.md](product.md), [architecture.md](architecture.md), [ADR 0013](../../docs/adr/0013-daily-reminders.md) |
