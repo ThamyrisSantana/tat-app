@@ -44,6 +44,10 @@ class LoginViewModel @Inject constructor(
     var error by mutableStateOf<String?>(null)
         private set
 
+    /** True when [error] came from "Continuar com Google", so it shows under that button instead of the form. */
+    var errorFromGoogle by mutableStateOf(false)
+        private set
+
     /** Good news shown above the form ("we sent a new code"). */
     var notice by mutableStateOf<String?>(null)
         private set
@@ -97,7 +101,7 @@ class LoginViewModel @Inject constructor(
 
     /** [requestToken] opens the account picker and returns null when it is closed. */
     fun signInWithGoogle(requestToken: suspend (webClientId: String) -> GoogleToken?) {
-        launchStep {
+        launchStep(fromGoogle = true) {
             val token = requestToken(config.googleWebClientId) ?: return@launchStep
             auth.signInWithGoogle(token.idToken, token.rawNonce)
             done()
@@ -192,10 +196,11 @@ class LoginViewModel @Inject constructor(
         return ok
     }
 
-    private fun launchStep(block: suspend () -> Unit) {
+    private fun launchStep(fromGoogle: Boolean = false, block: suspend () -> Unit) {
         if (busy) return
         busy = true
         error = null
+        errorFromGoogle = fromGoogle
         viewModelScope.launch {
             try {
                 block()
