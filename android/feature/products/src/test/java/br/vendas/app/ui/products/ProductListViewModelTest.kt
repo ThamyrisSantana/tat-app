@@ -3,6 +3,8 @@ package br.vendas.app.ui.products
 import app.cash.turbine.test
 import br.vendas.app.core.ui.R
 import br.vendas.app.domain.Money
+import br.vendas.app.domain.NewPurchase
+import br.vendas.app.domain.NewPurchaseItem
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
 import br.vendas.app.testing.TestTexts.text
@@ -19,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
+import java.time.LocalDate
 
 /** The products screen: its list (an AutoLoader) and the dialog that creates or edits a product. */
 @OptIn(ExperimentalCoroutinesApi::class) // advanceUntilIdle
@@ -90,5 +93,43 @@ class ProductListViewModelTest {
         assertNotNull(viewModel.draft)
         assertFalse(viewModel.saving)
         assertEquals(1, repository.data.products.size)
+    }
+
+    @Test
+    fun `deleting a product never sold removes it and closes both dialogs`() = runTest {
+        val bloco = repository.givenProduct("Bloco de notas", Money(2500))
+        val viewModel = ProductListViewModel(repository)
+
+        viewModel.edit(bloco)
+        viewModel.askDelete()
+        assertTrue(viewModel.confirmingDelete)
+        viewModel.delete()
+        advanceUntilIdle()
+
+        assertTrue(repository.data.products.isEmpty())
+        assertFalse(viewModel.confirmingDelete)
+        assertNull(viewModel.draft)
+        assertNull(viewModel.error)
+    }
+
+    @Test
+    fun `a product already in a sale is kept, with the reason in the confirmation`() = runTest {
+        val bloco = repository.givenProduct("Bloco de notas", Money(2500))
+        val ana = repository.givenCustomer("Ana")
+        repository.givenPurchase(
+            NewPurchase(ana.id, listOf(NewPurchaseItem(bloco.id, 1)), 1, LocalDate.of(2026, 12, 1), firstDueDate = null, notes = null),
+        )
+        val viewModel = ProductListViewModel(repository)
+
+        viewModel.edit(bloco)
+        viewModel.askDelete()
+        viewModel.delete()
+        advanceUntilIdle()
+
+        assertEquals(listOf(bloco), repository.data.products)
+        assertEquals(text(R.string.error_product_in_use), viewModel.error)
+        assertTrue(viewModel.confirmingDelete)
+        assertNotNull(viewModel.draft)
+        assertFalse(viewModel.saving)
     }
 }

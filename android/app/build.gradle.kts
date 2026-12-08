@@ -45,8 +45,8 @@ android {
         applicationId = "app.tat"
         minSdk = 26
         targetSdk = 37
-        versionCode = 29
-        versionName = "0.10.0"
+        versionCode = 30
+        versionName = "0.11.0"
 
         testInstrumentationRunner = "br.vendas.app.HiltTestRunner"
 

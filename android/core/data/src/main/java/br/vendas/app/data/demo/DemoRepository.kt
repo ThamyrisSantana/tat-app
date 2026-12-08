@@ -5,6 +5,7 @@ import br.vendas.app.data.AuthState
 import br.vendas.app.data.CustomerRecord
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
+import br.vendas.app.data.ProductInUseException
 import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SalesSnapshot
@@ -97,6 +98,11 @@ class DemoRepository : SalesRepository {
     override suspend fun updateProduct(id: String, name: String, price: Money, active: Boolean) = write {
         if (active) ensureProductNameFree(name, exceptId = id)
         data = data.copy(products = data.products.map { if (it.id == id) Product(id, name.trim(), price, active) else it })
+    }
+
+    override suspend fun deleteProduct(id: String) = write {
+        if (data.productInUse(id)) throw ProductInUseException()
+        data = data.copy(products = data.products.filterNot { it.id == id })
     }
 
     override suspend fun purchasesOfCustomer(customerId: String): List<Purchase> = read { it.purchasesOf(customerId) }

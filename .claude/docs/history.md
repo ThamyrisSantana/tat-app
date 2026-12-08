@@ -2,14 +2,22 @@
 
 Read this when a task asks what changed, when, or why. Newest first. Add a line here in every PR that changes behaviour; keep the details in the topic file the change belongs to.
 
-## Pull requests on `master` (unreleased, after 0.10.0)
+## Pull requests on `master` (unreleased, after 0.11.0)
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | Release `.aab` carries native debug symbols (`debugSymbolLevel = "SYMBOL_TABLE"`), after Play warned about versionCode 29 | [build-and-release.md](build-and-release.md) |
-| (open) | Loading, errors and empty screens follow one rule set: a failed reload keeps the data with a "Não deu para atualizar" bar, retry keeps data on screen, the spinner waits 300 ms, "Sem internet" and "Isso não está mais aqui" titles (no retry for a deleted record), editing a customer whose load failed shows the error instead of an empty form, one `ErrorText` (read by TalkBack) for every action error; ADR 0015 | [architecture.md](architecture.md), [ADR 0015](../../docs/adr/0015-screen-states.md) |
-| (open) | Sign-up and password e-mails: branded templates with the code in `supabase/email-templates/`, the logo PNG in `site/email/` for GitHub Pages, Supabase now sends through the Gmail account | [database.md](database.md) |
-| (open) | Release 0.10.0 (versionCode 29). Release run #5 had failed because Play refuses a versionCode already used (28, uploaded as 0.9.0); the workflow itself worked | [build-and-release.md](build-and-release.md) |
+| (open) | Release 0.11.0 (versionCode 30), prepared on `release/v0.11.0`; version branches are now named `release/v<version>` and every release PR description follows the structure in `tat-release-pr`. Release run #7 had failed because versionCode 29 was already uploaded (0.10.0, run #6) | [build-and-release.md](build-and-release.md) |
+
+## Pull requests in 0.11.0
+
+Merged after 0.10.0 was uploaded. Released as 0.11.0 (versionCode 30).
+
+| PR | Change | Details in |
+|---|---|---|
+| #48 | Release `.aab` carries native debug symbols (`debugSymbolLevel = "SYMBOL_TABLE"`), after Play warned about versionCode 29 | [build-and-release.md](build-and-release.md) |
+| #55 | Fixes from the owner's phone test of 0.10.0: "Apagar produto" for products no sale has (ADR 0016); the Google sign-in error in a red box under the Google button; the "Próxima parcela" and "Tudo em aberto" cards in Registrar pagamento fit their text | [product.md](product.md), [ADR 0016](../../docs/adr/0016-delete-unsold-products.md) |
+| #50 | Loading, errors and empty screens follow one rule set: a failed reload keeps the data with a "Não deu para atualizar" bar, retry keeps data on screen, the spinner waits 300 ms, "Sem internet" and "Isso não está mais aqui" titles (no retry for a deleted record), editing a customer whose load failed shows the error instead of an empty form, one `ErrorText` (read by TalkBack) for every action error; ADR 0015 | [architecture.md](architecture.md), [ADR 0015](../../docs/adr/0015-screen-states.md) |
+| #51, #52 | Sign-up and password e-mails: branded templates with the code in `supabase/email-templates/`, the logo PNG in `site/email/` for GitHub Pages, Supabase now sends through the Gmail account | [database.md](database.md) |
 
 ## Pull requests in 0.10.0
 
@@ -17,6 +25,7 @@ Merged after 0.9.0 was uploaded. Released as 0.10.0 (versionCode 29).
 
 | PR | Change | Details in |
 |---|---|---|
+| #47 | Release 0.10.0 (versionCode 29). Release run #5 had failed because Play refuses a versionCode already used (28, uploaded as 0.9.0); the workflow itself worked | [build-and-release.md](build-and-release.md) |
 | #46 | Versions are published under the repository's Releases: tags `v0.7.4` to `v0.9.0` with pt-BR notes from `docs/releases/`; the new GitHub release workflow tags and releases each new `versionName` merged to `master`, and CI fails a bump without its notes file. README rewritten for the "TAT: Gestão do seu negócio" positioning (sellers and service providers), with highlights, the store screenshots, a release badge, a contact section and no personal name | [build-and-release.md](build-and-release.md) |
 | #43 | The app is split into Gradle modules: `:core:domain` (pure Kotlin), `:core:data`, `:core:crash`, `:core:reminders`, `:core:designsystem`, `:core:ui`, `:core:testing` and one `:feature:*` per screen area, with convention plugins in `build-logic`; texts move to `core/ui` (component texts to `core/designsystem`); Kover merged from every module; Build time workflow compares master and the branch; ADR 0014 | [architecture.md](architecture.md), [ADR 0014](../../docs/adr/0014-modules.md) |
 | #44, #45 | Privacy policy and account-deletion page (pt-BR) in `site/`, published to GitHub Pages by the new `pages.yml` workflow (https://thamyrissantana.github.io/tat-app/privacidade/ and /excluir-conta/); the workflow refuses to publish while the contact email placeholder is unfilled | [docs/security.md](../../docs/security.md#account-deletion-lgpd-and-google-play) |

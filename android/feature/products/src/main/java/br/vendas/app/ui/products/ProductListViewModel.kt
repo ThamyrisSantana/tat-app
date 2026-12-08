@@ -42,6 +42,39 @@ class ProductListViewModel @Inject constructor(private val repository: SalesRepo
         if (!saving) draft = null
     }
 
+    /** "Apagar produto" was tapped: the confirmation is open. */
+    var confirmingDelete by mutableStateOf(false)
+        private set
+
+    fun askDelete() {
+        error = null
+        confirmingDelete = true
+    }
+
+    fun cancelDelete() {
+        if (saving) return
+        confirmingDelete = false
+        error = null
+    }
+
+    /** Deletes the product open in the dialog; a product already in a sale stays, with the reason shown. */
+    fun delete() {
+        val id = draft?.id ?: return
+        saving = true
+        error = null
+        viewModelScope.launch {
+            try {
+                repository.deleteProduct(id)
+                confirmingDelete = false
+                draft = null
+            } catch (e: Exception) {
+                error = friendlyError(e)
+            } finally {
+                saving = false
+            }
+        }
+    }
+
     /** Saves the dialog's product and closes it when it worked. */
     fun save(name: String, price: Money, active: Boolean) {
         val id = draft?.id

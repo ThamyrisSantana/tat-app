@@ -1,5 +1,6 @@
 package br.vendas.app.ui.products
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,10 +10,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -42,6 +45,7 @@ import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.matchesSearch
 import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.DialogTitle
@@ -125,13 +129,28 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
     }
 
     viewModel.draft?.let { current ->
-        ProductDialog(
-            initial = current,
-            saving = viewModel.saving,
-            serverError = viewModel.error,
-            onSave = viewModel::save,
-            onDismiss = viewModel::closeDialog,
-        )
+        if (viewModel.confirmingDelete) {
+            ConfirmDialog(
+                title = stringResource(R.string.product_delete_title),
+                message = stringResource(R.string.product_delete_body, current.name),
+                confirmText = stringResource(R.string.product_delete_confirm),
+                dismissText = stringResource(R.string.action_cancel),
+                onConfirm = viewModel::delete,
+                onDismiss = viewModel::cancelDelete,
+                icon = AppIcons.Trash,
+                busy = viewModel.saving,
+                error = viewModel.error,
+            )
+        } else {
+            ProductDialog(
+                initial = current,
+                saving = viewModel.saving,
+                serverError = viewModel.error,
+                onSave = viewModel::save,
+                onDelete = viewModel::askDelete,
+                onDismiss = viewModel::closeDialog,
+            )
+        }
     }
 }
 
@@ -144,6 +163,7 @@ private fun ProductDialog(
     saving: Boolean,
     serverError: String?,
     onSave: (String, Money, Boolean) -> Unit,
+    onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf(initial.name) }
@@ -209,6 +229,7 @@ private fun ProductDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = AppTheme.colors.muted,
                     )
+                    DeleteProductRow(enabled = !saving, onClick = onDelete)
                 }
                 (error ?: serverError)?.let { ErrorText(it, Modifier.padding(top = 8.dp)) }
             }
@@ -218,4 +239,26 @@ private fun ProductDialog(
         },
         dismissButton = { DialogDismissButton(stringResource(R.string.action_cancel), onClick = onDismiss, enabled = !saving) },
     )
+}
+
+/** "Apagar produto", in red, at the bottom of the edit dialog; it asks before deleting. */
+@Composable
+private fun DeleteProductRow(enabled: Boolean, onClick: () -> Unit) {
+    val color = AppTheme.colors.dangerText
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(top = 8.dp)
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+    ) {
+        Icon(AppIcons.Trash, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+        Text(
+            stringResource(R.string.product_delete),
+            style = MaterialTheme.typography.labelLarge,
+            color = color,
+            modifier = Modifier.padding(start = 8.dp),
+        )
+    }
 }

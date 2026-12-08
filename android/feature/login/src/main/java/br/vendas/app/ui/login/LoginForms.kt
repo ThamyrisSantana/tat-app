@@ -31,6 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -38,19 +41,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthGateway
+import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.ButtonShape
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.NoteBox
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.TextLink
+import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 
-/** Error in red, or good news in a blue box. */
+/** Error in red, or good news in a blue box. A Google error shows under the Google button instead. */
 @Composable
 private fun Feedback(viewModel: LoginViewModel) {
-    viewModel.error?.let { ErrorText(it) }
+    viewModel.error?.takeUnless { viewModel.errorFromGoogle }?.let { ErrorText(it) }
     if (viewModel.error == null) viewModel.notice?.let { NoteBox(it) }
 }
 
@@ -190,6 +195,15 @@ private fun GoogleOption(viewModel: LoginViewModel, dividerText: String) {
         Image(painterResource(R.drawable.ic_google), contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Text(stringResource(R.string.google_continue), style = MaterialTheme.typography.labelLarge)
+    }
+    // Right under the button that was tapped, in a red box, so it is seen without scrolling.
+    viewModel.error?.takeIf { viewModel.errorFromGoogle }?.let {
+        NoteBox(
+            it,
+            tone = Tone.DANGER,
+            icon = AppIcons.Warning,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f).height(1.dp).background(colors.divider))

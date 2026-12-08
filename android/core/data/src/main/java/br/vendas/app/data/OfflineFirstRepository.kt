@@ -141,6 +141,12 @@ class OfflineFirstRepository @Inject constructor(
     override suspend fun updateProduct(id: String, name: String, price: Money, active: Boolean) =
         write { remote.updateProduct(id, name, price, active) }
 
+    /** Checked here too, so a sale still waiting in the queue also keeps its product. */
+    override suspend fun deleteProduct(id: String) {
+        if (snapshot().productInUse(id)) throw ProductInUseException()
+        write { remote.deleteProduct(id) }
+    }
+
     override suspend fun createPurchase(input: NewPurchase): String {
         val id = newId()
         // Same checks as the server (items, active products) before it goes into the queue.
