@@ -45,6 +45,7 @@ import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.DialogTitle
+import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.MenuRow
 import br.vendas.app.ui.design.Panel
@@ -142,14 +143,7 @@ fun SettingsScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
-                viewModel.error?.let {
-                    Text(
-                        it,
-                        style = AppTheme.type.message,
-                        color = AppTheme.colors.dangerText,
-                        modifier = Modifier.padding(start = 4.dp, top = 8.dp),
-                    )
-                }
+                viewModel.error?.let { ErrorText(it, Modifier.padding(start = 4.dp, top = 8.dp)) }
                 PrimaryButton(
                     when {
                         viewModel.saving -> stringResource(R.string.action_saving)
@@ -256,9 +250,7 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                viewModel.passwordError?.let {
-                    Text(it, style = AppTheme.type.message, color = AppTheme.colors.dangerText)
-                }
+                viewModel.passwordError?.let { ErrorText(it) }
             }
         },
         confirmButton = {

@@ -17,4 +17,8 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:crash"))
     implementation(libs.kotlinx.serialization.json)
+
+    testImplementation(project(":core:testing"))
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
 }

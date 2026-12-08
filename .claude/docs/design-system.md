@@ -31,7 +31,9 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 - **Form and picker dialogs** use `DialogTitle(text, onClose)` (X at the top right), `DialogConfirmButton` (violet; `busy` shows a spinner; `danger` makes it red) and `DialogDismissButton` (grey).
 - Any save button shows loading and disabled states.
 - Dates: `DateChip` + compact `CalendarDialog` (`ui/common/DateField`).
-- `IconBadge(icon, tone)`: an icon in a tinted circle. Used by `ConfirmDialog`, the "could not load" screen (`ErrorBox`: badge, title, message, Tentar de novo), empty states (`EmptyBox(message, icon = …)`) and the empty month in Relatórios.
+- `IconBadge(icon, tone)`: an icon in a tinted circle. Used by `ConfirmDialog`, the "could not load" screen (`ErrorBox`: badge, title, message, Tentar de novo; the title and icon follow the `ErrorKind`: "Sem internet" with `WifiOff`, "Isso não está mais aqui" without a retry button, or "Não deu para carregar"), empty states (`EmptyBox(message, icon = …)`) and the empty month in Relatórios.
+- `RefreshFailedBar`: a warning-coloured bar over data that could not be updated ("Não deu para atualizar", the reason); the whole bar is the Tentar de novo button. Drawn by `LoadStateContent`.
+- `ErrorText(message)`: the only way to show a failed action's message (message style, `dangerText`, read by TalkBack as it appears). Rules for all these states: [ADR 0015](../../docs/adr/0015-screen-states.md).
 - `PickerSheet(title, onDismiss, footer) { … }`: a bottom sheet that opens fully, with the X title and buttons on the right; used by the customer and product pickers in Nova venda.
 - `MenuRow`: a settings row (icon, label, optional line under it, optional arrow; `Tone.DANGER` red, `Tone.NEUTRAL` grey).
 - `SearchField`: the pill search box with an X to clear (Clientes, Produtos); matching through `matchesSearch` (`ui/common/TextSearch.kt`, ignores case and accents).

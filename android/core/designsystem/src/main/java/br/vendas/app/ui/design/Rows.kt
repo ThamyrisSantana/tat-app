@@ -28,7 +28,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -146,6 +149,20 @@ fun NoteBox(text: String, modifier: Modifier = Modifier, tone: Tone = Tone.INFO,
         Icon(icon, contentDescription = null, tint = foreground, modifier = Modifier.size(18.dp))
         Text(text, style = AppTheme.type.message, color = foreground)
     }
+}
+
+/**
+ * A failed action's message, under the form or list that caused it ("Sem conexão…", "Número já cadastrado…").
+ * TalkBack reads it as soon as it appears, so a seller who cannot see the screen also hears why nothing saved.
+ */
+@Composable
+fun ErrorText(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = AppTheme.type.message,
+        color = AppTheme.colors.dangerText,
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 /**

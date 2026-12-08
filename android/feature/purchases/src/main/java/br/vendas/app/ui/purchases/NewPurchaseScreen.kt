@@ -38,6 +38,7 @@ import br.vendas.app.ui.common.LoadingBox
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
+import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.TextLink
 import br.vendas.app.ui.design.fieldColors
@@ -94,7 +95,7 @@ fun NewPurchaseScreen(
             Spacer(Modifier.width(44.dp))
         }
         when {
-            viewModel.loadError != null -> ErrorBox(viewModel.loadError!!, viewModel::load)
+            viewModel.loadFailure != null -> ErrorBox(viewModel.loadFailure!!, viewModel::load)
             viewModel.loading -> LoadingBox()
             else -> {
                 Column(
@@ -123,7 +124,7 @@ fun NewPurchaseScreen(
                     } else {
                         TextLink(stringResource(R.string.notes_add), onClick = { showNotes = true })
                     }
-                    viewModel.saveError?.let { Text(it, color = colors.dangerText) }
+                    viewModel.saveError?.let { ErrorText(it) }
                     Spacer(Modifier.height(8.dp))
                 }
 

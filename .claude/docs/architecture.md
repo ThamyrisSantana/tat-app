@@ -104,8 +104,9 @@ Customer names typed by the seller only reach a message through those patterns, 
 
 ## Code conventions
 
-- One `@HiltViewModel` per screen; the screen observes `loader` (`AutoLoader`/`LoadState`).
-- Errors go through `friendlyError(e)`; messages through `UserMessages` (with optional undo).
+- One `@HiltViewModel` per screen; the screen observes `loader` (`AutoLoader`/`LoadState`) through `LoadStateContent`.
+- Loading, errors and empty screens follow [ADR 0015](../../docs/adr/0015-screen-states.md): `LoadState.Failed` carries an `ErrorKind` (`OFFLINE`, `GONE`, `PROBLEM`, from `errorKind(e)`; build it with `failureOf(e)`); `AutoLoader` keeps data on screen when a reload fails (`Ready.refreshError`, shown as `RefreshFailedBar`) or is retried; `LoadingBox` waits 300 ms before its spinner. A form that loads by hand keeps a `LoadState.Failed?` and shows `ErrorBox`.
+- Errors go through `friendlyError(e)`; an action's error is drawn with `ErrorText`; messages go through `UserMessages` (with optional undo).
 - Business rules live in `domain/` or `SalesSnapshot` as pure functions with unit tests. Composables only format.
 - Style is checked by ktlint (`android/.editorconfig`, `scripts/ktlint.sh`): imports sorted with java/javax/kotlin last, no fully qualified names inline.
 - Every ViewModel lives in its own `<Name>ViewModel.kt`, next to its screen, so it can be read and unit tested without the UI. Keep files small enough to read in one go: a screen file stays under 300 lines, with its pieces in `<Name>Parts.kt` / `<Name>Forms.kt` files (as `PurchasePickers.kt`, `NewPurchaseParts.kt`, `PurchaseDetailParts.kt`, `CustomerDetailParts.kt`, `ReportsParts.kt`, `ReceiptPaper.kt`, `LoginParts.kt`; the nav bar and banners of `VendasApp.kt` are in `AppChrome.kt`). Pieces get `@Preview` functions fed with the demo data (`DemoRepository().snapshot()`, or a real ViewModel over `DemoAuthGateway`), never typed-in personal data.
