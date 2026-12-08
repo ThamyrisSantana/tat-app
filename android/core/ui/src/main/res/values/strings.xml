@@ -15,6 +15,10 @@
     <string name="action_search">Buscar</string>
     <string name="action_try_again">Tentar de novo</string>
     <string name="load_failed_title">Não deu para carregar</string>
+    <string name="load_offline_title">Sem internet</string>
+    <string name="load_gone_title">Isso não está mais aqui</string>
+    <string name="loading">Carregando</string>
+    <string name="refresh_failed">Não deu para atualizar. Os dados podem estar desatualizados.</string>
     <string name="action_undo">Desfazer</string>
     <string name="add_customer">Novo cliente</string>
     <string name="add_product">Novo produto</string>
