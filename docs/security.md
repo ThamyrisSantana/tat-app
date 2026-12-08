@@ -70,8 +70,21 @@ Record here the first drill and each drill done by hand (for example before a ri
 Still to do:
 
 - **Deletion without the app** (Google Play requires a web page): https://thamyrissantana.github.io/tat-app/excluir-conta/ (source `site/excluir-conta/`) explains the in-app path and offers an email request, answered within 15 days by running `delete_my_account` for that account after checking the request comes from the account's email. The privacy policy is at https://thamyrissantana.github.io/tat-app/privacidade/. Both are published by `.github/workflows/pages.yml`; a change to a retention period or processor here must change the policy too.
-- **A customer of a seller asks to be forgotten**: today "removing" a customer in the app hides her and keeps her history, because past sales and payments depend on it. The seller (the controller) answers that request; TAT needs a way to erase or anonymise a customer's name and number while keeping the amounts. On the roadmap.
-- **Data export** (the seller's right to portability): roadmap phase 4.
+
+## A customer asks to be forgotten (LGPD)
+
+The seller is the controller and answers the request in the app ([ADR 0020](adr/0020-forget-a-customer-and-export.md)):
+
+1. **Clientes > (customer) > Editar > Apagar dados pessoais**. The confirmation says it cannot be undone.
+2. The app calls `anonymize_customer(id)` (migration `20261208210000_anonymize_customer.sql`). It runs as the function owner, only on rows of `auth.uid()`, and refuses (hint `customer_has_open_balance`) while a sale that was not cancelled has an open installment.
+3. The name becomes "Cliente anônimo"; the WhatsApp number, the customer's notes and the notes of her sales and payments are erased; the customer is hidden. Amounts, dates, products, installments and payments stay, so balances and reports do not change.
+4. Backups that still hold the old values expire within 30 days.
+
+A customer removed before this existed no longer shows in the app. For her, the seller asks by email (the contact on the privacy policy) and the team, after checking the request comes from the account's email, runs in the SQL Editor the same updates the function makes, for that `owner_id` and customer.
+
+## Data export (portability)
+
+**Ajustes > Conta > Exportar meus dados** writes the seller's customers, products, sales, sale items, installments and payments as six CSV files in a .zip and opens the share sheet. It is built on the phone from the local copy (sales still waiting to be sent included), so nothing extra leaves the server and it works offline. The file stays in the app's cache until the next export or until Android clears it.
 
 ## Open items
 
@@ -81,7 +94,6 @@ Still to do:
 | 2FA on Supabase, GitHub and Play Console | owner | |
 | GitHub secret scanning, push protection, Dependabot alerts and private vulnerability reporting | owner's OK | Repository Settings > Security |
 | Leaked-password protection | owner | Needs Supabase Pro |
-| Customer anonymisation | Claude | See above; the privacy policy says removed customers keep their history until then |
 
 ## Reporting a vulnerability
 
