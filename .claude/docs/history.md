@@ -13,6 +13,7 @@ In preparation as 0.13.0 (versionCode 33) on `release/v0.13.0`, branched from `r
 
 | PR | Change | Details in |
 |---|---|---|
+| #68 | "Today" (`Clock`) and translated texts (`AppText`) are injected through Hilt instead of globals; composables use `LocalClock` and `rememberAppText()`; tests use `fixedClock()` and `TestTexts`; ADR 0020 | [architecture.md](architecture.md), [ADR 0020](../../docs/adr/0020-injected-clock-and-texts.md) |
 
 ## Pull requests in 0.12.0
 
