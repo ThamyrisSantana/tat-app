@@ -120,6 +120,12 @@ internal data class PurchaseDto(
     @SerialName("payment_type") val paymentType: String,
     @SerialName("installment_count") val installmentCount: Int,
     @SerialName("total_amount") @Serializable(with = MoneySerializer::class) val totalAmount: Money,
+    /**
+     * numeric(5, 2), read like money: 10.50 (percent) becomes 1050, which is the basis points.
+     * Zero when the server lacks migration 12 (interest).
+     */
+    @SerialName("interest_percent") @Serializable(with = MoneySerializer::class) val interestPercent: Money = Money.ZERO,
+    @SerialName("interest_amount") @Serializable(with = MoneySerializer::class) val interestAmount: Money = Money.ZERO,
     val source: String,
     @SerialName("canceled_at") @Serializable(with = OffsetDateTimeSerializer::class) val canceledAt: OffsetDateTime? = null,
     val notes: String? = null,
@@ -141,6 +147,8 @@ internal data class PurchaseDto(
         notes = notes,
         items = items.map { it.toDomain() },
         installments = installments.map { it.toDomain() }.sortedBy { it.number },
+        interestBasisPoints = interestPercent.cents.toInt(),
+        interest = interestAmount,
     )
 }
 

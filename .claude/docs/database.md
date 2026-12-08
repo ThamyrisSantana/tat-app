@@ -28,7 +28,9 @@ The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is w
 | 10 | `20261207000000_offline_operation_ids.sql` | `p_id` on `create_purchase` and `register_payment`: the phone makes the id, and a second call with it (or with an id already deleted, found in `deleted_rows`) returns it without recording anything ([ADR 0009](../../docs/adr/0009-offline-writes.md)). It carries migration 6's payment rule, so it applies that too. Run after 6 and 8 | yes (2026-12-07, after 6 and 8) |
 | 11 | `20261208000000_write_rate_limits.sql` | `rate_limit_settings` and `rate_limits` (no access for sellers) and the `count_seller_write` trigger on customers, products, purchases and payments: past 120 inserts a minute or 2000 a day per seller, a write fails with `PT429` / hint `rate_limited` (HTTP 429) ([ADR 0010](../../docs/adr/0010-write-rate-limits.md)) | yes (2026-12-07, seen in the first backup) |
 
-Copies of migrations 6 to 10 were also put in the project files (`migrations/`) for the owner to paste.
+| 12 | `20261208180000_purchase_interest.sql` | `interest_percent` and `interest_amount` on purchases (0 by default, 0 on cash sales); `p_interest_percent` on `create_purchase` (default 0) and `update_purchase` (default null keeps the sale's percent); helper `check_interest_percent` ([ADR 0018](../../docs/adr/0018-interest-on-installments.md)) | **pending** |
+
+Copies of migrations 6 to 10 and 12 were also put in the project files (`migrations/`) for the owner to paste.
 
 ## Backups
 

@@ -1,0 +1,54 @@
+{
+  "rule": "Interest on a sale in installments: public.create_purchase (database) and domain/Interest.kt with domain/InstallmentPlan.kt (app).",
+  "how": "A sale of one product priced `subtotal`, in `count` installments, with `percent` interest on top (a string, at most two decimals). interest = subtotal x percent / 100 rounded half up to the cent; total = subtotal + interest; `expect` lists the installment amounts in number order, split from the total with the installment plan rule.",
+  "cases": [
+    {
+      "name": "10% on R$ 300,00 in 3",
+      "subtotal": "300.00", "percent": "10", "count": 3,
+      "expect_interest": "30.00", "expect_total": "330.00",
+      "expect": ["110.00", "110.00", "110.00"]
+    },
+    {
+      "name": "no interest leaves the sale as before",
+      "subtotal": "100.00", "percent": "0", "count": 3,
+      "expect_interest": "0.00", "expect_total": "100.00",
+      "expect": ["33.33", "33.33", "33.34"]
+    },
+    {
+      "name": "a percent with decimals is rounded to the cent",
+      "subtotal": "99.90", "percent": "2.5", "count": 2,
+      "expect_interest": "2.50", "expect_total": "102.40",
+      "expect": ["51.20", "51.20"]
+    },
+    {
+      "name": "half a cent of interest rounds up",
+      "subtotal": "0.10", "percent": "5", "count": 2,
+      "expect_interest": "0.01", "expect_total": "0.11",
+      "expect": ["0.05", "0.06"]
+    },
+    {
+      "name": "less than half a cent of interest rounds down",
+      "subtotal": "0.30", "percent": "1.5", "count": 2,
+      "expect_interest": "0.00", "expect_total": "0.30",
+      "expect": ["0.15", "0.15"]
+    },
+    {
+      "name": "the last installment takes the cents the interest leaves",
+      "subtotal": "100.00", "percent": "7", "count": 3,
+      "expect_interest": "7.00", "expect_total": "107.00",
+      "expect": ["35.66", "35.66", "35.68"]
+    },
+    {
+      "name": "100%, the most allowed, doubles the total",
+      "subtotal": "50.00", "percent": "100", "count": 2,
+      "expect_interest": "50.00", "expect_total": "100.00",
+      "expect": ["50.00", "50.00"]
+    },
+    {
+      "name": "two decimals in the percent",
+      "subtotal": "1234.56", "percent": "3.75", "count": 12,
+      "expect_interest": "46.30", "expect_total": "1280.86",
+      "expect": ["106.73", "106.73", "106.73", "106.73", "106.73", "106.73", "106.73", "106.73", "106.73", "106.73", "106.73", "106.83"]
+    }
+  ]
+}

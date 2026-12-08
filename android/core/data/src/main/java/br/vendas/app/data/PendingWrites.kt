@@ -97,6 +97,7 @@ object PendingWriteCodec {
         val purchaseDate: String,
         val firstDueDate: String? = null,
         val notes: String? = null,
+        val interestBasisPoints: Int = 0,
     )
 
     @Serializable
@@ -128,6 +129,7 @@ object PendingWriteCodec {
                     purchaseDate = purchaseDate.toString(),
                     firstDueDate = firstDueDate?.toString(),
                     notes = notes,
+                    interestBasisPoints = interestBasisPoints,
                 ),
             )
         }
@@ -151,6 +153,7 @@ object PendingWriteCodec {
                     purchaseDate = LocalDate.parse(it.purchaseDate),
                     firstDueDate = it.firstDueDate?.let(LocalDate::parse),
                     notes = it.notes,
+                    interestBasisPoints = it.interestBasisPoints,
                 ),
             )
         }

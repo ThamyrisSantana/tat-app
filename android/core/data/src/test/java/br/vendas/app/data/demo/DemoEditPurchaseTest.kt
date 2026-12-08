@@ -20,14 +20,41 @@ class DemoEditPurchaseTest {
     private val repository = DemoRepository()
     private val date = LocalDate.of(2026, 12, 1)
 
-    private fun sale(customerId: String, vararg items: Pair<String, Int>, count: Int = 1) = NewPurchase(
+    private fun sale(customerId: String, vararg items: Pair<String, Int>, count: Int = 1, interest: Int = 0) = NewPurchase(
         customerId = customerId,
         items = items.map { NewPurchaseItem(it.first, it.second) },
         installmentCount = count,
         purchaseDate = date,
         firstDueDate = null,
         notes = null,
+        interestBasisPoints = interest,
     )
+
+    @Test
+    fun `interest is added on installments and dropped on cash, as in purchases_test_mjs`() = runBlocking {
+        val ana = repository.createCustomer(CustomerInput("Ana Teste", "+5521900009999", null))
+        val bloco = repository.createProduct("Bloco teste", Money(2000))
+        val id = repository.createPurchase(sale(ana.id, bloco.id to 3, count = 2, interest = 1000))
+
+        repository.purchase(id).let {
+            assertEquals(Money(600), it.interest)
+            assertEquals(Money(6600), it.total)
+            assertEquals(Money(6000), it.subtotal)
+        }
+
+        repository.updatePurchase(id, sale(ana.id, bloco.id to 2, count = 2, interest = 1000))
+        repository.purchase(id).let {
+            assertEquals(Money(4400), it.total)
+            assertEquals(listOf(Money(2200), Money(2200)), it.installments.map { installment -> installment.amount })
+        }
+
+        repository.updatePurchase(id, sale(ana.id, bloco.id to 2, count = 1, interest = 1000))
+        repository.purchase(id).let {
+            assertEquals(0, it.interestBasisPoints)
+            assertEquals(Money.ZERO, it.interest)
+            assertEquals(Money(4000), it.total)
+        }
+    }
 
     @Test
     fun `a cash sale becomes installments and kept items keep their price`() = runBlocking {

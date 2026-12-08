@@ -128,6 +128,15 @@
     <string name="filter_overdue">Atrasados</string>
     <string name="filter_settled">Quitados</string>
     <string name="first_due_date">1º vencimento</string>
+    <string name="interest_field">Juros sobre o total</string>
+    <string name="interest_field_hint">Opcional. Ex.: 10 para 10%%.</string>
+    <string name="interest_added">+ %1$s de juros</string>
+    <string name="interest_invalid">Use um número de 0 a 100, com até 2 casas decimais.</string>
+    <string name="sale_interest_invalid">Confira os juros: use um número de 0 a 100, com até 2 casas decimais.</string>
+    <string name="total_with_interest">%1$s em produtos + %2$s de juros</string>
+    <string name="interest_line">Juros (%1$s%%)</string>
+    <string name="products_subtotal">Produtos</string>
+    <string name="reports_interest">Juros nas vendas a prazo</string>
     <string name="forgot_form_title">Qual é o seu e-mail?</string>
     <string name="forgot_link">Esqueci minha senha</string>
     <string name="forgot_send_code">Enviar código</string>

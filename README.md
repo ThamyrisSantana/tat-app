@@ -11,6 +11,15 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/ThamyrisSantana/tat-app/releases/latest/download/TAT-demo.apk"><strong>⬇ Download the demo APK</strong></a><br>
+  <sub>Android 8.0 or newer. Sample data, no account, nothing leaves the phone; it installs beside the store app.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/demo-tour.gif" alt="A 30-second tour of TAT in demo mode: a new sale in 3 installments, a partial payment split over the installments, the receipt and the monthly report" width="280">
+</p>
+
+<p align="center">
   <a href="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml/badge.svg?branch=master"></a>
   <a href="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml"><img alt="Unit test coverage of domain and data" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FThamyrisSantana%2Ftat-app%2Fbadges%2Fcoverage.json"></a>
   <a href="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml"><img alt="Release APK size" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FThamyrisSantana%2Ftat-app%2Fbadges%2Fapk-size.json"></a>
@@ -26,7 +35,7 @@
 
 **TAT: Gestão do seu negócio** is an Android app for self-employed people in Brazil who sell products or provide services on credit ("fiado" or "crediário") to regular customers: resellers, manicurists, hairdressers, builders and other small businesses. It records each customer, what they bought or hired, the installments still owed and the payments received, and sends payment reminders and receipts over WhatsApp. Customers never need to install anything.
 
-It is **a record of credit sales, not a lending app**: TAT never lends money or charges interest.
+It is **a record of credit sales, not a lending app**: TAT never lends money and charges nothing itself; a seller may record interest she adds to her own sale in installments.
 
 The interface is in Brazilian Portuguese, with English following the phone's language. Money is always shown in reais (`R$ 1.234,56`).
 
@@ -40,7 +49,7 @@ The interface is in Brazilian Portuguese, with English following the phone's lan
 
 ### Status
 
-Version history and notes are under [Releases](https://github.com/ThamyrisSantana/tat-app/releases). The app is in internal testing on Google Play; the public listing is coming soon.
+Version history and notes are under [Releases](https://github.com/ThamyrisSantana/tat-app/releases); the latest one carries `TAT-demo.apk`, the app in demo mode for anyone to try. The app is in internal testing on Google Play; the public listing is coming soon.
 
 ## Contents
 
@@ -63,13 +72,13 @@ Version history and notes are under [Releases](https://github.com/ThamyrisSantan
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/store-1-home.png" alt="Home: total to receive, overdue and due in 7 days" width="200">
-  <img src="docs/screenshots/store-2-customer.png" alt="Customer page with installments" width="200">
-  <img src="docs/screenshots/store-3-receipt.png" alt="Receipt to send on WhatsApp" width="200">
-  <img src="docs/screenshots/store-4-reports.png" alt="Monthly and yearly reports" width="200">
+  <img src="docs/screenshots/app-1-home.png" alt="Home: total to receive, overdue and due in 7 days, and the overdue installments" width="200">
+  <img src="docs/screenshots/app-2-customer.png" alt="Customer page: total owed, record a payment, send a reminder, installments" width="200">
+  <img src="docs/screenshots/app-3-receipt.png" alt="Receipt to send on WhatsApp, with what was paid and what is still open" width="200">
+  <img src="docs/screenshots/app-4-reports.png" alt="Monthly report: amount sold, received, average ticket and receivables" width="200">
 </p>
 
-<p align="center"><sub>Google Play images with sample data ("Loja da Ana"); no real customer appears in this repository.</sub></p>
+<p align="center"><sub>The app itself in demo mode, captured on an Android emulator by <a href=".github/workflows/demo-media.yml">a CI workflow</a> (sample data, "Loja da Ana"); no real customer appears in this repository.</sub></p>
 
 ## Features
 

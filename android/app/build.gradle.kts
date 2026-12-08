@@ -31,6 +31,13 @@ fun buildConfigString(value: String): String = "\"" + value.replace("\"", "\\\""
 
 val releaseStoreFile: String? = localProperties.getProperty("release.storeFile")
 
+// -Ptat.demo=true builds the public demo APK attached to GitHub releases: demo mode whatever
+// local.properties says (no Supabase, Google sign-in or Sentry), installed as app.tat.demo
+// beside the store app, and signed with the debug key, never the upload key.
+val demoBuild = providers.gradleProperty("tat.demo").orNull == "true"
+
+fun localSetting(key: String): String = if (demoBuild) "" else localProperties.getProperty(key, "")
+
 android {
     namespace = "br.vendas.app"
 
@@ -45,31 +52,31 @@ android {
         applicationId = "app.tat"
         minSdk = 26
         targetSdk = 37
-        versionCode = 31
-        versionName = "0.11.1"
+        versionCode = 32
+        versionName = "0.12.0"
 
         testInstrumentationRunner = "br.vendas.app.HiltTestRunner"
 
         buildConfigField(
             "String",
             "SUPABASE_URL",
-            buildConfigString(localProperties.getProperty("supabase.url", "")),
+            buildConfigString(localSetting("supabase.url")),
         )
         buildConfigField(
             "String",
             "SUPABASE_ANON_KEY",
-            buildConfigString(localProperties.getProperty("supabase.anonKey", "")),
+            buildConfigString(localSetting("supabase.anonKey")),
         )
         buildConfigField(
             "String",
             "GOOGLE_WEB_CLIENT_ID",
-            buildConfigString(localProperties.getProperty("google.webClientId", "")),
+            buildConfigString(localSetting("google.webClientId")),
         )
         // Empty turns crash reporting off (demo builds, CI, UI tests).
         buildConfigField(
             "String",
             "SENTRY_DSN",
-            buildConfigString(localProperties.getProperty("sentry.dsn", "")),
+            buildConfigString(localSetting("sentry.dsn")),
         )
     }
 
@@ -101,7 +108,11 @@ android {
             ndk {
                 debugSymbolLevel = "SYMBOL_TABLE"
             }
-            signingConfig = if (releaseStoreFile != null) {
+            if (demoBuild) {
+                applicationIdSuffix = ".demo"
+                versionNameSuffix = "-demo"
+            }
+            signingConfig = if (releaseStoreFile != null && !demoBuild) {
                 signingConfigs.getByName("release")
             } else {
                 // No release key yet: sign with the debug key so the build can be installed

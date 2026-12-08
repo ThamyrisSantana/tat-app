@@ -29,6 +29,8 @@ internal data class SavedSale(
     /** ISO date, or null when the first due date follows the purchase date. */
     val customFirstDueDate: String? = null,
     val notes: String = "",
+    /** The interest field as typed ("10", "2,5"); empty is no interest. */
+    val interestText: String = "",
 )
 
 @Serializable

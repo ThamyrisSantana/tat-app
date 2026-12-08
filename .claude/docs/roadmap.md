@@ -8,6 +8,7 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 2. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.
 3. **Permission to download the npm package `subset-font`** to shrink the Inter font (about 300 KB).
 4. **Subscription model**: price, free trial and free-tier limits.
+5. **Run migration 12** (`20261208180000_purchase_interest.sql`, interest on installments) in the Supabase SQL Editor before installing the build that has the interest field.
 
 ## Launch checklist
 

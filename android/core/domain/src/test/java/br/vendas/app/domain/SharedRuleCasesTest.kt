@@ -46,6 +46,24 @@ class SharedRuleCasesTest {
     }
 
     @Test
+    fun `interest matches the shared cases`() {
+        cases("interest.json").forEach { case ->
+            val name = case.string("name")
+            val count = case.getValue("count").jsonPrimitive.int
+            val subtotal = money(case.string("subtotal"))
+            val basisPoints = Interest.parsePercent(case.string("percent")) ?: error("$name: bad percent")
+
+            val interest = Interest.amount(subtotal, basisPoints)
+            val total = subtotal + interest
+            val got = InstallmentPlan.calculate(total, count, LocalDate.of(2026, 4, 10)).map { it.amount }
+
+            assertEquals(name, money(case.string("expect_interest")), interest)
+            assertEquals(name, money(case.string("expect_total")), total)
+            assertEquals(name, case.getValue("expect").jsonArray.map { money(it.jsonPrimitive.content) }, got)
+        }
+    }
+
+    @Test
     fun `payment split matches the shared cases`() {
         cases("payments.json").forEach { case ->
             val name = case.string("name")

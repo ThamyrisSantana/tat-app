@@ -124,6 +124,53 @@ class NewPurchaseViewModelTest {
     }
 
     @Test
+    fun `interest on installments goes into the total, the plan and the saved sale`() = runTest {
+        val ana = repository.givenCustomer("Ana")
+        val viewModel = newSale(NewPurchaseRoute(customerId = ana.id))
+        advanceUntilIdle()
+        repeat(12) { viewModel.add(batom) } // R$ 300,00
+        viewModel.onInstallments = true
+        viewModel.installmentCount = 3
+        viewModel.interestText = "10"
+
+        assertEquals(Money(3000), viewModel.interest)
+        assertEquals(Money(33000), viewModel.total)
+        assertEquals(listOf(Money(11000), Money(11000), Money(11000)), viewModel.plan.map { it.amount })
+
+        viewModel.save()
+        advanceUntilIdle()
+
+        assertEquals(1000, repository.lastPurchaseInput?.interestBasisPoints)
+        val sale = repository.data.purchases.single()
+        assertEquals(Money(33000), sale.total)
+        assertEquals(Money(3000), sale.interest)
+    }
+
+    @Test
+    fun `interest that does not read blocks saving, and a cash sale has none`() = runTest {
+        val ana = repository.givenCustomer("Ana")
+        val viewModel = newSale(NewPurchaseRoute(customerId = ana.id))
+        advanceUntilIdle()
+        viewModel.add(batom)
+        viewModel.onInstallments = true
+        viewModel.interestText = "150"
+
+        viewModel.save()
+        advanceUntilIdle()
+
+        assertEquals(text(R.string.sale_interest_invalid), viewModel.saveError)
+        assertTrue(repository.data.purchases.isEmpty())
+
+        viewModel.onInstallments = false
+        assertEquals(Money.ZERO, viewModel.interest)
+        viewModel.save()
+        advanceUntilIdle()
+
+        assertEquals(0, repository.lastPurchaseInput?.interestBasisPoints)
+        assertEquals(Money(2500), repository.data.purchases.single().total)
+    }
+
+    @Test
     fun `saving without a customer asks for one and calls nothing`() = runTest {
         val viewModel = newSale()
         advanceUntilIdle()

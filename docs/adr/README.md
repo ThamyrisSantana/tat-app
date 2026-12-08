@@ -23,3 +23,4 @@ Every PR that changes an important decision about business rules, technology or 
 | [0015](0015-screen-states.md) | One way to show loading, errors and empty screens on every screen | Accepted |
 | [0016](0016-delete-unsold-products.md) | A product never sold can be deleted; a sold one is only turned off | Accepted |
 | [0017](0017-in-app-updates.md) | "Atualização disponível" through Google Play In-App Updates (flexible flow) | Accepted |
+| [0018](0018-interest-on-installments.md) | Interest on a sale in installments, as a percent of the total | Accepted |
