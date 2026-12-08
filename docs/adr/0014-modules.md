@@ -26,7 +26,7 @@ Option 3. Modules, with the Kotlin packages unchanged:
 | `:core:designsystem` | Theme, fonts, shared components (`ui/theme`, `ui/design`) and their few texts | domain |
 | `:core:ui` | The app's texts, loading states, errors, formatting, WhatsApp, routes, the payment sheet (`ui/common`, `ui/navigation`, `ui/payments`) | domain, data, designsystem, crash |
 | `:core:testing` | Fakes and rules for unit tests (`testing/`), only a test dependency | domain, data, ui |
-| `:feature:<area>` | One per screen area: login, dashboard, customers, purchases, receipt, receivables, reports, products, settings | the core modules, never another feature |
+| `:feature:<area>` | One per screen area: login, dashboard, customers, purchases, receipt, receivables, reports, products, notices, settings | the core modules, never another feature |
 | `:app` | `Application`, `MainActivity`, navigation host, bottom bar, Hilt wiring of demo or Supabase (`di/`) | everything |
 
 The shared settings (SDK levels, Java 17, Compose, Hilt, Kover) live in convention plugins in `android/build-logic` (`tat.jvm.library`, `tat.android.library`, `tat.android.compose`, `tat.android.hilt`, `tat.android.feature`), so a module's own `build.gradle.kts` is a few lines.

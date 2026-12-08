@@ -6,7 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | Daily reminder: opening the app clears the notification and the icon dot; Ajustes has a "Notificações do TAT no celular" link to the phone's notification settings, and the panel re-reads them on return | [architecture.md](architecture.md), [ADR 0013](../../docs/adr/0013-daily-reminders.md) |
+| #58 | Avisos screen (`feature/notices`): the daily reminders received on the phone, opened from a bell with an unread dot on Início or by tapping the notification; opening it marks them read and clears the notification and the icon dot. Ajustes has a "Notificações do TAT no celular" link to the phone's notification settings, and the reminder panel re-reads them on return | [product.md](product.md), [architecture.md](architecture.md), [ADR 0013](../../docs/adr/0013-daily-reminders.md) |
 | (open) | Release 0.11.0 (versionCode 30), prepared on `release/v0.11.0`; version branches are now named `release/v<version>` and every release PR description follows the structure in `tat-release-pr`. Release run #7 had failed because versionCode 29 was already uploaded (0.10.0, run #6) | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.11.0
