@@ -53,7 +53,6 @@ fun rememberAppUpdates(viewModel: AppUpdateViewModel): AppUpdates {
 @Composable
 fun UpdateBanner(updates: AppUpdates, modifier: Modifier = Modifier) {
     val state = updates.state
-    if (state == UpdateState.Hidden) return
     val colors = AppTheme.colors
     val text = when (state) {
         UpdateState.Available -> stringResource(R.string.update_available)
