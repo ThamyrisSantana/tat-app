@@ -22,3 +22,7 @@ Option 3. `SalesRepository` has three implementations: `OfflineFirstRepository` 
 - The app builds and runs from a fresh clone; UI tests and previews use demo data only.
 - Every new repository operation is written three times, and demo rules are mirrors of SQL rules, so they share test cases ([0003](0003-money-rules-in-sql.md)).
 - A banner says when the app is in demo mode, so nobody records real sales there.
+
+## Updates
+
+- 2026-12-08: demo mode is also how the public tries the app. Each latest GitHub release carries `TAT-demo.apk`, built with `-Ptat.demo=true`, which blanks the Supabase, Google and Sentry settings whatever `local.properties` holds, installs as `app.tat.demo` beside the store app, and is signed with a throwaway debug key, never the upload key. The same demo data is filmed on the CI emulator (`DemoTourTest`) for the README's GIF.
