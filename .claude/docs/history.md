@@ -2,17 +2,30 @@
 
 Read this when a task asks what changed, when, or why. Newest first. Add a line here in every PR that changes behaviour; keep the details in the topic file the change belongs to.
 
-## Pull requests on `master` (unreleased, after 0.11.0)
+## Pull requests on `master` (unreleased, after 0.12.0)
 
 | PR | Change | Details in |
 |---|---|---|
-| #57 | Products: "Apagar produto" is off, with the reason under it, for a product already in a sale, instead of failing after the tap (ADR 0016 update) | [product.md](product.md), [ADR 0016](../../docs/adr/0016-delete-unsold-products.md) |
-| (open) | Release 0.11.0 (versionCode 30), prepared on `release/v0.11.0`; version branches are now named `release/v<version>` and every release PR description follows the structure in `tat-release-pr`. Release run #7 had failed because versionCode 29 was already uploaded (0.10.0, run #6) | [build-and-release.md](build-and-release.md) |
-| #58 | Avisos screen (`feature/notices`): the daily reminders received on the phone, opened from a bell with an unread dot on Início or by tapping the notification; opening it marks them read and clears the notification and the icon dot. Ajustes has a "Notificações do TAT no celular" link to the phone's notification settings, and the reminder panel re-reads them on return. The notification icon is the TAT symbol. UI tests save screenshots (CI artifact `ui-screenshots`) | [product.md](product.md), [architecture.md](architecture.md), [ADR 0013](../../docs/adr/0013-daily-reminders.md) |
-| (open) | GitHub release notes (`docs/releases/`) are in English, 0.7.4 to 0.11.0 translated. New `tat-play-notes` skill writes the Play Console "What's new" text at publish time from what went into the version (not stored in the repo or the release PR); the GitHub release workflow now updates an existing release's text when its notes file changes | [build-and-release.md](build-and-release.md) |
-| (open) | "Atualização disponível": a violet line on the main screens when Google Play has a newer TAT, with Atualizar (downloads inside the app) and Reiniciar; new module `:core:updates`, library `com.google.android.play:app-update` 2.1.0; ADR 0017 | [product.md](product.md), [ADR 0017](../../docs/adr/0017-in-app-updates.md) |
-| #55 | Release 0.11.0 (versionCode 30), prepared on `release/v0.11.0`; version branches are now named `release/v<version>` and every release PR description follows the structure in `tat-release-pr`. Release run #7 had failed because versionCode 29 was already uploaded (0.10.0, run #6) | [build-and-release.md](build-and-release.md) |
 
+## Pull requests in 0.12.0
+
+Merged after 0.11.1 was uploaded. Prepared as 0.12.0 (versionCode 32) on `release/v0.12.0`.
+
+| PR | Change | Details in |
+|---|---|---|
+| (open) | Release 0.12.0 (versionCode 32); the 0.11.1 notes now list what its Play build carried | [build-and-release.md](build-and-release.md) |
+
+## Pull requests in 0.11.1
+
+Released as 0.11.1 (versionCode 31), uploaded on 2026-12-08 from `master` after #56 to #59. PR #60 (the bump and its notes) merged before them, so the `v0.11.1` tag sits on the bump commit and lacks them; the Play build has them.
+
+| PR | Change | Details in |
+|---|---|---|
+| #60 | Version 0.11.1; the missing-notes CI error now says the notes are in English | [build-and-release.md](build-and-release.md) |
+| #57 | Products: "Apagar produto" is off, with the reason under it, for a product already in a sale, instead of failing after the tap (ADR 0016 update) | [product.md](product.md), [ADR 0016](../../docs/adr/0016-delete-unsold-products.md) |
+| #58 | Avisos screen (`feature/notices`): the daily reminders received on the phone, opened from a bell with an unread dot on Início or by tapping the notification; opening it marks them read and clears the notification and the icon dot. Ajustes has a "Notificações do TAT no celular" link to the phone's notification settings, and the reminder panel re-reads them on return. The notification icon is the TAT symbol. UI tests save screenshots (CI artifact `ui-screenshots`) | [product.md](product.md), [architecture.md](architecture.md), [ADR 0013](../../docs/adr/0013-daily-reminders.md) |
+| #59 | "Atualização disponível": a violet line on the main screens when Google Play has a newer TAT, with Atualizar (downloads inside the app) and Reiniciar; new module `:core:updates`, library `com.google.android.play:app-update` 2.1.0; ADR 0017 | [product.md](product.md), [ADR 0017](../../docs/adr/0017-in-app-updates.md) |
+| #56 | GitHub release notes (`docs/releases/`) are in English, 0.7.4 to 0.11.0 translated. New `tat-play-notes` skill writes the Play Console "What's new" text at publish time from what went into the version (not stored in the repo or the release PR); the GitHub release workflow now updates an existing release's text when its notes file changes | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.11.0
 
