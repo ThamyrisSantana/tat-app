@@ -14,6 +14,7 @@ Merged after 0.10.0 was uploaded. Released as 0.11.0 (versionCode 30).
 
 | PR | Change | Details in |
 |---|---|---|
+| #48 | Release `.aab` carries native debug symbols (`debugSymbolLevel = "SYMBOL_TABLE"`), after Play warned about versionCode 29 | [build-and-release.md](build-and-release.md) |
 | #55 | Fixes from the owner's phone test of 0.10.0: "Apagar produto" for products no sale has (ADR 0016); the Google sign-in error in a red box under the Google button; the "Próxima parcela" and "Tudo em aberto" cards in Registrar pagamento fit their text | [product.md](product.md), [ADR 0016](../../docs/adr/0016-delete-unsold-products.md) |
 | #50 | Loading, errors and empty screens follow one rule set: a failed reload keeps the data with a "Não deu para atualizar" bar, retry keeps data on screen, the spinner waits 300 ms, "Sem internet" and "Isso não está mais aqui" titles (no retry for a deleted record), editing a customer whose load failed shows the error instead of an empty form, one `ErrorText` (read by TalkBack) for every action error; ADR 0015 | [architecture.md](architecture.md), [ADR 0015](../../docs/adr/0015-screen-states.md) |
 | #51, #52 | Sign-up and password e-mails: branded templates with the code in `supabase/email-templates/`, the logo PNG in `site/email/` for GitHub Pages, Supabase now sends through the Gmail account | [database.md](database.md) |
