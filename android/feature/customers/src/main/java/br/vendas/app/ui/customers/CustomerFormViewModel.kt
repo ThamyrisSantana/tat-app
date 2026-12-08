@@ -49,7 +49,7 @@ class CustomerFormViewModel @Inject constructor(
     var loading by mutableStateOf(customerId != null)
     var saving by mutableStateOf(false)
 
-    /** Set after a successful save or removal: the id of the saved customer, or "" when removed. */
+    /** Set after a successful save or removal: the id of the saved customer, or "" when removed or anonymised. */
     var finished by mutableStateOf<String?>(null)
 
     /** Set when the customer being edited could not be loaded: the screen shows it with "Tentar de novo". */
@@ -98,6 +98,23 @@ class CustomerFormViewModel @Inject constructor(
                 }
             } catch (e: DuplicatePhoneException) {
                 phoneError = friendlyError(e)
+            } catch (e: Exception) {
+                generalError = friendlyError(e)
+            } finally {
+                saving = false
+            }
+        }
+    }
+
+    /** Erases the customer's personal data for good (LGPD); the amounts stay. */
+    fun anonymize() {
+        val id = customerId ?: return
+        saving = true
+        generalError = null
+        viewModelScope.launch {
+            try {
+                repository.anonymizeCustomer(id)
+                finished = ""
             } catch (e: Exception) {
                 generalError = friendlyError(e)
             } finally {

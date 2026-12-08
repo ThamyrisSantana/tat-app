@@ -4,6 +4,7 @@ import android.util.Log
 import br.vendas.app.core.ui.R
 import br.vendas.app.crash.CrashReporting
 import br.vendas.app.data.AuthGateway
+import br.vendas.app.data.CustomerHasOpenBalanceException
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
 import br.vendas.app.data.EmailDeliveryException
@@ -59,6 +60,7 @@ fun friendlyError(error: Throwable): String = when (error) {
     is InvalidEmailException -> AppText.get(R.string.error_invalid_email)
     is EmailDeliveryException -> AppText.get(R.string.error_email_delivery)
     is PurchaseHasPaymentsException -> AppText.get(R.string.error_purchase_has_payments)
+    is CustomerHasOpenBalanceException -> AppText.get(R.string.error_customer_has_open_balance)
     is ProductInUseException -> AppText.get(R.string.error_product_in_use)
     is WaitingToBeSentException -> AppText.get(R.string.error_waiting_to_be_sent)
     is PaymentExceedsOpenAmountException ->
