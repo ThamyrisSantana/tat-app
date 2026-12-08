@@ -42,7 +42,7 @@ Nightly, encrypted, with a restore drill every night, in the private repository 
 
 - Sign-ups on, Confirm email on, OTP length 6, minimum password 8 recommended.
 - Google provider on with the Web client ID and secret (the secret is typed only by the owner).
-- Email templates can only be edited after custom SMTP is set up (pending; needed before the closed test).
+- Custom SMTP through Gmail (tat.app.contact, app password) since 2026-12-08, 50 e-mails an hour; the code templates are in `supabase/email-templates/` (steps in `docs/SETUP.md`). Move to Resend or Brevo with an own domain later.
 
 ## Google Cloud OAuth clients
 
