@@ -14,6 +14,7 @@ plugins {
 //   supabase.anonKey=<anon public key>
 //   google.webClientId=<Web client ID>.apps.googleusercontent.com   (optional: "Entrar com Google")
 //   sentry.dsn=https://<key>@<org>.ingest.<region>.sentry.io/<project>   (optional: crash reports)
+//   sentry.proguardUuid=<UUID>   (set by release.yml: ties the build to the R8 mapping it uploads)
 //   release.storeFile=C:/chaves/tat-upload.jks
 //   release.storePassword=...
 //   release.keyAlias=tat-upload
@@ -77,6 +78,13 @@ android {
             "String",
             "SENTRY_DSN",
             buildConfigString(localSetting("sentry.dsn")),
+        )
+        // Names the R8 mapping uploaded to Sentry for this build, so its stack traces are readable.
+        // Empty when the build's mapping is not uploaded (any build outside release.yml).
+        buildConfigField(
+            "String",
+            "SENTRY_PROGUARD_UUID",
+            buildConfigString(localSetting("sentry.proguardUuid")),
         )
     }
 

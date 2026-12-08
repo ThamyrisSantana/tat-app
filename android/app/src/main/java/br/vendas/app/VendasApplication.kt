@@ -9,7 +9,12 @@ import dagger.hilt.android.HiltAndroidApp
 class VendasApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        CrashReporting.start(this, dsn = BuildConfig.SENTRY_DSN, environment = BuildConfig.BUILD_TYPE)
+        CrashReporting.start(
+            this,
+            dsn = BuildConfig.SENTRY_DSN,
+            environment = BuildConfig.BUILD_TYPE,
+            proguardUuid = BuildConfig.SENTRY_PROGUARD_UUID,
+        )
         AppText.init(this)
     }
 }

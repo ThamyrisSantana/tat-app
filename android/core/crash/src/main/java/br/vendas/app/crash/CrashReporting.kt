@@ -14,12 +14,18 @@ import kotlinx.coroutines.CancellationException
  */
 object CrashReporting {
 
-    /** Starts crash reporting when [dsn] is set. Call once, from `Application.onCreate`. */
-    fun start(context: Context, dsn: String, environment: String) {
+    /**
+     * Starts crash reporting when [dsn] is set. Call once, from `Application.onCreate`.
+     *
+     * [proguardUuid] names the R8 mapping that the release workflow uploaded to Sentry for this
+     * build; Sentry uses it to turn the obfuscated stack traces back into class and line names.
+     */
+    fun start(context: Context, dsn: String, environment: String, proguardUuid: String = "") {
         if (dsn.isBlank()) return
         SentryAndroid.init(context) { options ->
             options.dsn = dsn
             options.environment = environment
+            if (proguardUuid.isNotBlank()) options.proguardUuid = proguardUuid
             // No user, IP or device name; no screenshots, view trees or taps.
             options.isSendDefaultPii = false
             options.isAttachScreenshot = false
