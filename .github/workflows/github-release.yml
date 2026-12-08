@@ -2,7 +2,7 @@
 # On master pushes that change versionName (android/app/build.gradle.kts) or docs/releases/,
 # every docs/releases/<version>.md without a tag gets the tag v<version>, on the commit that
 # set that versionName, and a GitHub release with that text (scripts/github-releases.sh).
-# Versions already tagged are skipped, so re-runs and unrelated pushes do nothing.
+# Versions already tagged keep their tag; their release text follows later edits to the notes file.
 # Nothing is attached: no APK, no .aab, no key.
 # Store uploads stay in release.yml.
 name: GitHub release
