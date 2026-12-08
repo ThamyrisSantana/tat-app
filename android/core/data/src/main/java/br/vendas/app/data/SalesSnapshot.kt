@@ -60,6 +60,27 @@ data class SalesSnapshot(
 
     fun customerBalance(id: String, today: LocalDate): CustomerBalance = balanceOf(customer(id), today)
 
+    /** True while a sale of the customer that was not cancelled has an installment not fully paid. */
+    fun owesSomething(customerId: String): Boolean =
+        purchasesByCustomer[customerId].orEmpty().any { purchase -> !purchase.isCanceled && purchase.installments.any { !it.isPaid } }
+
+    /**
+     * This snapshot after [customerId] was anonymised, as the database function `anonymize_customer` does it:
+     * the name becomes [Customer.ANONYMIZED_NAME], number and notes are erased, the customer is hidden,
+     * and her sales and payments lose their notes. Amounts are untouched.
+     */
+    fun anonymized(customerId: String): SalesSnapshot = copy(
+        customers = customers.map {
+            if (it.customer.id == customerId) {
+                CustomerRecord(Customer(customerId, Customer.ANONYMIZED_NAME, phone = "", notes = null), active = false)
+            } else {
+                it
+            }
+        },
+        purchases = purchases.map { if (it.customerId == customerId) it.copy(notes = null) else it },
+        payments = payments.map { if (it.customerId == customerId) it.copy(notes = null) else it },
+    )
+
     val customerNames: Map<String, String> by lazy { customers.associate { it.customer.id to it.customer.name } }
 
     fun products(includeInactive: Boolean): List<Product> =

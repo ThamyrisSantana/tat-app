@@ -136,6 +136,8 @@ class OfflineFirstRepository @Inject constructor(
 
     override suspend fun deactivateCustomer(id: String) = write { remote.deactivateCustomer(id) }
 
+    override suspend fun anonymizeCustomer(id: String) = write { remote.anonymizeCustomer(id) }
+
     override suspend fun createProduct(name: String, price: Money): Product = write { remote.createProduct(name, price) }
 
     override suspend fun updateProduct(id: String, name: String, price: Money, active: Boolean) =

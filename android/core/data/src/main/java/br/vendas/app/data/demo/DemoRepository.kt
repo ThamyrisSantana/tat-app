@@ -2,6 +2,7 @@ package br.vendas.app.data.demo
 
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.AuthState
+import br.vendas.app.data.CustomerHasOpenBalanceException
 import br.vendas.app.data.CustomerRecord
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
@@ -84,6 +85,12 @@ class DemoRepository : SalesRepository {
 
     override suspend fun deactivateCustomer(id: String) = write {
         data = data.copy(customers = data.customers.map { if (it.customer.id == id) it.copy(active = false) else it })
+    }
+
+    override suspend fun anonymizeCustomer(id: String) = write {
+        data.customer(id)
+        if (data.owesSomething(id)) throw CustomerHasOpenBalanceException()
+        data = data.anonymized(id)
     }
 
     override suspend fun products(includeInactive: Boolean): List<Product> = read { it.products(includeInactive) }
