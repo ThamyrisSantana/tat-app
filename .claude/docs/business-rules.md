@@ -56,4 +56,4 @@ Kept, but excluded from balances (`public.cancel_purchase`). Not possible while 
 ## Customers and products
 
 - A customer's WhatsApp number is unique per seller. Removing a customer hides her and keeps her history.
-- Products are deactivated, never deleted. A new price does not change past sales.
+- A product no sale has (cancelled ones included) can be deleted; one in a sale is only deactivated (`ProductInUseException`, [ADR 0016](../../docs/adr/0016-delete-unsold-products.md)). A new price does not change past sales.
