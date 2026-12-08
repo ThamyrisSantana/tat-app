@@ -2,6 +2,7 @@ package br.vendas.app.data
 
 import br.vendas.app.domain.Installment
 import br.vendas.app.domain.InstallmentPlan
+import br.vendas.app.domain.Interest
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPayment
 import br.vendas.app.domain.NewPurchase
@@ -31,7 +32,7 @@ fun installmentId(purchaseId: String, number: Int): String =
     UUID.nameUUIDFromBytes("$purchaseId/installment/$number".toByteArray()).toString()
 
 /**
- * Same rules as public.create_purchase and public.update_purchase; [keptPrices] are the prices
+ * Same rules as public.create_purchase and public.update_purchase (interest included); [keptPrices] are the prices
  * of items already sold (an edit keeps them).
  * @throws NoSuchElementException when a product is missing or inactive and not kept.
  */
@@ -48,7 +49,10 @@ fun SalesSnapshot.buildPurchase(
         val price = kept ?: product.price
         PurchaseItem(newId(), product.id, product.name, item.quantity, price, price * item.quantity)
     }
-    val total = items.map { it.subtotal }.sum()
+    // Interest only on installments, as the database does (a cash sale has none).
+    val interestBasisPoints = if (input.installmentCount > 1) input.interestBasisPoints else 0
+    val interest = Interest.amount(items.map { it.subtotal }.sum(), interestBasisPoints)
+    val total = items.map { it.subtotal }.sum() + interest
     val installments = if (input.installmentCount > 1) {
         val firstDue = input.firstDueDate ?: InstallmentPlan.defaultFirstDueDate(input.purchaseDate)
         InstallmentPlan.calculate(total, input.installmentCount, firstDue).map {
@@ -69,6 +73,8 @@ fun SalesSnapshot.buildPurchase(
         notes = input.notes,
         items = items,
         installments = installments,
+        interestBasisPoints = interestBasisPoints,
+        interest = interest,
     )
 }
 

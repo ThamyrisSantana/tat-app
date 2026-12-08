@@ -18,7 +18,7 @@ import androidx.room.RoomDatabase
         PaymentAllocationEntity::class,
         SyncInfoEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {

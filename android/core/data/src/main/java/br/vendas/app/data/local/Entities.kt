@@ -33,6 +33,8 @@ data class PurchaseEntity(
     @ColumnInfo(name = "payment_type") val paymentType: String,
     @ColumnInfo(name = "installment_count") val installmentCount: Int,
     @ColumnInfo(name = "total_cents") val totalCents: Long,
+    @ColumnInfo(name = "interest_basis_points", defaultValue = "0") val interestBasisPoints: Int = 0,
+    @ColumnInfo(name = "interest_cents", defaultValue = "0") val interestCents: Long = 0,
     val source: String,
     @ColumnInfo(name = "canceled_at") val canceledAt: String?,
     val notes: String?,
