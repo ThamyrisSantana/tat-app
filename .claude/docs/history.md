@@ -7,6 +7,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 | PR | Change | Details in |
 |---|---|---|
 | (open) | Release `.aab` carries native debug symbols (`debugSymbolLevel = "SYMBOL_TABLE"`), after Play warned about versionCode 29 | [build-and-release.md](build-and-release.md) |
+| (open) | Loading, errors and empty screens follow one rule set: a failed reload keeps the data with a "Não deu para atualizar" bar, retry keeps data on screen, the spinner waits 300 ms, "Sem internet" and "Isso não está mais aqui" titles (no retry for a deleted record), editing a customer whose load failed shows the error instead of an empty form, one `ErrorText` (read by TalkBack) for every action error; ADR 0015 | [architecture.md](architecture.md), [ADR 0015](../../docs/adr/0015-screen-states.md) |
 | (open) | Sign-up and password e-mails: branded templates with the code in `supabase/email-templates/`, the logo PNG in `site/email/` for GitHub Pages, Supabase now sends through the Gmail account | [database.md](database.md) |
 | (open) | Release 0.10.0 (versionCode 29). Release run #5 had failed because Play refuses a versionCode already used (28, uploaded as 0.9.0); the workflow itself worked | [build-and-release.md](build-and-release.md) |
 

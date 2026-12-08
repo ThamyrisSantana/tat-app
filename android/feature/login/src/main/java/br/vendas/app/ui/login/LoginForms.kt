@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.ui.design.ButtonShape
+import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.NoteBox
 import br.vendas.app.ui.design.PrimaryButton
@@ -49,9 +50,7 @@ import br.vendas.app.ui.theme.AppTheme
 /** Error in red, or good news in a blue box. */
 @Composable
 private fun Feedback(viewModel: LoginViewModel) {
-    viewModel.error?.let {
-        Text(it, style = AppTheme.type.message, color = AppTheme.colors.dangerText)
-    }
+    viewModel.error?.let { ErrorText(it) }
     if (viewModel.error == null) viewModel.notice?.let { NoteBox(it) }
 }
 

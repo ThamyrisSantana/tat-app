@@ -24,6 +24,20 @@ import br.vendas.app.domain.PaymentExceedsOpenAmountException
 
 private const val TAG = "Vendas"
 
+/**
+ * What kind of failure a message is about, so a screen can say the right thing and offer the right way out:
+ * - [OFFLINE]: no connection. Trying again once online usually works.
+ * - [GONE]: the record no longer exists (deleted on another phone, or just now). Trying again cannot help.
+ * - [PROBLEM]: anything else (server error, a rule refused the change, an expired session). Worth another try.
+ */
+enum class ErrorKind { OFFLINE, GONE, PROBLEM }
+
+fun errorKind(error: Throwable): ErrorKind = when {
+    error is NotFoundException -> ErrorKind.GONE
+    error.isNetworkError() -> ErrorKind.OFFLINE
+    else -> ErrorKind.PROBLEM
+}
+
 /** Turns an exception into a message for the person using the app, in the app's language. */
 fun friendlyError(error: Throwable): String = when (error) {
     is DuplicatePhoneException ->

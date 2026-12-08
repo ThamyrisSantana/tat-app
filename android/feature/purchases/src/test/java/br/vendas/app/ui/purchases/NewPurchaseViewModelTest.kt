@@ -8,6 +8,8 @@ import br.vendas.app.domain.NewPurchaseItem
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
 import br.vendas.app.testing.TestTexts.text
+import br.vendas.app.ui.common.ErrorKind
+import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.UserMessages
 import br.vendas.app.ui.navigation.NewPurchaseRoute
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -49,7 +51,7 @@ class NewPurchaseViewModelTest {
         advanceUntilIdle()
 
         assertFalse(viewModel.loading)
-        assertNull(viewModel.loadError)
+        assertNull(viewModel.loadFailure)
         assertEquals(listOf("Ana", "bia"), viewModel.customers.map { it.name })
         assertEquals(listOf(batom), viewModel.products)
         assertTrue(viewModel.canChangeCustomer)
@@ -61,13 +63,13 @@ class NewPurchaseViewModelTest {
         val viewModel = newSale()
         advanceUntilIdle()
 
-        assertEquals(text(R.string.error_offline), viewModel.loadError)
+        assertEquals(LoadState.Failed(text(R.string.error_offline), ErrorKind.OFFLINE), viewModel.loadFailure)
         assertTrue(viewModel.products.isEmpty())
 
         viewModel.load()
         advanceUntilIdle()
 
-        assertNull(viewModel.loadError)
+        assertNull(viewModel.loadFailure)
         assertEquals(listOf(batom), viewModel.products)
     }
 

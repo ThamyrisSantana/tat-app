@@ -45,6 +45,7 @@ import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.DialogTitle
+import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
@@ -209,7 +210,7 @@ private fun ProductDialog(
                         color = AppTheme.colors.muted,
                     )
                 }
-                (error ?: serverError)?.let { Text(it, style = AppTheme.type.message, color = AppTheme.colors.dangerText, modifier = Modifier.padding(top = 8.dp)) }
+                (error ?: serverError)?.let { ErrorText(it, Modifier.padding(top = 8.dp)) }
             }
         },
         confirmButton = {

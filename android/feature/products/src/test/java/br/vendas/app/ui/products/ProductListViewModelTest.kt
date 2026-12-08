@@ -6,6 +6,7 @@ import br.vendas.app.domain.Money
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
 import br.vendas.app.testing.TestTexts.text
+import br.vendas.app.ui.common.ErrorKind
 import br.vendas.app.ui.common.LoadState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -48,7 +49,7 @@ class ProductListViewModelTest {
 
         viewModel.loader.state.test {
             assertEquals(LoadState.Loading, awaitItem())
-            assertEquals(LoadState.Failed(text(R.string.error_offline)), awaitItem())
+            assertEquals(LoadState.Failed(text(R.string.error_offline), ErrorKind.OFFLINE), awaitItem())
 
             viewModel.loader.retry()
 

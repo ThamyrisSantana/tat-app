@@ -26,15 +26,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import br.vendas.app.core.ui.R
 import br.vendas.app.reminders.ReminderSettings
+import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.SectionHeader
 import br.vendas.app.ui.design.Stepper
@@ -117,14 +115,7 @@ fun ReminderPanel(settings: ReminderSettings, onEnabledChange: (Boolean) -> Unit
             blocked -> stringResource(R.string.reminder_notifications_off)
             else -> null
         }
-        problem?.let {
-            Text(
-                it,
-                style = AppTheme.type.message,
-                color = AppTheme.colors.dangerText,
-                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        }
+        problem?.let { ErrorText(it, Modifier.padding(top = 8.dp)) }
         Text(
             stringResource(R.string.reminder_privacy_note),
             style = MaterialTheme.typography.bodySmall,

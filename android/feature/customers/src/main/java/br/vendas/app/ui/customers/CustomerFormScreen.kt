@@ -41,11 +41,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import br.vendas.app.core.ui.R
+import br.vendas.app.ui.common.ErrorBox
 import br.vendas.app.ui.common.LoadingBox
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
+import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.fieldColors
@@ -90,6 +92,10 @@ fun CustomerFormScreen(
         }
         if (viewModel.loading) {
             LoadingBox()
+            return@Column
+        }
+        viewModel.loadFailure?.let {
+            ErrorBox(it, viewModel::load)
             return@Column
         }
         Column(
@@ -153,9 +159,7 @@ fun CustomerFormScreen(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
             }
-            viewModel.generalError?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp))
-            }
+            viewModel.generalError?.let { ErrorText(it, Modifier.padding(top = 12.dp)) }
             PrimaryButton(
                 text = stringResource(if (customerId == null) R.string.customer_save else R.string.action_save),
                 onClick = viewModel::save,

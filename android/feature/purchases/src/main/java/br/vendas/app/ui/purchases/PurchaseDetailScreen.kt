@@ -38,6 +38,7 @@ import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.ConfirmDialog
+import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
@@ -79,7 +80,7 @@ fun PurchaseDetailScreen(
                 item { Summary(detail) }
                 item { Items(detail) }
                 viewModel.error?.takeIf { viewModel.paymentContext == null }?.let { message ->
-                    item { Text(message, color = AppTheme.colors.dangerText) }
+                    item { ErrorText(message) }
                 }
                 if (purchase.installments.isNotEmpty()) {
                     item { SectionHeader(stringResource(R.string.tab_installments)) }
