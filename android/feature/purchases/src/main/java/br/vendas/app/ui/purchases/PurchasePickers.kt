@@ -38,6 +38,7 @@ import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.PickerSheet
 import br.vendas.app.ui.design.PrimaryButton
@@ -189,7 +190,7 @@ internal fun CustomerPicker(
                     modifier = Modifier.padding(top = 8.dp),
                 )
                 createError?.let {
-                    Text(it, color = AppTheme.colors.dangerText, modifier = Modifier.padding(top = 8.dp))
+                    ErrorText(it, Modifier.padding(top = 8.dp))
                 }
             }
         }
@@ -323,7 +324,7 @@ internal fun ProductPicker(
                     modifier = Modifier.padding(top = 8.dp),
                 )
                 (formError ?: createError)?.let {
-                    Text(it, color = AppTheme.colors.dangerText, modifier = Modifier.padding(top = 8.dp))
+                    ErrorText(it, Modifier.padding(top = 8.dp))
                 }
             }
         }

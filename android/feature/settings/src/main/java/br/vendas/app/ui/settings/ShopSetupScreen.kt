@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import br.vendas.app.core.ui.R
 import br.vendas.app.ui.design.BrandLogo
+import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
@@ -112,9 +113,7 @@ fun ShopSetupScreen(onSignOut: () -> Unit, viewModel: ShopSetupViewModel = hiltV
                     .onFocusChanged { phoneFocused = it.isFocused },
             )
         }
-        viewModel.error?.let {
-            Text(it, style = AppTheme.type.message, color = colors.dangerText)
-        }
+        viewModel.error?.let { ErrorText(it) }
         PrimaryButton(
             text = stringResource(if (viewModel.busy) R.string.action_saving else R.string.setup_start),
             onClick = viewModel::save,

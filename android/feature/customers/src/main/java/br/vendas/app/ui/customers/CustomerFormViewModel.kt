@@ -13,6 +13,8 @@ import br.vendas.app.data.SalesRepository
 import br.vendas.app.domain.CustomerInput
 import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.ui.common.AppText
+import br.vendas.app.ui.common.LoadState
+import br.vendas.app.ui.common.failureOf
 import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.navigation.CustomerFormRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -50,19 +52,29 @@ class CustomerFormViewModel @Inject constructor(
     /** Set after a successful save or removal: the id of the saved customer, or "" when removed. */
     var finished by mutableStateOf<String?>(null)
 
+    /** Set when the customer being edited could not be loaded: the screen shows it with "Tentar de novo". */
+    var loadFailure by mutableStateOf<LoadState.Failed?>(null)
+        private set
+
     init {
-        if (customerId != null) {
-            viewModelScope.launch {
-                try {
-                    val customer = repository.customer(customerId)
-                    name = customer.name
-                    phone = PhoneNumbers.format(customer.phone)
-                    notes = customer.notes.orEmpty()
-                } catch (e: Exception) {
-                    generalError = friendlyError(e)
-                } finally {
-                    loading = false
-                }
+        load()
+    }
+
+    /** Loads the customer being edited (nothing to load for a new one). */
+    fun load() {
+        if (customerId == null) return
+        loadFailure = null
+        loading = true
+        viewModelScope.launch {
+            try {
+                val customer = repository.customer(customerId)
+                name = customer.name
+                phone = PhoneNumbers.format(customer.phone)
+                notes = customer.notes.orEmpty()
+            } catch (e: Exception) {
+                loadFailure = failureOf(e)
+            } finally {
+                loading = false
             }
         }
     }

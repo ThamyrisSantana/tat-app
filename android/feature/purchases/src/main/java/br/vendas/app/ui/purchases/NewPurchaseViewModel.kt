@@ -27,8 +27,10 @@ import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
 import br.vendas.app.ui.common.AppText
+import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.UserMessages
+import br.vendas.app.ui.common.failureOf
 import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.navigation.NewPurchaseRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -126,7 +128,8 @@ class NewPurchaseViewModel internal constructor(
     var products by mutableStateOf<List<Product>>(emptyList())
     var loading by mutableStateOf(true)
         private set
-    var loadError by mutableStateOf<String?>(null)
+    var loadFailure by mutableStateOf<LoadState.Failed?>(null)
+        private set
 
     /** Change it through [add] and [changeQuantity], which also save it. */
     val cart = mutableStateListOf<CartItem>()
@@ -191,7 +194,7 @@ class NewPurchaseViewModel internal constructor(
     }
 
     fun load() {
-        loadError = null
+        loadFailure = null
         loading = true
         viewModelScope.launch {
             try {
@@ -207,7 +210,7 @@ class NewPurchaseViewModel internal constructor(
                 }
                 restoreSavedSale()
             } catch (e: Exception) {
-                loadError = friendlyError(e)
+                loadFailure = failureOf(e)
             } finally {
                 loading = false
             }

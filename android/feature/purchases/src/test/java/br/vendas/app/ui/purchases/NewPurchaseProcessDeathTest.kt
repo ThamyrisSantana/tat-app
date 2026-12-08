@@ -207,7 +207,7 @@ class NewPurchaseProcessDeathTest {
         val viewModel = newSale(handle = handle)
         advanceUntilIdle()
 
-        assertNull(viewModel.loadError)
+        assertNull(viewModel.loadFailure)
         assertTrue(viewModel.cart.isEmpty())
     }
 }

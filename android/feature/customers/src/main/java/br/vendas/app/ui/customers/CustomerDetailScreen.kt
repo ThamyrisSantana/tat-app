@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,13 +37,13 @@ import br.vendas.app.ui.common.openWhatsApp
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
+import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.SegmentedChoice
 import br.vendas.app.ui.payments.PaidOffCelebration
 import br.vendas.app.ui.payments.PaymentSheet
-import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.core.designsystem.R as DesignR
 
 private enum class CustomerTab { INSTALLMENTS, PURCHASES, PAYMENTS }
@@ -111,7 +110,7 @@ fun CustomerDetailScreen(
                     }
                 }
                 viewModel.error?.takeIf { !viewModel.sheetOpen }?.let { message ->
-                    item { Text(message, color = AppTheme.colors.dangerText) }
+                    item { ErrorText(message) }
                 }
                 item {
                     SegmentedChoice(
