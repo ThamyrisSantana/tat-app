@@ -72,10 +72,12 @@ fun DashboardScreen(
     onOpenReceivables: () -> Unit,
     onOpenReports: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenNotices: () -> Unit,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val unreadNotices by viewModel.unreadNotices.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     Column(Modifier.fillMaxSize()) {
@@ -96,6 +98,8 @@ fun DashboardScreen(
                     modifier = Modifier.semantics { heading() },
                 )
             }
+            NoticesButton(unreadNotices, onOpenNotices)
+            Spacer(Modifier.width(8.dp))
             CircleIconButton(AppIcons.Settings, stringResource(R.string.settings_title), onOpenSettings)
         }
         LoadStateContent(state, onRetry = viewModel.loader::retry) { data ->
@@ -255,4 +259,27 @@ private fun chargeMessage(item: OpenInstallment): String {
         item.installment.remaining.format(),
         item.installment.dueDate.formatShort(),
     )
+}
+
+/** The bell that opens "Avisos", with an orange dot while a daily reminder is unread. */
+@Composable
+private fun NoticesButton(unread: Int, onClick: () -> Unit) {
+    val description = if (unread > 0) {
+        pluralStringResource(R.plurals.notices_unread, unread, unread)
+    } else {
+        stringResource(R.string.notices_title)
+    }
+    Box {
+        CircleIconButton(AppIcons.Bell, description, onClick)
+        if (unread > 0) {
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 10.dp, end = 11.dp)
+                    .size(9.dp)
+                    .clip(CircleShape)
+                    .background(AppTheme.colors.gold),
+            )
+        }
+    }
 }

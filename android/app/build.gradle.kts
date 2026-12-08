@@ -223,6 +223,7 @@ val appModules = listOf(
     ":feature:receivables",
     ":feature:reports",
     ":feature:products",
+    ":feature:notices",
     ":feature:settings",
 )
 

@@ -472,6 +472,16 @@
         <item quantity="one">%1$d unit</item>
         <item quantity="other">%1$d units</item>
     </plurals>
+    <string name="notices_title">Notices</string>
+    <string name="notices_empty">No notices here. Turn on the daily reminder in Settings to know, every day, who is due today and who is late.</string>
+    <string name="notices_today">Today</string>
+    <string name="notices_yesterday">Yesterday</string>
+    <string name="notices_new">New</string>
+    <string name="notices_footer">Notices stay on this phone only, up to the last %1$d. Tap one to see what is left to receive.</string>
+    <plurals name="notices_unread">
+        <item quantity="one">Notices, %1$d unread</item>
+        <item quantity="other">Notices, %1$d unread</item>
+    </plurals>
     <string name="reminder_section">Reminders</string>
     <string name="reminder_switch">Daily collection reminder</string>
     <string name="reminder_switch_supporting">At %1$d:00, shows who is due today and who is late</string>

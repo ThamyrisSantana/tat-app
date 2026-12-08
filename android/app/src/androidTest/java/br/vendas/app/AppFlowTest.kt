@@ -308,6 +308,15 @@ class AppFlowTest {
         waitUntilGone("10:00")
     }
 
+    @Test
+    fun noticesOpenFromTheBellOnHome() {
+        waitForText("Parcelas atrasadas")
+        compose.onNodeWithContentDescription("Avisos").performClick()
+        waitForText("Nenhum aviso por aqui")
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        waitForText("Parcelas atrasadas")
+    }
+
     private fun openCustomer(name: String) {
         compose.onNodeWithContentDescription("Clientes").performClick()
         waitForText(name)
