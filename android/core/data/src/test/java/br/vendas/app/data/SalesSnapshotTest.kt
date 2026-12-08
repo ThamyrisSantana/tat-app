@@ -9,10 +9,13 @@ import br.vendas.app.domain.PaymentAllocation
 import br.vendas.app.domain.PaymentType
 import br.vendas.app.domain.Product
 import br.vendas.app.domain.Purchase
+import br.vendas.app.domain.PurchaseItem
 import br.vendas.app.domain.PurchaseSource
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -111,6 +114,22 @@ class SalesSnapshotTest {
     fun `products are sorted by name and inactive ones are optional`() {
         assertEquals(listOf("caneca"), snapshot.products(includeInactive = false).map { it.name })
         assertEquals(listOf("Bloco", "caneca"), snapshot.products(includeInactive = true).map { it.name })
+    }
+
+    @Test
+    fun `a product is in use when any sale has it, a canceled one too`() {
+        fun item(productId: String) = PurchaseItem("i-$productId", productId, productId, 1, Money(1000), Money(1000))
+        val sold = snapshot.copy(
+            purchases = listOf(
+                purchase("s1", "ana", today, emptyList()).copy(items = listOf(item("p2"))),
+                purchase("s2", "bia", today, emptyList(), canceled = true).copy(items = listOf(item("p9"))),
+            ),
+        )
+
+        assertEquals(setOf("p2", "p9"), sold.productIdsInSales)
+        assertTrue(sold.productInUse("p9"))
+        assertFalse(sold.productInUse("p1"))
+        assertEquals(emptySet<String>(), snapshot.productIdsInSales)
     }
 
     @Test
