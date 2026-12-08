@@ -1,6 +1,6 @@
 ---
 name: tat-release-pr
-description: Open the release PR for a new TAT version - pick the version, check migrations and CI, bump versionCode/versionName in its own commit, write pt-BR and en-US release notes, update history and docs, and hand off to tat-store-release for the signed build. Use when the owner asks to prepare, cut or open a release.
+description: Open the release PR for a new TAT version - pick the version, check migrations and CI, bump versionCode/versionName in its own commit, write the pt-BR release notes, update history and docs, and hand off to tat-store-release for the signed build. Use when the owner asks to prepare, cut or open a release.
 ---
 
 # TAT release PR
