@@ -3,8 +3,9 @@
 # every docs/releases/<version>.md without a tag gets the tag v<version>, on the commit that
 # set that versionName, and a GitHub release with that text (scripts/github-releases.sh).
 # Versions already tagged keep their tag; their release text follows later edits to the notes file.
-# Nothing is attached: no APK, no .aab, no key.
-# Store uploads stay in release.yml.
+# The latest release also gets TAT-demo.apk: the app in demo mode (sample data, no login, no
+# Supabase, signed with a throwaway debug key), so anyone can try it. Nothing else is attached:
+# no store build, no .aab, no key. Store uploads stay in release.yml.
 name: GitHub release
 
 on:
@@ -26,7 +27,7 @@ jobs:
   release:
     name: Tag and release new versions
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
     steps:
       - name: Only from master
         if: github.ref != 'refs/heads/master'
@@ -46,3 +47,40 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/github-releases.sh
+
+      # Only when the latest release has no demo APK yet, so most runs skip the build.
+      - name: Does the latest release need the demo APK?
+        id: demo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^ *versionName = "\([^"]*\)"$/\1/p' android/app/build.gradle.kts | awk 'NR == 1')
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx TAT-demo.apk; then
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          elif gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v6
+        if: steps.demo.outputs.needed == 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.demo.outputs.needed == 'true'
+
+      # -Ptat.demo=true: demo mode, app id app.tat.demo, debug key (android/app/build.gradle.kts).
+      - name: Build and attach the demo APK
+        if: steps.demo.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.demo.outputs.tag }}
+        run: |
+          (cd android && ./gradlew :app:assembleRelease -Ptat.demo=true)
+          cp android/app/build/outputs/apk/release/app-release.apk TAT-demo.apk
+          gh release upload "$TAG" TAT-demo.apk --repo "$GITHUB_REPOSITORY"
+          echo "- Attached TAT-demo.apk to $TAG" >> "$GITHUB_STEP_SUMMARY"

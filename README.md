@@ -11,6 +11,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/ThamyrisSantana/tat-app/releases/latest/download/TAT-demo.apk"><strong>⬇ Download the demo APK</strong></a><br>
+  <sub>Android 8.0 or newer. Sample data, no account, nothing leaves the phone; it installs beside the store app.</sub>
+</p>
+
+<p align="center">
   <a href="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml/badge.svg?branch=master"></a>
   <a href="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml"><img alt="Unit test coverage of domain and data" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FThamyrisSantana%2Ftat-app%2Fbadges%2Fcoverage.json"></a>
   <a href="https://github.com/ThamyrisSantana/tat-app/actions/workflows/ci.yml"><img alt="Release APK size" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FThamyrisSantana%2Ftat-app%2Fbadges%2Fapk-size.json"></a>
@@ -44,7 +49,7 @@ TAT is built with Claude Code, Anthropic's AI coding assistant, as a pair progra
 
 ### Status
 
-Version history and notes are under [Releases](https://github.com/ThamyrisSantana/tat-app/releases). The app is in internal testing on Google Play; the public listing is coming soon.
+Version history and notes are under [Releases](https://github.com/ThamyrisSantana/tat-app/releases); the latest one carries `TAT-demo.apk`, the app in demo mode for anyone to try. The app is in internal testing on Google Play; the public listing is coming soon.
 
 ## Contents
 
