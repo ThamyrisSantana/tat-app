@@ -242,6 +242,7 @@
     <string name="product_edit">Editar produto</string>
     <string name="product_inactive">Inativo</string>
     <string name="product_delete">Apagar produto</string>
+    <string name="product_delete_in_sales">Não dá para apagar: este produto já aparece em vendas. Desligue \"Ativo\" para ele não aparecer nas vendas novas.</string>
     <string name="product_delete_title">Apagar este produto?</string>
     <string name="product_delete_body">%1$s sai da sua lista de produtos. Não dá para desfazer.</string>
     <string name="product_delete_confirm">Apagar para sempre</string>

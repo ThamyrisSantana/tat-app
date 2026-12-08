@@ -62,8 +62,8 @@ import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 
-/** The product being created (id null) or edited in the dialog. */
-data class ProductDraft(val id: String?, val name: String, val price: String, val active: Boolean)
+/** The product being created (id null) or edited in the dialog; [inSales] turns its delete button off. */
+data class ProductDraft(val id: String?, val name: String, val price: String, val active: Boolean, val inSales: Boolean)
 
 @Composable
 fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
@@ -73,20 +73,20 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            val count = (state as? LoadState.Ready)?.data?.count { it.active }
+            val count = (state as? LoadState.Ready)?.data?.count { it.product.active }
             ScreenHeader(stringResource(R.string.nav_products), subtitle = count?.let { pluralStringResource(R.plurals.products_active_count, it, it) })
-            LoadStateContent(state, onRetry = viewModel.loader::retry) { products ->
-                val visible = remember(products, showInactive, query) {
-                    products.filter { (showInactive || it.active) && matchesSearch(it.name, query) }
+            LoadStateContent(state, onRetry = viewModel.loader::retry) { rows ->
+                val visible = remember(rows, showInactive, query) {
+                    rows.filter { (showInactive || it.product.active) && matchesSearch(it.product.name, query) }
                 }
                 LazyColumn(
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 180.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (products.size > SEARCH_FROM) {
+                    if (rows.size > SEARCH_FROM) {
                         item { SearchField(query, onQueryChange = { query = it }, placeholder = stringResource(R.string.products_search)) }
                     }
-                    if (products.any { !it.active }) {
+                    if (rows.any { !it.product.active }) {
                         item {
                             PillTabs(
                                 options = listOf(false to stringResource(R.string.products_tab_active), true to stringResource(R.string.filter_all)),
@@ -98,10 +98,11 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
                     item {
                         Panel(contentPadding = PaddingValues(vertical = 6.dp)) {
                             when {
-                                products.isEmpty() -> EmptyBox(stringResource(R.string.products_empty), icon = AppIcons.Tag)
+                                rows.isEmpty() -> EmptyBox(stringResource(R.string.products_empty), icon = AppIcons.Tag)
                                 visible.isEmpty() -> EmptyBox(stringResource(R.string.products_no_match), icon = AppIcons.Search)
                             }
-                            visible.forEachIndexed { index, product ->
+                            visible.forEachIndexed { index, row ->
+                                val product = row.product
                                 if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
                                 ListRow(
                                     title = product.name,
@@ -118,7 +119,7 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
                                         }
                                     },
                                     showArrow = true,
-                                    onClick = { viewModel.edit(product) },
+                                    onClick = { viewModel.edit(row) },
                                 )
                             }
                         }
@@ -229,7 +230,7 @@ private fun ProductDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = AppTheme.colors.muted,
                     )
-                    DeleteProductRow(enabled = !saving, onClick = onDelete)
+                    DeleteProductRow(inSales = initial.inSales, enabled = !saving, onClick = onDelete)
                 }
                 (error ?: serverError)?.let { ErrorText(it, Modifier.padding(top = 8.dp)) }
             }
@@ -241,24 +242,36 @@ private fun ProductDialog(
     )
 }
 
-/** "Apagar produto", in red, at the bottom of the edit dialog; it asks before deleting. */
+/**
+ * "Apagar produto", in red, at the bottom of the edit dialog; it asks before deleting. For a product already in a
+ * sale it is off and grey, with the reason under it, read together by TalkBack ("desativado" included) (ADR 0016).
+ */
 @Composable
-private fun DeleteProductRow(enabled: Boolean, onClick: () -> Unit) {
-    val color = AppTheme.colors.dangerText
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+private fun DeleteProductRow(inSales: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val color = if (inSales) AppTheme.colors.muted else AppTheme.colors.dangerText
+    Column(
         modifier = Modifier
             .padding(top = 8.dp)
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            .clickable(enabled = enabled && !inSales, role = Role.Button, onClick = onClick),
+        verticalArrangement = Arrangement.Center,
     ) {
-        Icon(AppIcons.Trash, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-        Text(
-            stringResource(R.string.product_delete),
-            style = MaterialTheme.typography.labelLarge,
-            color = color,
-            modifier = Modifier.padding(start = 8.dp),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(AppIcons.Trash, contentDescription = null, tint = if (inSales) AppTheme.colors.faint else color, modifier = Modifier.size(18.dp))
+            Text(
+                stringResource(R.string.product_delete),
+                style = MaterialTheme.typography.labelLarge,
+                color = color,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
+        if (inSales) {
+            Text(
+                stringResource(R.string.product_delete_in_sales),
+                style = MaterialTheme.typography.bodySmall,
+                color = AppTheme.colors.muted,
+            )
+        }
     }
 }
