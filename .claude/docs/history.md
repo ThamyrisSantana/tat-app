@@ -13,6 +13,7 @@ In preparation as 0.13.0 (versionCode 33) on `release/v0.13.0`, branched from `r
 
 | PR | Change | Details in |
 |---|---|---|
+| (this PR) | Unit tests for 8 more ViewModels (Dashboard, PurchaseDetail, CustomerDetail, CustomerList, CustomerForm, Receivables, Receipt, Reports); `FakeSalesRepository` spreads payments over installments; core coverage minimum 71 → 80 | [testing.md](testing.md) |
 
 ## Pull requests in 0.12.0
 
