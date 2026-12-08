@@ -22,3 +22,7 @@ Option 2. "Apagar produto" in the edit dialog asks first; a product in any sale 
 - `SalesRepository.deleteProduct` throws `ProductInUseException` when a sale has the product. `OfflineFirstRepository` checks the local copy first, so a sale still waiting to be sent also keeps its product; `SupabaseRemoteDataSource` turns the foreign key error into the same exception; demo mode and `FakeSalesRepository` follow `SalesSnapshot.productInUse`.
 - The delete is recorded in `deleted_rows` by the existing trigger (migration 9), so other phones drop the product on their next sync. No migration.
 - Tests: `ProductListViewModelTest` (deleted when never sold; kept, with the reason, when in a sale).
+
+## Updates
+
+- 2026-12-08: the owner preferred not offering a delete that will fail, so the app now knows beforehand. The products screen reads `SalesSnapshot.productIdsInSales` (local copy, sales still waiting to be sent included) and shows "Apagar produto" off and grey for a product in any sale, with the reason under it and read with it by TalkBack. This removes the downside of option 2 above (learning only on the attempt). The checks in the repositories and the database foreign key stay, for a sale made on another phone since the last sync. Tests: `ProductListViewModelTest` (button off for a sold product; error kept for the sync race) and `SalesSnapshotTest`.
