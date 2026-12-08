@@ -15,27 +15,14 @@ Without any of this the app runs in **demo mode**: sample customers and purchase
 1. Create a project at [supabase.com](https://supabase.com) (region South America, São Paulo).
 2. Open **SQL Editor** and run each file in `supabase/migrations/` in name order, one at a time: `20261125000000_initial_schema.sql`, `20261126000000_flexible_payments.sql`, `20261127000000_per_seller_data.sql`, `20261129000000_drop_single_column_foreign_keys.sql`, `20261130000000_shops_and_account_deletion.sql`, `20261201000000_spread_extra_payment.sql`, then `20261203000000_edit_purchase.sql`.
 3. In **Authentication → Sign In / Providers**, turn on **Allow new users to sign up**, and under **Email** keep **Confirm email** on and **Email OTP Length** at 6. Each seller sees only her own customers, products, sales and payments.
-4. In **Authentication → Emails → Templates**, make the e-mails carry the code (`{{ .Token }}`) instead of a link. The app asks for that code.
+4. In **Authentication → Emails → Templates**, make the e-mails carry the code (`{{ .Token }}`) instead of a link. The app asks for that code. Paste each file into the template's **Source** tab:
 
-   **Confirm signup**, subject `Seu código do TAT`:
+   - **Confirm signup**, subject `Seu código do TAT`: [`supabase/email-templates/confirm-signup.html`](../supabase/email-templates/confirm-signup.html)
+   - **Reset Password**, subject `Código para criar uma senha nova`: [`supabase/email-templates/reset-password.html`](../supabase/email-templates/reset-password.html)
 
-   ```html
-   <h2>Bem-vinda ao TAT</h2>
-   <p>Seu código de confirmação é:</p>
-   <p style="font-size:28px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
-   <p>Digite esse código no app. Se não foi você, ignore este e-mail.</p>
-   ```
+   The logo they show is `site/email/tat-logo.png`, served by GitHub Pages (it has to be a PNG at a public address, because Gmail shows no SVG).
 
-   **Reset Password**, subject `Código para criar uma senha nova`:
-
-   ```html
-   <h2>Senha nova no TAT</h2>
-   <p>Seu código é:</p>
-   <p style="font-size:28px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
-   <p>Digite esse código no app para criar uma senha nova. Se não foi você, ignore este e-mail: sua senha continua a mesma.</p>
-   ```
-
-   Supabase's built-in e-mail sender only delivers to the project's team members and a few messages per hour. That is enough to test with your own address; before other sellers sign up, set up custom SMTP (**Authentication → Emails → SMTP Settings**, with Resend or Brevo, for example).
+   Supabase's built-in e-mail sender only delivers to the project's team members and a few messages per hour. That is enough to test with your own address; before other sellers sign up, set up custom SMTP (**Authentication → Emails → SMTP Settings**). TAT sends through the Gmail account tat.app.contact (host `smtp.gmail.com`, port 465, an app password the owner typed herself) with **Authentication → Rate Limits** at 50 e-mails an hour; move to Resend or Brevo once TAT has its own domain.
 5. In **Project Settings → API Keys**, copy the project URL and the `anon` public key (tab **Legacy API keys**) into `android/local.properties`:
 
    ```properties
