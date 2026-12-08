@@ -4,7 +4,7 @@ TAT is an Android "crediário digital": a self-employed seller records her custo
 
 This file is short on purpose. It holds the rules that apply to every task and an index of topic files. **Before starting a task, open the topic files its row in the index names, and only those.** `README.md` is the public overview and `docs/SETUP.md` has the setup steps (Supabase, Google sign-in, release key); neither is repeated here.
 
-Last updated: 2026-12-08. App version 0.11.0 (versionCode 30). Every change goes to `master` through a pull request.
+Last updated: 2026-12-08. App version 0.12.0 (versionCode 32). Every change goes to `master` through a pull request.
 
 ---
 
