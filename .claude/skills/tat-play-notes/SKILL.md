@@ -11,7 +11,7 @@ The owner calls this when she is about to publish a version in the Play Console 
 
 - The version: the one she names, or `scripts/release-version.sh` on `origin/master`. The previous one: the tag before it (`git tag --sort=-v:refname | head`).
 - What went in: `git log --first-parent v<previous>..v<version> --oneline` (merged PRs) and `git log --no-merges v<previous>..v<version> --format=%s` (commits). If the tag does not exist yet, use `origin/master` as the end.
-- Read `docs/releases/<version>.md` ("Novidades") and the PR titles; open a PR or commit only when a line is unclear.
+- Read `docs/releases/<version>.md` ("What's new", in English) and the PR titles; open a PR or commit only when a line is unclear.
 
 ## 2. Keep only what the seller notices
 

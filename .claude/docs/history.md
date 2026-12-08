@@ -6,7 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | New `tat-play-notes` skill writes the Play Console "What's new" text at publish time from what went into the version (not stored in the repo or the release PR); the GitHub release workflow now updates an existing release's text when its notes file changes | [build-and-release.md](build-and-release.md) |
+| (open) | GitHub release notes (`docs/releases/`) are in English, 0.7.4 to 0.11.0 translated. New `tat-play-notes` skill writes the Play Console "What's new" text at publish time from what went into the version (not stored in the repo or the release PR); the GitHub release workflow now updates an existing release's text when its notes file changes | [build-and-release.md](build-and-release.md) |
 | #55 | Release 0.11.0 (versionCode 30), prepared on `release/v0.11.0`; version branches are now named `release/v<version>` and every release PR description follows the structure in `tat-release-pr`. Release run #7 had failed because versionCode 29 was already uploaded (0.10.0, run #6) | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.11.0
