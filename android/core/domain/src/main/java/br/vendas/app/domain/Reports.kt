@@ -18,6 +18,8 @@ data class PeriodReport(
     val averageTicket: Money,
     val cashTotal: Money,
     val installmentsTotal: Money,
+    /** Interest included in [total] (sales in installments with interest). */
+    val interestTotal: Money = Money.ZERO,
     /** Payments received in the period (from any purchase). */
     val received: Money,
     val topProducts: List<ProductSales>,
@@ -116,6 +118,7 @@ object Reports {
             averageTicket = if (inMonth.isEmpty()) Money.ZERO else Money(total.cents / inMonth.size),
             cashTotal = inMonth.filter { it.paymentType == PaymentType.CASH }.map { it.total }.sum(),
             installmentsTotal = inMonth.filter { it.paymentType == PaymentType.INSTALLMENTS }.map { it.total }.sum(),
+            interestTotal = inMonth.map { it.interest }.sum(),
             received = payments.filter { YearMonth.from(it.paidOn) in period }.map { it.amount }.sum(),
             topProducts = topProducts,
             topCustomers = topCustomers,

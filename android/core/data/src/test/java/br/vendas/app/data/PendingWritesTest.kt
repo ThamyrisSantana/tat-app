@@ -35,6 +35,17 @@ class PendingWritesTest {
     }
 
     @Test
+    fun aSaleWithInterestInTheQueueShowsItsInterest() {
+        val withInterest = sale.copy(input = sale.input.copy(interestBasisPoints = 1000))
+
+        val purchase = base.withPending(listOf(operation(withInterest))).purchase("sale-1")
+
+        assertEquals(Money(300), purchase.interest)
+        assertEquals(Money(3300), purchase.total)
+        assertEquals(listOf(Money(1100), Money(1100), Money(1100)), purchase.installments.map { it.amount })
+    }
+
+    @Test
     fun aPaymentOnASaleInTheQueuePaysItsInstallments() {
         val payment = PendingPayment("pay-1", NewPayment("ana", Money(1000), day, purchaseId = "sale-1"))
 
@@ -79,7 +90,8 @@ class PendingWritesTest {
             "pay-1",
             NewPayment("ana", Money(1234), day, purchaseId = "sale-1", installmentId = "i-2", notes = "pix"),
         )
-        listOf(sale, payment, sale.copy(input = sale.input.copy(firstDueDate = day.plusDays(10), notes = null))).forEach { write ->
+        val withInterest = sale.copy(input = sale.input.copy(interestBasisPoints = 250))
+        listOf(sale, payment, sale.copy(input = sale.input.copy(firstDueDate = day.plusDays(10), notes = null)), withInterest).forEach { write ->
             val text = PendingWriteCodec.encode(write)
             assertEquals(write, PendingWriteCodec.decode(write.id, PendingWriteCodec.kind(write), text))
         }

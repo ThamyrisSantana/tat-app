@@ -30,6 +30,8 @@ fun LocalData.toSnapshot(): SalesSnapshot {
                 paymentType = PaymentType.valueOf(purchase.paymentType),
                 installmentCount = purchase.installmentCount,
                 total = Money(purchase.totalCents),
+                interestBasisPoints = purchase.interestBasisPoints,
+                interest = Money(purchase.interestCents),
                 source = PurchaseSource.valueOf(purchase.source),
                 canceledAt = purchase.canceledAt?.let(OffsetDateTime::parse),
                 notes = purchase.notes,
@@ -69,17 +71,19 @@ fun SalesSnapshot.toLocalData(): LocalData = LocalData(
         CustomerEntity(it.customer.id, it.customer.name, it.customer.phone, it.customer.notes, it.active)
     },
     products = products.map { ProductEntity(it.id, it.name, it.price.cents, it.active) },
-    purchases = purchases.mapIndexed { index, it ->
+    purchases = purchases.mapIndexed { index, purchase ->
         PurchaseEntity(
-            id = it.id,
-            customerId = it.customerId,
-            purchaseDate = it.purchaseDate.toString(),
-            paymentType = it.paymentType.name,
-            installmentCount = it.installmentCount,
-            totalCents = it.total.cents,
-            source = it.source.name,
-            canceledAt = it.canceledAt?.toString(),
-            notes = it.notes,
+            id = purchase.id,
+            customerId = purchase.customerId,
+            purchaseDate = purchase.purchaseDate.toString(),
+            paymentType = purchase.paymentType.name,
+            installmentCount = purchase.installmentCount,
+            totalCents = purchase.total.cents,
+            interestBasisPoints = purchase.interestBasisPoints,
+            interestCents = purchase.interest.cents,
+            source = purchase.source.name,
+            canceledAt = purchase.canceledAt?.toString(),
+            notes = purchase.notes,
             sortOrder = index,
         )
     },

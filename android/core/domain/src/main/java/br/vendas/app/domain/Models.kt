@@ -70,8 +70,17 @@ data class Purchase(
     val notes: String?,
     val items: List<PurchaseItem>,
     val installments: List<Installment>,
+    /** Interest added on top of the items, in basis points (1050 = 10.5%); only on installments. */
+    val interestBasisPoints: Int = 0,
+    /** What the interest added, in money; [total] already includes it. */
+    val interest: Money = Money.ZERO,
 ) {
     val isCanceled: Boolean get() = canceledAt != null
+
+    /** What the items cost, before interest. */
+    val subtotal: Money get() = total - interest
+
+    val hasInterest: Boolean get() = interest > Money.ZERO || interestBasisPoints > 0
 
     val openAmount: Money
         get() = if (isCanceled) Money.ZERO else installments.map { it.remaining }.sum()
@@ -181,6 +190,8 @@ data class NewPurchase(
     /** Only for installments; null uses the default (one month later). */
     val firstDueDate: LocalDate?,
     val notes: String?,
+    /** Interest on top of the items, in basis points (1050 = 10.5%); only with installments. */
+    val interestBasisPoints: Int = 0,
 )
 
 /** [openAmount] is what could still be paid, when known. */

@@ -184,5 +184,41 @@ async function count(table, id) {
   await as(db, 'authenticated', A);
 }
 
+{
+  // Interest (migration 12): checked on create, kept or changed on edit, never on a cash sale.
+  const create = (count, percent) => fails(db, `select create_purchase($1, $2::jsonb, $3, '2026-12-01', p_interest_percent => $4)`,
+    [ana.id, items([bloco, 1]), count, percent]);
+  ok((await create(3, '100.01'))?.includes('between 0 and 100'), 'interest above 100% is refused');
+  ok((await create(3, '-1'))?.includes('between 0 and 100'), 'negative interest is refused');
+  ok((await create(3, '2.555'))?.includes('two decimals'), 'interest with three decimals is refused');
+  ok((await create(1, '5'))?.includes('Only a sale in installments'), 'a cash sale cannot have interest');
+
+  const [{ create_purchase: p }] = await rows(db, `select create_purchase($1, $2::jsonb, 2, '2026-12-01', p_interest_percent => 10)`,
+    [ana.id, items([bloco, 3])]);
+  const interest = async () => (await rows(db, `select interest_percent::text as percent, interest_amount::text as amount, total_amount::text as total
+    from purchases where id = $1`, [p]))[0];
+  ok(JSON.stringify(await interest()) === JSON.stringify({ percent: '10.00', amount: '6.00', total: '66.00' }), 'a sale records its interest');
+
+  // An edit that does not send the percent (an older app) keeps it, over the new items.
+  await edit(p, { list: [[bloco, 2]], count: 2 });
+  ok(JSON.stringify(await interest()) === JSON.stringify({ percent: '10.00', amount: '4.00', total: '44.00' }), 'an edit without the percent keeps it');
+  ok(JSON.stringify(await installments(p)) === JSON.stringify(['22.00 2027-01-01', '22.00 2027-02-01']), 'the installments include the kept interest');
+
+  await db.query(`select update_purchase($1, $2, $3::jsonb, 2, '2026-12-01', p_interest_percent => 5)`, [p, ana.id, items([bloco, 2])]);
+  ok(JSON.stringify(await interest()) === JSON.stringify({ percent: '5.00', amount: '2.00', total: '42.00' }), 'an edit can change the percent');
+
+  ok((await fails(db, `select update_purchase($1, $2, $3::jsonb, 1, '2026-12-01', p_interest_percent => 5)`, [p, ana.id, items([bloco, 2])]))
+    ?.includes('Only a sale in installments'), 'an edit to cash cannot keep interest');
+  await edit(p, { list: [[bloco, 2]], count: 1 });
+  ok(JSON.stringify(await interest()) === JSON.stringify({ percent: '0.00', amount: '0.00', total: '40.00' }), 'an edit to cash drops the interest');
+
+  await db.query(`select update_purchase($1, $2, $3::jsonb, 2, '2026-12-01', p_interest_percent => 10)`, [p, ana.id, items([bloco, 2])]);
+  await db.query(`select update_purchase($1, $2, $3::jsonb, 2, '2026-12-01', p_interest_percent => 0)`, [p, ana.id, items([bloco, 2])]);
+  ok(JSON.stringify(await interest()) === JSON.stringify({ percent: '0.00', amount: '0.00', total: '40.00' }), 'an edit with 0 removes the interest');
+
+  const plain = await sale([[bloco, 1]], 2);
+  ok((await rows(db, `select interest_percent::text as p from purchases where id = $1`, [plain]))[0].p === '0.00', 'a sale without the parameter has no interest');
+}
+
 await db.close();
 finish();

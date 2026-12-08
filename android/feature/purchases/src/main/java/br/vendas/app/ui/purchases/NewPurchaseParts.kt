@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,7 +30,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -41,11 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.demo.DemoRepository
-import br.vendas.app.domain.InstallmentPlan
-import br.vendas.app.domain.PlannedInstallment
-import br.vendas.app.ui.common.AppText
+import br.vendas.app.domain.Money
 import br.vendas.app.ui.common.DateChip
-import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CardShape
@@ -94,60 +89,6 @@ internal fun LockedNotice() {
         Spacer(Modifier.width(10.dp))
         Text(stringResource(R.string.sale_edit_locked), style = MaterialTheme.typography.bodySmall, color = colors.infoText)
     }
-}
-
-@Composable
-private fun InstallmentOptions(viewModel: NewPurchaseViewModel) {
-    val plan = viewModel.plan
-    val colors = AppTheme.colors
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
-        Column(Modifier.weight(1f)) {
-            Text(planSummary(plan), style = MaterialTheme.typography.titleSmall, color = colors.ink)
-            Text(stringResource(R.string.tab_installments), style = MaterialTheme.typography.bodySmall, color = colors.muted)
-        }
-        Stepper(
-            value = "${viewModel.installmentCount}x",
-            onDecrease = { viewModel.installmentCount-- },
-            onIncrease = { viewModel.installmentCount++ },
-            canDecrease = viewModel.installmentCount > InstallmentPlan.MIN_INSTALLMENTS,
-            canIncrease = viewModel.installmentCount < InstallmentPlan.MAX_INSTALLMENTS,
-            decreaseLabel = stringResource(R.string.installments_fewer),
-            increaseLabel = stringResource(R.string.installments_more),
-        )
-    }
-    Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.first_due_date), style = MaterialTheme.typography.bodySmall, color = colors.muted, modifier = Modifier.weight(1f))
-        DateChip(viewModel.firstDueDate, onDateChange = { viewModel.customFirstDueDate = it }, contentDescription = stringResource(R.string.first_due_date))
-    }
-    if (plan.isNotEmpty()) {
-        FlowRow(
-            Modifier.padding(top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            plan.take(3).forEach { PlanChip(stringResource(R.string.plan_chip, it.number, it.dueDate.formatShort(), it.amount.format())) }
-            if (plan.size > 3) PlanChip((plan.size - 3).let { pluralStringResource(R.plurals.plan_more, it, it) })
-        }
-    }
-}
-
-@Composable
-private fun PlanChip(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
-        color = AppTheme.colors.infoText,
-        modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(AppTheme.colors.infoBg).padding(horizontal = 9.dp, vertical = 5.dp),
-    )
-}
-
-/** "3x de R$ 70,00", or "1x de R$ 70,02 + 2x de R$ 70,00" when the first one carries the cents. */
-private fun planSummary(plan: List<PlannedInstallment>): String {
-    if (plan.isEmpty()) return AppText.get(R.string.tab_installments)
-    val first = plan.first().amount
-    val rest = plan.drop(1).map { it.amount }.distinct()
-    return if (rest.isEmpty() || rest == listOf(first)) AppText.get(R.string.plan_equal, plan.size, first.format())
-    else AppText.get(R.string.plan_first_differs, first.format(), plan.size - 1, rest.first().format())
 }
 
 /** A dashed rounded outline, like the "Adicionar produto" button of the design. */
@@ -259,6 +200,13 @@ internal fun TotalBar(viewModel: NewPurchaseViewModel) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(stringResource(R.string.total), style = MaterialTheme.typography.bodySmall, color = colors.muted)
             Text(viewModel.total.format(), style = MaterialTheme.typography.headlineSmall, color = colors.ink)
+            if (viewModel.interest > Money.ZERO) {
+                Text(
+                    stringResource(R.string.total_with_interest, viewModel.subtotal.format(), viewModel.interest.format()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.muted,
+                )
+            }
             viewModel.missing?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = colors.muted)
             }
@@ -295,10 +243,4 @@ private fun CartRowsPreview() {
 @Composable
 private fun LockedNoticePreview() {
     VendasTheme { LockedNotice() }
-}
-
-@Preview(name = "Parcela", showBackground = true)
-@Composable
-private fun PlanChipPreview() {
-    VendasTheme { PlanChip("1ª · 04/01 · R$ 20,00") }
 }

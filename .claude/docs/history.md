@@ -6,6 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
+| (open) | Interest on a sale in installments: optional percent of the total in Nova venda, recorded on the sale (migration 12), shown on the sale, receipt and reports; ADR 0018 | [business-rules.md](business-rules.md), [ADR 0018](../../docs/adr/0018-interest-on-installments.md) |
 
 ## Pull requests in 0.12.0
 

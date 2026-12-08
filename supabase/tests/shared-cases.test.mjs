@@ -42,6 +42,16 @@ for (const c of cases('installment-plan.json')) {
   }
 }
 
+for (const c of cases('interest.json')) {
+  const [{ create_purchase: p }] = await rows(db, `select create_purchase($1, $2::jsonb, $3, '2026-03-10', '2026-04-10', p_interest_percent => $4)`,
+    [customer.id, JSON.stringify([{ product_id: await product(c.subtotal), quantity: 1 }]), c.count, c.percent]);
+  const [sold] = await rows(db, `select interest_amount::text as interest, total_amount::text as total from purchases where id = $1`, [p]);
+  const amounts = (await installments(p)).map((r) => r.amount);
+  ok(sold.interest === c.expect_interest && sold.total === c.expect_total
+    && JSON.stringify(amounts) === JSON.stringify(c.expect),
+  `interest: ${c.name} (got ${sold.interest}, ${sold.total}, ${JSON.stringify(amounts)})`);
+}
+
 for (const c of cases('payments.json')) {
   const [{ first }] = await rows(db, `select (public.local_today() + $1::int)::text as first`, [c.sale.first_due_in_days ?? 0]);
   const p = await sale(await product(c.sale.unit_price), c.sale.quantity, c.sale.installments, null,

@@ -16,6 +16,7 @@ import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
 import br.vendas.app.domain.CustomerInput
 import br.vendas.app.domain.InstallmentPlan
+import br.vendas.app.domain.Interest
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
@@ -36,6 +37,7 @@ import br.vendas.app.ui.navigation.NewPurchaseRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.util.Locale
 import javax.inject.Inject
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
@@ -54,6 +56,7 @@ internal data class SaleDraft(
     val purchaseDate: LocalDate,
     val firstDueDate: LocalDate?,
     val notes: String,
+    val interestBasisPoints: Int?,
 )
 
 /**
@@ -140,11 +143,23 @@ class NewPurchaseViewModel internal constructor(
     /** Null follows the purchase date (one month later). */
     var customFirstDueDate by savedField<LocalDate?>(null)
     var notes by savedField("")
+
+    /** The interest percent as typed ("10", "2,5"); empty is no interest. Only used with installments. */
+    var interestText by savedField("")
     var saving by mutableStateOf(false)
     var saveError by mutableStateOf<String?>(null)
     var saved by mutableStateOf(false)
 
-    val total: Money get() = cart.map { it.subtotal }.sum()
+    /** What the products cost, before interest. */
+    val subtotal: Money get() = cart.map { it.subtotal }.sum()
+
+    /** The typed interest in basis points (1050 = 10.5%), 0 without installments, or null when it does not read. */
+    val interestBasisPoints: Int? get() = if (onInstallments) Interest.parsePercent(interestText) else 0
+
+    /** The interest added on top of [subtotal]; zero while the field does not read. */
+    val interest: Money get() = Interest.amount(subtotal, interestBasisPoints ?: 0)
+
+    val total: Money get() = subtotal + interest
 
     /** What is still missing before the sale can be saved, or null when nothing is. */
     val missing: String?
@@ -177,6 +192,7 @@ class NewPurchaseViewModel internal constructor(
         purchaseDate = purchaseDate,
         firstDueDate = if (onInstallments) firstDueDate else null,
         notes = notes.trim(),
+        interestBasisPoints = interestBasisPoints,
     )
 
     val firstDueDate: LocalDate
@@ -234,6 +250,7 @@ class NewPurchaseViewModel internal constructor(
         val firstDue = purchase.installments.minByOrNull { it.number }?.dueDate
         customFirstDueDate = firstDue?.takeIf { it != InstallmentPlan.defaultFirstDueDate(purchase.purchaseDate) }
         notes = purchase.notes.orEmpty()
+        interestText = if (purchase.interestBasisPoints > 0) Interest.formatPercent(purchase.interestBasisPoints, Locale.getDefault()) else ""
         original = draft()
     }
 
@@ -263,6 +280,7 @@ class NewPurchaseViewModel internal constructor(
             installmentCount = installmentCount,
             customFirstDueDate = customFirstDueDate?.toString(),
             notes = notes,
+            interestText = interestText,
         ).encode()
     }
 
@@ -281,6 +299,7 @@ class NewPurchaseViewModel internal constructor(
             onInstallments = sale.onInstallments
             installmentCount = sale.installmentCount
             customFirstDueDate = sale.customFirstDueDate()
+            interestText = sale.interestText
         }
         purchaseDate = sale.purchaseDate()
         notes = sale.notes
@@ -376,6 +395,7 @@ class NewPurchaseViewModel internal constructor(
             locked -> null
             onInstallments && total.cents < installmentCount -> AppText.get(R.string.sale_amount_too_low, installmentCount)
             onInstallments && firstDueDate.isBefore(purchaseDate) -> AppText.get(R.string.sale_due_before_purchase)
+            interestBasisPoints == null -> AppText.get(R.string.sale_interest_invalid)
             else -> null
         }
         if (saveError != null || customer == null) return
@@ -412,6 +432,7 @@ class NewPurchaseViewModel internal constructor(
         purchaseDate = purchaseDate,
         firstDueDate = if (onInstallments) firstDueDate else null,
         notes = notes.trim().ifEmpty { null },
+        interestBasisPoints = interestBasisPoints ?: 0,
     )
 
     /** With payments only the date and the note are sent; otherwise the whole sale is replaced. */

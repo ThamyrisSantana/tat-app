@@ -26,7 +26,7 @@
 
 **TAT: Gestão do seu negócio** is an Android app for self-employed people in Brazil who sell products or provide services on credit ("fiado" or "crediário") to regular customers: resellers, manicurists, hairdressers, builders and other small businesses. It records each customer, what they bought or hired, the installments still owed and the payments received, and sends payment reminders and receipts over WhatsApp. Customers never need to install anything.
 
-It is **a record of credit sales, not a lending app**: TAT never lends money or charges interest.
+It is **a record of credit sales, not a lending app**: TAT never lends money and charges nothing itself; a seller may record interest she adds to her own sale in installments.
 
 The interface is in Brazilian Portuguese, with English following the phone's language. Money is always shown in reais (`R$ 1.234,56`).
 

@@ -9,6 +9,7 @@ import br.vendas.app.data.SalesSnapshot
 import br.vendas.app.data.SyncChanges
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerInput
+import br.vendas.app.domain.Interest
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPayment
 import br.vendas.app.domain.NewPurchase
@@ -177,6 +178,8 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
             input.firstDueDate?.let { put("p_first_due_date", it.toString()) }
             put("p_source", "app")
             input.notes?.let { put("p_notes", it) }
+            // Sent only with interest, so a sale without it still works on a server without migration 12.
+            if (input.interestBasisPoints > 0) put("p_interest_percent", Interest.toDecimal(input.interestBasisPoints))
         }
         return rpcWithId("create_purchase", parameters, id)
     }
@@ -191,11 +194,27 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
             input.firstDueDate?.let { put("p_first_due_date", it.toString()) }
             input.notes?.let { put("p_notes", it) }
         }
+        // Always sends the percent, so an edit can also remove the interest (0). A server without
+        // migration 12 does not know it (PGRST202) and has no sale with interest: then a sale
+        // without interest goes without it, as before.
+        val withInterest = JsonObject(
+            parameters + ("p_interest_percent" to JsonPrimitive(Interest.toDecimal(input.interestBasisPoints))),
+        )
         try {
-            client.postgrest.rpc("update_purchase", parameters)
+            rpcWithFallback("update_purchase", withInterest, parameters.takeIf { input.interestBasisPoints == 0 })
         } catch (e: PostgrestRestException) {
             if (e.hint == "purchase_has_paid_installments") throw PurchaseHasPaymentsException()
             throw e
+        }
+    }
+
+    /** Calls [function] with [parameters]; when the server does not know them (PGRST202), with [fallback] if there is one. */
+    private suspend fun rpcWithFallback(function: String, parameters: JsonObject, fallback: JsonObject?) {
+        try {
+            client.postgrest.rpc(function, parameters)
+        } catch (e: PostgrestRestException) {
+            if (e.code != FUNCTION_NOT_FOUND || fallback == null) throw e
+            client.postgrest.rpc(function, fallback)
         }
     }
 

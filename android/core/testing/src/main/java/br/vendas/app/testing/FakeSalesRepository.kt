@@ -13,6 +13,7 @@ import br.vendas.app.domain.CustomerBalance
 import br.vendas.app.domain.CustomerInput
 import br.vendas.app.domain.Installment
 import br.vendas.app.domain.InstallmentPlan
+import br.vendas.app.domain.Interest
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPayment
 import br.vendas.app.domain.NewPurchase
@@ -270,8 +271,10 @@ class FakeSalesRepository : SalesRepository {
             val product = data.products.first { it.id == item.productId }
             PurchaseItem(newId("item"), product.id, product.name, item.quantity, product.price, product.price * item.quantity)
         }
-        val total = items.map { it.subtotal }.sum()
         val onInstallments = input.installmentCount > 1
+        val interestBasisPoints = if (onInstallments) input.interestBasisPoints else 0
+        val interest = Interest.amount(items.map { it.subtotal }.sum(), interestBasisPoints)
+        val total = items.map { it.subtotal }.sum() + interest
         val installments = if (onInstallments) {
             val firstDue = input.firstDueDate ?: InstallmentPlan.defaultFirstDueDate(input.purchaseDate)
             InstallmentPlan.calculate(total, input.installmentCount, firstDue).map {
@@ -292,6 +295,8 @@ class FakeSalesRepository : SalesRepository {
             notes = input.notes,
             items = items,
             installments = installments,
+            interestBasisPoints = interestBasisPoints,
+            interest = interest,
         )
     }
 
