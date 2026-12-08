@@ -24,3 +24,4 @@ Every PR that changes an important decision about business rules, technology or 
 | [0016](0016-delete-unsold-products.md) | A product never sold can be deleted; a sold one is only turned off | Accepted |
 | [0017](0017-in-app-updates.md) | "Atualização disponível" through Google Play In-App Updates (flexible flow) | Accepted |
 | [0018](0018-interest-on-installments.md) | Interest on a sale in installments, as a percent of the total | Accepted |
+| [0020](0020-injected-clock-and-texts.md) | "Today" (`Clock`) and translated texts (`AppText`) are injected, not global | Accepted |
