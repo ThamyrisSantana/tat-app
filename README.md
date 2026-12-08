@@ -38,6 +38,10 @@ The interface is in Brazilian Portuguese, with English following the phone's lan
 - **Measured quality.** CI runs unit, UI, accessibility and database tests, static analysis, coverage and APK size limits on every pull request; startup time is benchmarked.
 - **Documented decisions.** Every major choice has an [architecture decision record](docs/adr/README.md).
 
+### How it is built
+
+TAT is built with Claude Code, Anthropic's AI coding assistant, as a pair programmer, so much of the code in the history was written with it. The product decisions, the business rules, the reviews and the tests on real phones are the TAT team's, and every change passes the same CI checks, whoever wrote it.
+
 ### Status
 
 Version history and notes are under [Releases](https://github.com/ThamyrisSantana/tat-app/releases). The app is in internal testing on Google Play; the public listing is coming soon.
@@ -45,6 +49,7 @@ Version history and notes are under [Releases](https://github.com/ThamyrisSantan
 ## Contents
 
 - [Highlights](#highlights)
+- [How it is built](#how-it-is-built)
 - [Screenshots](#screenshots)
 - [Features](#features)
 - [Business rules](#business-rules)
