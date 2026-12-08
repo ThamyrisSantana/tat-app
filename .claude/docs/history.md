@@ -6,7 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | Products: "Apagar produto" is off, with the reason under it, for a product already in a sale, instead of failing after the tap (ADR 0016 update) | [product.md](product.md), [ADR 0016](../../docs/adr/0016-delete-unsold-products.md) |
+| #57 | Products: "Apagar produto" is off, with the reason under it, for a product already in a sale, instead of failing after the tap (ADR 0016 update) | [product.md](product.md), [ADR 0016](../../docs/adr/0016-delete-unsold-products.md) |
 | (open) | Release 0.11.0 (versionCode 30), prepared on `release/v0.11.0`; version branches are now named `release/v<version>` and every release PR description follows the structure in `tat-release-pr`. Release run #7 had failed because versionCode 29 was already uploaded (0.10.0, run #6) | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.11.0
