@@ -61,7 +61,13 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           working-directory: android
+          # A freshly booted emulator's launcher can show "isn't responding" over the whole film:
+          # hide those dialogs and give the system time to settle first.
           script: |
+            adb shell settings put global hide_error_dialogs 1
+            adb shell input keyevent KEYCODE_HOME
+            sleep 45
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
             ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=br.vendas.app.DemoTourTest -Pandroid.testInstrumentationRunnerArguments.demoTour=true
             adb pull /sdcard/Download/tat-tour.mp4 ../tat-tour.mp4
 
