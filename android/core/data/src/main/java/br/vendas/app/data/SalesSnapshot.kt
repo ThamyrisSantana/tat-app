@@ -36,8 +36,12 @@ data class SalesSnapshot(
     /** Each customer's purchases, in creation order. */
     private val purchasesByCustomer by lazy { purchases.groupBy { it.customerId } }
 
+    /** Products that any sale has, cancelled ones too: the database keeps them, so they can only be turned off. */
+    val productIdsInSales: Set<String> by lazy { purchases.flatMapTo(HashSet()) { purchase -> purchase.items.map { it.productId } } }
+
     /** True when any sale, cancelled ones too, has the product: the database keeps it then. */
-    fun productInUse(productId: String): Boolean = purchases.any { purchase -> purchase.items.any { it.productId == productId } }
+    fun productInUse(productId: String): Boolean = productId in productIdsInSales
+
     private val paymentsByCustomer by lazy { payments.groupBy { it.customerId } }
 
     /** The last answer of [customerBalances]: several screens ask for it with the same date. */

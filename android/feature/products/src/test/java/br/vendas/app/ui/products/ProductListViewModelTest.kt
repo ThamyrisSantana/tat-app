@@ -5,6 +5,7 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
+import br.vendas.app.domain.Product
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
 import br.vendas.app.testing.TestTexts.text
@@ -33,14 +34,15 @@ class ProductListViewModelTest {
     private val repository = FakeSalesRepository()
 
     @Test
-    fun `shows loading, then every product including the inactive ones`() = runTest {
+    fun `shows loading, then every product including the inactive ones, marking those already sold`() = runTest {
         val bolsa = repository.givenProduct("Bolsa", Money(8990))
         val antigo = repository.givenProduct("Perfume antigo", Money(5000), active = false)
+        sell(antigo)
         val viewModel = ProductListViewModel(repository)
 
         viewModel.loader.state.test {
             assertEquals(LoadState.Loading, awaitItem())
-            assertEquals(LoadState.Ready(listOf(bolsa, antigo)), awaitItem())
+            assertEquals(LoadState.Ready(listOf(ProductRow(bolsa, inSales = false), ProductRow(antigo, inSales = true))), awaitItem())
         }
     }
 
@@ -73,7 +75,7 @@ class ProductListViewModelTest {
             assertTrue(viewModel.saving)
 
             val reloaded = awaitItem() as LoadState.Ready
-            assertEquals(listOf("Batom"), reloaded.data.map { it.name })
+            assertEquals(listOf("Batom"), reloaded.data.map { it.product.name })
         }
         assertNull(viewModel.draft)
         assertFalse(viewModel.saving)
@@ -100,7 +102,8 @@ class ProductListViewModelTest {
         val bloco = repository.givenProduct("Bloco de notas", Money(2500))
         val viewModel = ProductListViewModel(repository)
 
-        viewModel.edit(bloco)
+        viewModel.edit(ProductRow(bloco, inSales = false))
+        assertFalse(viewModel.draft!!.inSales)
         viewModel.askDelete()
         assertTrue(viewModel.confirmingDelete)
         viewModel.delete()
@@ -113,16 +116,27 @@ class ProductListViewModelTest {
     }
 
     @Test
-    fun `a product already in a sale is kept, with the reason in the confirmation`() = runTest {
+    fun `a product already in a sale opens with its delete button off, and asking to delete does nothing`() = runTest {
         val bloco = repository.givenProduct("Bloco de notas", Money(2500))
-        val ana = repository.givenCustomer("Ana")
-        repository.givenPurchase(
-            NewPurchase(ana.id, listOf(NewPurchaseItem(bloco.id, 1)), 1, LocalDate.of(2026, 12, 1), firstDueDate = null, notes = null),
-        )
+        sell(bloco)
         val viewModel = ProductListViewModel(repository)
 
-        viewModel.edit(bloco)
+        viewModel.edit(ProductRow(bloco, inSales = true))
+        assertTrue(viewModel.draft!!.inSales)
         viewModel.askDelete()
+
+        assertFalse(viewModel.confirmingDelete)
+        assertFalse("deleteProduct" in repository.calls)
+    }
+
+    @Test
+    fun `a product sold on another phone since the list loaded is kept, with the reason in the confirmation`() = runTest {
+        val bloco = repository.givenProduct("Bloco de notas", Money(2500))
+        val viewModel = ProductListViewModel(repository)
+
+        viewModel.edit(ProductRow(bloco, inSales = false))
+        viewModel.askDelete()
+        sell(bloco)
         viewModel.delete()
         advanceUntilIdle()
 
@@ -131,5 +145,12 @@ class ProductListViewModelTest {
         assertTrue(viewModel.confirmingDelete)
         assertNotNull(viewModel.draft)
         assertFalse(viewModel.saving)
+    }
+
+    private fun sell(product: Product) {
+        val ana = repository.givenCustomer("Ana")
+        repository.givenPurchase(
+            NewPurchase(ana.id, listOf(NewPurchaseItem(product.id, 1)), 1, LocalDate.of(2026, 12, 1), firstDueDate = null, notes = null),
+        )
     }
 }

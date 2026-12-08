@@ -241,6 +241,7 @@
     <string name="product_edit">Edit product</string>
     <string name="product_inactive">Inactive</string>
     <string name="product_delete">Delete product</string>
+    <string name="product_delete_in_sales">It cannot be deleted: this product is already in sales. Turn off \"Active\" so it does not show in new sales.</string>
     <string name="product_delete_title">Delete this product?</string>
     <string name="product_delete_body">%1$s leaves your product list. This cannot be undone.</string>
     <string name="product_delete_confirm">Delete for good</string>

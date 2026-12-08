@@ -14,9 +14,15 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** A product in the list, and whether any sale (a canceled one too) has it: then it can be turned off but not deleted. */
+data class ProductRow(val product: Product, val inSales: Boolean)
+
 @HiltViewModel
 class ProductListViewModel @Inject constructor(private val repository: SalesRepository) : ViewModel() {
-    val loader = AutoLoader(viewModelScope, repository.changes) { repository.products(includeInactive = true) }
+    val loader = AutoLoader(viewModelScope, repository.changes) {
+        val snapshot = repository.snapshot()
+        snapshot.products(includeInactive = true).map { ProductRow(it, inSales = snapshot.productInUse(it.id)) }
+    }
 
     var saving by mutableStateOf(false)
         private set
@@ -30,12 +36,13 @@ class ProductListViewModel @Inject constructor(private val repository: SalesRepo
     /** "Novo produto". */
     fun startNew() {
         error = null
-        draft = ProductDraft(null, "", "", active = true)
+        draft = ProductDraft(null, "", "", active = true, inSales = false)
     }
 
-    fun edit(product: Product) {
+    fun edit(row: ProductRow) {
+        val product = row.product
         error = null
-        draft = ProductDraft(product.id, product.name, product.price.toInputText(), product.active)
+        draft = ProductDraft(product.id, product.name, product.price.toInputText(), product.active, row.inSales)
     }
 
     fun closeDialog() {
@@ -46,7 +53,9 @@ class ProductListViewModel @Inject constructor(private val repository: SalesRepo
     var confirmingDelete by mutableStateOf(false)
         private set
 
+    /** Does nothing for a product already in a sale: its delete button is off (ADR 0016). */
     fun askDelete() {
+        if (draft?.inSales != false) return
         error = null
         confirmingDelete = true
     }
@@ -57,7 +66,10 @@ class ProductListViewModel @Inject constructor(private val repository: SalesRepo
         error = null
     }
 
-    /** Deletes the product open in the dialog; a product already in a sale stays, with the reason shown. */
+    /**
+     * Deletes the product open in the dialog. A sale made on another phone since the last sync can still put the
+     * product in use; then it stays and the reason is shown.
+     */
     fun delete() {
         val id = draft?.id ?: return
         saving = true
