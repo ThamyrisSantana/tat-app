@@ -13,6 +13,7 @@ In preparation as 0.13.0 (versionCode 33) on `release/v0.13.0`, branched from `r
 
 | PR | Change | Details in |
 |---|---|---|
+| #69 | LGPD: "Apagar dados pessoais" anonymises a customer for good (migration 13, `anonymize_customer`) and "Exportar meus dados" shares six CSV spreadsheets in a .zip; ADR 0020 | [ADR 0020](../../docs/adr/0020-forget-a-customer-and-export.md), [security.md](../../docs/security.md) |
 
 ## Pull requests in 0.12.0
 
