@@ -6,6 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
+| (open) | "Atualização disponível": a violet line on the main screens when Google Play has a newer TAT, with Atualizar (downloads inside the app) and Reiniciar; new module `:core:updates`, library `com.google.android.play:app-update` 2.1.0; ADR 0017 | [product.md](product.md), [ADR 0017](../../docs/adr/0017-in-app-updates.md) |
 | (open) | Release 0.11.0 (versionCode 30), prepared on `release/v0.11.0`; version branches are now named `release/v<version>` and every release PR description follows the structure in `tat-release-pr`. Release run #7 had failed because versionCode 29 was already uploaded (0.10.0, run #6) | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.11.0
