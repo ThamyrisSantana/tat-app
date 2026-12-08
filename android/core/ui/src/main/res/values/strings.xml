@@ -489,6 +489,16 @@
         <item quantity="many">%1$d unidades</item>
         <item quantity="other">%1$d unidades</item>
     </plurals>
+    <string name="notices_title">Avisos</string>
+    <string name="notices_empty">Nenhum aviso por aqui. Ligue o lembrete diário em Ajustes para saber, todo dia, quem vence hoje e quem está atrasado.</string>
+    <string name="notices_today">Hoje</string>
+    <string name="notices_yesterday">Ontem</string>
+    <string name="notices_new">Novo</string>
+    <string name="notices_footer">Os avisos ficam só neste celular, até os últimos %1$d. Toque em um para ver o que falta receber.</string>
+    <plurals name="notices_unread">
+        <item quantity="one">Avisos, %1$d não lido</item>
+        <item quantity="other">Avisos, %1$d não lidos</item>
+    </plurals>
     <string name="reminder_section">Lembretes</string>
     <string name="reminder_switch">Lembrete diário de cobranças</string>
     <string name="reminder_switch_supporting">Às %1$dh, avisa quem vence hoje e quem está atrasado</string>
@@ -498,5 +508,6 @@
     <string name="reminder_later">Mais tarde</string>
     <string name="reminder_permission_denied">Sem permissão para notificações, o lembrete fica desligado. Para ligar, permita as notificações do TAT nas configurações do celular.</string>
     <string name="reminder_notifications_off">As notificações do TAT estão desligadas nas configurações do celular. Ligue-as para receber o lembrete.</string>
+    <string name="reminder_open_system_settings">Notificações do TAT no celular</string>
     <string name="reminder_privacy_note">O aviso mostra só quantidades e valores, sem nomes de clientes, e fica escondido na tela de bloqueio.</string>
 </resources>

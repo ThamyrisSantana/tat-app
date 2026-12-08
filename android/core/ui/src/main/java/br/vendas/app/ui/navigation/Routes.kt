@@ -23,6 +23,10 @@ data object ProductsRoute
 @Serializable
 data object SettingsRoute
 
+/** "Avisos": the daily reminders received on this phone. */
+@Serializable
+data object NoticesRoute
+
 @Serializable
 data class CustomerRoute(val customerId: String)
 
