@@ -39,12 +39,18 @@ data class PurchaseDetail(
 )
 
 @HiltViewModel
-class PurchaseDetailViewModel @Inject constructor(
+class PurchaseDetailViewModel internal constructor(
     private val repository: SalesRepository,
     private val messages: UserMessages,
-    savedStateHandle: SavedStateHandle,
+    private val purchaseId: String,
 ) : ViewModel() {
-    private val purchaseId = savedStateHandle.toRoute<PurchaseRoute>().purchaseId
+    /** Reads the purchase from the route the screen was opened with; unit tests pass the id directly. */
+    @Inject
+    constructor(
+        repository: SalesRepository,
+        messages: UserMessages,
+        savedStateHandle: SavedStateHandle,
+    ) : this(repository, messages, savedStateHandle.toRoute<PurchaseRoute>().purchaseId)
 
     val loader = AutoLoader(viewModelScope, repository.changes) {
         val snapshot = repository.snapshot()

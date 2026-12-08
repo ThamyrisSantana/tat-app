@@ -22,12 +22,17 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class CustomerFormViewModel @Inject constructor(
+class CustomerFormViewModel internal constructor(
     private val repository: SalesRepository,
-    savedStateHandle: SavedStateHandle,
-) : ViewModel() {
     /** Null when creating a customer. */
-    val customerId: String? = savedStateHandle.toRoute<CustomerFormRoute>().customerId
+    val customerId: String?,
+) : ViewModel() {
+    /** Reads the customer from the route the screen was opened with; unit tests pass the id directly. */
+    @Inject
+    constructor(
+        repository: SalesRepository,
+        savedStateHandle: SavedStateHandle,
+    ) : this(repository, savedStateHandle.toRoute<CustomerFormRoute>().customerId)
 
     var name by mutableStateOf("")
     var phone by mutableStateOf("")
