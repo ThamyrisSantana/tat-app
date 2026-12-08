@@ -201,15 +201,20 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
             parameters + ("p_interest_percent" to JsonPrimitive(Interest.toDecimal(input.interestBasisPoints))),
         )
         try {
-            try {
-                client.postgrest.rpc("update_purchase", withInterest)
-            } catch (e: PostgrestRestException) {
-                if (e.code != FUNCTION_NOT_FOUND || input.interestBasisPoints > 0) throw e
-                client.postgrest.rpc("update_purchase", parameters)
-            }
+            rpcWithFallback("update_purchase", withInterest, parameters.takeIf { input.interestBasisPoints == 0 })
         } catch (e: PostgrestRestException) {
             if (e.hint == "purchase_has_paid_installments") throw PurchaseHasPaymentsException()
             throw e
+        }
+    }
+
+    /** Calls [function] with [parameters]; when the server does not know them (PGRST202), with [fallback] if there is one. */
+    private suspend fun rpcWithFallback(function: String, parameters: JsonObject, fallback: JsonObject?) {
+        try {
+            client.postgrest.rpc(function, parameters)
+        } catch (e: PostgrestRestException) {
+            if (e.code != FUNCTION_NOT_FOUND || fallback == null) throw e
+            client.postgrest.rpc(function, fallback)
         }
     }
 

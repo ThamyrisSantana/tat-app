@@ -6,7 +6,6 @@
     <ID>CyclomaticComplexMethod:Errors.kt:fun friendlyError: String</ID>
     <ID>CyclomaticComplexMethod:OfflineFirstRepository.kt:OfflineFirstRepository$private suspend fun sync</ID>
     <ID>CyclomaticComplexMethod:SupabaseAuthGateway.kt:SupabaseAuthGateway$private inline fun &lt;T&gt; translateErrors: T</ID>
-    <ID>ExplicitItLambdaMultipleParameters:Mappers.kt:{ index, it -&gt; PurchaseEntity( id = it.id, customerId = it.customerId, purchaseDate = it.purchaseDate.toString(), paymentType = it.paymentType.name, installmentCount = it.installmentCount, totalCents = it.total.cents, source = it.source.name, canceledAt = it.canceledAt?.toString(), notes = it.notes, sortOrder = index, ) }</ID>
     <ID>MagicNumber:AppIcons.kt:AppIcons$24f</ID>
     <ID>MagicNumber:CustomerListScreen.kt:3</ID>
     <ID>MagicNumber:Formatting.kt:1_000</ID>

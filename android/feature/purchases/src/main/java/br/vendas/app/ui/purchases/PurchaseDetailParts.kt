@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.demo.DemoRepository
 import br.vendas.app.domain.Installment
+import br.vendas.app.domain.Interest
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.PaymentType
 import br.vendas.app.domain.PurchaseSource
@@ -118,6 +120,17 @@ internal fun Items(detail: PurchaseDetail) {
                 }
             }
             RowDivider()
+            if (purchase.hasInterest) {
+                val percent = Interest.formatPercent(purchase.interestBasisPoints, LocalLocale.current.platformLocale)
+                Row(Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.products_subtotal), style = MaterialTheme.typography.bodyMedium, color = colors.muted, modifier = Modifier.weight(1f))
+                    Text(purchase.subtotal.format(), style = MaterialTheme.typography.bodyMedium, color = colors.muted)
+                }
+                Row(Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.interest_line, percent), style = MaterialTheme.typography.bodyMedium, color = colors.muted, modifier = Modifier.weight(1f))
+                    Text(purchase.interest.format(), style = MaterialTheme.typography.bodyMedium, color = colors.muted)
+                }
+            }
             Row(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.total), style = MaterialTheme.typography.titleSmall, color = colors.ink, modifier = Modifier.weight(1f))
                 Text(purchase.total.format(), style = MaterialTheme.typography.titleSmall, color = colors.ink)

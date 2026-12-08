@@ -127,6 +127,15 @@
     <string name="filter_overdue">Overdue</string>
     <string name="filter_settled">Paid off</string>
     <string name="first_due_date">First due date</string>
+    <string name="interest_field">Interest on the total</string>
+    <string name="interest_field_hint">Optional. E.g. 10 for 10%%.</string>
+    <string name="interest_added">+ %1$s interest</string>
+    <string name="interest_invalid">Use a number from 0 to 100, with up to 2 decimals.</string>
+    <string name="sale_interest_invalid">Check the interest: use a number from 0 to 100, with up to 2 decimals.</string>
+    <string name="total_with_interest">%1$s in products + %2$s interest</string>
+    <string name="interest_line">Interest (%1$s%%)</string>
+    <string name="products_subtotal">Products</string>
+    <string name="reports_interest">Interest on installment sales</string>
     <string name="forgot_form_title">What is your e-mail?</string>
     <string name="forgot_link">Forgot my password</string>
     <string name="forgot_send_code">Send code</string>

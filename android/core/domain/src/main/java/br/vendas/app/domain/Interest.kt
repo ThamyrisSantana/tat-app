@@ -32,10 +32,11 @@ object Interest {
      */
     fun parsePercent(text: String): Int? {
         val cleaned = text.replace("%", "").replace(" ", "").replace(" ", "").trim()
-        if (cleaned.isEmpty()) return 0
-        if (!PLAIN_PERCENT.matches(cleaned)) return null
-        val basisPoints = BigDecimal(cleaned.replace(',', '.')).movePointRight(2).intValueExact()
-        return basisPoints.takeIf { it <= MAX_BASIS_POINTS }
+        return when {
+            cleaned.isEmpty() -> 0
+            !PLAIN_PERCENT.matches(cleaned) -> null
+            else -> BigDecimal(cleaned.replace(',', '.')).movePointRight(2).intValueExact().takeIf { it <= MAX_BASIS_POINTS }
+        }
     }
 
     /** "10", "2,5" or "3,75" in pt-BR ("2.5" in English), without the % sign, as typed in a field. */

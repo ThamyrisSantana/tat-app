@@ -64,6 +64,7 @@ class NewPurchaseProcessDeathTest {
         before.installmentCount = 3
         before.customFirstDueDate = LocalDate.of(2027, 1, 10)
         before.notes = "Entregar sexta"
+        before.interestText = "2,5"
 
         // One String: always fits in the Bundle Android saves.
         assertTrue(handle.get<Any?>(SAVED_SALE_KEY) is String)
@@ -73,7 +74,9 @@ class NewPurchaseProcessDeathTest {
 
         assertEquals(ana, after.customer)
         assertEquals(listOf(batom.id to 2, perfume.id to 1), after.cart.map { it.product.id to it.quantity })
-        assertEquals(Money(13990), after.total)
+        assertEquals("2,5", after.interestText)
+        assertEquals(Money(13990), after.subtotal)
+        assertEquals(Money(14340), after.total)
         assertEquals(LocalDate.of(2026, 12, 5), after.purchaseDate)
         assertTrue(after.onInstallments)
         assertEquals(3, after.installmentCount)
@@ -91,6 +94,7 @@ class NewPurchaseProcessDeathTest {
         assertEquals(3, input?.installmentCount)
         assertEquals(LocalDate.of(2027, 1, 10), input?.firstDueDate)
         assertEquals("Entregar sexta", input?.notes)
+        assertEquals(250, input?.interestBasisPoints)
     }
 
     @Test

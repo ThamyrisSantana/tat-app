@@ -31,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.demo.DemoRepository
+import br.vendas.app.domain.Money
 import br.vendas.app.domain.PeriodReport
 import br.vendas.app.domain.Reports
 import br.vendas.app.domain.today
@@ -100,6 +101,12 @@ internal fun PaymentSplit(report: PeriodReport) {
                         modifier = Modifier.weight(1f),
                     )
                     Text(amount.format(), style = AppTheme.type.legendAmount, color = colors.ink)
+                }
+            }
+            if (report.interestTotal > Money.ZERO) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.reports_interest), style = AppTheme.type.legend, color = colors.muted, modifier = Modifier.weight(1f))
+                    Text(report.interestTotal.format(), style = AppTheme.type.legendAmount, color = colors.muted)
                 }
             }
         }

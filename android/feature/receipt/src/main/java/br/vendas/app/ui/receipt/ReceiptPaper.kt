@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -33,6 +34,7 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.data.ShopSettings
 import br.vendas.app.data.demo.DemoRepository
 import br.vendas.app.domain.Customer
+import br.vendas.app.domain.Interest
 import br.vendas.app.domain.PaymentType
 import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.domain.Purchase
@@ -120,6 +122,13 @@ fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier
             }
             Column {
                 DashedLine()
+                if (purchase.hasInterest) {
+                    val percent = Interest.formatPercent(purchase.interestBasisPoints, LocalLocale.current.platformLocale)
+                    Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        PaperRow(stringResource(R.string.products_subtotal), purchase.subtotal.format())
+                        PaperRow(stringResource(R.string.interest_line, percent), purchase.interest.format())
+                    }
+                }
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.total), style = paperStyle(13.0, FontWeight.SemiBold), color = PaperInk, modifier = Modifier.weight(1f))
                     Text(purchase.total.format(), style = paperStyle(22.0, FontWeight.Bold, Sora), color = PaperInk)
