@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Receipt images shared with other apps are written here (see ReceiptScreen). -->
+<!-- Receipt images (ReceiptScreen) and the data export (SettingsScreen) shared with other apps are written here. -->
 <paths>
     <cache-path name="receipts" path="receipts/" />
+    <cache-path name="exports" path="exports/" />
 </paths>

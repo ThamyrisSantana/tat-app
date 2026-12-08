@@ -1,5 +1,8 @@
 package br.vendas.app.ui.settings
 
+import android.content.ClipData
+import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -35,10 +39,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthGateway
+import br.vendas.app.data.export.DataExport
+import br.vendas.app.data.export.ExportLabels
+import br.vendas.app.domain.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.ConfirmDialog
@@ -56,6 +64,9 @@ import br.vendas.app.ui.design.SectionHeader
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
+import java.io.File
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 
 @Composable
 fun SettingsScreen(
@@ -65,6 +76,7 @@ fun SettingsScreen(
     onDeleteAccount: (((String) -> Unit) -> Unit)?,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     var confirmDelete by remember { mutableStateOf(false) }
     var editPassword by remember { mutableStateOf(false) }
     if (editPassword) {
@@ -169,6 +181,13 @@ fun SettingsScreen(
                         onClick = { editPassword = true },
                     )
                     RowDivider()
+                    MenuRow(
+                        icon = AppIcons.Download,
+                        label = stringResource(if (viewModel.exporting) R.string.settings_exporting else R.string.settings_export_data),
+                        supporting = viewModel.exportError ?: stringResource(R.string.settings_export_data_hint),
+                        onClick = { exportData(context, viewModel) },
+                    )
+                    RowDivider()
                     MenuRow(icon = AppIcons.SignOut, label = stringResource(R.string.settings_sign_out), tone = Tone.DANGER, onClick = onSignOut)
                     if (onDeleteAccount != null) {
                         RowDivider()
@@ -263,6 +282,39 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
         },
         dismissButton = { DialogDismissButton(stringResource(R.string.action_cancel), onClick = onDismiss, enabled = !viewModel.changingPassword) },
     )
+}
+
+/** Builds the .zip of spreadsheets in the app's cache and opens the share sheet with it. */
+private fun exportData(context: Context, viewModel: SettingsViewModel) {
+    val res = context.resources
+    val (yes, no) = res.getStringArray(R.array.export_yes_no)
+    val labels = ExportLabels(
+        fileNames = res.getStringArray(R.array.export_file_names).toList(),
+        customerColumns = res.getStringArray(R.array.export_customer_columns).toList(),
+        productColumns = res.getStringArray(R.array.export_product_columns).toList(),
+        saleColumns = res.getStringArray(R.array.export_sale_columns).toList(),
+        itemColumns = res.getStringArray(R.array.export_item_columns).toList(),
+        installmentColumns = res.getStringArray(R.array.export_installment_columns).toList(),
+        paymentColumns = res.getStringArray(R.array.export_payment_columns).toList(),
+        yes = yes,
+        no = no,
+        customerStatus = res.getStringArray(R.array.export_customer_status).toList(),
+        paymentTypes = res.getStringArray(R.array.export_payment_types).toList(),
+        // Spreadsheets that write 1,50 expect columns split by ';'.
+        separator = if (DecimalFormatSymbols.getInstance(Locale.getDefault()).decimalSeparator == ',') ';' else ',',
+        decimalMark = DecimalFormatSymbols.getInstance(Locale.getDefault()).decimalSeparator,
+    )
+    val fileName = DataExport.fileName(context.getString(R.string.export_file_prefix), today())
+    viewModel.export(File(context.cacheDir, "exports"), fileName, labels) { file ->
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/zip"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newRawUri(file.name, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.export_share)))
+    }
 }
 
 @Composable
