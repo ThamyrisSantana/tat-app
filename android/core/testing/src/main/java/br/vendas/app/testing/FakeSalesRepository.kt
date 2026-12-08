@@ -18,8 +18,8 @@ import br.vendas.app.domain.Interest
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPayment
 import br.vendas.app.domain.NewPurchase
-import br.vendas.app.domain.Payment
 import br.vendas.app.domain.OpenInstallment
+import br.vendas.app.domain.Payment
 import br.vendas.app.domain.PaymentType
 import br.vendas.app.domain.Product
 import br.vendas.app.domain.Purchase
