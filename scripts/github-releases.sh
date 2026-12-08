@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Creates the GitHub release of every version in docs/releases/ that has no tag yet.
+# Creates the GitHub release of every version in docs/releases/ that has no tag yet, and
+# updates the text of a released one when its notes file changed.
 # Each tag v<version> goes on the commit that first set versionName to that version in
 # android/app/build.gradle.kts (the bump commit), so older versions can be added later too.
 # The current versionName is marked latest. Needs full history (fetch-depth: 0), GH_TOKEN
@@ -19,7 +20,16 @@ for version in $(ls docs/releases | sed -n 's/^\([0-9][0-9.]*\)\.md$/\1/p' | sor
   notes="docs/releases/$version.md"
   if git rev-parse -q --verify "refs/tags/$tag" >/dev/null \
     || git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
-    echo "$tag: already released"
+    # The notes file is the source of truth: a later edit to it updates the release text.
+    tail -n +2 "$notes" > "$tmp"
+    if $dry; then
+      echo "$tag: already released (its text is updated when the notes file changed)"
+    elif [ "$(gh release view "$tag" --repo "$repo" --json body --jq .body)" != "$(cat "$tmp")" ]; then
+      gh release edit "$tag" --repo "$repo" --notes-file "$tmp"
+      echo "$tag: text updated from $notes"
+    else
+      echo "$tag: already released"
+    fi
     continue
   fi
   if [ "$(head -1 "$notes")" != "# TAT $version" ]; then
