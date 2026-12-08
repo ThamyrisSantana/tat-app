@@ -7,7 +7,7 @@ Read this when a task touches a screen, a user-facing text, or what a feature do
 - The person using the app is the **seller**, mostly women selling to friends and neighbours on credit. Her **customers** never use the app.
 - Brand line on the login screen: "Você cuida das clientes. O TAT cuida do negócio."
 - First users: a small group of sellers known to the owner, through a Play Store closed test.
-- It is **sale on credit, not a loan**: no interest, no money lent. Store texts and Play Console answers must make that clear, because Google is strict with lending apps.
+- It is **sale on credit, not a loan**: no money lent, and TAT itself charges nothing. Since 2026-12-08 a seller may add interest to her own sale in installments ([ADR 0018](../../docs/adr/0018-interest-on-installments.md)); that is her price for paying later, not a loan. Store texts and Play Console answers must make that clear, because Google is strict with lending apps: say TAT does not lend money, not that no interest exists.
 - Business model (planned, phase 3): monthly subscription through Google Play Billing, with a free tier (for example, up to 10 customers). Price and limits are not decided yet.
 - Phase 2 (discussed, not approved): a WhatsApp bot that registers a sale from a message. The database already has its tables ([database.md](database.md)).
 
