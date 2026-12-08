@@ -17,7 +17,7 @@ fi
 
 notes="docs/releases/$name.md"
 if [ ! -f "$notes" ]; then
-  echo "::error file=$gradle::versionName is $name but $notes is missing. Add the release notes (pt-BR, see docs/releases/README.md)."
+  echo "::error file=$gradle::versionName is $name but $notes is missing. Add the release notes (in English, see docs/releases/README.md)."
   exit 1
 fi
 if [ "$(head -1 "$notes")" != "# TAT $name" ]; then
