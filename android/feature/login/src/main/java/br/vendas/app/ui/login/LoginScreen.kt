@@ -9,6 +9,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.demo.DemoAuthGateway
 import br.vendas.app.di.AppConfig
+import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.theme.VendasTheme
 
@@ -46,8 +47,7 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
 }
 
 /** A real [LoginViewModel] over the demo sign-in, so the previews show the forms as the app does. */
-@Composable
-private fun previewViewModel(step: AuthStep) = LoginViewModel(DemoAuthGateway(), AppConfig(isDemo = true, googleWebClientId = "preview"), rememberAppText()).apply {
+private fun previewViewModel(step: AuthStep, text: AppText) = LoginViewModel(DemoAuthGateway(), AppConfig(isDemo = true, googleWebClientId = "preview"), text).apply {
     email.setTextAndPlaceCursorAtEnd("ana@exemplo.com")
     if (step != AuthStep.SIGN_IN) open(step)
 }
@@ -55,23 +55,23 @@ private fun previewViewModel(step: AuthStep) = LoginViewModel(DemoAuthGateway(),
 @Preview(name = "Entrar", showSystemUi = true)
 @Composable
 private fun SignInPreview() {
-    VendasTheme { LoginScreen(previewViewModel(AuthStep.SIGN_IN)) }
+    VendasTheme { LoginScreen(previewViewModel(AuthStep.SIGN_IN, rememberAppText())) }
 }
 
 @Preview(name = "Criar conta", showSystemUi = true)
 @Composable
 private fun SignUpPreview() {
-    VendasTheme { LoginScreen(previewViewModel(AuthStep.SIGN_UP)) }
+    VendasTheme { LoginScreen(previewViewModel(AuthStep.SIGN_UP, rememberAppText())) }
 }
 
 @Preview(name = "Esqueci a senha", showSystemUi = true)
 @Composable
 private fun ForgotPasswordPreview() {
-    VendasTheme { LoginScreen(previewViewModel(AuthStep.FORGOT_PASSWORD)) }
+    VendasTheme { LoginScreen(previewViewModel(AuthStep.FORGOT_PASSWORD, rememberAppText())) }
 }
 
 @Preview(name = "Código do e-mail", showSystemUi = true)
 @Composable
 private fun ConfirmEmailPreview() {
-    VendasTheme { LoginScreen(previewViewModel(AuthStep.CONFIRM_EMAIL)) }
+    VendasTheme { LoginScreen(previewViewModel(AuthStep.CONFIRM_EMAIL, rememberAppText())) }
 }
