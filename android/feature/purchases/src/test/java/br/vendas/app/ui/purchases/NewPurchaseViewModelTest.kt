@@ -7,7 +7,9 @@ import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
+import br.vendas.app.testing.fixedClock
 import br.vendas.app.ui.common.ErrorKind
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.UserMessages
@@ -39,7 +41,7 @@ class NewPurchaseViewModelTest {
     private val messages = UserMessages()
     private val batom = repository.givenProduct("Batom", Money(2500))
 
-    private fun newSale(route: NewPurchaseRoute = NewPurchaseRoute()) = NewPurchaseViewModel(repository, messages, route)
+    private fun newSale(route: NewPurchaseRoute = NewPurchaseRoute()) = NewPurchaseViewModel(repository, messages, route, TestTexts, fixedClock())
 
     @Test
     fun `a sale from the home screen loads the customers by name and the products`() = runTest {

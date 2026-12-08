@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.Product
+import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.AutoLoader
 import br.vendas.app.ui.common.friendlyError
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,8 +19,11 @@ import javax.inject.Inject
 data class ProductRow(val product: Product, val inSales: Boolean)
 
 @HiltViewModel
-class ProductListViewModel @Inject constructor(private val repository: SalesRepository) : ViewModel() {
-    val loader = AutoLoader(viewModelScope, repository.changes) {
+class ProductListViewModel @Inject constructor(
+    private val repository: SalesRepository,
+    private val text: AppText,
+) : ViewModel() {
+    val loader = AutoLoader(viewModelScope, repository.changes, text) {
         val snapshot = repository.snapshot()
         snapshot.products(includeInactive = true).map { ProductRow(it, inSales = snapshot.productInUse(it.id)) }
     }
@@ -80,7 +84,7 @@ class ProductListViewModel @Inject constructor(private val repository: SalesRepo
                 confirmingDelete = false
                 draft = null
             } catch (e: Exception) {
-                error = friendlyError(e)
+                error = text.friendlyError(e)
             } finally {
                 saving = false
             }
@@ -97,7 +101,7 @@ class ProductListViewModel @Inject constructor(private val repository: SalesRepo
                 if (id == null) repository.createProduct(name, price) else repository.updateProduct(id, name, price, active)
                 draft = null
             } catch (e: Exception) {
-                error = friendlyError(e)
+                error = text.friendlyError(e)
             } finally {
                 saving = false
             }

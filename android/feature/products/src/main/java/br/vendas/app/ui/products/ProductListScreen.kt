@@ -39,7 +39,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.vendas.app.core.ui.R
 import br.vendas.app.domain.Money
-import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.EmptyBox
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
@@ -171,12 +170,14 @@ private fun ProductDialog(
     var price by remember { mutableStateOf(initial.price) }
     var active by remember { mutableStateOf(initial.active) }
     var error by remember { mutableStateOf<String?>(null) }
+    val nameRequired = stringResource(R.string.name_required)
+    val priceInvalid = stringResource(R.string.price_invalid)
 
     fun save() {
         val parsedPrice = Money.parse(price)
         error = when {
-            name.isBlank() -> AppText.get(R.string.name_required)
-            parsedPrice == null || parsedPrice <= Money.ZERO -> AppText.get(R.string.price_invalid)
+            name.isBlank() -> nameRequired
+            parsedPrice == null || parsedPrice <= Money.ZERO -> priceInvalid
             else -> null
         }
         if (error == null && parsedPrice != null) onSave(name, parsedPrice, active)

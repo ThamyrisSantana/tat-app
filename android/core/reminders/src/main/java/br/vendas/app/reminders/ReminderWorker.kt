@@ -21,7 +21,9 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import java.time.Clock
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -51,12 +53,14 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         fun reminderStore(): ReminderStore
 
         fun reminderInbox(): ReminderInbox
+
+        fun clock(): Clock
     }
 
     override suspend fun doWork(): Result {
         val dependencies = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java)
         val store = dependencies.reminderStore()
-        val day = today()
+        val day = dependencies.clock().today()
         if (!shouldShow(store, dependencies.authGateway(), day)) return Result.success()
 
         val open = runCatching { dependencies.salesRepository().openInstallmentsDueUntil(day) }
@@ -87,10 +91,14 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
     }
 }
 
-class WorkManagerReminderScheduler @Inject constructor(@ApplicationContext private val context: Context) : ReminderScheduler {
+class WorkManagerReminderScheduler @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val clock: Clock,
+) : ReminderScheduler {
 
     override fun schedule(hour: Int, replace: Boolean) {
-        val delay = delayUntilNextReminder(ZonedDateTime.now(), hour)
+        // The hour the seller chose is on the phone's own clock, so the phone's time zone.
+        val delay = delayUntilNextReminder(ZonedDateTime.now(clock.withZone(ZoneId.systemDefault())), hour)
         val request = PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.DAYS)
             .setInitialDelay(delay.toMillis(), TimeUnit.MILLISECONDS)
             .build()

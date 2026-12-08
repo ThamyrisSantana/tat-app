@@ -28,6 +28,7 @@ import br.vendas.app.ui.payments.PaymentContext
 import br.vendas.app.ui.payments.paymentRegisteredMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -43,10 +44,12 @@ class PurchaseDetailViewModel @Inject constructor(
     private val repository: SalesRepository,
     private val messages: UserMessages,
     savedStateHandle: SavedStateHandle,
+    private val text: AppText,
+    private val clock: Clock,
 ) : ViewModel() {
     private val purchaseId = savedStateHandle.toRoute<PurchaseRoute>().purchaseId
 
-    val loader = AutoLoader(viewModelScope, repository.changes) {
+    val loader = AutoLoader(viewModelScope, repository.changes, text) {
         val snapshot = repository.snapshot()
         val purchase = snapshot.purchase(purchaseId)
         PurchaseDetail(purchase, snapshot.customer(purchase.customerId), snapshot.paymentsOfPurchase(purchaseId), snapshot)
@@ -75,7 +78,8 @@ class PurchaseDetailViewModel @Inject constructor(
             customerId = detail.purchase.customerId,
             purchaseId = detail.purchase.id,
             installmentId = installment?.id,
-            today = today(),
+            today = clock.today(),
+            text = text,
         )
     }
 
@@ -90,7 +94,7 @@ class PurchaseDetailViewModel @Inject constructor(
                 NewPayment(context.customerId, amount, paidOn, context.purchaseId, context.installmentId, notes),
             )
             paymentContext = null
-            messages.show(paymentRegisteredMessage(repository, paymentId, amount))
+            messages.show(paymentRegisteredMessage(repository, paymentId, amount, text))
             paidOff = PaidOff.of(repository.snapshot(), paymentId)
         }
     }
@@ -117,10 +121,10 @@ class PurchaseDetailViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 repository.deletePurchase(purchase.id)
-                messages.show(UserMessage(AppText.get(R.string.sale_deleted)))
+                messages.show(UserMessage(text.get(R.string.sale_deleted)))
                 deleted = true
             } catch (e: Exception) {
-                deleteError = friendlyError(e)
+                deleteError = text.friendlyError(e)
                 deleting = false
             }
         }
@@ -133,7 +137,7 @@ class PurchaseDetailViewModel @Inject constructor(
             try {
                 block()
             } catch (e: Exception) {
-                error = friendlyError(e)
+                error = text.friendlyError(e)
             } finally {
                 busy = false
             }

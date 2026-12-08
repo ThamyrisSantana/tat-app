@@ -24,6 +24,7 @@ class SettingsViewModel @Inject constructor(
     private val auth: AuthGateway,
     private val reminders: ReminderSettingsRepository,
     config: AppConfig,
+    private val text: AppText,
 ) : ViewModel() {
     /** The app's version, shown under "Sobre". */
     val versionName = config.versionName
@@ -56,8 +57,8 @@ class SettingsViewModel @Inject constructor(
 
     fun save() {
         val normalized = if (phone.isBlank()) "" else PhoneNumbers.normalize(phone)
-        phoneError = if (normalized == null) AppText.get(R.string.phone_invalid) else null
-        error = if (name.isBlank()) AppText.get(R.string.shop_name_required) else null
+        phoneError = if (normalized == null) text.get(R.string.phone_invalid) else null
+        error = if (name.isBlank()) text.get(R.string.shop_name_required) else null
         if (normalized == null || error != null || saving) return
         saving = true
         viewModelScope.launch {
@@ -65,7 +66,7 @@ class SettingsViewModel @Inject constructor(
                 repository.save(ShopSettings(name = name, phone = normalized))
                 saved = true
             } catch (e: Exception) {
-                error = friendlyError(e)
+                error = text.friendlyError(e)
             } finally {
                 saving = false
             }
@@ -96,8 +97,8 @@ class SettingsViewModel @Inject constructor(
         if (changingPassword) return
         passwordError = when {
             newPassword.length < AuthGateway.MIN_PASSWORD_LENGTH ->
-                AppText.get(R.string.password_too_short, AuthGateway.MIN_PASSWORD_LENGTH)
-            newPassword != confirmPassword -> AppText.get(R.string.passwords_differ)
+                text.get(R.string.password_too_short, AuthGateway.MIN_PASSWORD_LENGTH)
+            newPassword != confirmPassword -> text.get(R.string.passwords_differ)
             else -> null
         }
         if (passwordError != null) return
@@ -105,12 +106,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 auth.changePassword(newPassword)
-                passwordNotice = AppText.get(if (hasPassword) R.string.password_changed else R.string.password_created)
+                passwordNotice = text.get(if (hasPassword) R.string.password_changed else R.string.password_created)
                 hasPassword = true
                 resetPasswordForm()
                 onDone()
             } catch (e: Exception) {
-                passwordError = friendlyError(e)
+                passwordError = text.friendlyError(e)
             } finally {
                 changingPassword = false
             }

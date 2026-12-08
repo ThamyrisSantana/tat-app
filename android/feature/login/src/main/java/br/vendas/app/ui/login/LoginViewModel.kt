@@ -31,6 +31,7 @@ enum class AuthStep { SIGN_IN, SIGN_UP, CONFIRM_EMAIL, FORGOT_PASSWORD, RESET_PA
 class LoginViewModel @Inject constructor(
     private val auth: AuthGateway,
     private val config: AppConfig,
+    private val text: AppText,
 ) : ViewModel() {
     /** "Continuar com Google" shows only when the build has a Google client ID. */
     val googleEnabled = config.googleWebClientId.isNotBlank()
@@ -84,7 +85,7 @@ class LoginViewModel @Inject constructor(
 
     fun signIn() {
         if (emailText.isBlank() || passwordText.isBlank()) {
-            error = AppText.get(R.string.login_fill_email_password)
+            error = text.get(R.string.login_fill_email_password)
             return
         }
         launchStep {
@@ -94,7 +95,7 @@ class LoginViewModel @Inject constructor(
             } catch (e: EmailNotConfirmedException) {
                 // The account exists but the code was never entered: send a fresh one.
                 auth.resendSignUpCode(emailText)
-                goToCode(AuthStep.CONFIRM_EMAIL, AppText.get(R.string.login_confirm_pending))
+                goToCode(AuthStep.CONFIRM_EMAIL, text.get(R.string.login_confirm_pending))
             }
         }
     }
@@ -145,7 +146,7 @@ class LoginViewModel @Inject constructor(
         if (resendIn > 0) return
         launchStep {
             if (step == AuthStep.RESET_PASSWORD) auth.sendPasswordReset(emailText) else auth.resendSignUpCode(emailText)
-            notice = AppText.get(R.string.login_new_code_sent, emailText)
+            notice = text.get(R.string.login_new_code_sent, emailText)
             startCountdown()
         }
     }
@@ -180,19 +181,19 @@ class LoginViewModel @Inject constructor(
 
     private fun validEmail(): Boolean {
         val ok = EMAIL.matches(emailText)
-        if (!ok) error = AppText.get(R.string.login_invalid_email)
+        if (!ok) error = text.get(R.string.login_invalid_email)
         return ok
     }
 
     private fun validNewPassword(): Boolean {
         val ok = passwordText.length >= AuthGateway.MIN_PASSWORD_LENGTH
-        if (!ok) error = AppText.get(R.string.password_too_short, AuthGateway.MIN_PASSWORD_LENGTH)
+        if (!ok) error = text.get(R.string.password_too_short, AuthGateway.MIN_PASSWORD_LENGTH)
         return ok
     }
 
     private fun validCode(): Boolean {
         val ok = codeText.length >= 6
-        if (!ok) error = AppText.get(R.string.login_code_needed)
+        if (!ok) error = text.get(R.string.login_code_needed)
         return ok
     }
 
@@ -205,7 +206,7 @@ class LoginViewModel @Inject constructor(
             try {
                 block()
             } catch (e: Exception) {
-                error = friendlyError(e)
+                error = text.friendlyError(e)
             } finally {
                 busy = false
             }
