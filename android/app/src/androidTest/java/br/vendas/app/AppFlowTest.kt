@@ -1,10 +1,14 @@
 package br.vendas.app
 
 import android.Manifest
+import android.graphics.Bitmap
 import android.os.Build
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -22,6 +26,10 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.platform.app.InstrumentationRegistry
+import br.vendas.app.domain.DailyReminder
+import br.vendas.app.domain.Money
+import br.vendas.app.domain.today
+import br.vendas.app.reminders.ReminderInbox
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertEquals
@@ -29,6 +37,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
+import javax.inject.Inject
 
 /**
  * End-to-end flows on the real screens with the sample data (see SampleDataModule in TestDataModule.kt):
@@ -44,9 +54,13 @@ class AppFlowTest {
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @Inject
+    lateinit var inbox: ReminderInbox
+
     /** Every click and text input also checks the whole screen for accessibility problems. */
     @Before
     fun enableAccessibilityChecks() {
+        hilt.inject()
         compose.enableAccessibilityChecks()
     }
 
@@ -310,11 +324,39 @@ class AppFlowTest {
 
     @Test
     fun noticesOpenFromTheBellOnHome() {
+        inbox.clear()
         waitForText("Parcelas atrasadas")
         compose.onNodeWithContentDescription("Avisos").performClick()
         waitForText("Nenhum aviso por aqui")
+        screenshot("avisos-vazio")
         compose.onNodeWithContentDescription("Voltar").performClick()
         waitForText("Parcelas atrasadas")
+    }
+
+    @Test
+    fun anUnreadReminderShowsOnTheBellAndIsReadInNotices() {
+        val day = today()
+        inbox.clear()
+        inbox.add(day.minusDays(2), DailyReminder(2, Money(12000), 0, Money.ZERO))
+        inbox.markAllRead()
+        inbox.add(day.minusDays(1), DailyReminder(0, Money.ZERO, 1, Money(4250)))
+        inbox.markAllRead()
+        inbox.add(day, DailyReminder(1, Money(6666), 2, Money(8500)))
+        try {
+            waitForContentDescription("Avisos, 1 não lido")
+            screenshot("inicio-sino-com-aviso")
+            compose.onNodeWithContentDescription("Avisos, 1 não lido").performClick()
+            waitForText("Hoje")
+            compose.onNodeWithText("Novo").assertIsDisplayed()
+            compose.onNodeWithText("Ontem").assertIsDisplayed()
+            screenshot("avisos")
+            assertTrue(inbox.entries.value.all { it.read })
+            compose.onNodeWithContentDescription("Voltar").performClick()
+            waitForContentDescription("Avisos")
+            screenshot("inicio-sino-lido")
+        } finally {
+            inbox.clear()
+        }
     }
 
     private fun openCustomer(name: String) {
@@ -353,6 +395,23 @@ class AppFlowTest {
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty()
         }
+    }
+
+    private fun waitForContentDescription(description: String) {
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    /**
+     * Saves what the screen shows as a PNG in the folder Gradle copies back from the emulator
+     * (build/outputs/connected_android_test_additional_output), uploaded by CI with the test reports.
+     */
+    private fun screenshot(name: String) {
+        val folder = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")?.let(::File) ?: return
+        folder.mkdirs()
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        File(folder, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun waitForText(text: String, exact: Boolean = false) {
