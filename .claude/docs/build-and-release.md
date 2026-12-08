@@ -18,6 +18,7 @@ Read this when a task builds the app, signs it, delivers an APK or `.aab`, or to
 ## Signing
 
 - **Upload key** (created by the owner on 2026-12-03): `C:\chaves\tat-upload.jks`, alias `tat-upload`, SHA-1 `B1:F4:79:AF:F7:FF:E1:AF:D1:9F:C9:62:3C:00:31:5D:0D:09:C0:A7`. Its passwords exist only in her `android/local.properties` (`release.storeFile`, `release.storePassword`, `release.keyAlias`, `release.keyPassword`). Claude never sees them.
+- Release builds set `ndk { debugSymbolLevel = "SYMBOL_TABLE" }`, so the `.aab` carries the symbol tables of the libraries' native `.so` files and Play shows readable native crashes (it warned about missing symbols on versionCode 29). Needs the NDK, which AGP downloads by itself when missing.
 - `android/app/build.gradle.kts` signs release builds with it when `release.storeFile` is set; otherwise it falls back to the debug key and prints "Release build is signed with the DEBUG key". A store build with that warning is a failed build.
 - Without `supabase.*` in `local.properties` the build is demo mode and must not go to the store.
 - Verify the `.aab`: `keytool -printcert -jarfile app-release.aab "-J-Duser.language=en"` (from Android Studio's `jbr\bin`). keytool in pt-BR crashes on certificate output; the quoted `-J-Duser.language=en` avoids it.
