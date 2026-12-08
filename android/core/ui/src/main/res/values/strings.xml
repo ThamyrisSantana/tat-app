@@ -498,5 +498,6 @@
     <string name="reminder_later">Mais tarde</string>
     <string name="reminder_permission_denied">Sem permissão para notificações, o lembrete fica desligado. Para ligar, permita as notificações do TAT nas configurações do celular.</string>
     <string name="reminder_notifications_off">As notificações do TAT estão desligadas nas configurações do celular. Ligue-as para receber o lembrete.</string>
+    <string name="reminder_open_system_settings">Notificações do TAT no celular</string>
     <string name="reminder_privacy_note">O aviso mostra só quantidades e valores, sem nomes de clientes, e fica escondido na tela de bloqueio.</string>
 </resources>

@@ -32,3 +32,4 @@ Option 3. `ReminderWorker` runs once a day as unique periodic work (`daily-charg
 ## Updates
 
 - 2026-12-07: the reminder code moved to its own module, `android/core/reminders` (package `reminders/`, `di/ReminderModule.kt`, the notification icon and texts), and `DailyReminder` to `android/core/domain`; the Settings panel stays in `feature/settings` ([ADR 0014](0014-modules.md)).
+- 2026-12-08: opening the app now clears the reminder and the dot on the app icon (`MainActivity.onResume` → `ReminderNotifications.dismiss`); before, only a tap on the notification did, and the app has no screen to mark it read. Ajustes always shows a link to the phone's notification settings for TAT, since Android stops showing the permission prompt after two refusals.

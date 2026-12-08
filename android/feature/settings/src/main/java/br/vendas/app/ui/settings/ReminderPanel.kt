@@ -30,17 +30,21 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import br.vendas.app.core.ui.R
+import br.vendas.app.reminders.ReminderNotifications
 import br.vendas.app.reminders.ReminderSettings
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.SectionHeader
 import br.vendas.app.ui.design.Stepper
+import br.vendas.app.ui.design.TextLink
 import br.vendas.app.ui.theme.AppTheme
 
 /**
  * "Lembrete diário": on/off and the hour. Turning it on asks for the notification permission on
- * Android 13+; without it the reminder stays off and a line says why.
+ * Android 13+; without it the reminder stays off and a line says why. A link opens the phone's
+ * notification settings for TAT, the way back after a refusal.
  */
 @Composable
 fun ReminderPanel(settings: ReminderSettings, onEnabledChange: (Boolean) -> Unit, onHourChange: (Int) -> Unit) {
@@ -61,7 +65,14 @@ fun ReminderPanel(settings: ReminderSettings, onEnabledChange: (Boolean) -> Unit
         }
     }
     // Notifications switched off for the whole app in the phone's settings (any Android version).
-    val blocked = settings.enabled && !NotificationManagerCompat.from(context).areNotificationsEnabled()
+    // Read again each time the screen comes back, so a change made in the phone's settings shows at once.
+    var notificationsOn by remember { mutableStateOf(true) }
+    LifecycleResumeEffect(Unit) {
+        notificationsOn = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        if (notificationsOn) denied = false
+        onPauseOrDispose {}
+    }
+    val blocked = settings.enabled && !notificationsOn
 
     Panel {
         SectionHeader(stringResource(R.string.reminder_section))
@@ -116,6 +127,13 @@ fun ReminderPanel(settings: ReminderSettings, onEnabledChange: (Boolean) -> Unit
             else -> null
         }
         problem?.let { ErrorText(it, Modifier.padding(top = 8.dp)) }
+        // After two refusals Android stops asking, so the phone's settings are the only way back; they
+        // are also where she can silence the reminder or the icon dot without turning it off here.
+        TextLink(
+            stringResource(R.string.reminder_open_system_settings),
+            onClick = { context.startActivity(ReminderNotifications.systemSettingsIntent(context)) },
+            modifier = Modifier.padding(top = 4.dp),
+        )
         Text(
             stringResource(R.string.reminder_privacy_note),
             style = MaterialTheme.typography.bodySmall,

@@ -3,8 +3,10 @@ package br.vendas.app.reminders
 import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -77,4 +79,16 @@ object ReminderNotifications {
             .build()
         manager.notify(NOTIFICATION_ID, notification)
     }
+
+    /**
+     * Takes the reminder away, and with it the dot on the app icon. Called when the app comes to the
+     * front: by then she is looking at the same list, and the app has no screen to mark it as read.
+     */
+    fun dismiss(context: Context) {
+        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+    }
+
+    /** The phone's notification settings for TAT, where she can turn them on or off. */
+    fun systemSettingsIntent(context: Context): Intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
 }

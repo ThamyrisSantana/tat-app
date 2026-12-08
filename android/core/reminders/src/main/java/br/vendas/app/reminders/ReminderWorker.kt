@@ -97,7 +97,7 @@ class WorkManagerReminderScheduler @Inject constructor(@ApplicationContext priva
 
     override fun cancel() {
         WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
-        NotificationManagerCompat.from(context).cancel(ReminderNotifications.NOTIFICATION_ID)
+        ReminderNotifications.dismiss(context)
     }
 
     private companion object {

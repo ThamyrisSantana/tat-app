@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import br.vendas.app.reminders.ReminderNotifications
 import br.vendas.app.ui.VendasApp
 import br.vendas.app.ui.theme.VendasTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,5 +23,11 @@ class MainActivity : ComponentActivity() {
                 VendasApp()
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Opening the app counts as reading the daily reminder, so its notification and icon dot go away.
+        ReminderNotifications.dismiss(this)
     }
 }

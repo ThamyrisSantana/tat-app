@@ -295,6 +295,8 @@ class AppFlowTest {
         waitForText("Parcelas atrasadas")
         compose.onNodeWithContentDescription("Ajustes").performClick()
         waitForText("Lembrete diário de cobranças")
+        // The way to the phone's own notification settings for TAT is always there.
+        compose.onNodeWithText("Notificações do TAT no celular").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Lembrete diário de cobranças").performScrollTo().performClick()
 
         waitForText("09:00")

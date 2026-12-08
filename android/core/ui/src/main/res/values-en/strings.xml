@@ -481,5 +481,6 @@
     <string name="reminder_later">Later</string>
     <string name="reminder_permission_denied">Without permission for notifications, the reminder stays off. To turn it on, allow TAT notifications in the phone settings.</string>
     <string name="reminder_notifications_off">TAT notifications are turned off in the phone settings. Turn them on to get the reminder.</string>
+    <string name="reminder_open_system_settings">TAT notifications on this phone</string>
     <string name="reminder_privacy_note">The notification shows only counts and amounts, no customer names, and stays hidden on the lock screen.</string>
 </resources>
