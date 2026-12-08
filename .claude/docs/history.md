@@ -2,7 +2,14 @@
 
 Read this when a task asks what changed, when, or why. Newest first. Add a line here in every PR that changes behaviour; keep the details in the topic file the change belongs to.
 
-## Pull requests on `master` (unreleased, after 0.12.0)
+## Pull requests on `master` (unreleased, after 0.13.0)
+
+| PR | Change | Details in |
+|---|---|---|
+
+## Pull requests in 0.13.0
+
+In preparation as 0.13.0 (versionCode 33) on `release/v0.13.0`, branched from `release/v0.12.0`: security, tests, LGPD and architecture follow-ups from the 2026-12-08 review. Feature PRs target `release/v0.13.0`.
 
 | PR | Change | Details in |
 |---|---|---|
