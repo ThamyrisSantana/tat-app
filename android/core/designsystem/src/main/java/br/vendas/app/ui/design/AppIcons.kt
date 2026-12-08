@@ -67,6 +67,7 @@ object AppIcons {
     )
     val Download by icon("M12 3v12M7 10l5 5 5-5M5 21h14")
     val Warning by icon("M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z", "M12 9v4M12 17h.01")
+
     /** No connection: a Wi-Fi fan crossed out. */
     val WifiOff by icon(
         "M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.5",
