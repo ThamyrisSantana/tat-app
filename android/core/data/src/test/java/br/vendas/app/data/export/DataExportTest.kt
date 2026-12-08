@@ -59,31 +59,34 @@ class DataExportTest {
         payments = listOf(payment),
     )
 
-    private fun lines(file: String) = DataExport.files(snapshot, labels).toMap().getValue(file).removePrefix("﻿").split("\r\n")
+    /** Writes the expected CSV with ~ for each double quote, so it reads without escapes. */
+    private fun String.q() = replace('~', '"')
+
+    private fun lines(file: String) = DataExport.files(snapshot, labels).toMap().getValue(file).removePrefix("\uFEFF").split("\r\n")
 
     @Test
     fun `one file per kind of record, each starting with a BOM and its column titles`() {
         val files = DataExport.files(snapshot, labels)
         assertEquals(labels.fileNames, files.map { it.first })
-        assertTrue(files.all { it.second.startsWith("﻿") })
+        assertTrue(files.all { it.second.startsWith("\uFEFF") })
         assertEquals("ID;Nome;WhatsApp;Observações;Situação", lines("clientes.csv")[0])
     }
 
     @Test
     fun `separators, quotes and line breaks are quoted, and formulas are written as text`() {
-        assertEquals("c1;\"Ana; \"\"Aninha\"\"\";(21) 97777-6666;\"'=HYPERLINK(\"\"x\"\")\";Ativo", lines("clientes.csv")[1])
+        assertEquals("c1;~Ana; ~~Aninha~~~;(21) 97777-6666;~'=HYPERLINK(~~x~~)~;Ativo".q(), lines("clientes.csv")[1])
         assertEquals("c2;Cliente anônimo;;;Anônimo", lines("clientes.csv")[2])
-        assertTrue(DataExport.files(snapshot, labels).toMap().getValue("vendas.csv").contains("\"Linha 1\nLinha 2\""))
+        assertTrue(DataExport.files(snapshot, labels).toMap().getValue("vendas.csv").contains("~Linha 1\nLinha 2~".q()))
     }
 
     @Test
     fun `amounts use the decimal mark and keep every sale, item, installment and payment`() {
         assertEquals("p1;Bloco;30,00;Não", lines("produtos.csv")[1])
-        assertTrue(lines("vendas.csv")[1].startsWith("s1;c1;\"Ana; \"\"Aninha\"\"\";2026-12-01;Parcelado;2;60,00;6,00;66,00;;"))
+        assertTrue(lines("vendas.csv")[1].startsWith("s1;c1;~Ana; ~~Aninha~~~;2026-12-01;Parcelado;2;60,00;6,00;66,00;;".q()))
         assertEquals("s1;p1;Bloco;2;30,00;60,00", lines("itens.csv")[1])
         assertEquals("s1;1;2027-01-01;33,00;10,00;23,00;", lines("parcelas.csv")[1])
         assertEquals(4, lines("parcelas.csv").size) // titles, 2 installments, the empty end
-        assertEquals("pay1;c1;\"Ana; \"\"Aninha\"\"\";2026-12-05;10,00;", lines("pagamentos.csv")[1])
+        assertEquals("pay1;c1;~Ana; ~~Aninha~~~;2026-12-05;10,00;".q(), lines("pagamentos.csv")[1])
     }
 
     @Test

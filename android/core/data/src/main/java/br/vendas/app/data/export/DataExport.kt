@@ -117,7 +117,7 @@ private class Csv(private val labels: ExportLabels) {
     fun yesNo(value: Boolean): String = if (value) labels.yes else labels.no
 
     fun table(columns: List<String>, rows: List<List<String?>>): String = buildString {
-        append('﻿')
+        append('\uFEFF')
         append(line(columns))
         rows.forEach { append(line(it)) }
     }
