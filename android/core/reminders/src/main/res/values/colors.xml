@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand violet: Android tints the reminder's small icon and app name with it in the notification. -->
+    <color name="reminder_notification_accent">#FF6A3CF5</color>
+</resources>

@@ -76,6 +76,7 @@ object ReminderNotifications {
         val body = text(context, reminder)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_reminder)
+            .setColor(ContextCompat.getColor(context, R.color.reminder_notification_accent))
             .setContentTitle(context.getString(R.string.reminder_notification_title))
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
