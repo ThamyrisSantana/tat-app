@@ -21,7 +21,7 @@ This skill prepares the version on GitHub. Building and signing the `.aab` is th
 
 ## 3. Branch and commits
 
-- Branch `release/<versionName>` from `origin/master`. (In a cloud session where the harness names a branch, use that one.)
+- Branch `release/v<versionName>` from `origin/master` (Git Flow style, e.g. `release/v0.11.0`), even in a cloud session whose harness names another branch: the owner asked for this name. Open the PR as a draft when the owner says more fixes will join the version.
 - Commit 1, alone: only `versionCode` and `versionName` in `android/app/build.gradle.kts` → `chore: bump version to <versionName>`.
 - Commit 2: `docs: describe <versionName>`:
   - `.claude/docs/history.md`: move the "unreleased" PR rows into a new release row.

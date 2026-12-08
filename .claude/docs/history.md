@@ -6,7 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | Release 0.11.0 (versionCode 30). Release run #7 had failed because versionCode 29 was already uploaded (0.10.0, run #6) | [build-and-release.md](build-and-release.md) |
+| (open) | Release 0.11.0 (versionCode 30), prepared on `release/v0.11.0`; version branches are now named `release/v<version>`. Release run #7 had failed because versionCode 29 was already uploaded (0.10.0, run #6) | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.11.0
 
