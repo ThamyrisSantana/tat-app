@@ -73,6 +73,8 @@ import br.vendas.app.ui.reports.ReportsScreen
 import br.vendas.app.ui.settings.SettingsScreen
 import br.vendas.app.ui.settings.ShopSetupScreen
 import br.vendas.app.ui.theme.AppTheme
+import br.vendas.app.updates.AppUpdateViewModel
+import br.vendas.app.updates.rememberAppUpdates
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.reflect.KClass
 
@@ -104,6 +106,7 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
     val dialogs = remember { PendingWriteDialogState() }
     val signOut: (() -> Unit)? = if (root.isDemo) null else ({ dialogs.signOut(pendingWrites, root::signOut) })
     val snackbarHostState = remember { SnackbarHostState() }
+    val updates = rememberAppUpdates(hiltViewModel<AppUpdateViewModel>())
 
     // A tap on the daily reminder: show "Avisos" over whatever was open.
     LaunchedEffect(openInbox) {
@@ -128,7 +131,7 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
 
     Scaffold(
         containerColor = AppTheme.colors.canvas,
-        topBar = { StatusBanners(root.isDemo, syncStatus, pendingWrites, onOpenRefused = { dialogs.showRefused = true }) },
+        topBar = { StatusBanners(root.isDemo, syncStatus, pendingWrites, onOpenRefused = { dialogs.showRefused = true }, updates = updates) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             NavHost(
