@@ -301,12 +301,13 @@ private fun SuggestionCards(suggestions: List<Pair<String, Money>>, selected: Mo
             Column(
                 Modifier
                     .weight(1f)
-                    .heightIn(min = 68.dp)
+                    .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .background(if (isSelected) colors.inverseCard else colors.card)
                     .border(1.5.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, RoundedCornerShape(18.dp))
                     .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(value) }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.Center,
             ) {
                 Text(
                     label.replaceFirstChar { it.uppercase() },
