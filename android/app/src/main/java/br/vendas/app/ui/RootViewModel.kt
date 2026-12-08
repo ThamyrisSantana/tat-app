@@ -8,6 +8,7 @@ import br.vendas.app.data.AuthState
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SettingsRepository
 import br.vendas.app.di.AppConfig
+import br.vendas.app.reminders.ReminderInbox
 import br.vendas.app.reminders.ReminderSettingsRepository
 import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.UserMessage
@@ -24,6 +25,7 @@ class RootViewModel @Inject constructor(
     private val userMessages: UserMessages,
     private val settings: SettingsRepository,
     private val reminders: ReminderSettingsRepository,
+    private val reminderInbox: ReminderInbox,
     config: AppConfig,
 ) : ViewModel() {
     val isDemo = config.isDemo
@@ -73,6 +75,7 @@ class RootViewModel @Inject constructor(
         viewModelScope.launch {
             auth.signOut()
             reminders.stop()
+            reminderInbox.clear()
             // The saved copy belongs to the signed-in shop: do not leave it on the phone.
             repository.clearLocalData()
             settings.clear()
@@ -89,6 +92,7 @@ class RootViewModel @Inject constructor(
                 return@launch
             }
             reminders.stop()
+            reminderInbox.clear()
             repository.clearLocalData()
             settings.clear()
         }

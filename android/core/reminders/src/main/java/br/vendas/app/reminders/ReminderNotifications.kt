@@ -22,6 +22,9 @@ object ReminderNotifications {
     const val CHANNEL_ID = "charge_reminders"
     const val NOTIFICATION_ID = 1001
 
+    /** On the intent a tap on the reminder opens: the app goes straight to "Avisos". */
+    const val EXTRA_OPEN_INBOX = "br.vendas.app.extra.OPEN_INBOX"
+
     /** "2 clientes vencem hoje (R$ 120,00) · 1 cliente em atraso (R$ 40,00)". */
     fun text(context: Context, reminder: DailyReminder): String {
         val resources = context.resources
@@ -63,7 +66,11 @@ object ReminderNotifications {
                 .setDescription(context.getString(R.string.reminder_channel_description))
                 .build(),
         )
+        // SINGLE_TOP and CLEAR_TOP hand the extra to the app already open (onNewIntent) instead of
+        // only bringing it to the front.
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+            it.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                .putExtra(EXTRA_OPEN_INBOX, true)
             PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         val body = text(context, reminder)
@@ -80,10 +87,7 @@ object ReminderNotifications {
         manager.notify(NOTIFICATION_ID, notification)
     }
 
-    /**
-     * Takes the reminder away, and with it the dot on the app icon. Called when the app comes to the
-     * front: by then she is looking at the same list, and the app has no screen to mark it as read.
-     */
+    /** Takes the reminder away, and with it the dot on the app icon. Called once "Avisos" marks it read. */
     fun dismiss(context: Context) {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
     }
