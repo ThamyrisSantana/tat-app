@@ -137,7 +137,8 @@ internal fun StatusBanners(
     val refused = pendingWrites.any { it.refusal != null }
     val waiting = pendingWrites.count { it.refusal == null }
     val update = updates?.takeIf { it.state != UpdateState.Hidden }
-    if (connection == null && !refused && waiting == 0 && update == null) return
+    val nothingPending = !refused && waiting == 0
+    if (connection == null && nothingPending && update == null) return
     Column(Modifier.fillMaxWidth().statusBarsPadding()) {
         if (connection != null) {
             val (background, foreground) = if (isDemo) colors.warningBg to colors.warningText else colors.dangerSolid to colors.onDangerSolid

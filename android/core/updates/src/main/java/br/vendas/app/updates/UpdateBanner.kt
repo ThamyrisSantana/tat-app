@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -28,15 +27,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.vendas.app.core.updates.R
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.ui.theme.VendasTheme
-
-/** The banner's state and what its buttons do. */
-@Immutable
-class AppUpdates(
-    val state: UpdateState,
-    val onUpdate: () -> Unit,
-    val onRestart: () -> Unit,
-    val onDismiss: () -> Unit,
-)
 
 /** Asks Play each time the app comes to the front, and wires the banner's buttons to [viewModel]. */
 @Composable

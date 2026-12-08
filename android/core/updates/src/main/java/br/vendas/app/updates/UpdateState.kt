@@ -44,5 +44,7 @@ fun updateState(info: PlayUpdateInfo, dismissed: Boolean): UpdateState = when (i
         }
 }
 
+private const val FULL_PERCENT = 100
+
 internal fun downloadPercent(downloaded: Long, total: Long): Int? =
-    if (total <= 0) null else (downloaded * 100 / total).toInt().coerceIn(0, 100)
+    if (total <= 0) null else (downloaded * FULL_PERCENT / total).toInt().coerceIn(0, FULL_PERCENT)
