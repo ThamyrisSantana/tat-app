@@ -24,8 +24,8 @@ val localProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
-/** Minimum line coverage of domain/ and data/ (Kover "core" variant), in percent. Target: 80. */
-val coreMinCoverage = 71
+/** Minimum line coverage of domain/ and data/ (Kover "core" variant), in percent. */
+val coreMinCoverage = 80
 
 fun buildConfigString(value: String): String = "\"" + value.replace("\"", "\\\"") + "\""
 
