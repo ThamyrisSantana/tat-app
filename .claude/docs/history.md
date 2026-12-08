@@ -14,6 +14,7 @@ Merged after 0.11.1 was uploaded. Prepared as 0.12.0 (versionCode 32) on `releas
 
 | PR | Change | Details in |
 |---|---|---|
+| #61 | New Demo media workflow films the app on the emulator (`DemoTourTest`) for the README's GIF and real screenshots. The latest GitHub release gets `TAT-demo.apk` (`-Ptat.demo=true`: demo mode, `app.tat.demo`, debug key), linked at the top of the README | [build-and-release.md](build-and-release.md) |
 | (open) | Release 0.12.0 (versionCode 32); the 0.11.1 notes now list what its Play build carried | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.11.1

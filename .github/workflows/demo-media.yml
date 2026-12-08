@@ -1,0 +1,95 @@
+# Films the app for the README: DemoTourTest walks through a new sale, a payment, the receipt
+# and the reports on the demo data, on an Android emulator, while the screen is recorded.
+# The video and a screenshot of each main screen are pushed to the "demo-media" branch (it
+# holds nothing else), in a folder named after the branch the run filmed. The README's GIF
+# and screenshots are made from them (see build-and-release.md) and committed in a PR.
+# Run by hand (Actions → Demo media → Run workflow) after a visible change to those screens.
+# It never runs on the owner's PC (the emulator freezes it).
+name: Demo media
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [master, "release/**"]
+    paths:
+      - "android/app/src/androidTest/java/br/vendas/app/DemoTourTest.kt"
+      - ".github/workflows/demo-media.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-media-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  film:
+    name: Film the demo tour (emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build
+        working-directory: android
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+
+      # The test starts and stops screenrecord itself, so the video holds only the tour.
+      # Each script line runs on its own, so the pull is a separate line.
+      - name: Film
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          working-directory: android
+          # A freshly booted emulator's launcher can show "isn't responding" over the whole film:
+          # hide those dialogs and give the system time to settle first.
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            adb shell input keyevent KEYCODE_HOME
+            sleep 45
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+            ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=br.vendas.app.DemoTourTest -Pandroid.testInstrumentationRunnerArguments.demoTour=true
+            adb pull /sdcard/Download/tat-tour.mp4 ../tat-tour.mp4
+
+      - name: Push the video and screenshots to the demo-media branch
+        env:
+          SOURCE: ${{ github.head_ref || github.ref_name }}
+        run: |
+          dir="${SOURCE//\//-}"
+          git init -q out && cd out
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin demo-media && git checkout -q -b demo-media FETCH_HEAD || git checkout -q --orphan demo-media
+          rm -rf "$dir" && mkdir -p "$dir"
+          cp ../tat-tour.mp4 "$dir"/
+          find ../android/app/build/outputs/connected_android_test_additional_output -name '*.png' -exec cp {} "$dir"/ \;
+          git add -A "$dir"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "chore: demo tour for $SOURCE at ${GITHUB_SHA::7}" || exit 0
+          git push -q origin demo-media
+
+      - name: Upload the test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: demo-tour-report
+          path: android/app/build/reports/androidTests/
+          retention-days: 7
