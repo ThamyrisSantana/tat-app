@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the "Atualização disponível" banner (Google Play in-app update). -->
+<resources>
+    <string name="update_action">Atualizar</string>
+    <string name="update_available">Tem uma versão nova do TAT.</string>
+    <string name="update_downloaded">A versão nova está pronta.</string>
+    <string name="update_downloading">Baixando a versão nova…</string>
+    <string name="update_downloading_percent">Baixando a versão nova… %1$d%%</string>
+    <string name="update_not_now">Agora não</string>
+    <string name="update_restart">Reiniciar</string>
+</resources>

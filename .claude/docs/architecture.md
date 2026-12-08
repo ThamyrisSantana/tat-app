@@ -15,6 +15,7 @@ Read this when a task touches Kotlin code: packages, ViewModels, repositories, d
 | Backend | Supabase (Postgres, Auth, RLS) through supabase-kt 3.9 (postgrest, auth) and Ktor |
 | Google sign-in | `androidx.credentials` + `googleid` (`GetSignInWithGoogleOption` with a nonce), then `signInWith(IDToken)` |
 | Fonts | Sora (titles, amounts) and Inter (text) |
+| App updates | Google Play In-App Updates (`com.google.android.play:app-update` 2.1.0), flexible flow, in `:core:updates` ([ADR 0017](../../docs/adr/0017-in-app-updates.md)) |
 | Crash reports | Sentry (`sentry-android-core` 8.67), only in builds with a DSN, without personal data (see below) |
 | Startup | Baseline Profile in `app/src/release/generated/baselineProfiles/` (made by `android/baselineprofile`, installed by `profileinstaller` 1.4.1 outside the Play Store); measured in CI ([ADR 0012](../../docs/adr/0012-measured-performance.md)) |
 
@@ -24,7 +25,7 @@ The Kotlin packages are the same as before the split; each package now lives in 
 
 ```
 app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate, navigation, FAB, snackbar),
-                     ui/AppChrome.kt (nav bar, demo and offline banners), RootViewModel, di/DataModule.kt
+                     ui/AppChrome.kt (nav bar, demo, offline and update banners), RootViewModel, di/DataModule.kt
                      (Hilt: demo or Supabase, reads BuildConfig); src/androidTest (UI tests)
 core/domain/         domain/: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, DailyReminder, Models
                      (pure Kotlin JVM module, no Android)
@@ -34,7 +35,9 @@ core/data/           data/: SalesRepository (interface), OfflineFirstRepository,
                      di/AppConfig (build-time settings the app module fills from BuildConfig); schemas/ (Room)
 core/crash/          crash/: CrashReporting (starts Sentry), CrashScrubber (removes personal data)
 core/reminders/      reminders/: daily charge reminder (ReminderSettingsRepository, ReminderWorker,
-                     ReminderNotifications), di/ReminderModule, the notification's icon and texts
+                     ReminderNotifications, ReminderInbox), di/ReminderModule, the notification's icon and texts
+core/updates/        updates/: "Atualização disponível" (AppUpdateViewModel asks Play on every resume, UpdateState,
+                     UpdateBanner shown by AppChrome's StatusBanners), di/UpdateModule (AppUpdateManager), its texts
 core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; fonts in res/font) and
                      ui/design/ (Shapes, Layout, Cards, Buttons, DialogParts, Choices, Rows, ConfirmDialog,
                      Charts, AppIcons), with the few texts of these components
@@ -44,7 +47,7 @@ core/ui/             ui/common/ (AppText, Formatting, Errors (friendlyError), Si
                      and the app's texts (res/values/strings.xml, res/values-en/strings.xml)
 core/testing/        testing/: FakeSalesRepository, OfflineFakes, MainDispatcherRule, TestTexts (test dependency only)
 feature/<area>/      ui/<area>/: login, dashboard, customers, purchases, receipt, receivables, reports, products,
-                     settings, each with <Name>Screen.kt + <Name>ViewModel.kt
+                     notices, settings, each with <Name>Screen.kt + <Name>ViewModel.kt
 build-logic/         convention plugins: tat.jvm.library, tat.android.library, tat.android.compose,
                      tat.android.hilt, tat.android.feature
 ```
@@ -84,7 +87,7 @@ Other screens keep only their route; their search fields and dialogs start empty
 
 ## Daily charge reminder
 
-[ADR 0014](../../docs/adr/0013-daily-reminders.md). Off by default; Ajustes turns it on and picks the hour (6 to 21, default 9), kept in SharedPreferences `reminder_settings` (a phone setting, not the shop's). `ReminderSettingsRepository` saves the choice and keeps the job in line through `ReminderScheduler` (`WorkManagerReminderScheduler`: unique periodic work `daily-charge-reminder`, 24 h, first run at the next chosen hour from `delayUntilNextReminder`). `ReminderWorker` gets its dependencies through a Hilt `@EntryPoint`, waits up to 15 s for the session to be restored, reads `openInstallmentsDueUntil(today)` from the local copy (offline) and builds `DailyReminder`; it notifies only when someone is due or late, at most once a day (`lastShownOn`), and retries if there is no copy yet. The notification (channel `charge_reminders`) has counts and totals only and is `VISIBILITY_PRIVATE`; a tap opens the app. Android 13+ needs `POST_NOTIFICATIONS`, asked when she turns it on (`ReminderPanel`); refused, it stays off with a line saying why. `RootViewModel` calls `ensureScheduled()` on each sign-in and `stop()` on sign-out and account deletion.
+[ADR 0014](../../docs/adr/0013-daily-reminders.md). Off by default; Ajustes turns it on and picks the hour (6 to 21, default 9), kept in SharedPreferences `reminder_settings` (a phone setting, not the shop's). `ReminderSettingsRepository` saves the choice and keeps the job in line through `ReminderScheduler` (`WorkManagerReminderScheduler`: unique periodic work `daily-charge-reminder`, 24 h, first run at the next chosen hour from `delayUntilNextReminder`). `ReminderWorker` gets its dependencies through a Hilt `@EntryPoint`, waits up to 15 s for the session to be restored, reads `openInstallmentsDueUntil(today)` from the local copy (offline) and builds `DailyReminder`; it notifies only when someone is due or late, at most once a day (`lastShownOn`), and retries if there is no copy yet. The notification (channel `charge_reminders`) has counts and totals only and is `VISIBILITY_PRIVATE`; a tap opens the app. Android 13+ needs `POST_NOTIFICATIONS`, asked when she turns it on (`ReminderPanel`); refused, it stays off with a line saying why. The panel always shows a link to the phone's notification settings for TAT (`ReminderNotifications.systemSettingsIntent`, `ACTION_APP_NOTIFICATION_SETTINGS`), the only way back once Android stops asking after two refusals, and re-reads `areNotificationsEnabled()` on each resume. Each reminder shown is also kept in `ReminderInbox` (SharedPreferences `reminder_inbox`, on the phone only, newest first, one per day, at most 30, unread when added; cleared on sign-out and account deletion). The **Avisos** screen (`feature/notices`, `NoticesRoute`) lists them; each time it shows, `NoticesViewModel.markRead` marks all read and calls `ReminderNotifications.dismiss`, which takes away the notification and the launcher's icon dot. A tap on the notification opens Avisos: its intent carries `EXTRA_OPEN_INBOX` (`SINGLE_TOP | CLEAR_TOP`, so an open app gets it in `onNewIntent`), `MainActivity` passes it to `VendasApp`, which navigates. The bell on Início shows an orange dot while an entry is unread (`DashboardViewModel.unreadNotices`). Opening the app from its icon does not mark anything read. `RootViewModel` calls `ensureScheduled()` on each sign-in and `stop()` on sign-out and account deletion.
 
 ## Crash reports
 

@@ -1,6 +1,6 @@
 ---
 name: tat-release-pr
-description: Open the release PR for a new TAT version - pick the version, check migrations and CI, bump versionCode/versionName in its own commit, write pt-BR and en-US release notes, update history and docs, and hand off to tat-store-release for the signed build. Use when the owner asks to prepare, cut or open a release.
+description: Open the release PR for a new TAT version - pick the version, check migrations and CI, bump versionCode/versionName in its own commit, write the English release notes, update history and docs, and hand off to tat-store-release for the signed build. Use when the owner asks to prepare, cut or open a release.
 ---
 
 # TAT release PR
@@ -33,14 +33,9 @@ This skill prepares the version on GitHub. Building and signing the `.aab` is th
 
 ## 4. Release notes
 
-From the user-facing commits only (`feat`, user-visible `fix`), in plain words for a seller, at most 500 characters each:
+The Play Console text ("Novidades desta versão") is not written here: the owner asks for it with `tat-play-notes` when she publishes, so it covers whatever really went in.
 
-- `pt-BR` ("Novidades desta versão"), e.g. "Agora dá para editar e apagar uma venda, e o comprovante vai direto para o WhatsApp da cliente."
-- `en-US`, same content.
-
-Put both in the PR body and in `dist/release-notes-<versionName>.md` if building on the PC.
-
-Also write `docs/releases/<versionName>.md` (in commit 2): first line `# TAT <versionName>`, then the version and code, "## Novidades" with the pt-BR changes (may be longer than the store's 500 characters), migrations the server needs, and the contact line, like the files already there. Public text: never the owner's name. CI fails without it, and after the merge the GitHub release workflow turns it into the tag `v<versionName>` and the release on GitHub.
+Also write `docs/releases/<versionName>.md` (in commit 2): first line `# TAT <versionName>`, then the version and code, "## What's new" in **English** (app labels quoted as on screen, in pt-BR, with a short gloss), "## Server update" when a migration is needed, and the contact line ("Questions or problems: …"), like the files already there. Public text: never the owner's name. CI fails without it, and after the merge the GitHub release workflow turns it into the tag `v<versionName>` and the release on GitHub.
 
 ## 5. Open the PR
 
@@ -76,13 +71,7 @@ Short checklist (from `tat-phone-test-plan`).
 - [ ] Migrations run on the server (or none)
 - [ ] Merge to `master` (the GitHub release workflow tags `v<versionName>` from `docs/releases/<versionName>.md`)
 - [ ] Actions → Release → Run workflow on `master` (uploads versionCode <code> as a draft on internal testing)
-- [ ] Play Console: check the draft, paste the notes below, roll out
-
-## Play Store notes (each at most 500 characters)
-**pt-BR**
-...
-**en-US**
-...
+- [ ] Play Console: check the draft, paste the text from `tat-play-notes`, roll out
 ```
 
 Open it as a draft when the owner says more fixes will join; keep every section current as commits land. Assign the owner. Watch CI and fix anything red. **Merging needs the owner's OK.**

@@ -55,12 +55,14 @@ import br.vendas.app.ui.navigation.CustomerRoute
 import br.vendas.app.ui.navigation.CustomersRoute
 import br.vendas.app.ui.navigation.DashboardRoute
 import br.vendas.app.ui.navigation.NewPurchaseRoute
+import br.vendas.app.ui.navigation.NoticesRoute
 import br.vendas.app.ui.navigation.ProductsRoute
 import br.vendas.app.ui.navigation.PurchaseRoute
 import br.vendas.app.ui.navigation.ReceiptRoute
 import br.vendas.app.ui.navigation.ReceivablesRoute
 import br.vendas.app.ui.navigation.ReportsRoute
 import br.vendas.app.ui.navigation.SettingsRoute
+import br.vendas.app.ui.notices.NoticesScreen
 import br.vendas.app.ui.products.ProductListScreen
 import br.vendas.app.ui.products.ProductListViewModel
 import br.vendas.app.ui.purchases.NewPurchaseScreen
@@ -71,11 +73,13 @@ import br.vendas.app.ui.reports.ReportsScreen
 import br.vendas.app.ui.settings.SettingsScreen
 import br.vendas.app.ui.settings.ShopSetupScreen
 import br.vendas.app.ui.theme.AppTheme
+import br.vendas.app.updates.AppUpdateViewModel
+import br.vendas.app.updates.rememberAppUpdates
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.reflect.KClass
 
 @Composable
-fun VendasApp(viewModel: RootViewModel = hiltViewModel()) {
+fun VendasApp(openInbox: Boolean = false, onInboxOpened: () -> Unit = {}, viewModel: RootViewModel = hiltViewModel()) {
     val authState by viewModel.authState.collectAsStateWithLifecycle()
     when (authState) {
         AuthState.LOADING -> LoadingBox()
@@ -86,14 +90,14 @@ fun VendasApp(viewModel: RootViewModel = hiltViewModel()) {
                 ShopStatus.LOADING -> LoadingBox()
                 // A new account names its shop before anything else.
                 ShopStatus.MISSING -> ShopSetupScreen(onSignOut = viewModel::signOut)
-                ShopStatus.READY -> MainNavigation(viewModel)
+                ShopStatus.READY -> MainNavigation(viewModel, openInbox, onInboxOpened)
             }
         }
     }
 }
 
 @Composable
-private fun MainNavigation(root: RootViewModel) {
+private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpened: () -> Unit) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val destination = backStack?.destination
@@ -102,6 +106,15 @@ private fun MainNavigation(root: RootViewModel) {
     val dialogs = remember { PendingWriteDialogState() }
     val signOut: (() -> Unit)? = if (root.isDemo) null else ({ dialogs.signOut(pendingWrites, root::signOut) })
     val snackbarHostState = remember { SnackbarHostState() }
+    val updates = rememberAppUpdates(hiltViewModel<AppUpdateViewModel>())
+
+    // A tap on the daily reminder: show "Avisos" over whatever was open.
+    LaunchedEffect(openInbox) {
+        if (openInbox) {
+            navController.navigate(NoticesRoute) { launchSingleTop = true }
+            onInboxOpened()
+        }
+    }
 
     val undoLabel = stringResource(R.string.action_undo)
     LaunchedEffect(Unit) {
@@ -118,7 +131,7 @@ private fun MainNavigation(root: RootViewModel) {
 
     Scaffold(
         containerColor = AppTheme.colors.canvas,
-        topBar = { StatusBanners(root.isDemo, syncStatus, pendingWrites, onOpenRefused = { dialogs.showRefused = true }) },
+        topBar = { StatusBanners(root.isDemo, syncStatus, pendingWrites, onOpenRefused = { dialogs.showRefused = true }, updates = updates) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             NavHost(
@@ -138,6 +151,7 @@ private fun MainNavigation(root: RootViewModel) {
                         onOpenReceivables = { navController.navigate(ReceivablesRoute) },
                         onOpenReports = { navController.navigateTopLevel(ReportsRoute) },
                         onOpenSettings = { navController.navigate(SettingsRoute) },
+                        onOpenNotices = { navController.navigate(NoticesRoute) },
                     )
                 }
                 screen<CustomersRoute> { entry ->
@@ -165,6 +179,12 @@ private fun MainNavigation(root: RootViewModel) {
                         onBack = { navController.popBackStack() },
                         onSignOut = signOut,
                         onDeleteAccount = if (root.isDemo) null else root::deleteAccount,
+                    )
+                }
+                screen<NoticesRoute> {
+                    NoticesScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenReceivables = { navController.navigate(ReceivablesRoute) },
                     )
                 }
                 screen<CustomerRoute> { entry ->

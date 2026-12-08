@@ -11,8 +11,13 @@ import br.vendas.app.domain.Money
 import br.vendas.app.domain.OpenInstallment
 import br.vendas.app.domain.sum
 import br.vendas.app.domain.today
+import br.vendas.app.reminders.ReminderInbox
 import br.vendas.app.ui.common.AutoLoader
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
@@ -33,8 +38,14 @@ data class DashboardData(
 class DashboardViewModel @Inject constructor(
     private val repository: SalesRepository,
     settings: SettingsRepository,
+    inbox: ReminderInbox,
 ) : ViewModel() {
     val settings = settings.settings
+
+    /** Daily reminders not seen in "Avisos" yet: the dot on the bell. */
+    val unreadNotices: StateFlow<Int> = inbox.entries
+        .map { entries -> entries.count { !it.read } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), inbox.entries.value.count { !it.read })
 
     val loader = AutoLoader(viewModelScope, repository.changes) {
         val snapshot = repository.snapshot()
@@ -66,5 +77,9 @@ class DashboardViewModel @Inject constructor(
                 refreshing = false
             }
         }
+    }
+
+    private companion object {
+        const val STOP_TIMEOUT_MS = 5_000L
     }
 }

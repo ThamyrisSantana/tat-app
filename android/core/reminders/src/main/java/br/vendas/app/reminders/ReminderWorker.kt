@@ -49,6 +49,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         fun authGateway(): AuthGateway
 
         fun reminderStore(): ReminderStore
+
+        fun reminderInbox(): ReminderInbox
     }
 
     override suspend fun doWork(): Result {
@@ -61,6 +63,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         open.exceptionOrNull()?.let { if (it is CancellationException) throw it }
         val reminder = open.getOrNull()?.let { DailyReminder.from(it, day) }
         if (reminder != null && !reminder.isEmpty) {
+            // Kept for "Avisos" first, so the notification never points to a list without it.
+            dependencies.reminderInbox().add(day, reminder)
             ReminderNotifications.show(applicationContext, reminder)
             store.lastShownOn = day
         }
@@ -97,7 +101,7 @@ class WorkManagerReminderScheduler @Inject constructor(@ApplicationContext priva
 
     override fun cancel() {
         WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
-        NotificationManagerCompat.from(context).cancel(ReminderNotifications.NOTIFICATION_ID)
+        ReminderNotifications.dismiss(context)
     }
 
     private companion object {

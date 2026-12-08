@@ -207,6 +207,16 @@ jobs:
             android/app/build/outputs/androidTest-results/
           retention-days: 7
 
+      # Screenshots some UI tests take (AppFlowTest.screenshot), to see a screen without a phone.
+      - name: Upload UI test screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-screenshots
+          path: android/app/build/outputs/connected_android_test_additional_output/
+          if-no-files-found: warn
+          retention-days: 7
+
   database:
     name: Database (RLS and payment rules)
     runs-on: ubuntu-latest
