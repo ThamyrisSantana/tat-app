@@ -99,6 +99,7 @@
     <string name="error_payment_exceeds_amount">The amount is more than the open total (%1$s).</string>
     <string name="error_provider_disabled">Google sign-in is not available yet. Use e-mail and password.</string>
     <string name="error_purchase_has_payments">Remove this purchase\'s payments first.</string>
+    <string name="error_product_in_use">This product is already in sales, so it cannot be deleted. Turn off \"Active\" so it does not show in new sales.</string>
     <string name="error_waiting_to_be_sent">This sale has not been sent yet. It can be changed once the internet is back and it is sent.</string>
     <string name="error_reauthentication">For your security, sign out and back in before changing the password.</string>
     <string name="error_signup_closed">Sign-ups are closed right now. Try again later.</string>
@@ -239,6 +240,10 @@
     <string name="product_disabled">Disabled</string>
     <string name="product_edit">Edit product</string>
     <string name="product_inactive">Inactive</string>
+    <string name="product_delete">Delete product</string>
+    <string name="product_delete_title">Delete this product?</string>
+    <string name="product_delete_body">%1$s leaves your product list. This cannot be undone.</string>
+    <string name="product_delete_confirm">Delete for good</string>
     <string name="product_price_note">Changing the price does not change purchases already recorded.</string>
     <string name="products_empty">No products yet.</string>
     <string name="products_search">Search products</string>

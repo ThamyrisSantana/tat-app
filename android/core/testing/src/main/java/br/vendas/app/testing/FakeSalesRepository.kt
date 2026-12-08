@@ -3,6 +3,7 @@ package br.vendas.app.testing
 import br.vendas.app.data.CustomerRecord
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
+import br.vendas.app.data.ProductInUseException
 import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SalesSnapshot
@@ -170,6 +171,12 @@ class FakeSalesRepository : SalesRepository {
         call("updateProduct")
         checkNameFree(name, exceptId = id)
         write(data.copy(products = data.products.map { if (it.id == id) Product(id, name, price, active) else it }))
+    }
+
+    override suspend fun deleteProduct(id: String) {
+        call("deleteProduct")
+        if (data.productInUse(id)) throw ProductInUseException()
+        write(data.copy(products = data.products.filterNot { it.id == id }))
     }
 
     private fun checkNameFree(name: String, exceptId: String?) {

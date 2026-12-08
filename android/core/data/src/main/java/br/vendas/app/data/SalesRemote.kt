@@ -27,6 +27,7 @@ interface SalesRemote {
     suspend fun deactivateCustomer(id: String)
     suspend fun createProduct(name: String, price: Money): Product
     suspend fun updateProduct(id: String, name: String, price: Money, active: Boolean)
+    suspend fun deleteProduct(id: String)
 
     /** Records the sale with [id], made on the phone; the same [id] again records nothing. */
     suspend fun createPurchase(input: NewPurchase, id: String): String

@@ -100,6 +100,7 @@
     <string name="error_payment_exceeds_amount">O valor é maior que o total em aberto (%1$s).</string>
     <string name="error_provider_disabled">Entrar com Google ainda não está disponível. Use e-mail e senha.</string>
     <string name="error_purchase_has_payments">Remova os pagamentos desta compra primeiro.</string>
+    <string name="error_product_in_use">Este produto já aparece em vendas, então não dá para apagar. Desligue \"Ativo\" para ele não aparecer nas vendas novas.</string>
     <string name="error_waiting_to_be_sent">Esta venda ainda não foi enviada. Ela poderá ser alterada quando a internet voltar e o envio terminar.</string>
     <string name="error_reauthentication">Por segurança, saia e entre de novo na conta antes de trocar a senha.</string>
     <string name="error_signup_closed">Novos cadastros estão fechados no momento. Tente mais tarde.</string>
@@ -240,6 +241,10 @@
     <string name="product_disabled">Desativado</string>
     <string name="product_edit">Editar produto</string>
     <string name="product_inactive">Inativo</string>
+    <string name="product_delete">Apagar produto</string>
+    <string name="product_delete_title">Apagar este produto?</string>
+    <string name="product_delete_body">%1$s sai da sua lista de produtos. Não dá para desfazer.</string>
+    <string name="product_delete_confirm">Apagar para sempre</string>
     <string name="product_price_note">Mudar o preço não altera compras já registradas.</string>
     <string name="products_empty">Nenhum produto cadastrado ainda.</string>
     <string name="products_search">Buscar produto</string>

@@ -12,6 +12,7 @@ import br.vendas.app.data.InvalidCodeException
 import br.vendas.app.data.InvalidCredentialsException
 import br.vendas.app.data.InvalidEmailException
 import br.vendas.app.data.NotFoundException
+import br.vendas.app.data.ProductInUseException
 import br.vendas.app.data.ProviderDisabledException
 import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.ReauthenticationNeededException
@@ -58,6 +59,7 @@ fun friendlyError(error: Throwable): String = when (error) {
     is InvalidEmailException -> AppText.get(R.string.error_invalid_email)
     is EmailDeliveryException -> AppText.get(R.string.error_email_delivery)
     is PurchaseHasPaymentsException -> AppText.get(R.string.error_purchase_has_payments)
+    is ProductInUseException -> AppText.get(R.string.error_product_in_use)
     is WaitingToBeSentException -> AppText.get(R.string.error_waiting_to_be_sent)
     is PaymentExceedsOpenAmountException ->
         error.openAmount

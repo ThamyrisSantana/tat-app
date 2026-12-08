@@ -2,6 +2,7 @@ package br.vendas.app.data.supabase
 
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
+import br.vendas.app.data.ProductInUseException
 import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.SalesRemote
 import br.vendas.app.data.SalesSnapshot
@@ -34,6 +35,7 @@ import java.time.OffsetDateTime
 import javax.inject.Inject
 
 private const val UNIQUE_VIOLATION = "23505"
+private const val FOREIGN_KEY_VIOLATION = "23503"
 private const val FUNCTION_NOT_FOUND = "PGRST202"
 private const val PAGE_SIZE = 1000L
 private const val PURCHASE_COLUMNS = "*, purchase_items(*, products(name)), installments(*)"
@@ -149,6 +151,16 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
         translateUniqueViolation({ DuplicateProductException() }) {
             client.from("products")
                 .update(ProductWriteDto(name.trim(), price, active)) { filter { eq("id", id) } }
+        }
+    }
+
+    /** A product in a sale is kept by the foreign key from `purchase_items`. */
+    override suspend fun deleteProduct(id: String) {
+        try {
+            client.from("products").delete { filter { eq("id", id) } }
+        } catch (e: PostgrestRestException) {
+            if (e.code == FOREIGN_KEY_VIOLATION) throw ProductInUseException()
+            throw e
         }
     }
 

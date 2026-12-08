@@ -70,6 +70,12 @@ interface SalesRepository {
     /** @throws DuplicateProductException when another active product has the same name. */
     suspend fun updateProduct(id: String, name: String, price: Money, active: Boolean)
 
+    /**
+     * Deletes a product for good.
+     * @throws ProductInUseException when a sale has it (even a cancelled one): then it can only be turned off.
+     */
+    suspend fun deleteProduct(id: String)
+
     /** Purchases of a customer, newest first, with items and installments. */
     suspend fun purchasesOfCustomer(customerId: String): List<Purchase>
 
@@ -117,6 +123,8 @@ interface SalesRepository {
 class DuplicatePhoneException(val existingCustomerName: String?) : Exception("Phone already in use")
 
 class DuplicateProductException : Exception("Product name already in use")
+
+class ProductInUseException : Exception("Product is in a sale")
 
 class PurchaseHasPaymentsException : Exception("Remove the payments first")
 
