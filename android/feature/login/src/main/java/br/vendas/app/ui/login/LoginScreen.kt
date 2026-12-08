@@ -9,6 +9,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.demo.DemoAuthGateway
 import br.vendas.app.di.AppConfig
+import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.theme.VendasTheme
 
 @Composable
@@ -45,7 +46,8 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
 }
 
 /** A real [LoginViewModel] over the demo sign-in, so the previews show the forms as the app does. */
-private fun previewViewModel(step: AuthStep) = LoginViewModel(DemoAuthGateway(), AppConfig(isDemo = true, googleWebClientId = "preview")).apply {
+@Composable
+private fun previewViewModel(step: AuthStep) = LoginViewModel(DemoAuthGateway(), AppConfig(isDemo = true, googleWebClientId = "preview"), rememberAppText()).apply {
     email.setTextAndPlaceCursorAtEnd("ana@exemplo.com")
     if (step != AuthStep.SIGN_IN) open(step)
 }
