@@ -80,6 +80,7 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 | Play Console forms | both | Data safety, content rating, audience, ads |
 | Make clear it is credit sales, not lending | both | |
 | Submit: closed test, then production | owner | |
+| Check the "Atualização disponível" line on a phone that installed TAT from a Play track, after a higher versionCode is published there | owner | [ADR 0017](../../docs/adr/0017-in-app-updates.md); the test APK never shows it |
 
 ## Code quality review
 

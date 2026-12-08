@@ -47,6 +47,9 @@ import br.vendas.app.ui.navigation.ProductsRoute
 import br.vendas.app.ui.navigation.ReportsRoute
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.ui.theme.VendasTheme
+import br.vendas.app.updates.AppUpdates
+import br.vendas.app.updates.UpdateBanner
+import br.vendas.app.updates.UpdateState
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -113,6 +116,7 @@ internal fun StatusBanners(
     syncStatus: SyncStatus,
     pendingWrites: List<PendingWriteInfo> = emptyList(),
     onOpenRefused: () -> Unit = {},
+    updates: AppUpdates? = null,
 ) {
     val colors = AppTheme.colors
     val connection = when {
@@ -132,7 +136,9 @@ internal fun StatusBanners(
     }
     val refused = pendingWrites.any { it.refusal != null }
     val waiting = pendingWrites.count { it.refusal == null }
-    if (connection == null && !refused && waiting == 0) return
+    val update = updates?.takeIf { it.state != UpdateState.Hidden }
+    val nothingPending = !refused && waiting == 0
+    if (connection == null && nothingPending && update == null) return
     Column(Modifier.fillMaxWidth().statusBarsPadding()) {
         if (connection != null) {
             val (background, foreground) = if (isDemo) colors.warningBg to colors.warningText else colors.dangerSolid to colors.onDangerSolid
@@ -150,6 +156,7 @@ internal fun StatusBanners(
         } else if (waiting > 0) {
             BannerLine(pluralStringResource(R.plurals.banner_pending, waiting, waiting), colors.warningBg, colors.warningText)
         }
+        if (update != null) UpdateBanner(update)
     }
 }
 
@@ -191,6 +198,12 @@ private fun PendingBannerPreview() {
     VendasTheme {
         StatusBanners(isDemo = false, syncStatus = SyncStatus(offline = true, lastSyncedAt = null), pendingWrites = listOf(waiting, waiting.copy(id = "2")))
     }
+}
+
+@Preview(name = "Aviso: atualização disponível", showBackground = true)
+@Composable
+private fun UpdateBannerPreview() {
+    VendasTheme { StatusBanners(isDemo = false, syncStatus = SyncStatus(), updates = AppUpdates(UpdateState.Available, {}, {}, {})) }
 }
 
 @Preview(name = "Barra de navegação", showBackground = true)
