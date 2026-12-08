@@ -6,7 +6,6 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | Interest on a sale in installments: optional percent of the total in Nova venda, recorded on the sale (migration 12), shown on the sale, receipt and reports; ADR 0018 | [business-rules.md](business-rules.md), [ADR 0018](../../docs/adr/0018-interest-on-installments.md) |
 
 ## Pull requests in 0.12.0
 
@@ -15,7 +14,8 @@ Merged after 0.11.1 was uploaded. Prepared as 0.12.0 (versionCode 32) on `releas
 | PR | Change | Details in |
 |---|---|---|
 | #61 | New Demo media workflow films the app on the emulator (`DemoTourTest`) for the README's GIF and real screenshots. The latest GitHub release gets `TAT-demo.apk` (`-Ptat.demo=true`: demo mode, `app.tat.demo`, debug key), linked at the top of the README | [build-and-release.md](build-and-release.md) |
-| (open) | Release 0.12.0 (versionCode 32); the 0.11.1 notes now list what its Play build carried | [build-and-release.md](build-and-release.md) |
+| #62 | Interest on a sale in installments: optional percent of the total in Nova venda, recorded on the sale (migration 12), shown on the sale, receipt and reports; ADR 0018 | [business-rules.md](business-rules.md), [ADR 0018](../../docs/adr/0018-interest-on-installments.md) |
+| #63 | Release 0.12.0 (versionCode 32); the 0.11.1 notes now list what its Play build carried | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.11.1
 
