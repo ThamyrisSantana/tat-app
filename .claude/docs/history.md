@@ -13,6 +13,7 @@ In preparation as 0.13.0 (versionCode 33) on `release/v0.13.0`, branched from `r
 
 | PR | Change | Details in |
 |---|---|---|
+| #65 | `release.yml` uploads each build's R8 mapping to Sentry (readable stack traces; `SENTRY_AUTH_TOKEN` secret, `SENTRY_ORG`/`SENTRY_PROJECT` variables); Performance runs weekly on `master`; the private backup repository opens an issue when a night fails; test counts and an ADR link fixed | [build-and-release.md](build-and-release.md), [ADR 0008](../../docs/adr/0008-crash-reports-without-personal-data.md), [ADR 0011](../../docs/adr/0011-nightly-backups.md) |
 
 ## Pull requests in 0.12.0
 
