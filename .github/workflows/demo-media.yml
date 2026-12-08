@@ -10,7 +10,7 @@ name: Demo media
 on:
   workflow_dispatch:
   pull_request:
-    branches: [master]
+    branches: [master, "release/**"]
     paths:
       - "android/app/src/androidTest/java/br/vendas/app/DemoTourTest.kt"
       - ".github/workflows/demo-media.yml"
