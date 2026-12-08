@@ -44,6 +44,7 @@ Skills for repeated procedures (`.claude/skills/` in this repo, except the last)
 | `tat-db-backup` | Database backups, restore drills, recovering lost data |
 | `tat-phone-test-plan` | The owner's checklist (pt-BR) for testing a build on her phone |
 | `tat-release-pr` | Preparing a new version: bump, release notes, docs, release PR |
+| `tat-play-notes` | The Play Console "What's new" text (pt-BR and en-US) for a version, written when the owner publishes |
 | `tat-store-release` (owner's account skill) | Building the signed `.aab` and test APK for a Play Store upload, after the release PR merges |
 
 Keep this layout when you change docs: a fact lives in exactly one topic file, this file only points to it. When a task changes a fact on purpose, update its topic file in the same PR and add a line to `history.md` (`tat-docs-sync`). When it changes an important decision about business rules, technology or architecture, update the decision records in the same PR (`tat-adr`). Before calling a change ready, run `tat-code-review` on it.
