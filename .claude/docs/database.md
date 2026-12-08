@@ -29,9 +29,9 @@ The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is w
 | 11 | `20261208000000_write_rate_limits.sql` | `rate_limit_settings` and `rate_limits` (no access for sellers) and the `count_seller_write` trigger on customers, products, purchases and payments: past 120 inserts a minute or 2000 a day per seller, a write fails with `PT429` / hint `rate_limited` (HTTP 429) ([ADR 0010](../../docs/adr/0010-write-rate-limits.md)) | yes (2026-12-07, seen in the first backup) |
 
 | 12 | `20261208180000_purchase_interest.sql` | `interest_percent` and `interest_amount` on purchases (0 by default, 0 on cash sales); `p_interest_percent` on `create_purchase` (default 0) and `update_purchase` (default null keeps the sale's percent); helper `check_interest_percent` ([ADR 0018](../../docs/adr/0018-interest-on-installments.md)) | **pending** |
-| 13 | `20261208210000_anonymize_customer.sql` | `anonymized_at` on customers; the phone check accepts `''` only for an anonymised customer; `anonymize_customer(id)` (security definer, only `auth.uid()`'s rows; hint `customer_has_open_balance`) ([ADR 0020](../../docs/adr/0020-forget-a-customer-and-export.md)) | **pending** |
+| 14 | `20261208210000_anonymize_customer.sql` | `anonymized_at` on customers; the phone check accepts `''` only for an anonymised customer; `anonymize_customer(id)` (security definer, only `auth.uid()`'s rows; hint `customer_has_open_balance`) ([ADR 0020](../../docs/adr/0020-forget-a-customer-and-export.md)) | **pending** |
 
-Copies of migrations 6 to 10, 12 and 13 were also put in the project files (`migrations/`) for the owner to paste.
+Copies of migrations 6 to 10, 12 and 14 were also put in the project files (`migrations/`) for the owner to paste.
 
 ## Backups
 

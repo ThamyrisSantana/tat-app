@@ -9,7 +9,7 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 3. **Permission to download the npm package `subset-font`** to shrink the Inter font (about 300 KB).
 4. **Subscription model**: price, free trial and free-tier limits.
 5. **Run migration 12** (`20261208180000_purchase_interest.sql`, interest on installments) in the Supabase SQL Editor before installing the build that has the interest field.
-6. **Run migration 13** (`20261208210000_anonymize_customer.sql`, "Apagar dados pessoais") in the Supabase SQL Editor before installing the 0.13.0 build.
+6. **Run migration 14** (`20261208210000_anonymize_customer.sql`, "Apagar dados pessoais") in the Supabase SQL Editor before installing the 0.13.0 build. It does not depend on migration 13 (money writes only through functions, PR #67); running 13 first and then 14, by file name order, is the expected order.
 
 ## Launch checklist
 
