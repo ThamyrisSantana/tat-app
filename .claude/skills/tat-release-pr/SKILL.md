@@ -44,7 +44,48 @@ Also write `docs/releases/<versionName>.md` (in commit 2): first line `# TAT <ve
 
 ## 5. Open the PR
 
-Title `chore: release <versionName>`. Body (with the project's attribution header first): version and code, release notes in both languages, migrations the owner must have run, what to test on the phone (use `tat-phone-test-plan`), and "after merge: build with `tat-store-release`". Assign the owner. Watch CI and fix anything red. **Merging needs the owner's OK.**
+Title `chore: release <versionName>`, from `release/v<versionName>`. **Every release PR body uses this structure** (the owner's rule, 2026-12-08), in English, after the project's two attribution lines:
+
+```markdown
+# Release <versionName> (versionCode <code>)
+
+## Summary
+Two or three sentences: what this version brings and why it is being cut now.
+
+## What's new
+User-facing features, one line each, with the PR number.
+
+## Fixes
+User-facing fixes, one line each, with the PR number.
+
+## Technical changes
+Build, CI, docs, refactors, server-side setup: anything the seller does not see.
+
+## Included pull requests
+| PR | Title |
+|---|---|
+
+## Database migrations
+"None" or each migration with "confirmed run on the server" / "**the owner must run it in the SQL Editor before installing**".
+
+## Test on the phone
+Short checklist (from `tat-phone-test-plan`).
+
+## Release checklist
+- [ ] CI green on this PR
+- [ ] Migrations run on the server (or none)
+- [ ] Merge to `master` (the GitHub release workflow tags `v<versionName>` from `docs/releases/<versionName>.md`)
+- [ ] Actions → Release → Run workflow on `master` (uploads versionCode <code> as a draft on internal testing)
+- [ ] Play Console: check the draft, paste the notes below, roll out
+
+## Play Store notes (each at most 500 characters)
+**pt-BR**
+...
+**en-US**
+...
+```
+
+Open it as a draft when the owner says more fixes will join; keep every section current as commits land. Assign the owner. Watch CI and fix anything red. **Merging needs the owner's OK.**
 
 ## 6. After merge
 

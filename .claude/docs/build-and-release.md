@@ -33,7 +33,7 @@ Copy the APK to `dist\vendas-<version>.apk` (git-ignored) and send it to the own
 
 - `versionCode`/`versionName` in `android/app/build.gradle.kts`, bumped in their own commit (`chore: bump version to x.y.z`).
 - Every store upload needs a new, higher `versionCode`; never reuse one already uploaded.
-- A version is prepared on a branch named `release/v<versionName>` (Git Flow style, e.g. `release/v0.11.0`), whose PR to `master` bumps the version and adds its notes (`tat-release-pr`). Nothing depends on the name: CI runs on the PR.
+- A version is prepared on a branch named `release/v<versionName>` (Git Flow style, e.g. `release/v0.11.0`), whose PR to `master` bumps the version and adds its notes (`tat-release-pr`). Its description always follows the release PR structure in that skill (summary, new, fixes, technical changes, included PRs, migrations, phone test, release checklist, Play notes). Nothing depends on the name: CI runs on the PR.
 - Current: 0.11.0 (versionCode 30). 0.10.0 (29) was uploaded by `release.yml` on 2026-12-07. 0.9.0 (versionCode 28) was the first release sent by `release.yml`; running the Release workflow again without a bump fails at the upload step with "Version code N has already been used" (the build itself is fine).
 - Uploaded to Play: versionCode 27 on 2026-12-07, by hand to internal testing (built by `release.yml` from `master` with the upload switched off; labelled 0.8.3 but with every change listed under 0.9.0 in `history.md`). That upload turned on Play App Signing.
 
