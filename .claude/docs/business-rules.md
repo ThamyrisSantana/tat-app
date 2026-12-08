@@ -7,6 +7,7 @@ Read this when a task touches installments, payments, editing, cancelling or del
 | Rule | Server (SQL) | App mirror | Tests |
 |---|---|---|---|
 | Installment plan | `public.create_purchase` | `domain/InstallmentPlan.kt` | `shared/rule-cases/installment-plan.json` (both sides), `InstallmentPlanTest` |
+| Interest | `public.create_purchase`, `public.update_purchase` | `domain/Interest.kt` (via `buildPurchase`) | `shared/rule-cases/interest.json` (both sides), `InterestTest`, `purchases.test.mjs`, `DemoEditPurchaseTest` |
 | Payment split | `public.register_payment` | `domain/PaymentAllocator.kt` | `shared/rule-cases/payments.json` (both sides), `PaymentAllocatorTest`, `payments.test.mjs` |
 | Undo payment | `public.delete_payment` | `DemoRepository` | `payments.test.mjs` |
 | Cancel sale | `public.cancel_purchase` | `DemoRepository` | |
@@ -20,6 +21,15 @@ Read this when a task touches installments, payments, editing, cancelling or del
 - Due dates fall on the same day in following months, clamped to the end of shorter months.
 - The first due date defaults to one month after the purchase.
 - Cash, or 2 to 24 installments.
+
+## Interest (decided 2026-12-08, migration 12, [ADR 0018](../../docs/adr/0018-interest-on-installments.md))
+
+- Optional, only on a sale in installments: a percent from 0 to 100 with at most two decimals, typed in Nova venda ("Juros sobre o total"). Empty or 0 is no interest.
+- Interest = items' total x percent / 100, rounded half up to the cent. The sale's total includes it, and the installments are split from that total with the rule above. Example: R$ 300,00 with 10% in 3x is R$ 330,00, 3 x R$ 110,00.
+- Stored on the sale (`interest_percent`, `interest_amount`); older sales have 0. A cash sale never has interest.
+- Editing (nothing paid) recalculates it over the new items; an edit that does not send the percent keeps it; switching to cash drops it.
+- Shown as "Produtos" and "Juros (10%)" lines above the total on the sale and the receipt, and as "Juros nas vendas a prazo" in the reports.
+- Late fees or interest for paying late are not part of this rule.
 
 ## Payments (decided 2026-12-01, migration 6)
 

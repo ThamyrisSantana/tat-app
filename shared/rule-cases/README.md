@@ -8,6 +8,7 @@ by **both** test suites, so the two sides cannot drift apart:
 |---|---|---|
 | `installment-plan.json` | `supabase/tests/shared-cases.test.mjs` | `SharedRuleCasesTest` |
 | `payments.json` | `supabase/tests/shared-cases.test.mjs` | `SharedRuleCasesTest` |
+| `interest.json` | `supabase/tests/shared-cases.test.mjs` | `SharedRuleCasesTest` |
 
 To change a mirrored rule, change the cases here first, then the SQL function and the Kotlin mirror
 until both test suites pass. Amounts are strings in reais (`"20.00"`) so neither side rounds them.
