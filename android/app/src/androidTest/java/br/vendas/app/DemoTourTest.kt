@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
@@ -56,25 +57,7 @@ class DemoTourTest {
             pause(2_500)
             screenshot("1-home")
 
-            // A new sale on credit, from the home screen.
-            compose.onNodeWithText("Nova venda").performClick()
-            waitForText("Quem está comprando?")
-            pause()
-            compose.onNodeWithText("Nome ou número").performTextInput("maria")
-            pause()
-            compose.onNodeWithText("Maria Silva").performClick()
-            pause()
-            compose.onNodeWithText("Adicionar produto").performClick()
-            pause()
-            compose.onNodeWithText("Camiseta").performClick()
-            pause()
-            compose.onNodeWithText("A prazo").performClick()
-            pause()
-            compose.onNodeWithContentDescription("Mais parcelas").performClick()
-            pause(2_000)
-            compose.onNodeWithText("Salvar venda").performClick()
-            waitForText("registrada")
-            pause(2_000)
+            newSaleOnCredit()
 
             // A payment from a customer who is late.
             compose.onNodeWithContentDescription("Clientes").performClick()
@@ -90,9 +73,10 @@ class DemoTourTest {
             compose.onNodeWithText("Valor recebido").performTextInput("50")
             waitForText("Quita a parcela")
             pause(2_500)
-            compose.onNodeWithText("Registrar R$ 50,00").performClick()
-            waitForText("R$ 35,00")
+            compose.onNodeWithText("Registrar R$ 50,00").performScrollTo().performClick()
+            waitUntilGone("Valor recebido")
             pause(2_000)
+            letTheMessageGo()
 
             // The receipt she sends on WhatsApp.
             compose.onNodeWithText("Compras", substring = true).performClick()
@@ -115,6 +99,29 @@ class DemoTourTest {
         } finally {
             stopRecording(recording)
         }
+    }
+
+    /** A new sale on credit, from the home screen. */
+    private fun newSaleOnCredit() {
+        compose.onNodeWithText("Nova venda").performClick()
+        waitForText("Quem está comprando?")
+        pause()
+        compose.onNodeWithText("Nome ou número").performTextInput("maria")
+        pause()
+        compose.onNodeWithText("Maria Silva").performClick()
+        pause()
+        compose.onNodeWithText("Adicionar produto").performClick()
+        pause()
+        compose.onNodeWithText("Camiseta").performClick()
+        pause()
+        compose.onNodeWithText("A prazo").performClick()
+        pause()
+        compose.onNodeWithContentDescription("Mais parcelas").performClick()
+        pause(2_000)
+        compose.onNodeWithText("Salvar venda").performClick()
+        waitForText("registrada")
+        pause(2_000)
+        letTheMessageGo()
     }
 
     /** Goes back, one screen at a time, until the bottom bar item [tab] shows again. */
@@ -144,6 +151,22 @@ class DemoTourTest {
         Thread.sleep(millis)
     }
 
+    /**
+     * The "registered, Desfazer" message waits on the test's clock, which a plain sleep does not
+     * move, so it would stay on every later screen of the film. Move the clock past its 10 s.
+     */
+    private fun letTheMessageGo() {
+        compose.mainClock.advanceTimeBy(MESSAGE_MILLIS)
+        waitUntilGone("Desfazer")
+        pause(600)
+    }
+
+    private fun waitUntilGone(text: String) {
+        compose.waitUntil(timeoutMillis = 15_000) {
+            compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty()
+        }
+    }
+
     private fun screenshot(name: String) {
         val folder = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")?.let(::File) ?: return
         folder.mkdirs()
@@ -159,5 +182,6 @@ class DemoTourTest {
 
     private companion object {
         const val VIDEO = "/sdcard/Download/tat-tour.mp4"
+        const val MESSAGE_MILLIS = 11_000L
     }
 }
