@@ -6,6 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
+| (open) | Sign-up and password e-mails: branded templates with the code in `supabase/email-templates/`, the logo PNG in `site/email/` for GitHub Pages, Supabase now sends through the Gmail account | [database.md](database.md) |
 | (open) | Release 0.10.0 (versionCode 29). Release run #5 had failed because Play refuses a versionCode already used (28, uploaded as 0.9.0); the workflow itself worked | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.10.0
