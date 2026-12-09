@@ -1,5 +1,6 @@
 package br.vendas.app.testing
 
+import br.vendas.app.data.CustomerHasOpenBalanceException
 import br.vendas.app.data.CustomerRecord
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
@@ -157,6 +158,12 @@ class FakeSalesRepository(private val clock: Clock = fixedClock()) : SalesReposi
     override suspend fun deactivateCustomer(id: String) {
         call("deactivateCustomer")
         write(data.copy(customers = data.customers.map { if (it.customer.id == id) it.copy(active = false) else it }))
+    }
+
+    override suspend fun anonymizeCustomer(id: String) {
+        call("anonymizeCustomer")
+        if (data.owesSomething(id)) throw CustomerHasOpenBalanceException()
+        write(data.anonymized(id))
     }
 
     override suspend fun products(includeInactive: Boolean): List<Product> {

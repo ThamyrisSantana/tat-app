@@ -7,15 +7,21 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthGateway
+import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SettingsRepository
 import br.vendas.app.data.ShopSettings
+import br.vendas.app.data.export.DataExport
+import br.vendas.app.data.export.ExportLabels
 import br.vendas.app.di.AppConfig
 import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.reminders.ReminderSettingsRepository
 import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.friendlyError
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
@@ -23,9 +29,42 @@ class SettingsViewModel @Inject constructor(
     private val repository: SettingsRepository,
     private val auth: AuthGateway,
     private val reminders: ReminderSettingsRepository,
+    private val sales: SalesRepository,
     config: AppConfig,
     private val text: AppText,
 ) : ViewModel() {
+    /** True while "Exportar meus dados" builds the file. */
+    var exporting by mutableStateOf(false)
+        private set
+    var exportError by mutableStateOf<String?>(null)
+        private set
+
+    /**
+     * Writes all of the seller's data as spreadsheets in a .zip in [folder] (emptied first, so only
+     * the last export stays on the phone) and hands the file to [onReady] for sharing.
+     * Works offline: it uses the copy saved on the phone.
+     */
+    fun export(folder: File, fileName: String, labels: ExportLabels, onReady: (File) -> Unit) {
+        if (exporting) return
+        exporting = true
+        exportError = null
+        viewModelScope.launch {
+            try {
+                val snapshot = sales.snapshot()
+                val file = withContext(Dispatchers.IO) {
+                    folder.mkdirs()
+                    folder.listFiles()?.forEach { it.delete() }
+                    File(folder, fileName).also { file -> file.outputStream().use { DataExport.write(snapshot, labels, it) } }
+                }
+                onReady(file)
+            } catch (e: Exception) {
+                exportError = text.friendlyError(e)
+            } finally {
+                exporting = false
+            }
+        }
+    }
+
     /** The app's version, shown under "Sobre". */
     val versionName = config.versionName
 

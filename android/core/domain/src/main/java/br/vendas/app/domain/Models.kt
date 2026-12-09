@@ -21,10 +21,18 @@ fun Clock.today(): LocalDate = LocalDate.now(this)
 data class Customer(
     val id: String,
     val name: String,
-    /** WhatsApp number in E.164 format. */
+    /** WhatsApp number in E.164 format; empty once the customer was anonymised. */
     val phone: String,
     val notes: String?,
-)
+) {
+    /** The customer asked to be forgotten: name, number and notes were erased for good (LGPD). */
+    val isAnonymized: Boolean get() = phone.isEmpty()
+
+    companion object {
+        /** The name the database function `anonymize_customer` gives an anonymised customer. */
+        const val ANONYMIZED_NAME = "Cliente anônimo"
+    }
+}
 
 /** What is due in one month. */
 data class MonthDue(val month: YearMonth, val amount: Money)

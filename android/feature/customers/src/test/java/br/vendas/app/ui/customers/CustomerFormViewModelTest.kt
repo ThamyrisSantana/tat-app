@@ -1,6 +1,10 @@
 package br.vendas.app.ui.customers
 
 import br.vendas.app.core.ui.R
+import br.vendas.app.domain.Customer
+import br.vendas.app.domain.Money
+import br.vendas.app.domain.NewPurchase
+import br.vendas.app.domain.NewPurchaseItem
 import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
@@ -18,8 +22,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
+import java.time.LocalDate
 
-/** The customer form: checking the fields, creating, editing, a repeated phone, and removing. */
+/** The customer form: checking the fields, creating, editing, a repeated phone, removing, and erasing personal data. */
 @OptIn(ExperimentalCoroutinesApi::class) // advanceUntilIdle
 class CustomerFormViewModelTest {
 
@@ -195,5 +200,39 @@ class CustomerFormViewModelTest {
         advanceUntilIdle()
 
         assertFalse("deactivateCustomer" in repository.calls)
+    }
+
+    @Test
+    fun `erasing personal data anonymises the customer and closes the form`() = runTest {
+        val ana = repository.givenCustomer("Ana")
+        val viewModel = form(ana.id)
+        advanceUntilIdle()
+
+        viewModel.anonymize()
+        advanceUntilIdle()
+
+        assertEquals("", viewModel.finished)
+        val record = repository.data.customers.single()
+        assertTrue(record.customer.isAnonymized)
+        assertEquals(Customer.ANONYMIZED_NAME, record.customer.name)
+        assertFalse(record.active)
+    }
+
+    @Test
+    fun `a customer who still owes keeps her data and the form says why`() = runTest {
+        val ana = repository.givenCustomer("Ana")
+        val bloco = repository.givenProduct("Bloco", Money(3000))
+        repository.givenPurchase(
+            NewPurchase(ana.id, listOf(NewPurchaseItem(bloco.id, 1)), 2, LocalDate.of(2026, 12, 1), firstDueDate = null, notes = null),
+        )
+        val viewModel = form(ana.id)
+        advanceUntilIdle()
+
+        viewModel.anonymize()
+        advanceUntilIdle()
+
+        assertEquals(text(R.string.error_customer_has_open_balance), viewModel.generalError)
+        assertNull(viewModel.finished)
+        assertEquals("Ana", repository.data.customers.single().customer.name)
     }
 }

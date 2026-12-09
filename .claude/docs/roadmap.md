@@ -10,6 +10,7 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 4. **Subscription model**: price, free trial and free-tier limits.
 5. **Run migration 12** (`20261208180000_purchase_interest.sql`, interest on installments) in the Supabase SQL Editor before installing the build that has the interest field.
 6. **Run migration 13** (`20261208200000_money_writes_only_through_functions.sql`, money tables written only by the functions) in the Supabase SQL Editor, after 12. No app build depends on it; installed apps keep working.
+7. **Run migration 14** (`20261208210000_anonymize_customer.sql`, "Apagar dados pessoais") in the Supabase SQL Editor before installing the 0.13.0 build. Run it after 13 (file name order); the two do not conflict.
 
 ## Launch checklist
 
@@ -57,7 +58,7 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 | GitHub secret scanning and Dependabot alerts (needs her OK; Dependabot version updates are on since 2026-12-07) | Claude |
 | Privacy policy: drafted 2026-12-07 at https://thamyrissantana.github.io/tat-app/privacidade/ (`site/privacidade/`, names Supabase, Google, Sentry and GitHub backups); owner reviews | both |
 | Terms of use, accepted at sign-up | both |
-| Data export and delete | Claude |
+| Data export and delete: done in 0.13.0 (Exportar meus dados, Apagar dados pessoais, Excluir conta; ADR 0021) | done |
 | Crash reporting: Sentry built (2026-12-07); owner creates the Sentry account and adds the `SENTRY_DSN` secret (`docs/SETUP.md`, "Crash reports"). For readable stack traces (0.13.0), she also creates a Sentry organization token and adds it as the `SENTRY_AUTH_TOKEN` secret, with the `SENTRY_ORG` and `SENTRY_PROJECT` variables (step 6 there) | both |
 | Leaked-password protection (Supabase Pro) | owner, optional |
 

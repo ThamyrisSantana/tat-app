@@ -61,6 +61,10 @@
     <string name="customer_initials_hint">The initials show in the customer list</string>
     <string name="customer_label">Customer</string>
     <string name="customer_phone_hint">Payment reminders go to this number. Each customer has a different number.</string>
+    <string name="customer_anonymize">Erase personal data</string>
+    <string name="customer_anonymize_body">Use it when the customer asks to be forgotten. The name becomes \"Cliente anônimo\" (anonymous customer) and the WhatsApp number, the customer\'s notes and the notes of their purchases and payments are erased. The amounts stay in the reports. This cannot be undone.</string>
+    <string name="customer_anonymize_confirm">Erase for good</string>
+    <string name="customer_anonymize_title">Erase %1$s\'s data?</string>
     <string name="customer_remove">Remove customer</string>
     <string name="customer_remove_body">The customer leaves the list, but the purchase history is kept.</string>
     <string name="customer_remove_title">Remove customer?</string>
@@ -83,6 +87,7 @@
     <string name="delete_account_confirm">Delete forever</string>
     <string name="delete_account_title">Delete your account?</string>
     <string name="due_this_month">Due this month</string>
+    <string name="error_customer_has_open_balance">This customer still has open installments. Receive or cancel those purchases before erasing their data.</string>
     <string name="error_duplicate_phone">This WhatsApp number already belongs to another customer.</string>
     <string name="error_duplicate_phone_named">This WhatsApp number already belongs to %1$s.</string>
     <string name="error_duplicate_product">There is already an active product with this name.</string>
@@ -374,6 +379,11 @@
     <string name="settings_account">Account</string>
     <string name="brand_line">You take care of customers. TAT takes care of business.</string>
     <string name="settings_delete_account">Delete account</string>
+    <string name="settings_exporting">Preparing the files…</string>
+    <string name="settings_export_data_hint">Spreadsheets with customers, sales, installments and payments</string>
+    <string name="settings_export_data">Export my data</string>
+    <string name="export_share">Send my data</string>
+    <string name="export_file_prefix">tat-my-data</string>
     <string name="settings_demo">Demo mode: connect Supabase to keep real data.</string>
     <string name="settings_on_receipt">On the receipt:\u0020</string>
     <string name="settings_shop_name_fallback">your shop name</string>
@@ -503,4 +513,76 @@
     <string name="reminder_notifications_off">TAT notifications are turned off in the phone settings. Turn them on to get the reminder.</string>
     <string name="reminder_open_system_settings">TAT notifications on this phone</string>
     <string name="reminder_privacy_note">The notification shows only counts and amounts, no customer names, and stays hidden on the lock screen.</string>
+    <string-array name="export_file_names">
+        <item>customers.csv</item>
+        <item>products.csv</item>
+        <item>sales.csv</item>
+        <item>sale-items.csv</item>
+        <item>installments.csv</item>
+        <item>payments.csv</item>
+    </string-array>
+    <string-array name="export_customer_columns">
+        <item>ID</item>
+        <item>Name</item>
+        <item>WhatsApp</item>
+        <item>Notes</item>
+        <item>Status</item>
+    </string-array>
+    <string-array name="export_product_columns">
+        <item>ID</item>
+        <item>Name</item>
+        <item>Price</item>
+        <item>Active</item>
+    </string-array>
+    <string-array name="export_sale_columns">
+        <item>ID</item>
+        <item>Customer ID</item>
+        <item>Customer</item>
+        <item>Date</item>
+        <item>Type</item>
+        <item>Installments</item>
+        <item>Products</item>
+        <item>Interest</item>
+        <item>Total</item>
+        <item>Cancelled on</item>
+        <item>Notes</item>
+    </string-array>
+    <string-array name="export_item_columns">
+        <item>Sale ID</item>
+        <item>Product ID</item>
+        <item>Product</item>
+        <item>Quantity</item>
+        <item>Price</item>
+        <item>Subtotal</item>
+    </string-array>
+    <string-array name="export_installment_columns">
+        <item>Sale ID</item>
+        <item>Installment</item>
+        <item>Due</item>
+        <item>Amount</item>
+        <item>Paid</item>
+        <item>Left</item>
+        <item>Paid on</item>
+    </string-array>
+    <string-array name="export_payment_columns">
+        <item>ID</item>
+        <item>Customer ID</item>
+        <item>Customer</item>
+        <item>Date</item>
+        <item>Amount</item>
+        <item>Notes</item>
+    </string-array>
+    <string-array name="export_yes_no">
+        <item>Yes</item>
+        <item>No</item>
+    </string-array>
+    <string-array name="export_customer_status">
+        <item>Active</item>
+        <item>Removed</item>
+        <item>Anonymous</item>
+    </string-array>
+    <string-array name="export_payment_types">
+        <item>Cash</item>
+        <item>Installments</item>
+    </string-array>
 </resources>

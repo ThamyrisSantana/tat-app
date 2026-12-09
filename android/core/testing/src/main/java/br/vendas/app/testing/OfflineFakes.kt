@@ -181,6 +181,7 @@ class FakeSalesRemote(var data: SalesSnapshot) : SalesRemote {
     override suspend fun createCustomer(input: CustomerInput): Customer = unused()
     override suspend fun updateCustomer(id: String, input: CustomerInput) = unused()
     override suspend fun deactivateCustomer(id: String) = unused()
+    override suspend fun anonymizeCustomer(id: String) = unused()
     override suspend fun createProduct(name: String, price: Money): Product = unused()
     override suspend fun updateProduct(id: String, name: String, price: Money, active: Boolean) = unused()
     override suspend fun deleteProduct(id: String) = unused()

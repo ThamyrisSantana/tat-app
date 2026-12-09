@@ -1,5 +1,6 @@
 package br.vendas.app.data.supabase
 
+import br.vendas.app.data.CustomerHasOpenBalanceException
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
 import br.vendas.app.data.ProductInUseException
@@ -138,6 +139,15 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
     override suspend fun deactivateCustomer(id: String) {
         client.from("customers")
             .update(mapOf("deleted_at" to OffsetDateTime.now().toString())) { filter { eq("id", id) } }
+    }
+
+    override suspend fun anonymizeCustomer(id: String) {
+        try {
+            client.postgrest.rpc("anonymize_customer", buildJsonObject { put("p_customer_id", id) })
+        } catch (e: PostgrestRestException) {
+            if (e.hint == "customer_has_open_balance") throw CustomerHasOpenBalanceException()
+            throw e
+        }
     }
 
     override suspend fun createProduct(name: String, price: Money): Product =

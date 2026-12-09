@@ -66,4 +66,5 @@ Kept, but excluded from balances (`public.cancel_purchase`). Not possible while 
 ## Customers and products
 
 - A customer's WhatsApp number is unique per seller. Removing a customer hides her and keeps her history.
+- Anonymising a customer (`anonymize_customer`, 2026-12-08, for a customer who asks to be forgotten) is for good: the name becomes "Cliente anônimo", the phone `''`, and her notes and the notes of her sales and payments are erased; amounts stay. Refused while a sale that was not cancelled has an open installment (mirrored in `SalesSnapshot.owesSomething` / `anonymized`).
 - A product no sale has (cancelled ones included) can be deleted; one in a sale is only deactivated (`ProductInUseException`, [ADR 0016](../../docs/adr/0016-delete-unsold-products.md)). A new price does not change past sales.
