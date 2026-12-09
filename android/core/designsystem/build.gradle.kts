@@ -49,8 +49,9 @@ dependencies {
     implementation(project(":core:domain"))
 
     // Showkase lists this module's previews for the :catalog app. Only the debug build runs the
-    // processor, so the release app carries none of it.
-    debugImplementation(libs.showkase.annotation)
+    // processor, so the release app carries none of it. The generated code refers to Showkase's
+    // models; compileOnly keeps the library out of TAT's own debug build (the catalog app brings it).
+    debugCompileOnly(libs.showkase)
     kspDebug(libs.showkase.processor)
 
     // Robolectric needs an activity to draw a composable in.
