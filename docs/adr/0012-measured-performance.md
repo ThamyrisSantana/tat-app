@@ -28,3 +28,4 @@ Option 2. A `:baselineprofile` module (Macrobenchmark 1.5.0 and the `androidx.ba
 ## Updates
 
 - 2026-12-07: the stability file moved to `android/config/compose-stability.conf` and is read by every module; the Compose reports are written per module to `android/build/compose-reports/<module>/` ([ADR 0014](0014-modules.md)).
+- 2026-12-08: the Performance workflow also runs every Monday on `master`, so the `master` folder of `perf-results` is a recent baseline to compare a branch with.

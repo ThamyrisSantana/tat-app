@@ -50,7 +50,7 @@ Past a write limit the API answers **429 Too Many Requests** (`PT429`, hint `rat
 - **What**: `supabase db dump` of roles, schema and data (including `auth.users`), through the Session pooler.
 - **Encryption**: 7z AES-256 with hidden file names; the password is a GitHub secret of the private repository and is kept in the owner's password manager. The plain files never leave the runner.
 - **Kept**: 30 days, as workflow artifacts of the private repository. Because of this, data a seller deletes can stay in backups for up to 30 days; the privacy policy must say so.
-- **Restore drill, every night**: the dump is loaded into a throwaway Supabase database on the runner, and each table's row count is compared with production. A failed restore or a different count fails the run and GitHub emails the owner. Restoring by hand is described in that repository's README: always into a new project first, never straight into production.
+- **Restore drill, every night**: the dump is loaded into a throwaway Supabase database on the runner, and each table's row count is compared with production. A failed restore or a different count fails the run. A failed night opens an issue labelled `backup-failed` in the private repository that mentions the owner, so GitHub emails her (a second failure comments on it); the next night that passes closes it. The issue holds only the date and the run link. Restoring by hand is described in that repository's README: always into a new project first, never straight into production.
 
 ### Restore drill log
 

@@ -58,7 +58,7 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 | Privacy policy: drafted 2026-12-07 at https://thamyrissantana.github.io/tat-app/privacidade/ (`site/privacidade/`, names Supabase, Google, Sentry and GitHub backups); owner reviews | both |
 | Terms of use, accepted at sign-up | both |
 | Data export and delete | Claude |
-| Crash reporting: Sentry built (2026-12-07); owner creates the Sentry account and adds the `SENTRY_DSN` secret (`docs/SETUP.md`, "Crash reports") | both |
+| Crash reporting: Sentry built (2026-12-07); owner creates the Sentry account and adds the `SENTRY_DSN` secret (`docs/SETUP.md`, "Crash reports"). For readable stack traces (0.13.0), she also creates a Sentry organization token and adds it as the `SENTRY_AUTH_TOKEN` secret, with the `SENTRY_ORG` and `SENTRY_PROJECT` variables (step 6 there) | both |
 | Leaked-password protection (Supabase Pro) | owner, optional |
 
 ### Phase 5: scale and polish
