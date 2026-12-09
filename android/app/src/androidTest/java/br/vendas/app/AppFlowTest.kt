@@ -28,6 +28,7 @@ import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.platform.app.InstrumentationRegistry
 import br.vendas.app.domain.DailyReminder
 import br.vendas.app.domain.Money
+import br.vendas.app.domain.SHOP_CLOCK
 import br.vendas.app.domain.today
 import br.vendas.app.reminders.ReminderInbox
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -335,7 +336,7 @@ class AppFlowTest {
 
     @Test
     fun anUnreadReminderShowsOnTheBellAndIsReadInNotices() {
-        val day = today()
+        val day = SHOP_CLOCK.today()
         inbox.clear()
         inbox.add(day.minusDays(2), DailyReminder(2, Money(12000), 0, Money.ZERO))
         inbox.markAllRead()

@@ -13,6 +13,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
+import java.time.Clock
 import javax.inject.Singleton
 
 /**
@@ -47,5 +48,5 @@ object SampleDataModule {
 
     @Provides
     @Singleton
-    fun provideSalesRepository(): SalesRepository = DemoRepository()
+    fun provideSalesRepository(clock: Clock): SalesRepository = DemoRepository(clock)
 }

@@ -11,6 +11,7 @@ import br.vendas.app.testing.FakePendingSender
 import br.vendas.app.testing.FakeSalesDao
 import br.vendas.app.testing.FakeSalesRemote
 import br.vendas.app.testing.InMemoryPendingStore
+import br.vendas.app.testing.fixedClock
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,7 +33,7 @@ class OfflineFirstRepositoryTest {
     )
     private val store = InMemoryPendingStore()
     private val sender = FakePendingSender()
-    private val repository = OfflineFirstRepository(server, FakeSalesDao(), PendingQueue(store), sender)
+    private val repository = OfflineFirstRepository(server, FakeSalesDao(), PendingQueue(store), sender, fixedClock(day))
 
     private val sale = NewPurchase("ana", listOf(NewPurchaseItem("bloco", 1)), 3, day, null, null)
 

@@ -13,7 +13,8 @@ In preparation as 0.13.0 (versionCode 33) on `release/v0.13.0`, branched from `r
 
 | PR | Change | Details in |
 |---|---|---|
-| (open) | Money tables written only by the database functions: sellers read purchases, items, installments, payments and allocations but cannot insert, update or delete them; the seven money functions are `security definer` and check the seller themselves (migration 13, `money-writes.test.mjs`); ADR 0019 | [database.md](database.md), [ADR 0019](../../docs/adr/0019-money-writes-only-through-functions.md) |
+| #67 | Money tables written only by the database functions: sellers read purchases, items, installments, payments and allocations but cannot insert, update or delete them; the seven money functions are `security definer` and check the seller themselves (migration 13, `money-writes.test.mjs`); ADR 0019 | [database.md](database.md), [ADR 0019](../../docs/adr/0019-money-writes-only-through-functions.md) |
+| #68 | "Today" (`Clock`) and translated texts (`AppText`) are injected through Hilt instead of globals; composables use `LocalClock` and `rememberAppText()`; tests use `fixedClock()` and `TestTexts`; ADR 0020 | [architecture.md](architecture.md), [ADR 0020](../../docs/adr/0020-injected-clock-and-texts.md) |
 
 ## Pull requests in 0.12.0
 

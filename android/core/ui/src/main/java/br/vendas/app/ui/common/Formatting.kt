@@ -65,12 +65,12 @@ fun localDateFromPickerMillis(millis: Long): LocalDate =
     Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
 
 /** "R$ 1,2 mil" for tight spots such as chart labels. */
-fun br.vendas.app.domain.Money.formatCompact(): String {
+fun br.vendas.app.domain.Money.formatCompact(text: AppText): String {
     val reais = cents / 100.0
     val locale = Locale.getDefault()
     return when {
-        reais >= 1_000_000 -> AppText.get(R.string.money_compact_millions, "%.1f".format(locale, reais / 1_000_000))
-        reais >= 1_000 -> AppText.get(R.string.money_compact_thousands, "%.1f".format(locale, reais / 1_000))
+        reais >= 1_000_000 -> text.get(R.string.money_compact_millions, "%.1f".format(locale, reais / 1_000_000))
+        reais >= 1_000 -> text.get(R.string.money_compact_thousands, "%.1f".format(locale, reais / 1_000))
         else -> "R$ %.0f".format(locale, reais)
     }
 }

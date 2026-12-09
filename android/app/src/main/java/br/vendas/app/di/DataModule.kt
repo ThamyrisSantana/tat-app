@@ -35,6 +35,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
+import java.time.Clock
 import javax.inject.Provider
 import javax.inject.Singleton
 
@@ -57,8 +58,8 @@ object DataModule {
 
     @Provides
     @Singleton
-    fun provideSalesRepository(config: AppConfig, offlineFirst: Provider<OfflineFirstRepository>): SalesRepository =
-        if (config.isDemo) DemoRepository() else offlineFirst.get()
+    fun provideSalesRepository(config: AppConfig, offlineFirst: Provider<OfflineFirstRepository>, clock: Clock): SalesRepository =
+        if (config.isDemo) DemoRepository(clock) else offlineFirst.get()
 
     @Provides
     @Singleton

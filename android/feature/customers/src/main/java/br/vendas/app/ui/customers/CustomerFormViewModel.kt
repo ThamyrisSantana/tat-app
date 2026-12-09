@@ -25,6 +25,7 @@ import javax.inject.Inject
 class CustomerFormViewModel @Inject constructor(
     private val repository: SalesRepository,
     savedStateHandle: SavedStateHandle,
+    private val text: AppText,
 ) : ViewModel() {
     /** Null when creating a customer. */
     val customerId: String? = savedStateHandle.toRoute<CustomerFormRoute>().customerId
@@ -72,7 +73,7 @@ class CustomerFormViewModel @Inject constructor(
                 phone = PhoneNumbers.format(customer.phone)
                 notes = customer.notes.orEmpty()
             } catch (e: Exception) {
-                loadFailure = failureOf(e)
+                loadFailure = failureOf(e, text)
             } finally {
                 loading = false
             }
@@ -80,9 +81,9 @@ class CustomerFormViewModel @Inject constructor(
     }
 
     fun save() {
-        nameError = if (name.isBlank()) AppText.get(R.string.name_required) else null
+        nameError = if (name.isBlank()) text.get(R.string.name_required) else null
         val normalizedPhone = PhoneNumbers.normalize(phone)
-        phoneError = if (normalizedPhone == null) AppText.get(R.string.phone_invalid) else null
+        phoneError = if (normalizedPhone == null) text.get(R.string.phone_invalid) else null
         if (nameError != null || normalizedPhone == null) return
 
         val input = CustomerInput(name.trim(), normalizedPhone, notes.trim().ifEmpty { null })
@@ -97,9 +98,9 @@ class CustomerFormViewModel @Inject constructor(
                     customerId
                 }
             } catch (e: DuplicatePhoneException) {
-                phoneError = friendlyError(e)
+                phoneError = text.friendlyError(e)
             } catch (e: Exception) {
-                generalError = friendlyError(e)
+                generalError = text.friendlyError(e)
             } finally {
                 saving = false
             }
@@ -114,7 +115,7 @@ class CustomerFormViewModel @Inject constructor(
                 repository.deactivateCustomer(id)
                 finished = ""
             } catch (e: Exception) {
-                generalError = friendlyError(e)
+                generalError = text.friendlyError(e)
             } finally {
                 saving = false
             }

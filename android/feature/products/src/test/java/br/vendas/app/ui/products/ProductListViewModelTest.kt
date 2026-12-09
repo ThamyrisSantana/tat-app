@@ -8,6 +8,7 @@ import br.vendas.app.domain.NewPurchaseItem
 import br.vendas.app.domain.Product
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
 import br.vendas.app.ui.common.ErrorKind
 import br.vendas.app.ui.common.LoadState
@@ -38,7 +39,7 @@ class ProductListViewModelTest {
         val bolsa = repository.givenProduct("Bolsa", Money(8990))
         val antigo = repository.givenProduct("Perfume antigo", Money(5000), active = false)
         sell(antigo)
-        val viewModel = ProductListViewModel(repository)
+        val viewModel = ProductListViewModel(repository, TestTexts)
 
         viewModel.loader.state.test {
             assertEquals(LoadState.Loading, awaitItem())
@@ -50,7 +51,7 @@ class ProductListViewModelTest {
     fun `a load without internet shows the offline message and retry loads again`() = runTest {
         repository.givenProduct("Bolsa", Money(8990))
         repository.failNext = IOException("no route to host")
-        val viewModel = ProductListViewModel(repository)
+        val viewModel = ProductListViewModel(repository, TestTexts)
 
         viewModel.loader.state.test {
             assertEquals(LoadState.Loading, awaitItem())
@@ -65,7 +66,7 @@ class ProductListViewModelTest {
 
     @Test
     fun `saving a new product closes the dialog and the list reloads with it`() = runTest {
-        val viewModel = ProductListViewModel(repository)
+        val viewModel = ProductListViewModel(repository, TestTexts)
         viewModel.loader.state.test {
             assertEquals(LoadState.Loading, awaitItem())
             assertEquals(LoadState.Ready(emptyList<Any>()), awaitItem())
@@ -85,7 +86,7 @@ class ProductListViewModelTest {
     @Test
     fun `a repeated name keeps the dialog open with the error`() = runTest {
         repository.givenProduct("Batom", Money(2500))
-        val viewModel = ProductListViewModel(repository)
+        val viewModel = ProductListViewModel(repository, TestTexts)
 
         viewModel.startNew()
         viewModel.save("batom", Money(3000), active = true)
@@ -100,7 +101,7 @@ class ProductListViewModelTest {
     @Test
     fun `deleting a product never sold removes it and closes both dialogs`() = runTest {
         val bloco = repository.givenProduct("Bloco de notas", Money(2500))
-        val viewModel = ProductListViewModel(repository)
+        val viewModel = ProductListViewModel(repository, TestTexts)
 
         viewModel.edit(ProductRow(bloco, inSales = false))
         assertFalse(viewModel.draft!!.inSales)
@@ -119,7 +120,7 @@ class ProductListViewModelTest {
     fun `a product already in a sale opens with its delete button off, and asking to delete does nothing`() = runTest {
         val bloco = repository.givenProduct("Bloco de notas", Money(2500))
         sell(bloco)
-        val viewModel = ProductListViewModel(repository)
+        val viewModel = ProductListViewModel(repository, TestTexts)
 
         viewModel.edit(ProductRow(bloco, inSales = true))
         assertTrue(viewModel.draft!!.inSales)
@@ -132,7 +133,7 @@ class ProductListViewModelTest {
     @Test
     fun `a product sold on another phone since the list loaded is kept, with the reason in the confirmation`() = runTest {
         val bloco = repository.givenProduct("Bloco de notas", Money(2500))
-        val viewModel = ProductListViewModel(repository)
+        val viewModel = ProductListViewModel(repository, TestTexts)
 
         viewModel.edit(ProductRow(bloco, inSales = false))
         viewModel.askDelete()
