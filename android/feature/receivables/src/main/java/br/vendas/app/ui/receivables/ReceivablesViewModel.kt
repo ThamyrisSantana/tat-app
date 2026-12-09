@@ -8,8 +8,10 @@ import br.vendas.app.domain.ReceivableMonth
 import br.vendas.app.domain.Receivables
 import br.vendas.app.domain.Reports
 import br.vendas.app.domain.today
+import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.AutoLoader
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
 import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
@@ -22,10 +24,14 @@ data class ReceivablesData(
 )
 
 @HiltViewModel
-class ReceivablesViewModel @Inject constructor(repository: SalesRepository) : ViewModel() {
-    val loader = AutoLoader(viewModelScope, repository.changes) {
+class ReceivablesViewModel @Inject constructor(
+    repository: SalesRepository,
+    private val text: AppText,
+    private val clock: Clock,
+) : ViewModel() {
+    val loader = AutoLoader(viewModelScope, repository.changes, text) {
         val snapshot = repository.snapshot()
-        val today = today()
+        val today = clock.today()
         val summary = Reports.receivables(snapshot.purchases, today)
         val open = snapshot.openInstallmentsDueUntil(LocalDate.MAX)
         val byMonth = open.filterNot { it.installment.isOverdue(today) }.groupBy { YearMonth.from(it.installment.dueDate) }

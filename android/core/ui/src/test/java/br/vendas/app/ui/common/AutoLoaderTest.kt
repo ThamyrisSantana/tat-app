@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.NotFoundException
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -39,7 +40,7 @@ class AutoLoaderTest {
     @Test
     fun `a first load without internet fails, and retry shows the spinner then the data`() = runTest {
         failWith = IOException("no route to host")
-        val loader = AutoLoader(backgroundScope, changes, ::load)
+        val loader = AutoLoader(backgroundScope, changes, TestTexts, ::load)
 
         loader.state.test {
             assertEquals(LoadState.Loading, awaitItem())
@@ -54,7 +55,7 @@ class AutoLoaderTest {
 
     @Test
     fun `a reload that fails keeps the data on screen with the reason`() = runTest {
-        val loader = AutoLoader(backgroundScope, changes, ::load)
+        val loader = AutoLoader(backgroundScope, changes, TestTexts, ::load)
 
         loader.state.test {
             assertEquals(LoadState.Loading, awaitItem())
@@ -69,7 +70,7 @@ class AutoLoaderTest {
 
     @Test
     fun `retry over data keeps it on screen, without the spinner, and clears the reason`() = runTest {
-        val loader = AutoLoader(backgroundScope, changes, ::load)
+        val loader = AutoLoader(backgroundScope, changes, TestTexts, ::load)
 
         loader.state.test {
             assertEquals(LoadState.Loading, awaitItem())
@@ -87,7 +88,7 @@ class AutoLoaderTest {
 
     @Test
     fun `a record that no longer exists replaces the data, without a way to retry`() = runTest {
-        val loader = AutoLoader(backgroundScope, changes, ::load)
+        val loader = AutoLoader(backgroundScope, changes, TestTexts, ::load)
 
         loader.state.test {
             assertEquals(LoadState.Loading, awaitItem())

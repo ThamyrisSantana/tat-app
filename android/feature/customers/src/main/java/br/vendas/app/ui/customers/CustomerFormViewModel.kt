@@ -26,13 +26,15 @@ class CustomerFormViewModel internal constructor(
     private val repository: SalesRepository,
     /** Null when creating a customer. */
     val customerId: String?,
+    private val text: AppText,
 ) : ViewModel() {
     /** Reads the customer from the route the screen was opened with; unit tests pass the id directly. */
     @Inject
     constructor(
         repository: SalesRepository,
         savedStateHandle: SavedStateHandle,
-    ) : this(repository, savedStateHandle.toRoute<CustomerFormRoute>().customerId)
+        text: AppText,
+    ) : this(repository, savedStateHandle.toRoute<CustomerFormRoute>().customerId, text)
 
     var name by mutableStateOf("")
     var phone by mutableStateOf("")
@@ -77,7 +79,7 @@ class CustomerFormViewModel internal constructor(
                 phone = PhoneNumbers.format(customer.phone)
                 notes = customer.notes.orEmpty()
             } catch (e: Exception) {
-                loadFailure = failureOf(e)
+                loadFailure = failureOf(e, text)
             } finally {
                 loading = false
             }
@@ -85,9 +87,9 @@ class CustomerFormViewModel internal constructor(
     }
 
     fun save() {
-        nameError = if (name.isBlank()) AppText.get(R.string.name_required) else null
+        nameError = if (name.isBlank()) text.get(R.string.name_required) else null
         val normalizedPhone = PhoneNumbers.normalize(phone)
-        phoneError = if (normalizedPhone == null) AppText.get(R.string.phone_invalid) else null
+        phoneError = if (normalizedPhone == null) text.get(R.string.phone_invalid) else null
         if (nameError != null || normalizedPhone == null) return
 
         val input = CustomerInput(name.trim(), normalizedPhone, notes.trim().ifEmpty { null })
@@ -102,9 +104,9 @@ class CustomerFormViewModel internal constructor(
                     customerId
                 }
             } catch (e: DuplicatePhoneException) {
-                phoneError = friendlyError(e)
+                phoneError = text.friendlyError(e)
             } catch (e: Exception) {
-                generalError = friendlyError(e)
+                generalError = text.friendlyError(e)
             } finally {
                 saving = false
             }
@@ -119,7 +121,7 @@ class CustomerFormViewModel internal constructor(
                 repository.deactivateCustomer(id)
                 finished = ""
             } catch (e: Exception) {
-                generalError = friendlyError(e)
+                generalError = text.friendlyError(e)
             } finally {
                 saving = false
             }

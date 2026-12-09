@@ -5,10 +5,12 @@ import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
 import br.vendas.app.domain.sum
-import br.vendas.app.domain.today
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.TEST_TODAY
+import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
+import br.vendas.app.testing.fixedClock
 import br.vendas.app.ui.common.ErrorKind
 import br.vendas.app.ui.common.LoadState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,14 +30,14 @@ class ReceivablesViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()
 
-    private val today = today()
+    private val today = TEST_TODAY
     private val repository = FakeSalesRepository()
     private val ana = repository.givenCustomer("Ana")
     private val bia = repository.givenCustomer("Bia")
     private val batom = repository.givenProduct("Batom", Money(2500))
     private val bolsa = repository.givenProduct("Bolsa", Money(10000))
 
-    private fun viewModel() = ReceivablesViewModel(repository)
+    private fun viewModel() = ReceivablesViewModel(repository, TestTexts, fixedClock())
 
     @Test
     fun `splits what is open into late installments and the coming months`() = runTest {

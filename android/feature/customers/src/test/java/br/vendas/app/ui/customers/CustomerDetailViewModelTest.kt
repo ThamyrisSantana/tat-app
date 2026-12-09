@@ -6,10 +6,12 @@ import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPayment
 import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
-import br.vendas.app.domain.today
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.TEST_TODAY
+import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
+import br.vendas.app.testing.fixedClock
 import br.vendas.app.ui.common.ErrorKind
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.UserMessages
@@ -36,7 +38,7 @@ class CustomerDetailViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()
 
-    private val today = today()
+    private val today = TEST_TODAY
     private val repository = FakeSalesRepository()
     private val messages = UserMessages()
     private val ana = repository.givenCustomer("Ana")
@@ -44,7 +46,7 @@ class CustomerDetailViewModelTest {
     private val batom = repository.givenProduct("Batom", Money(2500))
     private val bolsa = repository.givenProduct("Bolsa", Money(10000))
 
-    private fun viewModel(customerId: String = ana.id) = CustomerDetailViewModel(repository, messages, customerId)
+    private fun viewModel(customerId: String = ana.id) = CustomerDetailViewModel(repository, messages, customerId, TestTexts, fixedClock())
 
     private fun sale(customerId: String, productId: String, installments: Int, purchaseDate: LocalDate) =
         NewPurchase(customerId, listOf(NewPurchaseItem(productId, 1)), installments, purchaseDate, firstDueDate = null, notes = null)

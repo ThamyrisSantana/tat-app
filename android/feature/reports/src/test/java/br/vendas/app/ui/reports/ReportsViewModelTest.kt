@@ -1,8 +1,10 @@
 package br.vendas.app.ui.reports
 
-import br.vendas.app.domain.today
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.TEST_TODAY
+import br.vendas.app.testing.TestTexts
+import br.vendas.app.testing.fixedClock
 import br.vendas.app.ui.common.LoadState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -21,10 +23,10 @@ class ReportsViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()
 
-    private val thisMonth = YearMonth.from(today())
+    private val thisMonth = YearMonth.from(TEST_TODAY)
     private val repository = FakeSalesRepository()
 
-    private fun viewModel() = ReportsViewModel(repository)
+    private fun viewModel() = ReportsViewModel(repository, TestTexts, fixedClock())
 
     @Test
     fun `opens on this month, with the sales loaded`() = runTest {

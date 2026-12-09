@@ -30,6 +30,7 @@ import br.vendas.app.domain.PlannedInstallment
 import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.DateChip
 import br.vendas.app.ui.common.formatShort
+import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.Stepper
 import br.vendas.app.ui.design.fieldColors
@@ -45,7 +46,7 @@ internal fun InstallmentOptions(viewModel: NewPurchaseViewModel) {
     val colors = AppTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
         Column(Modifier.weight(1f)) {
-            Text(planSummary(plan), style = MaterialTheme.typography.titleSmall, color = colors.ink)
+            Text(planSummary(plan, rememberAppText()), style = MaterialTheme.typography.titleSmall, color = colors.ink)
             Text(stringResource(R.string.tab_installments), style = MaterialTheme.typography.bodySmall, color = colors.muted)
         }
         Stepper(
@@ -119,12 +120,12 @@ private fun PlanChip(text: String) {
 }
 
 /** "3x de R$ 70,00", or "1x de R$ 70,02 + 2x de R$ 70,00" when the first one carries the cents. */
-private fun planSummary(plan: List<PlannedInstallment>): String {
-    if (plan.isEmpty()) return AppText.get(R.string.tab_installments)
+private fun planSummary(plan: List<PlannedInstallment>, text: AppText): String {
+    if (plan.isEmpty()) return text.get(R.string.tab_installments)
     val first = plan.first().amount
     val rest = plan.drop(1).map { it.amount }.distinct()
-    return if (rest.isEmpty() || rest == listOf(first)) AppText.get(R.string.plan_equal, plan.size, first.format())
-    else AppText.get(R.string.plan_first_differs, first.format(), plan.size - 1, rest.first().format())
+    return if (rest.isEmpty() || rest == listOf(first)) text.get(R.string.plan_equal, plan.size, first.format())
+    else text.get(R.string.plan_first_differs, first.format(), plan.size - 1, rest.first().format())
 }
 
 @Preview(name = "Parcela", showBackground = true)

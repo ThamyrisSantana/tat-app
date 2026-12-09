@@ -5,9 +5,10 @@ import br.vendas.app.data.ShopSettings
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
-import br.vendas.app.domain.today
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.TEST_TODAY
+import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
 import br.vendas.app.ui.common.ErrorKind
 import br.vendas.app.ui.common.LoadState
@@ -31,11 +32,11 @@ class ReceiptViewModelTest {
     private val ana = repository.givenCustomer("Ana")
     private val batom = repository.givenProduct("Batom", Money(2500))
 
-    private fun viewModel(purchaseId: String) = ReceiptViewModel(repository, shop, purchaseId)
+    private fun viewModel(purchaseId: String) = ReceiptViewModel(repository, shop, purchaseId, TestTexts)
 
     @Test
     fun `loads the sale with its customer and the shop`() = runTest {
-        val sale = repository.givenPurchase(NewPurchase(ana.id, listOf(NewPurchaseItem(batom.id, 2)), 1, today(), null, null))
+        val sale = repository.givenPurchase(NewPurchase(ana.id, listOf(NewPurchaseItem(batom.id, 2)), 1, TEST_TODAY, null, null))
         val viewModel = viewModel(sale.id)
 
         advanceUntilIdle()

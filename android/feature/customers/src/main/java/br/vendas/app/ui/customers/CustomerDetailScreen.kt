@@ -34,6 +34,7 @@ import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.openWhatsApp
+import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
@@ -60,6 +61,7 @@ fun CustomerDetailScreen(
     var paymentToDelete by remember { mutableStateOf<Payment?>(null) }
     var tab by rememberSaveable { mutableStateOf(CustomerTab.INSTALLMENTS) }
     val context = LocalContext.current
+    val appText = rememberAppText()
     val ready = (state as? LoadState.Ready)?.data
 
     Column(Modifier.fillMaxSize()) {
@@ -94,7 +96,7 @@ fun CustomerDetailScreen(
                     ) {
                         PrimaryButton(
                             text = stringResource(R.string.action_charge),
-                            onClick = { openWhatsApp(context, detail.customer.phone, chargeMessage(detail)) },
+                            onClick = { openWhatsApp(context, detail.customer.phone, chargeMessage(detail, appText)) },
                             icon = AppIcons.Chat,
                             dark = true,
                             // Nothing to charge without an open purchase (none yet, or all paid or canceled).
@@ -161,14 +163,14 @@ fun CustomerDetailScreen(
 }
 
 /** A friendly reminder listing the open installments. The user reviews it in WhatsApp before sending. */
-private fun chargeMessage(detail: CustomerDetail): String {
+private fun chargeMessage(detail: CustomerDetail, text: AppText): String {
     val firstName = detail.customer.name.substringBefore(' ')
     val lines = detail.purchases
         .filterNot { it.isCanceled }
         .flatMap { purchase -> purchase.installments.filterNot { it.isPaid }.map { purchase to it } }
         .sortedBy { (_, installment) -> installment.dueDate }
         .joinToString("\n") { (purchase, installment) ->
-            AppText.get(
+            text.get(
                 R.string.charge_line,
                 installment.number,
                 purchase.installmentCount,
@@ -176,5 +178,5 @@ private fun chargeMessage(detail: CustomerDetail): String {
                 installment.dueDate.formatShort(),
             )
         }
-    return AppText.get(R.string.charge_message_list, firstName, lines, detail.balance.openAmount.format())
+    return text.get(R.string.charge_message_list, firstName, lines, detail.balance.openAmount.format())
 }

@@ -4,6 +4,7 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
 import br.vendas.app.ui.common.ErrorKind
 import br.vendas.app.ui.common.LoadState
@@ -27,7 +28,7 @@ class CustomerFormViewModelTest {
 
     private val repository = FakeSalesRepository()
 
-    private fun form(customerId: String? = null) = CustomerFormViewModel(repository, customerId)
+    private fun form(customerId: String? = null) = CustomerFormViewModel(repository, customerId, TestTexts)
 
     @Test
     fun `a new customer has nothing to load`() {

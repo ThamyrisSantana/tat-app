@@ -7,8 +7,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.domain.today
+import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.AutoLoader
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
 import java.time.YearMonth
 import javax.inject.Inject
 
@@ -16,19 +18,23 @@ import javax.inject.Inject
 enum class ReportPeriod { MONTH, YEAR }
 
 @HiltViewModel
-class ReportsViewModel @Inject constructor(repository: SalesRepository) : ViewModel() {
-    val loader = AutoLoader(viewModelScope, repository.changes) { repository.snapshot() }
+class ReportsViewModel @Inject constructor(
+    repository: SalesRepository,
+    private val text: AppText,
+    private val clock: Clock,
+) : ViewModel() {
+    val loader = AutoLoader(viewModelScope, repository.changes, text) { repository.snapshot() }
 
     var period by mutableStateOf(ReportPeriod.MONTH)
         private set
 
-    var month by mutableStateOf(YearMonth.from(today()))
+    var month by mutableStateOf(YearMonth.from(clock.today()))
         private set
 
-    var year by mutableStateOf(today().year)
+    var year by mutableStateOf(clock.today().year)
         private set
 
-    val currentMonth: YearMonth get() = YearMonth.from(today())
+    val currentMonth: YearMonth get() = YearMonth.from(clock.today())
 
     val canGoForward: Boolean
         get() = if (period == ReportPeriod.MONTH) month < currentMonth else year < currentMonth.year

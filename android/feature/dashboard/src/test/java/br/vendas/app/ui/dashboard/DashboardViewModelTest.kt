@@ -7,13 +7,15 @@ import br.vendas.app.domain.DailyReminder
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
-import br.vendas.app.domain.today
 import br.vendas.app.reminders.ReminderEntry
 import br.vendas.app.reminders.ReminderInbox
 import br.vendas.app.reminders.ReminderInboxStore
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.TEST_TODAY
+import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
+import br.vendas.app.testing.fixedClock
 import br.vendas.app.ui.common.ErrorKind
 import br.vendas.app.ui.common.LoadState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -43,14 +45,14 @@ class DashboardViewModelTest {
         }
     }
 
-    private val today = today()
+    private val today = TEST_TODAY
     private val repository = FakeSalesRepository()
     private val shop = MutableStateFlow(ShopSettings(name = "Loja da Ana"))
     private val inbox = ReminderInbox(MemoryStore())
     private val bolsa = repository.givenProduct("Bolsa", Money(10000))
     private val batom = repository.givenProduct("Batom", Money(2500))
 
-    private fun viewModel() = DashboardViewModel(repository, shop, inbox)
+    private fun viewModel() = DashboardViewModel(repository, shop, inbox, TestTexts, fixedClock())
 
     private fun sale(customerId: String, product: String, installments: Int, purchaseDate: LocalDate, firstDue: LocalDate? = null) =
         NewPurchase(customerId, listOf(NewPurchaseItem(product, 1)), installments, purchaseDate, firstDue, notes = null)

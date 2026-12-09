@@ -3,39 +3,48 @@ package br.vendas.app.ui.common
 import android.content.Context
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
-import androidx.annotation.VisibleForTesting
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalContext
+import br.vendas.app.domain.SHOP_CLOCK
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.LocalDate
+import javax.inject.Inject
 
 /**
  * Translated texts for code that runs outside the screens (ViewModels, error messages).
- * Screens use stringResource; this reads the same resources through the application, in the
- * language the app is showing.
+ * Screens use stringResource; ViewModels get this injected, so a unit test can pass stand-in
+ * texts (TestTexts) without Android resources.
  */
-object AppText {
-    /** Where the texts come from: the app's resources, or stand-in texts in a unit test. */
-    interface Source {
-        fun get(@StringRes id: Int, args: Array<out Any>): String
+interface AppText {
+    fun get(@StringRes id: Int, vararg args: Any): String
 
-        fun plural(@PluralsRes id: Int, count: Int): String
-    }
-
-    private lateinit var source: Source
-
-    fun init(context: Context) {
-        val app = context.applicationContext
-        source = object : Source {
-            override fun get(id: Int, args: Array<out Any>) = app.getString(id, *args)
-
-            override fun plural(id: Int, count: Int) = app.resources.getQuantityString(id, count, count)
-        }
-    }
-
-    /** Unit tests run without Android resources, so they give their own texts. */
-    @VisibleForTesting
-    fun useForTests(testSource: Source) {
-        source = testSource
-    }
-
-    fun get(@StringRes id: Int, vararg args: Any): String = source.get(id, args)
-
-    fun plural(@PluralsRes id: Int, count: Int): String = source.plural(id, count)
+    fun plural(@PluralsRes id: Int, count: Int): String
 }
+
+/** [AppText] read from the app's resources, in the language the app is showing. */
+class ResourceText @Inject constructor(@ApplicationContext private val context: Context) : AppText {
+    override fun get(id: Int, vararg args: Any): String = context.getString(id, *args)
+
+    override fun plural(id: Int, count: Int): String = context.resources.getQuantityString(id, count, count)
+}
+
+/** [AppText] for a composable that builds a text outside stringResource, such as a message to share. */
+@Composable
+fun rememberAppText(): AppText {
+    val context = LocalContext.current
+    return remember(context) { ResourceText(context) }
+}
+
+/**
+ * The clock the screens read "today" from. MainActivity provides the injected one, so UI tests can
+ * fix the day; previews use the real clock.
+ */
+val LocalClock = staticCompositionLocalOf { SHOP_CLOCK }
+
+/** Today's date for a composable, from [LocalClock]. */
+@Composable
+@ReadOnlyComposable
+fun today(): LocalDate = LocalDate.now(LocalClock.current)

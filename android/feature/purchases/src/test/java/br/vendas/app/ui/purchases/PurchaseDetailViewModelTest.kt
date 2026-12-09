@@ -6,10 +6,12 @@ import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
 import br.vendas.app.domain.Purchase
-import br.vendas.app.domain.today
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.TEST_TODAY
+import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
+import br.vendas.app.testing.fixedClock
 import br.vendas.app.ui.common.ErrorKind
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.UserMessages
@@ -37,7 +39,7 @@ class PurchaseDetailViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()
 
-    private val today = today()
+    private val today = TEST_TODAY
     private val repository = FakeSalesRepository()
     private val messages = UserMessages()
     private val ana = repository.givenCustomer("Ana")
@@ -48,7 +50,7 @@ class PurchaseDetailViewModelTest {
         NewPurchase(ana.id, listOf(NewPurchaseItem(bolsa.id, 1)), 2, today, today.plusDays(10), notes = null),
     )
 
-    private fun viewModel(purchaseId: String = sale.id) = PurchaseDetailViewModel(repository, messages, purchaseId)
+    private fun viewModel(purchaseId: String = sale.id) = PurchaseDetailViewModel(repository, messages, purchaseId, TestTexts, fixedClock())
 
     private fun TestScope.loaded(): Pair<PurchaseDetailViewModel, PurchaseDetail> {
         val viewModel = viewModel()

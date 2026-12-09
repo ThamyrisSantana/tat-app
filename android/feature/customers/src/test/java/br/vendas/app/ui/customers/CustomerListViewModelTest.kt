@@ -4,9 +4,10 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
-import br.vendas.app.domain.today
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.TEST_TODAY
+import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
 import br.vendas.app.ui.common.ErrorKind
 import br.vendas.app.ui.common.LoadState
@@ -27,11 +28,11 @@ class CustomerListViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()
 
-    private val today = today()
+    private val today = TEST_TODAY
     private val repository = FakeSalesRepository()
     private val batom = repository.givenProduct("Batom", Money(2500))
 
-    private fun viewModel(overdueOnly: Boolean = false) = CustomerListViewModel(repository, overdueOnly)
+    private fun viewModel(overdueOnly: Boolean = false) = CustomerListViewModel(repository, overdueOnly, TestTexts)
 
     private fun cashSale(customerId: String, daysAgo: Long, paid: Money = Money.ZERO) = repository.givenPurchase(
         NewPurchase(customerId, listOf(NewPurchaseItem(batom.id, 1)), 1, today.minusDays(daysAgo), null, null),
