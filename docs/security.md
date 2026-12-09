@@ -21,10 +21,10 @@ Who could attack, what they could try, and what stops them. "Likely" is judged f
 
 | # | Threat | Likely? | What stops it | Proved by |
 |---|---|---|---|---|
-| T1 | A seller (or someone with her session) reads or changes another seller's data through the public API | Medium: the API URL and anon key ship in every APK | Row Level Security on every table by `owner_id = auth.uid()`; composite foreign keys so a row cannot point at another seller's row; functions run as the caller ([ADR 0004](adr/0004-row-level-security-per-seller.md)) | `supabase/tests/rls.test.mjs` |
+| T1 | A seller (or someone with her session) reads or changes another seller's data through the public API | Medium: the API URL and anon key ship in every APK | Row Level Security on every table by `owner_id = auth.uid()`; composite foreign keys so a row cannot point at another seller's row; functions run as the caller, except the money functions, which filter by the caller themselves ([ADR 0004](adr/0004-row-level-security-per-seller.md), [ADR 0019](adr/0019-money-writes-only-through-functions.md)) | `supabase/tests/rls.test.mjs`, `money-writes.test.mjs` |
 | T2 | A stolen session, a looping bug or a script floods the database with writes (cost, full disk, unusable account) | Medium | Per-seller write limits: 120 new customers, products, sales or payments a minute and 2000 a day, refused with HTTP 429 ([ADR 0010](adr/0010-write-rate-limits.md)) | `supabase/tests/rate-limits.test.mjs` |
 | T3 | Brute force on sign-in, sign-up spam, email bombing through "forgot password" | Medium | Supabase Auth rate limits (per IP and per email), email confirmation, 6-digit codes that expire, minimum password length | Supabase dashboard settings (owner) |
-| T4 | Money changed outside the rules (a payment bigger than the debt, a sale with wrong installments) | Low | Money changes only through SQL functions that validate amounts and lock the rows they change ([ADR 0003](adr/0003-money-rules-in-sql.md)) | `payments.test.mjs`, `purchases.test.mjs`, `shared-cases.test.mjs` |
+| T4 | Money changed outside the rules (a payment bigger than the debt, a sale with wrong installments) | Low | Money changes only through SQL functions that validate amounts and lock the rows they change ([ADR 0003](adr/0003-money-rules-in-sql.md)); sellers cannot insert, update or delete the money tables directly ([ADR 0019](adr/0019-money-writes-only-through-functions.md)) | `payments.test.mjs`, `purchases.test.mjs`, `shared-cases.test.mjs`, `money-writes.test.mjs` |
 | T5 | A secret leaks from the public repository (DB password, service key, signing key) | Medium: the repo is public | Secrets live only in `local.properties` (git-ignored) and GitHub Actions secrets; a Claude Code hook blocks reading secret files; the app holds only the anon key, which is public by design | `.gitignore`, `.claude/settings.json`, the security sweep skill |
 | T6 | Data lost: a bad migration, a mistaken delete, the Supabase project lost | Medium | Nightly encrypted backup in a private repository, restored and compared every night ([ADR 0011](adr/0011-nightly-backups.md)) | The nightly run's restore drill |
 | T7 | Someone with the phone reads the local copy | Low: needs the unlocked phone or root | App-private storage, `allowBackup="false"` (no cloud or adb backup), sign-out deletes the copy, a different account wipes it | `AndroidManifest.xml`, `architecture.md` |
@@ -90,7 +90,6 @@ A customer removed before this existed no longer shows in the app. For her, the 
 
 | Item | Who | Notes |
 |---|---|---|
-| Revoke direct insert/update/delete on the money tables, so only the functions write them | Claude | Roadmap phase 4 |
 | 2FA on Supabase, GitHub and Play Console | owner | |
 | GitHub secret scanning, push protection, Dependabot alerts and private vulnerability reporting | owner's OK | Repository Settings > Security |
 | Leaked-password protection | owner | Needs Supabase Pro |
