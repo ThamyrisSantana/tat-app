@@ -46,6 +46,8 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.export.DataExport
 import br.vendas.app.data.export.ExportLabels
+import br.vendas.app.ui.common.LegalPages
+import br.vendas.app.ui.common.openWebPage
 import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
@@ -223,6 +225,21 @@ fun SettingsScreen(
                         modifier = Modifier.padding(top = 12.dp),
                     )
                 }
+            }
+            Panel(contentPadding = PaddingValues(vertical = 4.dp)) {
+                MenuRow(
+                    icon = AppIcons.Info,
+                    label = stringResource(R.string.legal_terms),
+                    showArrow = true,
+                    onClick = { openWebPage(context, LegalPages.TERMS) },
+                )
+                RowDivider()
+                MenuRow(
+                    icon = AppIcons.Lock,
+                    label = stringResource(R.string.legal_privacy),
+                    showArrow = true,
+                    onClick = { openWebPage(context, LegalPages.PRIVACY) },
+                )
             }
         }
     }

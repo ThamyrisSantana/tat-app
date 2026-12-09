@@ -53,8 +53,8 @@ android {
         applicationId = "app.tat"
         minSdk = 26
         targetSdk = 37
-        versionCode = 33
-        versionName = "0.13.0"
+        versionCode = 34
+        versionName = "0.13.1"
 
         testInstrumentationRunner = "br.vendas.app.HiltTestRunner"
 
@@ -276,6 +276,12 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
 
     debugImplementation(libs.compose.ui.test.manifest)
+
+    // RootViewModelTest, with the same helpers as the features' ViewModel tests.
+    testImplementation(project(":core:testing"))
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)

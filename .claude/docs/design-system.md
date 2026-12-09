@@ -13,11 +13,14 @@ Read this when a task touches colours, typography, components, dialogs or access
 
 The app is always light, regardless of the phone's dark mode.
 
+**Launcher icon** (`app/src/main/res`, adaptive): the TAT symbol (light violet `#8B6BFF` and orange, no wordmark) on deep navy `#15112B`, at 42% scale so it sits well inside the safe zone; a one-colour copy for Android 13+ themed icons. The Play Store icon is a separate image uploaded in the Play Console.
+
 ## Tokens only
 
 Use `AppTheme.colors.*` and `AppTheme.type.*` (defined in `ui/theme/Theme.kt`). Never write `Color(0x…)` or `Color.White` in a screen. Notable tokens:
 
 - `inverseCard` (violet), `onInverseCard`, `onInverseMuted`, `onInverseTrack`
+- `darkCard` (navy `#15112B`, the same as the launcher icon background) and `onDarkCardMuted` (soft lavender for labels and captions on it)
 - `danger*`, `success*`, `warning*`, `info*`
 - `muted`, `faint`, `track`
 
@@ -25,6 +28,7 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 
 ## Components (`ui/design/`)
 
+- `HeroCard`: the card that leads a screen (label, big amount, caption, optional action pill and content). `style = HeroStyle.VIOLET` (default) is violet with the white arcs faint in the corner (A receber); `HeroStyle.NAVY` is the "Resumo do dia" look: navy, with the TAT arcs in violet and orange, large and translucent, cut by the top-right corner (`BrandColorWatermark`, drawable `tat_symbol_arcs`). NAVY is used by "Total a receber" on Início and "Vendidos no mês" / "Vendidos no ano" on Relatórios. Content inside a hero card uses the `onInverse*` colours, which read on both.
 - Pill buttons: `PrimaryButton` (violet; `dark` = navy; `danger` = red) and `SecondaryButton` (white).
 - `Panel` cards, `ListRow`, `StatusPill`, `PillTabs` and `SegmentedChoice` (accessible as Tab and RadioButton), `AddButton` for the FAB (a plain FAB with an icon and text row, because Material's extended FAB left the label out of the accessibility tree).
 - **Confirmations** ("are you sure?") use `ConfirmDialog`: icon in a tinted circle, centred title and text, full-width pill buttons with the action on top. Never Material `AlertDialog` for them. Used for: removing a payment, cancelling or deleting a sale, discarding a sale being typed, removing a customer, deleting the account.

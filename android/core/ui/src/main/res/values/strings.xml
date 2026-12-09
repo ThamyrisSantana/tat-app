@@ -20,10 +20,10 @@
     <string name="loading">Carregando</string>
     <string name="refresh_failed">Não deu para atualizar. Os dados podem estar desatualizados.</string>
     <string name="action_undo">Desfazer</string>
-    <string name="add_customer">Novo cliente</string>
-    <string name="add_product">Novo produto</string>
+    <string name="add_customer">Cadastrar cliente</string>
+    <string name="add_product">Novo item</string>
     <string name="add_sale">Nova venda</string>
-    <string name="amount_overdue">%1$s atrasado</string>
+    <string name="amount_overdue">%1$s em atraso</string>
     <string name="banner_demo">Modo demonstração: dados de exemplo, apagados ao fechar o app.</string>
     <string name="banner_offline">Sem internet.</string>
     <string name="banner_offline_since">Sem internet. Mostrando dados salvos em %1$s às %2$s.</string>
@@ -32,9 +32,9 @@
     <string name="pending_refused_payment">Pagamento de %1$s de %2$s</string>
     <string name="pending_refused_sale">Venda de %1$s para %2$s</string>
     <string name="pending_refused_sale_no_amount">Venda para %1$s</string>
-    <string name="pending_someone">uma cliente</string>
+    <string name="pending_someone">alguém</string>
     <string name="pending_reason_exceeds">O valor é maior do que o que está em aberto agora. Talvez esse pagamento já tenha sido registrado em outro celular.</string>
-    <string name="pending_reason_not_found">A cliente, a compra ou um produto não existe mais.</string>
+    <string name="pending_reason_not_found">Cliente, compra ou item não existe mais.</string>
     <string name="pending_reason_other">O servidor recusou este registro.</string>
     <string name="pending_refused_message">%1$s. %2$s Descarte para enviar os próximos registros. Se precisar, registre de novo.</string>
     <string name="pending_discard">Descartar</string>
@@ -63,18 +63,18 @@
     <string name="customer_label">Cliente</string>
     <string name="customer_phone_hint">É por este número que você envia as cobranças. Cada cliente tem um número diferente.</string>
     <string name="customer_anonymize">Apagar dados pessoais</string>
-    <string name="customer_anonymize_body">Use quando o cliente pedir para ser esquecido. O nome vira \"Cliente anônimo\" e somem o WhatsApp, as observações dele e as observações das compras e pagamentos dele. Os valores continuam nos relatórios. Não dá para desfazer.</string>
+    <string name="customer_anonymize_body">Use quando a pessoa pedir para ter os dados apagados. O nome vira \"Cliente anônimo\" e somem o WhatsApp, as observações do cadastro e as observações das compras e pagamentos. Os valores continuam nos relatórios. Não dá para desfazer.</string>
     <string name="customer_anonymize_confirm">Apagar para sempre</string>
     <string name="customer_anonymize_title">Apagar os dados de %1$s?</string>
     <string name="customer_remove">Remover cliente</string>
-    <string name="customer_remove_body">O cliente some da lista, mas o histórico de compras continua guardado.</string>
+    <string name="customer_remove_body">Sai da lista de clientes, mas o histórico de compras continua guardado.</string>
     <string name="customer_remove_title">Remover cliente?</string>
     <string name="customer_save">Salvar cliente</string>
     <string name="customer_total_paid">Já pagou %1$s de %2$s em compras</string>
     <string name="customer_whatsapp">WhatsApp %1$s</string>
-    <string name="customers_empty">Nenhum cliente cadastrado ainda.</string>
-    <string name="customers_none_found">Nenhum cliente encontrado.</string>
-    <string name="customers_overdue_title">Clientes atrasados</string>
+    <string name="customers_empty">Sua lista de clientes ainda está vazia.</string>
+    <string name="customers_none_found">Nenhum resultado.</string>
+    <string name="customers_overdue_title">Clientes com atraso</string>
     <string name="customers_search">Buscar por nome ou número</string>
     <string name="dashboard_due_7_days">Vence em 7 dias</string>
     <string name="dashboard_due_next_7_days">Vencem nos próximos 7 dias</string>
@@ -84,14 +84,14 @@
     <string name="dashboard_nothing_overdue">Nada atrasado</string>
     <string name="dashboard_overdue_installments">Parcelas atrasadas</string>
     <string name="dashboard_report">Relatório</string>
-    <string name="delete_account_body">Isso apaga para sempre a sua loja, clientes, vendas, pagamentos e produtos. Não dá para desfazer.</string>
+    <string name="delete_account_body">Isso apaga para sempre os dados do seu negócio: clientes, vendas, pagamentos, produtos e serviços. Não dá para desfazer.</string>
     <string name="delete_account_confirm">Excluir para sempre</string>
     <string name="delete_account_title">Excluir sua conta?</string>
     <string name="due_this_month">Vence este mês</string>
-    <string name="error_customer_has_open_balance">Este cliente ainda tem parcelas em aberto. Receba ou cancele essas compras antes de apagar os dados dele.</string>
-    <string name="error_duplicate_phone">Este número de WhatsApp já é de outro cliente.</string>
-    <string name="error_duplicate_phone_named">Este número de WhatsApp já é do cliente %1$s.</string>
-    <string name="error_duplicate_product">Já existe um produto ativo com esse nome.</string>
+    <string name="error_customer_has_open_balance">Ainda há parcelas em aberto neste cadastro. Receba ou cancele essas compras antes de apagar os dados.</string>
+    <string name="error_duplicate_phone">Este número de WhatsApp já está em outro cadastro.</string>
+    <string name="error_duplicate_phone_named">Este número de WhatsApp já está no cadastro de %1$s.</string>
+    <string name="error_duplicate_product">Já existe um item ativo com esse nome.</string>
     <string name="error_email_delivery">Não conseguimos enviar o e-mail para esse endereço agora. Tente mais tarde.</string>
     <string name="error_email_not_confirmed">Confirme seu e-mail com o código que enviamos.</string>
     <string name="error_google_failed">Não foi possível entrar com Google (erro %1$s). Tente de novo ou use e-mail e senha.</string>
@@ -105,7 +105,7 @@
     <string name="error_payment_exceeds_amount">O valor é maior que o total em aberto (%1$s).</string>
     <string name="error_provider_disabled">Entrar com Google ainda não está disponível. Use e-mail e senha.</string>
     <string name="error_purchase_has_payments">Remova os pagamentos desta compra primeiro.</string>
-    <string name="error_product_in_use">Este produto já aparece em vendas, então não dá para apagar. Desligue \"Ativo\" para ele não aparecer nas vendas novas.</string>
+    <string name="error_product_in_use">Este item já aparece em vendas, então não dá para apagar. Desligue \"Ativo\" para ele não aparecer nas vendas novas.</string>
     <string name="error_waiting_to_be_sent">Esta venda ainda não foi enviada. Ela poderá ser alterada quando a internet voltar e o envio terminar.</string>
     <string name="error_reauthentication">Por segurança, saia e entre de novo na conta antes de trocar a senha.</string>
     <string name="error_signup_closed">Novos cadastros estão fechados no momento. Tente mais tarde.</string>
@@ -122,25 +122,25 @@
     <string name="field_password">Senha</string>
     <string name="field_price">Preço (R$)</string>
     <string name="field_repeat_password">Repita a nova senha</string>
-    <string name="field_shop_name">Nome da loja</string>
-    <string name="field_shop_name_placeholder">Ex.: Loja da Ana</string>
-    <string name="field_shop_phone">WhatsApp da loja (opcional)</string>
-    <string name="field_shop_phone_hint">Sai no comprovante, para a cliente falar com você.</string>
+    <string name="field_shop_name">Nome do negócio</string>
+    <string name="field_shop_name_placeholder">Ex.: Ateliê da Ana</string>
+    <string name="field_shop_phone">WhatsApp do negócio (opcional)</string>
+    <string name="field_shop_phone_hint">Sai no comprovante, para quem comprou falar com você.</string>
     <string name="field_whatsapp">WhatsApp com DDD</string>
     <string name="field_whatsapp_placeholder">11 99999-8888</string>
     <string name="field_whatsapp_required">WhatsApp com DDD *</string>
-    <string name="filter_all">Todos</string>
-    <string name="filter_overdue">Atrasados</string>
-    <string name="filter_settled">Quitados</string>
+    <string name="filter_all">Tudo</string>
+    <string name="filter_overdue">Com atraso</string>
+    <string name="filter_settled">Nada em aberto</string>
     <string name="first_due_date">1º vencimento</string>
     <string name="interest_field">Juros sobre o total</string>
     <string name="interest_field_hint">Opcional. Ex.: 10 para 10%%.</string>
     <string name="interest_added">+ %1$s de juros</string>
     <string name="interest_invalid">Use um número de 0 a 100, com até 2 casas decimais.</string>
     <string name="sale_interest_invalid">Confira os juros: use um número de 0 a 100, com até 2 casas decimais.</string>
-    <string name="total_with_interest">%1$s em produtos + %2$s de juros</string>
+    <string name="total_with_interest">%1$s em itens + %2$s de juros</string>
     <string name="interest_line">Juros (%1$s%%)</string>
-    <string name="products_subtotal">Produtos</string>
+    <string name="products_subtotal">Itens</string>
     <string name="reports_interest">Juros nas vendas a prazo</string>
     <string name="forgot_form_title">Qual é o seu e-mail?</string>
     <string name="forgot_link">Esqueci minha senha</string>
@@ -151,9 +151,9 @@
     <string name="google_continue">Continuar com Google</string>
     <string name="group_open">Em aberto · %1$d</string>
     <string name="group_paid">Pagas · %1$d</string>
-    <string name="hero_line1">Você cuida\ndas clientes.\n</string>
+    <string name="hero_line1">Você cuida\nda clientela.\n</string>
     <string name="hero_line2">O TAT cuida\ndo negócio.</string>
-    <string name="hero_tagline">Vendas, clientes, cobranças e lucro.\nTudo num lugar só.</string>
+    <string name="hero_tagline">Vendas, serviços, clientes, cobranças e lucro.\nTudo num lugar só.</string>
     <string name="installment_due">Vence %1$s</string>
     <string name="installment_due_line">%1$d/%2$d · vence %3$s</string>
     <string name="installment_late_due">Atrasada · venceu %1$s</string>
@@ -180,7 +180,7 @@
     <string name="name_required">Informe o nome.</string>
     <string name="nav_customers">Clientes</string>
     <string name="nav_home">Início</string>
-    <string name="nav_products">Produtos</string>
+    <string name="nav_products">Catálogo</string>
     <string name="nav_reports">Relatórios</string>
     <string name="next_due_date">Próximo vencimento</string>
     <string name="no_installment_purchases">Nenhuma compra a prazo ainda.</string>
@@ -190,7 +190,7 @@
     <string name="notes_prefix">Obs.: %1$s</string>
     <string name="nothing_open">Nada em aberto</string>
     <string name="on_time">Em dia</string>
-    <string name="overdue">Atrasado</string>
+    <string name="overdue">Em atraso</string>
     <string name="overdue_since">Atrasada desde %1$s</string>
     <string name="password_change">Trocar senha</string>
     <string name="password_changed">Senha trocada.</string>
@@ -239,10 +239,10 @@
     <string name="payment_remove_body_purchase">O pagamento de %1$s será removido e as parcelas que ele pagou voltam a ficar em aberto.</string>
     <string name="payment_remove_title">Remover pagamento?</string>
     <string name="phone_invalid">Número inválido. Use DDD + número, ex.: 11 99999-8888.</string>
-    <string name="picker_choose_product">Escolha o produto</string>
-    <string name="picker_customer_saved_note">O cliente fica salvo na lista de clientes e entra nesta venda.</string>
+    <string name="picker_choose_product">Escolha o produto ou serviço</string>
+    <string name="picker_customer_saved_note">Entra na lista de clientes e nesta venda.</string>
     <string name="picker_name_or_number">Nome ou número</string>
-    <string name="picker_product_saved_note">O produto fica salvo na lista de produtos e entra nesta compra.</string>
+    <string name="picker_product_saved_note">Entra no seu catálogo e nesta compra.</string>
     <string name="picker_save_add">Salvar e adicionar</string>
     <string name="picker_save_choose">Salvar e escolher</string>
     <string name="picker_who">Quem está comprando?</string>
@@ -251,20 +251,20 @@
     <string name="plan_first_differs">1x de %1$s + %2$dx de %3$s</string>
     <string name="price_invalid">Preço inválido. Ex.: 59,90</string>
     <string name="product_active_switch">Ativo (aparece nas vendas)</string>
-    <string name="product_add">Adicionar produto</string>
+    <string name="product_add">Adicionar item</string>
     <string name="product_disabled">Desativado</string>
-    <string name="product_edit">Editar produto</string>
+    <string name="product_edit">Editar item</string>
     <string name="product_inactive">Inativo</string>
-    <string name="product_delete">Apagar produto</string>
-    <string name="product_delete_in_sales">Não dá para apagar: este produto já aparece em vendas. Desligue \"Ativo\" para ele não aparecer nas vendas novas.</string>
-    <string name="product_delete_title">Apagar este produto?</string>
-    <string name="product_delete_body">%1$s sai da sua lista de produtos. Não dá para desfazer.</string>
+    <string name="product_delete">Apagar item</string>
+    <string name="product_delete_in_sales">Não dá para apagar: este item já aparece em vendas. Desligue \"Ativo\" para ele não aparecer nas vendas novas.</string>
+    <string name="product_delete_title">Apagar este item?</string>
+    <string name="product_delete_body">%1$s sai do seu catálogo. Não dá para desfazer.</string>
     <string name="product_delete_confirm">Apagar para sempre</string>
     <string name="product_price_note">Mudar o preço não altera compras já registradas.</string>
-    <string name="products_empty">Nenhum produto cadastrado ainda.</string>
-    <string name="products_search">Buscar produto</string>
-    <string name="products_no_match">Nenhum produto com esse nome.</string>
-    <string name="products_none_found">Nenhum produto encontrado.</string>
+    <string name="products_empty">Seu catálogo ainda está vazio. Cadastre seus produtos e serviços.</string>
+    <string name="products_search">Buscar no catálogo</string>
+    <string name="products_no_match">Nenhum item com esse nome.</string>
+    <string name="products_none_found">Nenhum item encontrado.</string>
     <string name="products_tab_active">Ativos</string>
     <string name="purchase_all_paid">Todas as parcelas pagas · compra quitada</string>
     <string name="purchase_cancel">Cancelar compra</string>
@@ -313,7 +313,7 @@
     <string name="receipt_send_other">Outro app</string>
     <string name="receipt_send_to">Enviar para %1$s</string>
     <string name="receipt_share">Compartilhar comprovante</string>
-    <string name="receipt_thanks">Obrigada pela confiança. Volte sempre!</string>
+    <string name="receipt_thanks">Agradecemos a confiança. Volte sempre!</string>
     <string name="receipt_title">Comprovante de compra</string>
     <string name="receivables_empty">Nenhuma parcela em aberto.</string>
     <string name="receivables_forecast">Previsão de recebimento</string>
@@ -349,27 +349,27 @@
     <string name="reports_subtitle_year">Como foi o seu ano</string>
     <string name="reports_tap_month">Toque em um mês para ver os detalhes</string>
     <string name="reports_top_customers">Melhores clientes</string>
-    <string name="reports_top_products">Produtos mais vendidos</string>
+    <string name="reports_top_products">Mais vendidos</string>
     <string name="reset_subtitle">Digite o código que enviamos para %1$s.</string>
     <string name="reset_title">Crie uma senha nova</string>
-    <string name="sale_add_product">Adicione pelo menos um produto.</string>
+    <string name="sale_add_product">Adicione pelo menos um item.</string>
     <string name="sale_amount_too_low">Valor baixo demais para %1$d parcelas.</string>
     <string name="sale_canceled">Venda cancelada.</string>
     <string name="sale_deleted">Venda apagada.</string>
-    <string name="sale_choose_customer">Escolha o cliente.</string>
+    <string name="sale_choose_customer">Escolha quem está comprando.</string>
     <string name="sale_due_before_purchase">O 1º vencimento não pode ser antes da compra.</string>
-    <string name="sale_missing_both">Falta o cliente e um produto</string>
+    <string name="sale_missing_both">Falta escolher quem compra e um item</string>
     <string name="sale_discard_title">Descartar esta venda?</string>
-    <string name="sale_discard_body">Os produtos e as informações que você adicionou serão perdidos.</string>
+    <string name="sale_discard_body">Os itens e as informações que você adicionou serão perdidos.</string>
     <string name="sale_discard_confirm">Descartar</string>
     <string name="sale_discard_keep">Continuar editando</string>
     <string name="sale_edit_title">Editar compra</string>
     <string name="sale_edit_discard_title">Descartar alterações?</string>
     <string name="sale_edit_discard_body">As mudanças que você fez nesta compra serão perdidas.</string>
-    <string name="sale_edit_locked">Esta compra já tem pagamentos, então só dá para mudar a data e a observação. Para mudar produtos, cliente ou parcelas, remova os pagamentos primeiro.</string>
-    <string name="sale_edit_has_payments">Esta compra recebeu um pagamento. Remova os pagamentos para mudar produtos, cliente ou parcelas.</string>
-    <string name="sale_missing_customer">Falta escolher o cliente</string>
-    <string name="sale_missing_product">Falta adicionar um produto</string>
+    <string name="sale_edit_locked">Esta compra já tem pagamentos, então só dá para mudar a data e a observação. Para mudar itens, cliente ou parcelas, remova os pagamentos primeiro.</string>
+    <string name="sale_edit_has_payments">Esta compra recebeu um pagamento. Remova os pagamentos para mudar itens, cliente ou parcelas.</string>
+    <string name="sale_missing_customer">Falta escolher quem compra</string>
+    <string name="sale_missing_product">Falta adicionar um item</string>
     <string name="sale_pick_customer">Escolher cliente</string>
     <string name="sale_recorded">Venda de %1$s registrada.</string>
     <string name="sale_save">Salvar venda</string>
@@ -378,7 +378,7 @@
     <string name="sale_updated">Compra atualizada.</string>
     <string name="settings_about">Sobre</string>
     <string name="settings_account">Conta</string>
-    <string name="brand_line">Você cuida das clientes. O TAT cuida do negócio.</string>
+    <string name="brand_line">Você cuida da clientela. O TAT cuida do negócio.</string>
     <string name="settings_delete_account">Excluir conta</string>
     <string name="settings_exporting">Preparando os arquivos…</string>
     <string name="settings_export_data_hint">Planilhas com clientes, vendas, parcelas e pagamentos</string>
@@ -387,16 +387,16 @@
     <string name="export_file_prefix">tat-meus-dados</string>
     <string name="settings_demo">Modo demonstração: conecte o Supabase para guardar os dados de verdade.</string>
     <string name="settings_on_receipt">No comprovante:\u0020</string>
-    <string name="settings_shop_name_fallback">nome da sua loja</string>
+    <string name="settings_shop_name_fallback">nome do seu negócio</string>
     <string name="settings_sign_out">Sair da conta</string>
     <string name="settings_title">Ajustes</string>
     <string name="settings_version">Versão %1$s</string>
-    <string name="settings_your_shop">Sua loja</string>
+    <string name="settings_your_shop">Seu negócio</string>
     <string name="setup_other_account">Entrar com outra conta</string>
     <string name="setup_start">Começar a usar</string>
     <string name="setup_subtitle">O nome aparece nos comprovantes e nas mensagens de cobrança. Dá para mudar depois em Ajustes.</string>
-    <string name="setup_title">Como se chama a sua loja?</string>
-    <string name="shop_name_required">Digite o nome da loja.</string>
+    <string name="setup_title">Qual é o nome do seu negócio?</string>
+    <string name="shop_name_required">Digite o nome do negócio.</string>
     <string name="signin_busy">Entrando…</string>
     <string name="signin_button">Entrar</string>
     <string name="signin_create_account">Criar conta</string>
@@ -408,7 +408,7 @@
     <string name="signup_divider">ou crie com e-mail</string>
     <string name="signup_form_title">Seus dados de acesso</string>
     <string name="signup_has_account">Já tem conta?</string>
-    <string name="signup_subtitle">Leva um minuto. Depois é só cadastrar suas clientes.</string>
+    <string name="signup_subtitle">Leva um minuto. Depois é só cadastrar a sua clientela.</string>
     <string name="signup_title">Crie sua conta</string>
     <string name="sort_amount">Maior valor</string>
     <string name="sort_label">Ordenar:</string>
@@ -426,6 +426,10 @@
     <string name="total_to_receive">Total a receber</string>
     <string name="two_parts">%1$s · %2$s</string>
     <string name="undo_failed">Não foi possível desfazer: %1$s</string>
+    <string name="browser_missing">Não encontrei um navegador neste celular para abrir a página.</string>
+    <string name="legal_terms">Termos de uso</string>
+    <string name="legal_privacy">Política de privacidade</string>
+    <string name="legal_agree">Ao continuar, você concorda com os Termos de uso e a Política de privacidade do TAT.</string>
     <string name="whatsapp_missing">Não encontrei o WhatsApp neste celular.</string>
     <string name="year_next">Próximo ano</string>
     <string name="year_previous">Ano anterior</string>
@@ -470,9 +474,9 @@
         <item quantity="other">%1$d atrasadas</item>
     </plurals>
     <plurals name="overdue_days">
-        <item quantity="one">Atrasado há %1$d dia</item>
-        <item quantity="many">Atrasado há %1$d dias</item>
-        <item quantity="other">Atrasado há %1$d dias</item>
+        <item quantity="one">Em atraso há %1$d dia</item>
+        <item quantity="many">Em atraso há %1$d dias</item>
+        <item quantity="other">Em atraso há %1$d dias</item>
     </plurals>
     <plurals name="overdue_installments_count">
         <item quantity="one">%1$d parcela vencida</item>
@@ -505,9 +509,9 @@
         <item quantity="other">%1$d vendas</item>
     </plurals>
     <plurals name="units_count">
-        <item quantity="one">%1$d unidade</item>
-        <item quantity="many">%1$d unidades</item>
-        <item quantity="other">%1$d unidades</item>
+        <item quantity="one">%1$d vendido</item>
+        <item quantity="many">%1$d vendidos</item>
+        <item quantity="other">%1$d vendidos</item>
     </plurals>
     <string name="notices_title">Avisos</string>
     <string name="notices_empty">Nenhum aviso por aqui. Ligue o lembrete diário em Ajustes para saber, todo dia, quem vence hoje e quem está atrasado.</string>
@@ -532,7 +536,7 @@
     <string name="reminder_privacy_note">O aviso mostra só quantidades e valores, sem nomes de clientes, e fica escondido na tela de bloqueio.</string>
     <string-array name="export_file_names">
         <item>clientes.csv</item>
-        <item>produtos.csv</item>
+        <item>produtos-e-servicos.csv</item>
         <item>vendas.csv</item>
         <item>itens-das-vendas.csv</item>
         <item>parcelas.csv</item>
@@ -558,7 +562,7 @@
         <item>Data</item>
         <item>Forma</item>
         <item>Parcelas</item>
-        <item>Produtos</item>
+        <item>Itens</item>
         <item>Juros</item>
         <item>Total</item>
         <item>Cancelada em</item>
@@ -566,8 +570,8 @@
     </string-array>
     <string-array name="export_item_columns">
         <item>ID da venda</item>
-        <item>ID do produto</item>
-        <item>Produto</item>
+        <item>ID do item</item>
+        <item>Item</item>
         <item>Quantidade</item>
         <item>Preço</item>
         <item>Subtotal</item>

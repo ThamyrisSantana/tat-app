@@ -19,6 +19,7 @@ import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.Bar
 import br.vendas.app.ui.design.BarChart
 import br.vendas.app.ui.design.HeroCard
+import br.vendas.app.ui.design.HeroStyle
 import br.vendas.app.ui.design.KpiRow
 import br.vendas.app.ui.design.KpiTile
 import br.vendas.app.ui.theme.AppTheme
@@ -43,6 +44,7 @@ internal fun YearHero(
         label = stringResource(R.string.reports_sold_in_year),
         amount = report.total.format(),
         caption = salesCaption(report),
+        style = HeroStyle.NAVY,
     ) {
         changeText(summary)?.let {
             Text(

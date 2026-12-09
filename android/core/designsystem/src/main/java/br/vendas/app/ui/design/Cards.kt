@@ -37,9 +37,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.vendas.app.ui.theme.AppTheme
 
+/** The look of a [HeroCard]. */
+enum class HeroStyle {
+    /** Brand violet with the white arcs faint in the corner. */
+    VIOLET,
+
+    /** Deep navy with the coloured arcs large and translucent in the corner ("Resumo do dia"). */
+    NAVY,
+}
+
 /**
- * The violet card that leads a screen: a label, a big amount and a caption, with an
+ * The card that leads a screen: a label, a big amount and a caption, with an
  * optional action pill, progress bar and extra content (e.g. a segmented bar).
+ * Content inside it uses the onInverse* colours, which read on both styles.
  */
 @Composable
 fun HeroCard(
@@ -53,20 +63,27 @@ fun HeroCard(
     onClick: (() -> Unit)? = null,
     progress: Float? = null,
     progressCaption: String? = null,
+    style: HeroStyle = HeroStyle.VIOLET,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val colors = AppTheme.colors
+    val navy = style == HeroStyle.NAVY
+    val secondary = if (navy) colors.onDarkCardMuted else colors.onInverseMuted
     Box(
         modifier
             .fillMaxWidth()
             .clip(HeroShape)
-            .background(colors.inverseCard)
+            .background(if (navy) colors.darkCard else colors.inverseCard)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
     ) {
-        BrandWatermark(Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = (-50).dp))
+        if (navy) {
+            BrandColorWatermark()
+        } else {
+            BrandWatermark(Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = (-50).dp))
+        }
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = colors.onInverseMuted, modifier = Modifier.weight(1f))
+                Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = secondary, modifier = Modifier.weight(1f))
                 if (actionLabel != null) {
                     Row(
                         Modifier
@@ -89,7 +106,7 @@ fun HeroCard(
                 maxLines = 1,
                 autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 32.sp, stepSize = 1.sp),
             )
-            caption?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onInverseMuted) }
+            caption?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = secondary) }
             if (progress != null) {
                 Box(Modifier.fillMaxWidth().height(8.dp).clip(PillShape).background(colors.onInverseCard.copy(alpha = 0.3f))) {
                     Box(
@@ -101,7 +118,7 @@ fun HeroCard(
                             .background(colors.gold),
                     )
                 }
-                progressCaption?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = colors.onInverseMuted) }
+                progressCaption?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = secondary) }
             }
             content?.invoke(this)
         }

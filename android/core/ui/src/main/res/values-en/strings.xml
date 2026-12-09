@@ -19,8 +19,8 @@
     <string name="loading">Loading</string>
     <string name="refresh_failed">Couldn\'t update. The data may be out of date.</string>
     <string name="action_undo">Undo</string>
-    <string name="add_customer">New customer</string>
-    <string name="add_product">New product</string>
+    <string name="add_customer">Add customer</string>
+    <string name="add_product">New item</string>
     <string name="add_sale">New sale</string>
     <string name="amount_overdue">%1$s overdue</string>
     <string name="banner_demo">Demo mode: sample data, erased when the app closes.</string>
@@ -33,7 +33,7 @@
     <string name="pending_refused_sale_no_amount">Sale to %1$s</string>
     <string name="pending_someone">a customer</string>
     <string name="pending_reason_exceeds">The amount is more than what is open now. This payment may have been recorded on another phone already.</string>
-    <string name="pending_reason_not_found">The customer, the purchase or a product no longer exists.</string>
+    <string name="pending_reason_not_found">The customer, the purchase or an item no longer exists.</string>
     <string name="pending_reason_other">The server refused this record.</string>
     <string name="pending_refused_message">%1$s. %2$s Discard it to send the next records. Record it again if needed.</string>
     <string name="pending_discard">Discard</string>
@@ -62,7 +62,7 @@
     <string name="customer_label">Customer</string>
     <string name="customer_phone_hint">Payment reminders go to this number. Each customer has a different number.</string>
     <string name="customer_anonymize">Erase personal data</string>
-    <string name="customer_anonymize_body">Use it when the customer asks to be forgotten. The name becomes \"Cliente anônimo\" (anonymous customer) and the WhatsApp number, the customer\'s notes and the notes of their purchases and payments are erased. The amounts stay in the reports. This cannot be undone.</string>
+    <string name="customer_anonymize_body">Use it when the person asks to have their data erased. The name becomes \"Cliente anônimo\" (anonymous customer) and the WhatsApp number, the customer\'s notes and the notes of their purchases and payments are erased. The amounts stay in the reports. This cannot be undone.</string>
     <string name="customer_anonymize_confirm">Erase for good</string>
     <string name="customer_anonymize_title">Erase %1$s\'s data?</string>
     <string name="customer_remove">Remove customer</string>
@@ -83,14 +83,14 @@
     <string name="dashboard_nothing_overdue">Nothing overdue</string>
     <string name="dashboard_overdue_installments">Overdue installments</string>
     <string name="dashboard_report">Report</string>
-    <string name="delete_account_body">This permanently erases your shop, customers, sales, payments and products. It cannot be undone.</string>
+    <string name="delete_account_body">This permanently erases your business data: customers, sales, payments, products and services. It cannot be undone.</string>
     <string name="delete_account_confirm">Delete forever</string>
     <string name="delete_account_title">Delete your account?</string>
     <string name="due_this_month">Due this month</string>
     <string name="error_customer_has_open_balance">This customer still has open installments. Receive or cancel those purchases before erasing their data.</string>
     <string name="error_duplicate_phone">This WhatsApp number already belongs to another customer.</string>
     <string name="error_duplicate_phone_named">This WhatsApp number already belongs to %1$s.</string>
-    <string name="error_duplicate_product">There is already an active product with this name.</string>
+    <string name="error_duplicate_product">There is already an active item with this name.</string>
     <string name="error_email_delivery">We could not send the e-mail to this address right now. Try again later.</string>
     <string name="error_email_not_confirmed">Confirm your e-mail with the code we sent.</string>
     <string name="error_google_failed">Could not sign in with Google (error %1$s). Try again or use e-mail and password.</string>
@@ -104,7 +104,7 @@
     <string name="error_payment_exceeds_amount">The amount is more than the open total (%1$s).</string>
     <string name="error_provider_disabled">Google sign-in is not available yet. Use e-mail and password.</string>
     <string name="error_purchase_has_payments">Remove this purchase\'s payments first.</string>
-    <string name="error_product_in_use">This product is already in sales, so it cannot be deleted. Turn off \"Active\" so it does not show in new sales.</string>
+    <string name="error_product_in_use">This item is already in sales, so it cannot be deleted. Turn off \"Active\" so it does not show in new sales.</string>
     <string name="error_waiting_to_be_sent">This sale has not been sent yet. It can be changed once the internet is back and it is sent.</string>
     <string name="error_reauthentication">For your security, sign out and back in before changing the password.</string>
     <string name="error_signup_closed">Sign-ups are closed right now. Try again later.</string>
@@ -121,25 +121,25 @@
     <string name="field_password">Password</string>
     <string name="field_price">Price (R$)</string>
     <string name="field_repeat_password">Repeat the new password</string>
-    <string name="field_shop_name">Shop name</string>
-    <string name="field_shop_name_placeholder">E.g. Ana\'s Shop</string>
-    <string name="field_shop_phone">Shop WhatsApp (optional)</string>
+    <string name="field_shop_name">Business name</string>
+    <string name="field_shop_name_placeholder">E.g. Ana\'s Studio</string>
+    <string name="field_shop_phone">Business WhatsApp (optional)</string>
     <string name="field_shop_phone_hint">Shown on the receipt so customers can reach you.</string>
     <string name="field_whatsapp">WhatsApp with area code</string>
     <string name="field_whatsapp_placeholder">11 99999-8888</string>
     <string name="field_whatsapp_required">WhatsApp with area code *</string>
     <string name="filter_all">All</string>
     <string name="filter_overdue">Overdue</string>
-    <string name="filter_settled">Paid off</string>
+    <string name="filter_settled">Nothing open</string>
     <string name="first_due_date">First due date</string>
     <string name="interest_field">Interest on the total</string>
     <string name="interest_field_hint">Optional. E.g. 10 for 10%%.</string>
     <string name="interest_added">+ %1$s interest</string>
     <string name="interest_invalid">Use a number from 0 to 100, with up to 2 decimals.</string>
     <string name="sale_interest_invalid">Check the interest: use a number from 0 to 100, with up to 2 decimals.</string>
-    <string name="total_with_interest">%1$s in products + %2$s interest</string>
+    <string name="total_with_interest">%1$s in items + %2$s interest</string>
     <string name="interest_line">Interest (%1$s%%)</string>
-    <string name="products_subtotal">Products</string>
+    <string name="products_subtotal">Items</string>
     <string name="reports_interest">Interest on installment sales</string>
     <string name="forgot_form_title">What is your e-mail?</string>
     <string name="forgot_link">Forgot my password</string>
@@ -152,7 +152,7 @@
     <string name="group_paid">Paid · %1$d</string>
     <string name="hero_line1">You take care\nof customers.\n</string>
     <string name="hero_line2">TAT takes care\nof business.</string>
-    <string name="hero_tagline">Sales, customers, collections and profit.\nAll in one place.</string>
+    <string name="hero_tagline">Sales, services, customers, collections and profit.\nAll in one place.</string>
     <string name="installment_due">Due %1$s</string>
     <string name="installment_due_line">%1$d/%2$d · due %3$s</string>
     <string name="installment_late_due">Overdue · was due %1$s</string>
@@ -179,7 +179,7 @@
     <string name="name_required">Enter the name.</string>
     <string name="nav_customers">Customers</string>
     <string name="nav_home">Home</string>
-    <string name="nav_products">Products</string>
+    <string name="nav_products">Catalog</string>
     <string name="nav_reports">Reports</string>
     <string name="next_due_date">Next due date</string>
     <string name="no_installment_purchases">No installment purchases yet.</string>
@@ -238,10 +238,10 @@
     <string name="payment_remove_body_purchase">The payment of %1$s will be removed and the installments it paid will be open again.</string>
     <string name="payment_remove_title">Remove payment?</string>
     <string name="phone_invalid">Invalid number. Use area code + number, e.g. 11 99999-8888.</string>
-    <string name="picker_choose_product">Choose the product</string>
+    <string name="picker_choose_product">Choose the product or service</string>
     <string name="picker_customer_saved_note">The customer is saved to your list and added to this sale.</string>
     <string name="picker_name_or_number">Name or number</string>
-    <string name="picker_product_saved_note">The product is saved to your list and added to this purchase.</string>
+    <string name="picker_product_saved_note">The item is saved to your catalog and added to this purchase.</string>
     <string name="picker_save_add">Save and add</string>
     <string name="picker_save_choose">Save and choose</string>
     <string name="picker_who">Who is buying?</string>
@@ -250,20 +250,20 @@
     <string name="plan_first_differs">1 × %1$s + %2$d × %3$s</string>
     <string name="price_invalid">Invalid price. E.g. 59.90</string>
     <string name="product_active_switch">Active (shows in sales)</string>
-    <string name="product_add">Add product</string>
+    <string name="product_add">Add item</string>
     <string name="product_disabled">Disabled</string>
-    <string name="product_edit">Edit product</string>
+    <string name="product_edit">Edit item</string>
     <string name="product_inactive">Inactive</string>
-    <string name="product_delete">Delete product</string>
-    <string name="product_delete_in_sales">It cannot be deleted: this product is already in sales. Turn off \"Active\" so it does not show in new sales.</string>
-    <string name="product_delete_title">Delete this product?</string>
-    <string name="product_delete_body">%1$s leaves your product list. This cannot be undone.</string>
+    <string name="product_delete">Delete item</string>
+    <string name="product_delete_in_sales">It cannot be deleted: this item is already in sales. Turn off \"Active\" so it does not show in new sales.</string>
+    <string name="product_delete_title">Delete this item?</string>
+    <string name="product_delete_body">%1$s leaves your catalog. This cannot be undone.</string>
     <string name="product_delete_confirm">Delete for good</string>
     <string name="product_price_note">Changing the price does not change purchases already recorded.</string>
-    <string name="products_empty">No products yet.</string>
-    <string name="products_search">Search products</string>
-    <string name="products_no_match">No product with that name.</string>
-    <string name="products_none_found">No product found.</string>
+    <string name="products_empty">Your catalog is empty. Add your products and services.</string>
+    <string name="products_search">Search the catalog</string>
+    <string name="products_no_match">No item with that name.</string>
+    <string name="products_none_found">No item found.</string>
     <string name="products_tab_active">Active</string>
     <string name="purchase_all_paid">All installments paid · purchase paid off</string>
     <string name="purchase_cancel">Cancel purchase</string>
@@ -348,27 +348,27 @@
     <string name="reports_subtitle_year">How your year went</string>
     <string name="reports_tap_month">Tap a month to see its details</string>
     <string name="reports_top_customers">Top customers</string>
-    <string name="reports_top_products">Best-selling products</string>
+    <string name="reports_top_products">Best sellers</string>
     <string name="reset_subtitle">Enter the code we sent to %1$s.</string>
     <string name="reset_title">Create a new password</string>
-    <string name="sale_add_product">Add at least one product.</string>
+    <string name="sale_add_product">Add at least one item.</string>
     <string name="sale_amount_too_low">Amount too low for %1$d installments.</string>
     <string name="sale_canceled">Sale canceled.</string>
     <string name="sale_deleted">Sale deleted.</string>
     <string name="sale_choose_customer">Choose the customer.</string>
     <string name="sale_due_before_purchase">The first due date cannot be before the purchase.</string>
-    <string name="sale_missing_both">Missing customer and product</string>
+    <string name="sale_missing_both">Missing customer and item</string>
     <string name="sale_discard_title">Discard this sale?</string>
-    <string name="sale_discard_body">The products and details you added will be lost.</string>
+    <string name="sale_discard_body">The items and details you added will be lost.</string>
     <string name="sale_discard_confirm">Discard</string>
     <string name="sale_discard_keep">Keep editing</string>
     <string name="sale_edit_title">Edit purchase</string>
     <string name="sale_edit_discard_title">Discard changes?</string>
     <string name="sale_edit_discard_body">The changes you made to this purchase will be lost.</string>
-    <string name="sale_edit_locked">This purchase already has payments, so only the date and the note can change. To change products, customer or installments, remove the payments first.</string>
-    <string name="sale_edit_has_payments">This purchase received a payment. Remove the payments to change products, customer or installments.</string>
+    <string name="sale_edit_locked">This purchase already has payments, so only the date and the note can change. To change items, customer or installments, remove the payments first.</string>
+    <string name="sale_edit_has_payments">This purchase received a payment. Remove the payments to change items, customer or installments.</string>
     <string name="sale_missing_customer">Choose the customer</string>
-    <string name="sale_missing_product">Add a product</string>
+    <string name="sale_missing_product">Add an item</string>
     <string name="sale_pick_customer">Choose customer</string>
     <string name="sale_recorded">Sale of %1$s recorded.</string>
     <string name="sale_save">Save sale</string>
@@ -386,16 +386,16 @@
     <string name="export_file_prefix">tat-my-data</string>
     <string name="settings_demo">Demo mode: connect Supabase to keep real data.</string>
     <string name="settings_on_receipt">On the receipt:\u0020</string>
-    <string name="settings_shop_name_fallback">your shop name</string>
+    <string name="settings_shop_name_fallback">your business name</string>
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_title">Settings</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_your_shop">Your shop</string>
+    <string name="settings_your_shop">Your business</string>
     <string name="setup_other_account">Use another account</string>
     <string name="setup_start">Get started</string>
     <string name="setup_subtitle">The name shows on receipts and payment reminders. You can change it later in Settings.</string>
-    <string name="setup_title">What is your shop called?</string>
-    <string name="shop_name_required">Enter the shop name.</string>
+    <string name="setup_title">What is your business called?</string>
+    <string name="shop_name_required">Enter the business name.</string>
     <string name="signin_busy">Signing in…</string>
     <string name="signin_button">Sign in</string>
     <string name="signin_create_account">Create account</string>
@@ -425,6 +425,10 @@
     <string name="total_to_receive">Total to receive</string>
     <string name="two_parts">%1$s · %2$s</string>
     <string name="undo_failed">Could not undo: %1$s</string>
+    <string name="browser_missing">No browser on this phone to open the page.</string>
+    <string name="legal_terms">Terms of use</string>
+    <string name="legal_privacy">Privacy policy</string>
+    <string name="legal_agree">By continuing, you agree to TAT\'s Terms of use and Privacy policy.</string>
     <string name="whatsapp_missing">WhatsApp is not installed on this phone.</string>
     <string name="year_next">Next year</string>
     <string name="year_previous">Previous year</string>
@@ -489,8 +493,8 @@
         <item quantity="other">%1$d sales</item>
     </plurals>
     <plurals name="units_count">
-        <item quantity="one">%1$d unit</item>
-        <item quantity="other">%1$d units</item>
+        <item quantity="one">%1$d sold</item>
+        <item quantity="other">%1$d sold</item>
     </plurals>
     <string name="notices_title">Notices</string>
     <string name="notices_empty">No notices here. Turn on the daily reminder in Settings to know, every day, who is due today and who is late.</string>
@@ -515,7 +519,7 @@
     <string name="reminder_privacy_note">The notification shows only counts and amounts, no customer names, and stays hidden on the lock screen.</string>
     <string-array name="export_file_names">
         <item>customers.csv</item>
-        <item>products.csv</item>
+        <item>products-and-services.csv</item>
         <item>sales.csv</item>
         <item>sale-items.csv</item>
         <item>installments.csv</item>
@@ -541,7 +545,7 @@
         <item>Date</item>
         <item>Type</item>
         <item>Installments</item>
-        <item>Products</item>
+        <item>Items</item>
         <item>Interest</item>
         <item>Total</item>
         <item>Cancelled on</item>
@@ -549,8 +553,8 @@
     </string-array>
     <string-array name="export_item_columns">
         <item>Sale ID</item>
-        <item>Product ID</item>
-        <item>Product</item>
+        <item>Item ID</item>
+        <item>Item</item>
         <item>Quantity</item>
         <item>Price</item>
         <item>Subtotal</item>

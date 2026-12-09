@@ -5,7 +5,7 @@
     <string name="action_clear_search">Limpar busca</string>
     <string name="action_close">Fechar</string>
     <string name="names_and_more">%1$s e mais %2$d</string>
-    <string name="overdue_see_customers">Ver clientes atrasados</string>
+    <string name="overdue_see_customers">Ver clientes com atraso</string>
     <string name="stepper_decrease">Diminuir</string>
     <string name="stepper_increase">Aumentar</string>
     <plurals name="overdue_customers_count">
