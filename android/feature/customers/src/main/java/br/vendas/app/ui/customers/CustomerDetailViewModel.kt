@@ -43,14 +43,22 @@ data class CustomerDetail(
 }
 
 @HiltViewModel
-class CustomerDetailViewModel @Inject constructor(
+class CustomerDetailViewModel internal constructor(
     private val repository: SalesRepository,
     private val messages: UserMessages,
-    savedStateHandle: SavedStateHandle,
+    private val customerId: String,
     private val text: AppText,
     private val clock: Clock,
 ) : ViewModel() {
-    private val customerId = savedStateHandle.toRoute<CustomerRoute>().customerId
+    /** Reads the customer from the route the screen was opened with; unit tests pass the id directly. */
+    @Inject
+    constructor(
+        repository: SalesRepository,
+        messages: UserMessages,
+        savedStateHandle: SavedStateHandle,
+        text: AppText,
+        clock: Clock,
+    ) : this(repository, messages, savedStateHandle.toRoute<CustomerRoute>().customerId, text, clock)
 
     val loader = AutoLoader(viewModelScope, repository.changes, text) {
         val snapshot = repository.snapshot()

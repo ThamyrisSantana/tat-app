@@ -35,12 +35,20 @@ enum class CustomerFilter(@StringRes val label: Int) {
 }
 
 @HiltViewModel
-class CustomerListViewModel @Inject constructor(
+class CustomerListViewModel internal constructor(
     private val repository: SalesRepository,
-    savedStateHandle: SavedStateHandle,
+    overdueOnly: Boolean,
     private val text: AppText,
 ) : ViewModel() {
-    val initialFilter = if (savedStateHandle.toRoute<CustomersRoute>().overdueOnly) CustomerFilter.OVERDUE else CustomerFilter.ALL
+    /** Reads the filter from the route the screen was opened with; unit tests pass it directly. */
+    @Inject
+    constructor(
+        repository: SalesRepository,
+        savedStateHandle: SavedStateHandle,
+        text: AppText,
+    ) : this(repository, savedStateHandle.toRoute<CustomersRoute>().overdueOnly, text)
+
+    val initialFilter = if (overdueOnly) CustomerFilter.OVERDUE else CustomerFilter.ALL
 
     val loader = AutoLoader(viewModelScope, repository.changes, text) { repository.customerBalances() }
 

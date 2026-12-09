@@ -8,6 +8,7 @@ import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SalesSnapshot
 import br.vendas.app.data.SyncStatus
+import br.vendas.app.data.withPayment
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
 import br.vendas.app.domain.CustomerInput
@@ -240,17 +241,36 @@ class FakeSalesRepository(private val clock: Clock = fixedClock()) : SalesReposi
         write(data.copy(purchases = data.purchases.map { if (it.id == purchase.id) purchase else it }))
     }
 
-    /** Records the payment only; spreading it over installments is tested in PaymentAllocatorTest. */
+    /**
+     * Spreads the payment over the open installments as the server does (the app's mirrored rule),
+     * so balances, "paid off" and the payment lists follow. Throws PaymentExceedsOpenAmountException
+     * when it is more than what is open.
+     */
     override suspend fun registerPayment(input: NewPayment): String {
         call("registerPayment")
-        val payment = Payment(newId("payment"), input.customerId, input.amount, input.paidOn, input.notes, emptyList())
-        write(data.copy(payments = data.payments + payment))
-        return payment.id
+        val id = newId("payment")
+        write(data.withPayment(id, input))
+        return id
     }
 
+    /** Removes the payment and gives back to each installment what it had received from it. */
     override suspend fun deletePayment(paymentId: String) {
         call("deletePayment")
-        write(data.copy(payments = data.payments.filterNot { it.id == paymentId }))
+        val payment = data.payments.firstOrNull { it.id == paymentId } ?: return
+        val returned = payment.allocations.associate { it.installmentId to it.amount }
+        write(
+            data.copy(
+                purchases = data.purchases.map { purchase ->
+                    purchase.copy(
+                        installments = purchase.installments.map { installment ->
+                            val amount = returned[installment.id] ?: return@map installment
+                            installment.copy(paidAmount = installment.paidAmount - amount, paidAt = null)
+                        },
+                    )
+                },
+                payments = data.payments - payment,
+            ),
+        )
     }
 
     override suspend fun paymentsOfCustomer(customerId: String): List<Payment> {
