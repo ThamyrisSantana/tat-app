@@ -13,6 +13,8 @@ Read this when a task touches colours, typography, components, dialogs or access
 
 The app is always light, regardless of the phone's dark mode.
 
+**Launcher icon** (`app/src/main/res`, adaptive): the TAT symbol (light violet `#8B6BFF` and orange, no wordmark) on deep navy `#15112B`, at 42% scale so it sits well inside the safe zone; a one-colour copy for Android 13+ themed icons. The Play Store icon is a separate image uploaded in the Play Console.
+
 ## Tokens only
 
 Use `AppTheme.colors.*` and `AppTheme.type.*` (defined in `ui/theme/Theme.kt`). Never write `Color(0x…)` or `Color.White` in a screen. Notable tokens:
