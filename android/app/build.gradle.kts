@@ -277,6 +277,12 @@ dependencies {
 
     debugImplementation(libs.compose.ui.test.manifest)
 
+    // RootViewModelTest, with the same helpers as the features' ViewModel tests.
+    testImplementation(project(":core:testing"))
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
+
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     // Accessibility Test Framework checks (labels, touch targets, contrast) on every test action.

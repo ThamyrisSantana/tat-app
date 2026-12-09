@@ -35,19 +35,58 @@ enum class ShopStatus {
     READY,
 }
 
+/** The copy of the shop kept on the phone, with the account it belongs to. */
+interface ShopSettingsStore {
+    fun load(): ShopSettings
+
+    /** The account the saved copy belongs to; null when nothing was saved, or it was saved before 0.7. */
+    val owner: String?
+
+    fun save(settings: ShopSettings, owner: String?)
+
+    fun clear()
+}
+
+class PreferencesShopSettingsStore @Inject constructor(@ApplicationContext context: Context) : ShopSettingsStore {
+    private val preferences = context.getSharedPreferences("shop_settings", Context.MODE_PRIVATE)
+
+    override fun load() = ShopSettings(
+        name = preferences.getString(KEY_NAME, "").orEmpty(),
+        phone = preferences.getString(KEY_PHONE, "").orEmpty(),
+    )
+
+    override val owner: String? get() = preferences.getString(KEY_OWNER, null)
+
+    override fun save(settings: ShopSettings, owner: String?) {
+        preferences.edit()
+            .putString(KEY_NAME, settings.name)
+            .putString(KEY_PHONE, settings.phone)
+            .putString(KEY_OWNER, owner)
+            .apply()
+    }
+
+    override fun clear() {
+        preferences.edit().clear().apply()
+    }
+
+    private companion object {
+        const val KEY_NAME = "name"
+        const val KEY_PHONE = "phone"
+        const val KEY_OWNER = "owner"
+    }
+}
+
 /**
  * The shop is kept on the server (one per account) and copied to the phone
- * (SharedPreferences), so receipts work offline and the app opens without waiting.
+ * ([ShopSettingsStore]), so receipts work offline and the app opens without waiting.
  */
 @Singleton
 class SettingsRepository @Inject constructor(
-    @ApplicationContext context: Context,
+    private val store: ShopSettingsStore,
     private val remote: ShopRemote,
     private val auth: AuthGateway,
 ) {
-    private val preferences = context.getSharedPreferences("shop_settings", Context.MODE_PRIVATE)
-
-    private val _settings = MutableStateFlow(readSaved())
+    private val _settings = MutableStateFlow(store.load())
     val settings: StateFlow<ShopSettings> = _settings.asStateFlow()
 
     private val _status = MutableStateFlow(ShopStatus.LOADING)
@@ -56,10 +95,10 @@ class SettingsRepository @Inject constructor(
     /** Called once signed in: brings the shop from the server. Never blocks the app when offline. */
     suspend fun refresh() {
         val owner = auth.userId
-        val savedOwner = preferences.getString(KEY_OWNER, null)
+        val savedOwner = store.owner
         // A copy saved for another account is not hers.
-        if (savedOwner != null && savedOwner != owner) clearSaved()
-        val saved = readSaved()
+        if (savedOwner != null && savedOwner != owner) store.clear()
+        val saved = store.load()
         _settings.value = saved
         _status.value = if (saved.name.isNotBlank()) ShopStatus.READY else ShopStatus.LOADING
 
@@ -95,33 +134,17 @@ class SettingsRepository @Inject constructor(
 
     /** On sign-out or account deletion: the shop belongs to that account. */
     fun clear() {
-        clearSaved()
+        store.clear()
         _settings.value = ShopSettings()
         _status.value = ShopStatus.LOADING
     }
 
     private fun keep(settings: ShopSettings, owner: String?) {
-        preferences.edit()
-            .putString(KEY_NAME, settings.name)
-            .putString(KEY_PHONE, settings.phone)
-            .putString(KEY_OWNER, owner)
-            .apply()
+        store.save(settings, owner)
         _settings.value = settings
-    }
-
-    private fun readSaved() = ShopSettings(
-        name = preferences.getString(KEY_NAME, "").orEmpty(),
-        phone = preferences.getString(KEY_PHONE, "").orEmpty(),
-    )
-
-    private fun clearSaved() {
-        preferences.edit().clear().apply()
     }
 
     private companion object {
         const val TAG = "Vendas"
-        const val KEY_NAME = "name"
-        const val KEY_PHONE = "phone"
-        const val KEY_OWNER = "owner"
     }
 }

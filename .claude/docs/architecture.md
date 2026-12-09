@@ -30,14 +30,14 @@ app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate
 core/domain/         domain/: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, DailyReminder, Models
                      (pure Kotlin JVM module, no Android)
 core/data/           data/: SalesRepository (interface), OfflineFirstRepository, SalesSnapshot (indexes + shared
-                     rules), SettingsRepository (shop), AuthGateway, PendingQueue, SendPendingWorker;
+                     rules), SettingsRepository (shop; phone copy via ShopSettingsStore), AuthGateway, PendingQueue, SendPendingWorker;
                      local/ (Room), supabase/ (remote data source, SupabaseAuthGateway), demo/ (DemoRepository);
                      di/AppConfig (build-time settings the app module fills from BuildConfig); schemas/ (Room)
 core/crash/          crash/: CrashReporting (starts Sentry), CrashScrubber (removes personal data)
 core/reminders/      reminders/: daily charge reminder (ReminderSettingsRepository, ReminderWorker,
                      ReminderNotifications, ReminderInbox), di/ReminderModule, the notification's icon and texts
 core/updates/        updates/: "Atualização disponível" (AppUpdateViewModel asks Play on every resume, UpdateState,
-                     UpdateBanner shown by AppChrome's StatusBanners), di/UpdateModule (AppUpdateManager), its texts
+                     UpdateBanner shown by AppChrome's StatusBanners), UpdateSource / PlayUpdateSource (Play behind an interface), di/UpdateModule (AppUpdateManager), its texts
 core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; fonts in res/font) and
                      ui/design/ (Shapes, Layout, Cards, Buttons, DialogParts, Choices, Rows, ConfirmDialog,
                      Charts, AppIcons), with the few texts of these components
