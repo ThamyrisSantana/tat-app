@@ -17,6 +17,7 @@ In preparation as 0.13.0 (versionCode 33) on `release/v0.13.0`, branched from `r
 | #67 | Money tables written only by the database functions: sellers read purchases, items, installments, payments and allocations but cannot insert, update or delete them; the seven money functions are `security definer` and check the seller themselves (migration 13, `money-writes.test.mjs`); ADR 0019 | [database.md](database.md), [ADR 0019](../../docs/adr/0019-money-writes-only-through-functions.md) |
 | #68 | "Today" (`Clock`) and translated texts (`AppText`) are injected through Hilt instead of globals; composables use `LocalClock` and `rememberAppText()`; tests use `fixedClock()` and `TestTexts`; ADR 0020 | [architecture.md](architecture.md), [ADR 0020](../../docs/adr/0020-injected-clock-and-texts.md) |
 | #66 | Unit tests for 8 more ViewModels (Dashboard, PurchaseDetail, CustomerDetail, CustomerList, CustomerForm, Receivables, Receipt, Reports); `FakeSalesRepository` spreads payments over installments; core coverage minimum 71 → 80 | [testing.md](testing.md) |
+| #64 | Release 0.13.0 (versionCode 33); the Baseline Profile journey finds the customer list again when its node goes stale | [build-and-release.md](build-and-release.md) |
 | #69 | LGPD: "Apagar dados pessoais" anonymises a customer for good (migration 14, `anonymize_customer`) and "Exportar meus dados" shares six CSV spreadsheets in a .zip; ADR 0021 | [ADR 0021](../../docs/adr/0021-forget-a-customer-and-export.md), [security.md](../../docs/security.md) |
 
 ## Pull requests in 0.12.0
