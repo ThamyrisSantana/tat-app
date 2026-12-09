@@ -15,7 +15,7 @@ Unit test files: `MoneyTest`, `PhoneNumbersTest`, `InstallmentPlanTest`, `Paymen
 
 UI flows covered: dashboard and late installments, partial payment and undoing a payment, receipt, new customer (and a duplicate number), new sale from home and from a customer (with undo), creating a missing product, editing and deleting a sale without payments, Relatórios (month, year, receivables), the offline banner (with and without a saved copy, gone when the connection returns), and unsent writes (the count, and a refused one explained and discarded).
 
-Database test files: `rls.test.mjs`, `payments.test.mjs`, `purchases.test.mjs`, `shared-cases.test.mjs`, `sync.test.mjs`, with `helpers.mjs` (which loads every file in `supabase/migrations` by name order, so a new migration is tested without registering it).
+Database test files: `rls.test.mjs`, `payments.test.mjs`, `purchases.test.mjs`, `shared-cases.test.mjs`, `sync.test.mjs`, `offline.test.mjs`, `rate-limits.test.mjs`, `money-writes.test.mjs` (sellers cannot write the money tables directly), with `helpers.mjs` (which loads every file in `supabase/migrations` by name order, so a new migration is tested without registering it).
 
 ## ViewModel tests
 

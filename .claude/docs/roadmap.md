@@ -9,6 +9,7 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 3. **Permission to download the npm package `subset-font`** to shrink the Inter font (about 300 KB).
 4. **Subscription model**: price, free trial and free-tier limits.
 5. **Run migration 12** (`20261208180000_purchase_interest.sql`, interest on installments) in the Supabase SQL Editor before installing the build that has the interest field.
+6. **Run migration 13** (`20261208200000_money_writes_only_through_functions.sql`, money tables written only by the functions) in the Supabase SQL Editor, after 12. No app build depends on it; installed apps keep working.
 
 ## Launch checklist
 
@@ -51,7 +52,7 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 
 | Task | Owner |
 |---|---|
-| Money tables changed only through DB functions (revoke direct insert/update/delete) | Claude |
+| Money tables changed only through DB functions (revoke direct insert/update/delete): migration 13, ADR 0019; owner runs it | Claude |
 | 2FA on Supabase, GitHub and Play Console | owner |
 | GitHub secret scanning and Dependabot alerts (needs her OK; Dependabot version updates are on since 2026-12-07) | Claude |
 | Privacy policy: drafted 2026-12-07 at https://thamyrissantana.github.io/tat-app/privacidade/ (`site/privacidade/`, names Supabase, Google, Sentry and GitHub backups); owner reviews | both |
@@ -99,7 +100,7 @@ Improvements in priority order:
 8. TalkBack and large-font testing on a phone.
 9. Incremental sync (same as phase 5).
 10. Subset the Inter font (needs the download permission).
-11. Security items: revoke direct writes on the money tables, 2FA, GitHub alerts.
+11. Security items: 2FA, GitHub alerts (direct writes on the money tables revoked in migration 13).
 12. SEO/ASO: store listing text and the privacy and deletion pages.
 
 ## Known gaps and small follow-ups

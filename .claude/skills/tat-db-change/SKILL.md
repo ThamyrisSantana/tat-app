@@ -16,7 +16,7 @@ Before starting, read `.claude/docs/business-rules.md` and `.claude/docs/databas
 2. **Migration** (cloud is fine):
    - New file `supabase/migrations/YYYYMMDDHHMMSS_<what>.sql`, timestamp after the last one. Never edit an older migration.
    - Start with a comment block that explains the rule in plain words.
-   - `create or replace function public.<name>(...) ... set search_path = ''`, fully qualified names, row locks (`for update`) where money moves. RLS by `owner_id` filters per seller; a new table gets RLS and an `owner_id`.
+   - `create or replace function public.<name>(...) ... set search_path = ''`, fully qualified names, row locks (`for update`) where money moves. RLS by `owner_id` filters per seller; a new table gets RLS and an `owner_id`. A function that writes a money table (purchases, items, installments, payments, allocations) is the exception: sellers cannot write those tables, so it is `security definer`, starts with `v_uid uuid := public.money_caller();` and filters the row it starts from by `owner_id = coalesce(v_uid, owner_id)` ([ADR 0019](../../../docs/adr/0019-money-writes-only-through-functions.md)); `money-writes.test.mjs` fails if one is not.
    - `revoke all on function … from public, anon;` then `grant execute … to authenticated, service_role;`.
    - Errors: `raise exception '...' using errcode = 'P0001', hint = '<snake_case_reason>'` for cases the app must explain.
 

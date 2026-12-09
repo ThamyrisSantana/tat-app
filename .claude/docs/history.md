@@ -13,7 +13,8 @@ In preparation as 0.13.0 (versionCode 33) on `release/v0.13.0`, branched from `r
 
 | PR | Change | Details in |
 |---|---|---|
-| (this PR) | Unit tests for 8 more ViewModels (Dashboard, PurchaseDetail, CustomerDetail, CustomerList, CustomerForm, Receivables, Receipt, Reports); `FakeSalesRepository` spreads payments over installments; core coverage minimum 71 → 80 | [testing.md](testing.md) |
+| (open) | Money tables written only by the database functions: sellers read purchases, items, installments, payments and allocations but cannot insert, update or delete them; the seven money functions are `security definer` and check the seller themselves (migration 13, `money-writes.test.mjs`); ADR 0019 | [database.md](database.md), [ADR 0019](../../docs/adr/0019-money-writes-only-through-functions.md) |
+| #66 | Unit tests for 8 more ViewModels (Dashboard, PurchaseDetail, CustomerDetail, CustomerList, CustomerForm, Receivables, Receipt, Reports); `FakeSalesRepository` spreads payments over installments; core coverage minimum 71 → 80 | [testing.md](testing.md) |
 
 ## Pull requests in 0.12.0
 

@@ -24,3 +24,4 @@ Every PR that changes an important decision about business rules, technology or 
 | [0016](0016-delete-unsold-products.md) | A product never sold can be deleted; a sold one is only turned off | Accepted |
 | [0017](0017-in-app-updates.md) | "Atualização disponível" through Google Play In-App Updates (flexible flow) | Accepted |
 | [0018](0018-interest-on-installments.md) | Interest on a sale in installments, as a percent of the total | Accepted |
+| [0019](0019-money-writes-only-through-functions.md) | Money tables are written only by the database functions | Accepted |

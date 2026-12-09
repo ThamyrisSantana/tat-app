@@ -17,11 +17,14 @@ create schema auth;
 create table auth.users (id uuid primary key, created_at timestamptz not null default now());
 create function auth.uid() returns uuid language sql stable
   as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+-- Same body as Supabase's: the claims PostgREST puts in the request.
+create function auth.jwt() returns jsonb language sql stable
+  as $$ select coalesce(nullif(current_setting('request.jwt.claim', true), ''), nullif(current_setting('request.jwt.claims', true), ''))::jsonb $$;
 create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
 grant usage on schema public, auth to anon, authenticated, service_role;
-grant execute on function auth.uid() to anon, authenticated, service_role;
+grant execute on function auth.uid(), auth.jwt() to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 `;
@@ -38,8 +41,11 @@ export function finish() {
   process.exit(failures === 0 ? 0 : 1);
 }
 
+/** Acts as PostgREST does for a request: the role, and the token's claims. */
 export async function as(db, role, user) {
-  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${user ?? ''}', false); set role ${role};`);
+  const claims = JSON.stringify(user ? { sub: user, role } : { role });
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${user ?? ''}', false),
+    set_config('request.jwt.claims', '${claims}', false); set role ${role};`);
 }
 export async function rows(db, sql, params) { return (await db.query(sql, params)).rows; }
 export async function fails(db, sql, params) {
