@@ -14,6 +14,7 @@ In preparation as 0.13.0 (versionCode 33) on `release/v0.13.0`, branched from `r
 | PR | Change | Details in |
 |---|---|---|
 | #65 | `release.yml` uploads each build's R8 mapping to Sentry (readable stack traces; `SENTRY_AUTH_TOKEN` secret, `SENTRY_ORG`/`SENTRY_PROJECT` variables); Performance runs weekly on `master`; the private backup repository opens an issue when a night fails; test counts and an ADR link fixed | [build-and-release.md](build-and-release.md), [ADR 0008](../../docs/adr/0008-crash-reports-without-personal-data.md), [ADR 0011](../../docs/adr/0011-nightly-backups.md) |
+| (open) | Money tables written only by the database functions: sellers read purchases, items, installments, payments and allocations but cannot insert, update or delete them; the seven money functions are `security definer` and check the seller themselves (migration 13, `money-writes.test.mjs`); ADR 0019 | [database.md](database.md), [ADR 0019](../../docs/adr/0019-money-writes-only-through-functions.md) |
 
 ## Pull requests in 0.12.0
 

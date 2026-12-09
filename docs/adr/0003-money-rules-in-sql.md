@@ -23,3 +23,7 @@ Option 3. Purchases and payments are created, changed and deleted through functi
 - A rule change is a new migration plus the mirror plus the cases (`tat-db-change` skill), and the owner must run the migration before installing the build that needs it.
 - Until a migration runs on the server, the server keeps the old rule while the preview shows the new one; `database.md` tracks which migrations have run.
 - Still to do: revoke direct insert/update/delete on the money tables, so the functions become the only way in.
+
+## Updates
+
+- 2026-12-08: done in migration 13 ([ADR 0019](0019-money-writes-only-through-functions.md)): sellers can only read the money tables, and the functions are the only way to write them.
