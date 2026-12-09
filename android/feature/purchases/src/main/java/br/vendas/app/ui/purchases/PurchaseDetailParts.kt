@@ -37,9 +37,9 @@ import br.vendas.app.domain.Interest
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.PaymentType
 import br.vendas.app.domain.PurchaseSource
-import br.vendas.app.domain.today
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
+import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PillShape

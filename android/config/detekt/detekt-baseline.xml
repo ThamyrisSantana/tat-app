@@ -3,7 +3,7 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>ComplexCondition:NewPurchaseScreen.kt:!viewModel.loading &amp;&amp; viewModel.canChangeCustomer &amp;&amp; viewModel.customer == null &amp;&amp; !askedForCustomer</ID>
-    <ID>CyclomaticComplexMethod:Errors.kt:fun friendlyError: String</ID>
+    <ID>CyclomaticComplexMethod:Errors.kt:fun AppText.friendlyError: String</ID>
     <ID>CyclomaticComplexMethod:OfflineFirstRepository.kt:OfflineFirstRepository$private suspend fun sync</ID>
     <ID>CyclomaticComplexMethod:SupabaseAuthGateway.kt:SupabaseAuthGateway$private inline fun &lt;T&gt; translateErrors: T</ID>
     <ID>MagicNumber:AppIcons.kt:AppIcons$24f</ID>

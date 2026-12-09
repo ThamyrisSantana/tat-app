@@ -11,10 +11,11 @@ import androidx.compose.ui.unit.dp
 import br.vendas.app.core.ui.R
 import br.vendas.app.domain.PeriodReport
 import br.vendas.app.domain.YearSummary
-import br.vendas.app.domain.today
 import br.vendas.app.ui.common.formatCompact
 import br.vendas.app.ui.common.longName
+import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.common.shortName
+import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.Bar
 import br.vendas.app.ui.design.BarChart
 import br.vendas.app.ui.design.HeroCard
@@ -37,6 +38,7 @@ internal fun YearHero(
     onOpenMonth: (YearMonth) -> Unit,
 ) {
     val colors = AppTheme.colors
+    val appText = rememberAppText()
     HeroCard(
         label = stringResource(R.string.reports_sold_in_year),
         amount = report.total.format(),
@@ -55,7 +57,7 @@ internal fun YearHero(
                     // Twelve bars leave room for one letter each; TalkBack reads the whole name.
                     label = it.month.shortName().take(1),
                     value = it.total.cents,
-                    valueLabel = it.total.formatCompact(),
+                    valueLabel = it.total.formatCompact(appText),
                     highlighted = it.month == summary.bestMonth?.month,
                     spokenLabel = it.month.longName(),
                     clickable = it.month <= currentMonth,

@@ -36,6 +36,7 @@ import br.vendas.app.ui.common.friendlyError
 import br.vendas.app.ui.navigation.NewPurchaseRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import java.time.Clock
 import java.time.LocalDate
 import java.util.Locale
 import javax.inject.Inject
@@ -80,6 +81,8 @@ class NewPurchaseViewModel internal constructor(
     private val repository: SalesRepository,
     private val messages: UserMessages,
     route: NewPurchaseRoute,
+    private val text: AppText,
+    private val clock: Clock,
     /** Holds the sale being typed, so it survives Android killing the app in the background. */
     private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
@@ -89,7 +92,9 @@ class NewPurchaseViewModel internal constructor(
         repository: SalesRepository,
         messages: UserMessages,
         savedStateHandle: SavedStateHandle,
-    ) : this(repository, messages, savedStateHandle.toRoute<NewPurchaseRoute>(), savedStateHandle)
+        text: AppText,
+        clock: Clock,
+    ) : this(repository, messages, savedStateHandle.toRoute<NewPurchaseRoute>(), text, clock, savedStateHandle)
 
     private val initialCustomerId = route.customerId
 
@@ -136,7 +141,7 @@ class NewPurchaseViewModel internal constructor(
 
     /** Change it through [add] and [changeQuantity], which also save it. */
     val cart = mutableStateListOf<CartItem>()
-    var purchaseDate by savedField(today())
+    var purchaseDate by savedField(clock.today())
     var onInstallments by savedField(false)
     var installmentCount by savedField(InstallmentPlan.MIN_INSTALLMENTS)
 
@@ -164,9 +169,9 @@ class NewPurchaseViewModel internal constructor(
     /** What is still missing before the sale can be saved, or null when nothing is. */
     val missing: String?
         get() = when {
-            customer == null && cart.isEmpty() -> AppText.get(R.string.sale_missing_both)
-            customer == null -> AppText.get(R.string.sale_missing_customer)
-            cart.isEmpty() -> AppText.get(R.string.sale_missing_product)
+            customer == null && cart.isEmpty() -> text.get(R.string.sale_missing_both)
+            customer == null -> text.get(R.string.sale_missing_customer)
+            cart.isEmpty() -> text.get(R.string.sale_missing_product)
             else -> null
         }
 
@@ -181,7 +186,7 @@ class NewPurchaseViewModel internal constructor(
                 onInstallments = onInstallments,
                 purchaseDate = purchaseDate,
                 customFirstDueDate = customFirstDueDate,
-                today = today(),
+                today = clock.today(),
             )
         }
 
@@ -226,7 +231,7 @@ class NewPurchaseViewModel internal constructor(
                 }
                 restoreSavedSale()
             } catch (e: Exception) {
-                loadFailure = failureOf(e)
+                loadFailure = failureOf(e, text)
             } finally {
                 loading = false
             }
@@ -319,8 +324,8 @@ class NewPurchaseViewModel internal constructor(
     fun createCustomerAndSelect(name: String, phone: String, onDone: () -> Unit) {
         val normalizedPhone = PhoneNumbers.normalize(phone)
         createCustomerError = when {
-            name.isBlank() -> AppText.get(R.string.name_required)
-            normalizedPhone == null -> AppText.get(R.string.phone_invalid)
+            name.isBlank() -> text.get(R.string.name_required)
+            normalizedPhone == null -> text.get(R.string.phone_invalid)
             else -> null
         }
         if (createCustomerError != null || normalizedPhone == null) return
@@ -332,7 +337,7 @@ class NewPurchaseViewModel internal constructor(
                 customers = repository.customerBalances().sortedBy { it.name.lowercase() }
                 onDone()
             } catch (e: Exception) {
-                createCustomerError = friendlyError(e)
+                createCustomerError = text.friendlyError(e)
             } finally {
                 creatingCustomer = false
             }
@@ -369,7 +374,7 @@ class NewPurchaseViewModel internal constructor(
                 add(product)
                 onDone()
             } catch (e: Exception) {
-                createProductError = friendlyError(e)
+                createProductError = text.friendlyError(e)
             } finally {
                 creatingProduct = false
             }
@@ -390,12 +395,12 @@ class NewPurchaseViewModel internal constructor(
     fun save() {
         val customer = customer
         saveError = when {
-            customer == null -> AppText.get(R.string.sale_choose_customer)
-            cart.isEmpty() -> AppText.get(R.string.sale_add_product)
+            customer == null -> text.get(R.string.sale_choose_customer)
+            cart.isEmpty() -> text.get(R.string.sale_add_product)
             locked -> null
-            onInstallments && total.cents < installmentCount -> AppText.get(R.string.sale_amount_too_low, installmentCount)
-            onInstallments && firstDueDate.isBefore(purchaseDate) -> AppText.get(R.string.sale_due_before_purchase)
-            interestBasisPoints == null -> AppText.get(R.string.sale_interest_invalid)
+            onInstallments && total.cents < installmentCount -> text.get(R.string.sale_amount_too_low, installmentCount)
+            onInstallments && firstDueDate.isBefore(purchaseDate) -> text.get(R.string.sale_due_before_purchase)
+            interestBasisPoints == null -> text.get(R.string.sale_interest_invalid)
             else -> null
         }
         if (saveError != null || customer == null) return
@@ -411,14 +416,14 @@ class NewPurchaseViewModel internal constructor(
                 // Undoing cancels the sale: it stays in the customer's history as canceled.
                 messages.show(
                     UserMessage(
-                        text = AppText.get(R.string.sale_recorded, total.format()),
-                        undoneText = AppText.get(R.string.sale_canceled),
+                        text = text.get(R.string.sale_recorded, total.format()),
+                        undoneText = text.get(R.string.sale_canceled),
                         undo = { repository.cancelPurchase(purchaseId) },
                     ),
                 )
                 saved = true
             } catch (e: Exception) {
-                saveError = friendlyError(e)
+                saveError = text.friendlyError(e)
             } finally {
                 saving = false
             }
@@ -445,13 +450,13 @@ class NewPurchaseViewModel internal constructor(
                 } else {
                     repository.updatePurchase(purchaseId, newPurchase(customer))
                 }
-                messages.show(UserMessage(AppText.get(R.string.sale_updated)))
+                messages.show(UserMessage(text.get(R.string.sale_updated)))
                 saved = true
             } catch (e: PurchaseHasPaymentsException) {
                 // A payment was recorded since the screen opened (on another phone, for example).
-                saveError = AppText.get(R.string.sale_edit_has_payments)
+                saveError = text.get(R.string.sale_edit_has_payments)
             } catch (e: Exception) {
-                saveError = friendlyError(e)
+                saveError = text.friendlyError(e)
             } finally {
                 saving = false
             }

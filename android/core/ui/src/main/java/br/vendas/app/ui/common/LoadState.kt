@@ -27,7 +27,7 @@ sealed interface LoadState<out T> {
 }
 
 /** The failure to show for [error]: a friendly message in the app's language and its [ErrorKind]. */
-fun failureOf(error: Throwable): LoadState.Failed = LoadState.Failed(friendlyError(error), errorKind(error))
+fun failureOf(error: Throwable, text: AppText): LoadState.Failed = LoadState.Failed(text.friendlyError(error), errorKind(error))
 
 /**
  * Runs [load] now and again after every repository change, so a screen that
@@ -40,6 +40,7 @@ fun failureOf(error: Throwable): LoadState.Failed = LoadState.Failed(friendlyErr
 class AutoLoader<T>(
     scope: CoroutineScope,
     changes: Flow<Int>,
+    private val text: AppText,
     private val load: suspend () -> T,
 ) {
     private val retries = MutableStateFlow(0)
@@ -54,7 +55,7 @@ class AutoLoader<T>(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    failed(failureOf(e))
+                    failed(failureOf(e, text))
                 }
             }
         }

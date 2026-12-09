@@ -17,14 +17,12 @@ import org.junit.runner.Description
  * loads on a background thread. Both go to [dispatcher], whose virtual clock `runTest` shares: work
  * queued by the ViewModel runs only when the test lets it (`advanceUntilIdle()`, or while a Turbine
  * `awaitItem()` waits), so each step can be checked in order and no test depends on thread timing.
- * Texts come from [TestTexts], since Android resources are not loaded either.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainDispatcherRule(val dispatcher: TestDispatcher = StandardTestDispatcher()) : TestWatcher() {
     override fun starting(description: Description) {
         Dispatchers.setMain(dispatcher)
         AutoLoader.workDispatcher = dispatcher
-        TestTexts.install()
     }
 
     override fun finished(description: Description) {

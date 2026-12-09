@@ -39,7 +39,6 @@ import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.vendas.app.core.ui.R
-import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.sendImageOnWhatsApp
@@ -66,6 +65,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
     var pendingBitmap by remember { mutableStateOf<Bitmap?>(null) }
     val savedText = stringResource(R.string.receipt_saved)
     val saveFailedText = stringResource(R.string.receipt_save_failed)
+    val filePrefix = stringResource(R.string.receipt_file_prefix)
 
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
         val bitmap = pendingBitmap
@@ -112,7 +112,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                         onClick = {
                             scope.launch {
                                 val bitmap = capture()
-                                val uri = withContext(Dispatchers.IO) { cacheForSharing(context, bitmap, fileName(data)) }
+                                val uri = withContext(Dispatchers.IO) { cacheForSharing(context, bitmap, fileName(data, filePrefix)) }
                                 sendToCustomer(context, uri, data)
                             }
                         },
@@ -125,7 +125,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                             onClick = {
                                 scope.launch {
                                     val bitmap = capture()
-                                    val uri = withContext(Dispatchers.IO) { cacheForSharing(context, bitmap, fileName(data)) }
+                                    val uri = withContext(Dispatchers.IO) { cacheForSharing(context, bitmap, fileName(data, filePrefix)) }
                                     share(context, uri)
                                 }
                             },
@@ -137,7 +137,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                             onClick = {
                                 scope.launch {
                                     pendingBitmap = capture()
-                                    saveLauncher.launch(fileName(data))
+                                    saveLauncher.launch(fileName(data, filePrefix))
                                 }
                             },
                             modifier = Modifier.weight(1f),
@@ -149,9 +149,9 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
     }
 }
 
-private fun fileName(data: ReceiptData): String {
+private fun fileName(data: ReceiptData, prefix: String): String {
     val name = data.customer.name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
-    return "${AppText.get(R.string.receipt_file_prefix)}-$name-${data.purchase.purchaseDate}.png"
+    return "$prefix-$name-${data.purchase.purchaseDate}.png"
 }
 
 private fun writePng(context: Context, bitmap: Bitmap, uri: Uri): Boolean =
