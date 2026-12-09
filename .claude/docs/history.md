@@ -6,7 +6,6 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| #70 | Launcher icon: the TAT symbol in violet and orange on deep navy, no wordmark (was white and orange on violet) | [design-system.md](design-system.md) |
 
 ## Pull requests in 0.13.1
 
