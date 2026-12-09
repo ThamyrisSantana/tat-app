@@ -9,7 +9,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 ## Pull requests in 0.13.1
 
-In preparation as 0.13.1 (versionCode 34) on `release/v0.13.1`, branched from `master` after 0.13.0 merged: visual changes only (0.14.0 is kept for the Room/Flow sync). Feature PRs target `release/v0.13.1`.
+In preparation as 0.13.1 (versionCode 34) on `release/v0.13.1`, branched from `master` after 0.13.0 merged: the new icon and totals cards, the terms of use and privacy links, and more ViewModel tests; no migration (0.14.0 is kept for the Room/Flow sync). Feature PRs target `release/v0.13.1`.
 
 | PR | Change | Details in |
 |---|---|---|
