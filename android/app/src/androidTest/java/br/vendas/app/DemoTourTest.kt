@@ -110,7 +110,7 @@ class DemoTourTest {
         pause()
         compose.onNodeWithText("Maria Silva").performClick()
         pause()
-        compose.onNodeWithText("Adicionar produto").performClick()
+        compose.onNodeWithText("Adicionar item").performClick()
         pause()
         compose.onNodeWithText("Camiseta").performClick()
         pause()

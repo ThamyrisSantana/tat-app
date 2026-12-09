@@ -27,4 +27,5 @@ Every PR that changes an important decision about business rules, technology or 
 | [0019](0019-money-writes-only-through-functions.md) | Money tables are written only by the database functions | Accepted |
 | [0020](0020-injected-clock-and-texts.md) | "Today" (`Clock`) and translated texts (`AppText`) are injected, not global | Accepted |
 | [0021](0021-forget-a-customer-and-export.md) | A customer can be anonymised for good; the seller exports her data as spreadsheets | Accepted |
+| [0022](0022-services-in-the-catalog.md) | Services share the catalog with products; every text is gender-neutral | Accepted |
 | [0023](0023-component-catalog.md) | Design system previews feed a Showkase catalog app and Roborazzi screenshot tests | Accepted |

@@ -6,11 +6,11 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| — | Component catalog: a `@Preview` of every design system component by category (with 200% text), the `:catalog` app (Showkase, debug only) and Roborazzi screenshot tests compared with master in CI; `ConfirmDialog`'s card split out as `ConfirmDialogCard`. No change for the seller | [design-system.md](design-system.md), [ADR 0023](../../docs/adr/0023-component-catalog.md) |
+| #76 | Component catalog: a `@Preview` of every design system component by category (with 200% text), the `:catalog` app (Showkase, debug only) and Roborazzi screenshot tests compared with master in CI; `ConfirmDialog`'s card split out as `ConfirmDialogCard`. No change for the seller | [design-system.md](design-system.md), [ADR 0023](../../docs/adr/0023-component-catalog.md) |
 
 ## Pull requests in 0.13.1
 
-In preparation as 0.13.1 (versionCode 34) on `release/v0.13.1`, branched from `master` after 0.13.0 merged: visual changes only (0.14.0 is kept for the Room/Flow sync). Feature PRs target `release/v0.13.1`.
+In preparation as 0.13.1 (versionCode 34) on `release/v0.13.1`, branched from `master` after 0.13.0 merged: the new icon and totals cards, the terms of use and privacy links, more ViewModel tests, gender-neutral texts and services in the catalog; no migration (0.14.0 is kept for the Room/Flow sync). Feature PRs target `release/v0.13.1`.
 
 | PR | Change | Details in |
 |---|---|---|
@@ -18,6 +18,7 @@ In preparation as 0.13.1 (versionCode 34) on `release/v0.13.1`, branched from `m
 | #72 | The "Total a receber" card on Início and "Vendidos no mês" / "Vendidos no ano" on Relatórios use the dark "Resumo do dia" style: `HeroStyle.NAVY`, tokens `darkCard` and `onDarkCardMuted`, coloured TAT arcs in the corner | [design-system.md](design-system.md) |
 | #74 | Unit tests for the last five ViewModels (Login, Settings, ShopSetup, Root, AppUpdate) and `SettingsRepository`; the shop's phone copy moves behind `ShopSettingsStore` and Google Play behind `UpdateSource` so they run on the JVM. No change for the seller | [testing.md](testing.md) |
 | #73 | Terms of use rewritten (`site/termos/`: LGPD controller/operator roles, banned uses, future paid plan, not a lender); privacy policy updated for service providers, interest, anonymising and export; the public pages link to each other; links to both pages under the login forms and in Ajustes | [product.md](product.md) |
+| #75 | Gender-neutral texts everywhere ("você", "seu negócio", "quem compra", "clientela"; no "Obrigada", "a cliente", "sua loja") and services in the catalog: "Produtos" becomes "Catálogo", texts say "item" or "produto ou serviço", reports show "Mais vendidos"; demo data gets two services. No migration ([ADR 0022](../../docs/adr/0022-services-in-the-catalog.md)) | [product.md](product.md) |
 
 ## Pull requests in 0.13.0
 
