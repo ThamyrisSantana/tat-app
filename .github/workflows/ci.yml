@@ -310,6 +310,17 @@ jobs:
           path: android/core/designsystem/build/outputs/roborazzi/
           retention-days: 90
 
+      # The screenshot tests' own results (stack traces of a preview that failed to draw).
+      - name: Upload test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-test-reports
+          path: |
+            android/core/designsystem/build/reports/tests/
+            android/core/designsystem/build/test-results/
+          retention-days: 7
+
       - name: Upload screenshots and comparison
         if: ${{ always() && github.ref != 'refs/heads/master' }}
         uses: actions/upload-artifact@v7
