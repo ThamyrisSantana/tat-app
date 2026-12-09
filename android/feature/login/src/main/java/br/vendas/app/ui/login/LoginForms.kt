@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthGateway
+import br.vendas.app.ui.common.LegalPages
+import br.vendas.app.ui.common.openWebPage
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.ButtonShape
 import br.vendas.app.ui.design.ErrorText
@@ -70,6 +72,23 @@ private fun SubmitButton(text: String, busyText: String, viewModel: LoginViewMod
     )
 }
 
+/** "Ao continuar, você concorda com…" with links to the terms of use and the privacy policy. */
+@Composable
+private fun LegalLine() {
+    val context = LocalContext.current
+    Text(
+        stringResource(R.string.legal_agree),
+        style = MaterialTheme.typography.bodySmall,
+        color = AppTheme.colors.muted,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    )
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        TextLink(stringResource(R.string.legal_terms), onClick = { openWebPage(context, LegalPages.TERMS) })
+        TextLink(stringResource(R.string.legal_privacy), onClick = { openWebPage(context, LegalPages.PRIVACY) })
+    }
+}
+
 /** "Ainda não tem conta? Criar conta" */
 @Composable
 private fun SwitchLine(question: String, action: String, onClick: () -> Unit) {
@@ -93,6 +112,7 @@ internal fun ColumnScope.SignInForm(viewModel: LoginViewModel) {
     Feedback(viewModel)
     SubmitButton(stringResource(R.string.signin_button), stringResource(R.string.signin_busy), viewModel, viewModel::signIn)
     SwitchLine(stringResource(R.string.signin_no_account), stringResource(R.string.signin_create_account)) { viewModel.open(AuthStep.SIGN_UP) }
+    LegalLine()
 }
 
 @Composable
@@ -109,6 +129,7 @@ internal fun ColumnScope.SignUpForm(viewModel: LoginViewModel) {
     Feedback(viewModel)
     SubmitButton(stringResource(R.string.signup_button), stringResource(R.string.signup_busy), viewModel, viewModel::signUp)
     SwitchLine(stringResource(R.string.signup_has_account), stringResource(R.string.signin_button)) { viewModel.open(AuthStep.SIGN_IN) }
+    LegalLine()
 }
 
 @Composable

@@ -1,6 +1,6 @@
 name: Pages
 
-# Publishes the public site in site/ (privacy policy and account-deletion page)
+# Publishes the public site in site/ (privacy policy, terms of use, account deletion)
 # to GitHub Pages. Repository Settings > Pages > Source must be "GitHub Actions".
 on:
   push:
