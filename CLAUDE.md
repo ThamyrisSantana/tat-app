@@ -1,6 +1,6 @@
 # TAT: working context for Claude Code
 
-TAT is an Android "crediário digital": a self-employed seller records her customers, what each one bought on credit, the installments still owed and the payments received, and sends reminders and receipts over WhatsApp. Her customers never use the app. It is **sale on credit, not a loan**.
+TAT is an Android "crediário digital": a self-employed person who sells products or services records their customers, what each one bought on credit, the installments still owed and the payments received, and sends reminders and receipts over WhatsApp. Their customers never use the app. It is **sale on credit, not a loan**.
 
 This file is short on purpose. It holds the rules that apply to every task and an index of topic files. **Before starting a task, open the topic files its row in the index names, and only those.** `README.md` is the public overview and `docs/SETUP.md` has the setup steps (Supabase, Google sign-in, release key); neither is repeated here.
 

@@ -69,7 +69,7 @@ class AppFlowTest {
     fun everyMainScreenPassesTheAccessibilityChecks() {
         waitForText("Parcelas atrasadas")
         compose.onRoot().tryPerformAccessibilityChecks()
-        for ((tab, text) in listOf("Clientes" to "Ana Lima", "Relatórios" to "Recebido", "Produtos" to "Camiseta")) {
+        for ((tab, text) in listOf("Clientes" to "Ana Lima", "Relatórios" to "Recebido", "Catálogo" to "Camiseta")) {
             compose.onNodeWithContentDescription(tab).performClick()
             waitForText(text)
             compose.onRoot().tryPerformAccessibilityChecks()
@@ -77,7 +77,7 @@ class AppFlowTest {
         openCustomer("Ana Lima")
         compose.onRoot().tryPerformAccessibilityChecks()
         compose.onNodeWithText("Nova compra").performClick()
-        waitForText("Adicionar produto")
+        waitForText("Adicionar item")
         compose.onRoot().tryPerformAccessibilityChecks()
     }
 
@@ -111,7 +111,7 @@ class AppFlowTest {
 
         // The balance tile shows exactly what is left: 85,00 - 50,00.
         waitForText("R$ 35,00", exact = true)
-        assertTrue(compose.onAllNodesWithText("Atrasado há", substring = true).fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodesWithText("Em atraso há", substring = true).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
@@ -140,7 +140,7 @@ class AppFlowTest {
 
         // The edit screen opens with the sale's items; add one more product.
         waitForText("Salvar alterações")
-        compose.onNodeWithText("Adicionar produto").performClick()
+        compose.onNodeWithText("Adicionar item").performClick()
         compose.onNodeWithText("Camiseta").performClick()
         compose.onNodeWithText("Salvar alterações").performClick()
 
@@ -185,7 +185,7 @@ class AppFlowTest {
         compose.onNodeWithText("WhatsApp com DDD *").performTextInput("(21) 97777-6666")
         compose.onNodeWithText("Salvar cliente").performClick()
 
-        waitForText("Este número de WhatsApp já é do cliente Ana Lima.")
+        waitForText("Este número de WhatsApp já está no cadastro de Ana Lima.")
     }
 
     @Test
@@ -202,7 +202,7 @@ class AppFlowTest {
     fun purchaseInInstallmentsShowsThePlanAndUpdatesTheBalance() {
         openCustomer("Ana Lima")
         compose.onNodeWithText("Nova compra").performClick()
-        compose.onNodeWithText("Adicionar produto").performClick()
+        compose.onNodeWithText("Adicionar item").performClick()
         compose.onNodeWithText("Camiseta").performClick()
         compose.onNodeWithText("A prazo").performClick()
         compose.onNodeWithContentDescription("Mais parcelas").performClick()
@@ -225,7 +225,7 @@ class AppFlowTest {
         compose.onNodeWithText("Nome ou número").performTextInput("maria")
         compose.onNodeWithText("Maria Silva").performClick()
 
-        compose.onNodeWithText("Adicionar produto").performClick()
+        compose.onNodeWithText("Adicionar item").performClick()
         compose.onNodeWithText("Camiseta").performClick()
         compose.onNodeWithText("Salvar venda").performClick()
 
@@ -254,9 +254,9 @@ class AppFlowTest {
     fun productMissingFromThePickerCanBeCreatedAndAdded() {
         openCustomer("Ana Lima")
         compose.onNodeWithText("Nova compra").performClick()
-        compose.onNodeWithText("Adicionar produto").performClick()
+        compose.onNodeWithText("Adicionar item").performClick()
         compose.onNodeWithText("Buscar").performTextInput("blusa")
-        compose.onNodeWithText("Nenhum produto encontrado.").assertIsDisplayed()
+        compose.onNodeWithText("Nenhum item encontrado.").assertIsDisplayed()
 
         compose.onNodeWithText("Cadastrar \"Blusa\"").performClick()
         compose.onNodeWithText("Preço (R$)").performTextInput("49,90")
@@ -269,8 +269,8 @@ class AppFlowTest {
     fun reportsShowSalesAndTopProducts() {
         compose.onNodeWithContentDescription("Relatórios").performClick()
         waitForText("Vendido no mês")
-        scrollList().performScrollToNode(hasText("Produtos mais vendidos"))
-        compose.onNodeWithText("Produtos mais vendidos").assertIsDisplayed()
+        scrollList().performScrollToNode(hasText("Mais vendidos"))
+        compose.onNodeWithText("Mais vendidos").assertIsDisplayed()
     }
 
     @Test
@@ -378,8 +378,8 @@ class AppFlowTest {
 
     private fun openNewCustomerForm() {
         compose.onNodeWithContentDescription("Clientes").performClick()
-        waitForText("Novo cliente")
-        compose.onNodeWithText("Novo cliente").performClick()
+        waitForText("Cadastrar cliente")
+        compose.onNodeWithText("Cadastrar cliente").performClick()
         waitForText("As iniciais aparecem na lista de clientes")
     }
 
