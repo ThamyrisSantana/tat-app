@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand violet (Violeta Pulso). -->
-    <color name="ic_launcher_background">#6A3CF5</color>
+    <!-- Brand ink (deep navy), the same as the ink colour in the theme. -->
+    <color name="ic_launcher_background">#15112B</color>
 </resources>
