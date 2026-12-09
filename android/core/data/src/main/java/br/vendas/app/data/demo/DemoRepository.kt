@@ -212,6 +212,9 @@ class DemoRepository(private val clock: Clock = SHOP_CLOCK) : SalesRepository {
         val moletom = Product(newId(), "Moletom", Money(12000), active = true)
         val ecobag = Product(newId(), "Ecobag", Money(3000), active = true)
         val chaveiro = Product(newId(), "Chaveiro", Money(1200), active = true)
+        // Services sit in the same catalog as products: a sale of one is quantity 1.
+        val escova = Product(newId(), "Escova", Money(6000), active = true)
+        val manicure = Product(newId(), "Manicure", Money(3500), active = true)
 
         val maria = Customer(newId(), "Maria Silva", "+5511999998888", null)
         val joao = Customer(newId(), "João Souza", "+5511988887777", "Prefere pagar no dia 10")
@@ -222,7 +225,7 @@ class DemoRepository(private val clock: Clock = SHOP_CLOCK) : SalesRepository {
         val fernanda = Customer(newId(), "Fernanda Rocha", "+5521933332222", "Cliente desde 2025")
         data = SalesSnapshot(
             customers = listOf(maria, joao, ana, pedro, juliana, lucas, fernanda).map { CustomerRecord(it, active = true) },
-            products = listOf(camiseta, bone, caneca, moletom, ecobag, chaveiro),
+            products = listOf(camiseta, bone, caneca, moletom, ecobag, chaveiro, escova, manicure),
             purchases = emptyList(),
         )
 
@@ -265,6 +268,9 @@ class DemoRepository(private val clock: Clock = SHOP_CLOCK) : SalesRepository {
         buy(juliana, today.minusDays(20), 2, caneca to 4)
         buy(fernanda, today.minusDays(15), 3, camiseta to 3, source = PurchaseSource.WHATSAPP)
         buy(joao, today.minusDays(3), 1, bone to 1)
+        // Services: a manicure paid on the spot and an "Escova R$ 60 em 2x" not due yet.
+        buy(fernanda, today.minusDays(9), 1, manicure to 1)
+        buy(juliana, today.minusDays(2), 2, escova to 1)
 
         lucasPurchase.installments.filter { !it.dueDate.isAfter(today) }.forEach {
             pay(lucas, it.amount.cents, it.dueDate)
