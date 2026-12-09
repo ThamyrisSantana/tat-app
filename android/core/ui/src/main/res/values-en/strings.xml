@@ -66,8 +66,10 @@
     <string name="customer_anonymize_confirm">Erase for good</string>
     <string name="customer_anonymize_title">Erase %1$s\'s data?</string>
     <string name="customer_remove">Remove customer</string>
-    <string name="customer_remove_body">The customer leaves the list, but the purchase history is kept.</string>
+    <string name="customer_remove_body">The customer leaves the list, but the purchase history is kept. With an installment still open, they stay in the list until it is paid off, without new sales.</string>
     <string name="customer_remove_title">Remove customer?</string>
+    <string name="customer_removed">Removed</string>
+    <string name="customer_removed_note">Removed. Stays in the list until what is open is paid off, and takes no new sales.</string>
     <string name="customer_save">Save customer</string>
     <string name="customer_total_paid">Paid %1$s of %2$s in purchases</string>
     <string name="customer_whatsapp">WhatsApp %1$s</string>
