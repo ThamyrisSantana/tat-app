@@ -1,5 +1,6 @@
 package br.vendas.app.testing
 
+import br.vendas.app.data.CustomerHasOpenBalanceException
 import br.vendas.app.data.CustomerRecord
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
@@ -8,6 +9,7 @@ import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SalesSnapshot
 import br.vendas.app.data.SyncStatus
+import br.vendas.app.data.withPayment
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
 import br.vendas.app.domain.CustomerInput
@@ -29,6 +31,7 @@ import br.vendas.app.domain.today
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.time.Clock
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
@@ -43,8 +46,10 @@ import java.time.OffsetDateTime
  * - [failNext]: the next operation throws this error (a lost connection, a duplicate phone...).
  * - [failAlways]: every operation throws it until set back to null.
  * - [calls]: the operations called, in order, to check what the ViewModel asked for.
+ *
+ * "Today" comes from [clock], fixed on [TEST_TODAY] unless a test passes another day.
  */
-class FakeSalesRepository : SalesRepository {
+class FakeSalesRepository(private val clock: Clock = fixedClock()) : SalesRepository {
     private val _changes = MutableStateFlow(0)
     override val changes: StateFlow<Int> = _changes.asStateFlow()
 
@@ -117,7 +122,7 @@ class FakeSalesRepository : SalesRepository {
 
     override suspend fun customerBalances(): List<CustomerBalance> {
         call("customerBalances")
-        return data.customerBalances(today())
+        return data.customerBalances(clock.today())
     }
 
     override suspend fun customer(id: String): Customer {
@@ -127,7 +132,7 @@ class FakeSalesRepository : SalesRepository {
 
     override suspend fun customerBalance(id: String): CustomerBalance {
         call("customerBalance")
-        return data.customerBalance(id, today())
+        return data.customerBalance(id, clock.today())
     }
 
     override suspend fun createCustomer(input: CustomerInput): Customer {
@@ -153,6 +158,12 @@ class FakeSalesRepository : SalesRepository {
     override suspend fun deactivateCustomer(id: String) {
         call("deactivateCustomer")
         write(data.copy(customers = data.customers.map { if (it.customer.id == id) it.copy(active = false) else it }))
+    }
+
+    override suspend fun anonymizeCustomer(id: String) {
+        call("anonymizeCustomer")
+        if (data.owesSomething(id)) throw CustomerHasOpenBalanceException()
+        write(data.anonymized(id))
     }
 
     override suspend fun products(includeInactive: Boolean): List<Product> {
@@ -224,7 +235,7 @@ class FakeSalesRepository : SalesRepository {
         call("cancelPurchase")
         val purchase = data.purchase(purchaseId)
         if (purchase.hasPayments) throw PurchaseHasPaymentsException()
-        replacePurchase(purchase.copy(canceledAt = OffsetDateTime.now()))
+        replacePurchase(purchase.copy(canceledAt = OffsetDateTime.now(clock)))
     }
 
     override suspend fun deletePurchase(purchaseId: String) {
@@ -237,17 +248,36 @@ class FakeSalesRepository : SalesRepository {
         write(data.copy(purchases = data.purchases.map { if (it.id == purchase.id) purchase else it }))
     }
 
-    /** Records the payment only; spreading it over installments is tested in PaymentAllocatorTest. */
+    /**
+     * Spreads the payment over the open installments as the server does (the app's mirrored rule),
+     * so balances, "paid off" and the payment lists follow. Throws PaymentExceedsOpenAmountException
+     * when it is more than what is open.
+     */
     override suspend fun registerPayment(input: NewPayment): String {
         call("registerPayment")
-        val payment = Payment(newId("payment"), input.customerId, input.amount, input.paidOn, input.notes, emptyList())
-        write(data.copy(payments = data.payments + payment))
-        return payment.id
+        val id = newId("payment")
+        write(data.withPayment(id, input))
+        return id
     }
 
+    /** Removes the payment and gives back to each installment what it had received from it. */
     override suspend fun deletePayment(paymentId: String) {
         call("deletePayment")
-        write(data.copy(payments = data.payments.filterNot { it.id == paymentId }))
+        val payment = data.payments.firstOrNull { it.id == paymentId } ?: return
+        val returned = payment.allocations.associate { it.installmentId to it.amount }
+        write(
+            data.copy(
+                purchases = data.purchases.map { purchase ->
+                    purchase.copy(
+                        installments = purchase.installments.map { installment ->
+                            val amount = returned[installment.id] ?: return@map installment
+                            installment.copy(paidAmount = installment.paidAmount - amount, paidAt = null)
+                        },
+                    )
+                },
+                payments = data.payments - payment,
+            ),
+        )
     }
 
     override suspend fun paymentsOfCustomer(customerId: String): List<Payment> {

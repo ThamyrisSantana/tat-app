@@ -24,3 +24,7 @@ Option 3, chosen by the owner on 2026-12-07. Repository `ThamyrisSantana/tat-bac
 - A failed dump or restore fails the run and GitHub emails the owner. Drills done by hand are logged in `docs/security.md`.
 - When the paid plan starts, Supabase's own backups can be added; this workflow stays, since it is the only one tested by restoring.
 - The private repository must never be made public. Files: `tat-backups/.github/workflows/backup.yml`, `scripts/row-counts.sql`, and its README for restoring by hand.
+
+## Updates
+
+- 2026-12-08: a failed night also opens an issue labelled `backup-failed` in the private repository that mentions the owner (or comments on the open one), and the next night that passes closes it. GitHub's own failure e-mail reaches only whoever last changed the schedule, so the issue is the alert.

@@ -25,6 +25,7 @@ interface SalesRemote {
     suspend fun createCustomer(input: CustomerInput): Customer
     suspend fun updateCustomer(id: String, input: CustomerInput)
     suspend fun deactivateCustomer(id: String)
+    suspend fun anonymizeCustomer(id: String)
     suspend fun createProduct(name: String, price: Money): Product
     suspend fun updateProduct(id: String, name: String, price: Money, active: Boolean)
     suspend fun deleteProduct(id: String)

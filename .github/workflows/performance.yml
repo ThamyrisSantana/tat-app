@@ -1,8 +1,9 @@
 # Generates the Baseline Profile and measures cold start and customer-list scrolling with
-# Macrobenchmark, without and with that profile, on an Android emulator. Run by hand
-# (Actions → Performance → Run workflow) after a change to startup or to the screens the
-# profile covers, and by itself on pull requests that change the measurements. It never
-# runs on the owner's PC (the emulator freezes it).
+# Macrobenchmark, without and with that profile, on an Android emulator. Runs every Monday on
+# master (so the "master" folder of perf-results always has a recent profile and numbers to
+# compare against), by hand (Actions → Performance → Run workflow) after a change to startup or
+# to the screens the profile covers, and by itself on pull requests that change the
+# measurements. It never runs on the owner's PC (the emulator freezes it).
 #
 # Emulator numbers are not a real phone's, but before and after are measured on the same
 # emulator in the same run, so the change between them is meaningful.
@@ -14,6 +15,10 @@ name: Performance
 
 on:
   workflow_dispatch:
+  # Weekly on master (scheduled runs always use the default branch). Monday 05:17 UTC,
+  # 02:17 in Brasília: off the hour, when GitHub's runners are least busy.
+  schedule:
+    - cron: "17 5 * * 1"
   # Also when the measurements themselves change in a pull request.
   pull_request:
     branches: [master]

@@ -2,6 +2,7 @@ package br.vendas.app.data.demo
 
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.AuthState
+import br.vendas.app.data.CustomerHasOpenBalanceException
 import br.vendas.app.data.CustomerRecord
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
@@ -27,13 +28,14 @@ import br.vendas.app.domain.Payment
 import br.vendas.app.domain.Product
 import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.PurchaseSource
-import br.vendas.app.domain.SHOP_ZONE
+import br.vendas.app.domain.SHOP_CLOCK
 import br.vendas.app.domain.today
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.Clock
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
@@ -41,7 +43,7 @@ import java.time.OffsetDateTime
  * In-memory data used when Supabase is not configured. Starts with six months
  * of sample sales and payments; everything is lost when the app closes.
  */
-class DemoRepository : SalesRepository {
+class DemoRepository(private val clock: Clock = SHOP_CLOCK) : SalesRepository {
 
     private val mutex = Mutex()
     private val _changes = MutableStateFlow(0)
@@ -60,11 +62,11 @@ class DemoRepository : SalesRepository {
 
     override suspend fun snapshot(): SalesSnapshot = read { it }
 
-    override suspend fun customerBalances(): List<CustomerBalance> = read { it.customerBalances(today()) }
+    override suspend fun customerBalances(): List<CustomerBalance> = read { it.customerBalances(clock.today()) }
 
     override suspend fun customer(id: String): Customer = read { it.customer(id) }
 
-    override suspend fun customerBalance(id: String): CustomerBalance = read { it.customerBalance(id, today()) }
+    override suspend fun customerBalance(id: String): CustomerBalance = read { it.customerBalance(id, clock.today()) }
 
     override suspend fun createCustomer(input: CustomerInput): Customer = write {
         ensurePhoneFree(input.phone, exceptId = null)
@@ -84,6 +86,12 @@ class DemoRepository : SalesRepository {
 
     override suspend fun deactivateCustomer(id: String) = write {
         data = data.copy(customers = data.customers.map { if (it.customer.id == id) it.copy(active = false) else it })
+    }
+
+    override suspend fun anonymizeCustomer(id: String) = write {
+        data.customer(id)
+        if (data.owesSomething(id)) throw CustomerHasOpenBalanceException()
+        data = data.anonymized(id)
     }
 
     override suspend fun products(includeInactive: Boolean): List<Product> = read { it.products(includeInactive) }
@@ -130,7 +138,7 @@ class DemoRepository : SalesRepository {
     override suspend fun cancelPurchase(purchaseId: String) = write {
         val purchase = data.purchase(purchaseId)
         if (purchase.hasPayments) throw PurchaseHasPaymentsException()
-        val canceled = purchase.copy(canceledAt = OffsetDateTime.now(SHOP_ZONE))
+        val canceled = purchase.copy(canceledAt = OffsetDateTime.now(clock))
         data = data.copy(purchases = data.purchases.map { if (it.id == purchaseId) canceled else it })
     }
 
@@ -218,7 +226,7 @@ class DemoRepository : SalesRepository {
             purchases = emptyList(),
         )
 
-        val today = today()
+        val today = clock.today()
         fun buy(
             customer: Customer,
             date: LocalDate,

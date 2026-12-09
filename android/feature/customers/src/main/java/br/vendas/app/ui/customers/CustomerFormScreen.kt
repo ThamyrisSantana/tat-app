@@ -66,6 +66,7 @@ fun CustomerFormScreen(
 ) {
     val customerId = viewModel.customerId
     var confirmRemove by remember { mutableStateOf(false) }
+    var confirmAnonymize by remember { mutableStateOf(false) }
 
     LaunchedEffect(viewModel.finished) {
         when (val result = viewModel.finished) {
@@ -172,6 +173,11 @@ fun CustomerFormScreen(
                     enabled = !viewModel.saving,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 ) { Text(stringResource(R.string.customer_remove), color = AppTheme.colors.dangerText) }
+                TextButton(
+                    onClick = { confirmAnonymize = true },
+                    enabled = !viewModel.saving,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.customer_anonymize), color = AppTheme.colors.dangerText) }
             }
         }
     }
@@ -188,6 +194,20 @@ fun CustomerFormScreen(
                 viewModel.remove()
             },
             onDismiss = { confirmRemove = false },
+        )
+    }
+
+    if (confirmAnonymize) {
+        ConfirmDialog(
+            title = stringResource(R.string.customer_anonymize_title, viewModel.name.trim()),
+            message = stringResource(R.string.customer_anonymize_body),
+            confirmText = stringResource(R.string.customer_anonymize_confirm),
+            dismissText = stringResource(R.string.action_cancel),
+            icon = AppIcons.Trash,
+            busy = viewModel.saving,
+            error = viewModel.generalError,
+            onConfirm = viewModel::anonymize,
+            onDismiss = { if (!viewModel.saving) confirmAnonymize = false },
         )
     }
 }

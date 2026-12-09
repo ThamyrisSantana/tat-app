@@ -10,6 +10,11 @@
 #   GOOGLE_WEB_CLIENT_ID       the Web client ID for "Continuar com Google"
 #   PLAY_SERVICE_ACCOUNT_JSON  JSON key of the Google Cloud service account with Play Console access
 #   SENTRY_DSN                 optional: the Sentry project's DSN; without it the build has no crash reports
+#   SENTRY_AUTH_TOKEN          optional: a Sentry organization token, to upload R8's mapping so crash
+#                              reports show readable stack traces; without it they stay obfuscated
+# Repository variables (same page, Variables tab; not secret), needed with SENTRY_AUTH_TOKEN:
+#   SENTRY_ORG                 the organization slug in Sentry
+#   SENTRY_PROJECT             the project slug in Sentry
 # See docs/SETUP.md, "Publishing from GitHub".
 name: Release
 
@@ -70,6 +75,9 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           PLAY_UPLOAD: ${{ inputs.play_upload }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
         run: |
           # Without these the build would silently fall back to the debug key or to demo mode.
           required="UPLOAD_KEYSTORE_BASE64 UPLOAD_KEYSTORE_PASSWORD UPLOAD_KEY_PASSWORD SUPABASE_URL SUPABASE_ANON_KEY GOOGLE_WEB_CLIENT_ID"
@@ -79,6 +87,9 @@ jobs:
             if [ -z "${!name}" ]; then echo "::error::Missing repository secret $name"; missing=1; fi
           done
           if [ -z "$SENTRY_DSN" ]; then echo "::warning::No SENTRY_DSN secret: this build will not send crash reports."; fi
+          if [ -n "$SENTRY_DSN" ] && { [ -z "$SENTRY_AUTH_TOKEN" ] || [ -z "$SENTRY_ORG" ] || [ -z "$SENTRY_PROJECT" ]; }; then
+            echo "::warning::No SENTRY_AUTH_TOKEN secret or SENTRY_ORG/SENTRY_PROJECT variable: crash reports of this build will show obfuscated stack traces."
+          fi
           exit $missing
 
       - name: Write signing key and local.properties
@@ -92,6 +103,9 @@ jobs:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: |
           keystore="$RUNNER_TEMP/tat-upload.jks"
+          # Names this build's R8 mapping in Sentry (the app sends it with each crash report).
+          proguard_uuid=$(cat /proc/sys/kernel/random/uuid)
+          echo "SENTRY_PROGUARD_UUID=$proguard_uuid" >> "$GITHUB_ENV"
           printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$keystore"
           # A backslash starts an escape in .properties files, so double it.
           esc() { printf '%s' "${1//\\/\\\\}"; }
@@ -100,6 +114,7 @@ jobs:
             echo "supabase.anonKey=$(esc "$SUPABASE_ANON_KEY")"
             echo "google.webClientId=$(esc "$GOOGLE_WEB_CLIENT_ID")"
             echo "sentry.dsn=$(esc "$SENTRY_DSN")"
+            echo "sentry.proguardUuid=$proguard_uuid"
             echo "release.storeFile=$keystore"
             echo "release.storePassword=$(esc "$UPLOAD_KEYSTORE_PASSWORD")"
             echo "release.keyAlias=tat-upload"
@@ -109,6 +124,26 @@ jobs:
       - name: Unit tests and signed bundle
         working-directory: android
         run: ./gradlew testDebugUnitTest bundleRelease
+
+      # The same mapping goes to Play below; Sentry needs its own copy, under the UUID built into the app.
+      # Skipped without a token: the build still works, its crash reports just stay obfuscated.
+      # A Sentry outage never stops a release: the step turns red and the bundle still goes to Play.
+      - name: Upload R8 mapping to Sentry
+        continue-on-error: true
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          if [ -z "$SENTRY_DSN" ] || [ -z "$SENTRY_AUTH_TOKEN" ] || [ -z "$SENTRY_ORG" ] || [ -z "$SENTRY_PROJECT" ]; then
+            echo "Sentry upload skipped (no DSN, token or org/project variables)."
+            exit 0
+          fi
+          npx --yes @sentry/cli@3.8.4 upload-proguard \
+            --org "$SENTRY_ORG" --project "$SENTRY_PROJECT" \
+            --uuid "$SENTRY_PROGUARD_UUID" \
+            android/app/build/outputs/mapping/release/mapping.txt
 
       - name: Remove key and local.properties
         if: always()

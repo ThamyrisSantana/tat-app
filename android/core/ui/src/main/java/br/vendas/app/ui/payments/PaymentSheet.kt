@@ -59,6 +59,7 @@ import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.DateChip
 import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.formatShort
+import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.FieldShape
@@ -92,13 +93,14 @@ data class PaymentContext(
             purchaseId: String? = null,
             installmentId: String? = null,
             today: LocalDate,
+            text: AppText,
         ): PaymentContext {
             val candidates = snapshot.allocationCandidates(customerId, purchaseId)
             val purchases = snapshot.purchases.filter { it.customerId == customerId }
             val labels = purchases.flatMap { purchase ->
                 purchase.installments.map { installment ->
-                    val prefix = if (purchaseId == null) AppText.get(R.string.pay_purchase_prefix, purchase.purchaseDate.formatShort()) else ""
-                    installment.id to AppText.get(
+                    val prefix = if (purchaseId == null) text.get(R.string.pay_purchase_prefix, purchase.purchaseDate.formatShort()) else ""
+                    installment.id to text.get(
                         R.string.pay_installment_label,
                         prefix,
                         installment.number,
@@ -112,9 +114,9 @@ data class PaymentContext(
             val overdue = candidates.filter { it.dueDate.isBefore(today) }.map { it.remaining }.sum()
             val total = candidates.map { it.remaining }.sum()
             val suggestions = buildList {
-                chosen?.let { add(AppText.get(if (installmentId != null) R.string.pay_this_installment else R.string.pay_next_installment) to it.remaining) }
-                if (overdue > Money.ZERO) add(AppText.get(R.string.overdue) to overdue)
-                if (total > Money.ZERO) add(AppText.get(R.string.pay_all_open) to total)
+                chosen?.let { add(text.get(if (installmentId != null) R.string.pay_this_installment else R.string.pay_next_installment) to it.remaining) }
+                if (overdue > Money.ZERO) add(text.get(R.string.overdue) to overdue)
+                if (total > Money.ZERO) add(text.get(R.string.pay_all_open) to total)
             }.distinctBy { it.second }
             return PaymentContext(
                 customerId = customerId,
@@ -143,7 +145,8 @@ fun PaymentSheet(
     onConfirm: (amount: Money, paidOn: LocalDate, notes: String?) -> Unit,
 ) {
     var amountText by remember { mutableStateOf(context.suggestions.firstOrNull()?.second?.toInputText().orEmpty()) }
-    var paidOn by remember { mutableStateOf(br.vendas.app.domain.today()) }
+    val today = today()
+    var paidOn by remember { mutableStateOf(today) }
     var notes by remember { mutableStateOf("") }
     val amount = Money.parse(amountText)
 
@@ -325,8 +328,8 @@ private fun SuggestionCards(suggestions: List<Pair<String, Money>>, selected: Mo
 }
 
 /** "Pagamento registrado · Desfazer": undoing deletes the payment, so its installments are open again. */
-fun paymentRegisteredMessage(repository: SalesRepository, paymentId: String, amount: Money) = UserMessage(
-    text = AppText.get(R.string.pay_registered, amount.format()),
-    undoneText = AppText.get(R.string.pay_undone),
+fun paymentRegisteredMessage(repository: SalesRepository, paymentId: String, amount: Money, text: AppText) = UserMessage(
+    text = text.get(R.string.pay_registered, amount.format()),
+    undoneText = text.get(R.string.pay_undone),
     undo = { repository.deletePayment(paymentId) },
 )

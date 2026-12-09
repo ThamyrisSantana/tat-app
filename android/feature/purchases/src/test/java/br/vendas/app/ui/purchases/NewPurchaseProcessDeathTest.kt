@@ -6,6 +6,8 @@ import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.TestTexts
+import br.vendas.app.testing.fixedClock
 import br.vendas.app.ui.common.UserMessages
 import br.vendas.app.ui.navigation.NewPurchaseRoute
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,7 +43,7 @@ class NewPurchaseProcessDeathTest {
     private val perfume = repository.givenProduct("Perfume", Money(8990))
 
     private fun newSale(route: NewPurchaseRoute = NewPurchaseRoute(), handle: SavedStateHandle = SavedStateHandle()) =
-        NewPurchaseViewModel(repository, messages, route, handle)
+        NewPurchaseViewModel(repository, messages, route, TestTexts, fixedClock(), handle)
 
     /** Only the values a Bundle would keep, in a new handle, read by a new ViewModel. */
     private fun keptAfterDeath(handle: SavedStateHandle) = SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) })

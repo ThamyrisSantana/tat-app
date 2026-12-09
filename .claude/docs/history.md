@@ -2,10 +2,23 @@
 
 Read this when a task asks what changed, when, or why. Newest first. Add a line here in every PR that changes behaviour; keep the details in the topic file the change belongs to.
 
-## Pull requests on `master` (unreleased, after 0.12.0)
+## Pull requests on `master` (unreleased, after 0.13.0)
 
 | PR | Change | Details in |
 |---|---|---|
+
+## Pull requests in 0.13.0
+
+In preparation as 0.13.0 (versionCode 33) on `release/v0.13.0`, branched from `release/v0.12.0`: security, tests, LGPD and architecture follow-ups from the 2026-12-08 review. Feature PRs target `release/v0.13.0`.
+
+| PR | Change | Details in |
+|---|---|---|
+| #65 | `release.yml` uploads each build's R8 mapping to Sentry (readable stack traces; `SENTRY_AUTH_TOKEN` secret, `SENTRY_ORG`/`SENTRY_PROJECT` variables); Performance runs weekly on `master`; the private backup repository opens an issue when a night fails; test counts and an ADR link fixed | [build-and-release.md](build-and-release.md), [ADR 0008](../../docs/adr/0008-crash-reports-without-personal-data.md), [ADR 0011](../../docs/adr/0011-nightly-backups.md) |
+| #67 | Money tables written only by the database functions: sellers read purchases, items, installments, payments and allocations but cannot insert, update or delete them; the seven money functions are `security definer` and check the seller themselves (migration 13, `money-writes.test.mjs`); ADR 0019 | [database.md](database.md), [ADR 0019](../../docs/adr/0019-money-writes-only-through-functions.md) |
+| #68 | "Today" (`Clock`) and translated texts (`AppText`) are injected through Hilt instead of globals; composables use `LocalClock` and `rememberAppText()`; tests use `fixedClock()` and `TestTexts`; ADR 0020 | [architecture.md](architecture.md), [ADR 0020](../../docs/adr/0020-injected-clock-and-texts.md) |
+| #66 | Unit tests for 8 more ViewModels (Dashboard, PurchaseDetail, CustomerDetail, CustomerList, CustomerForm, Receivables, Receipt, Reports); `FakeSalesRepository` spreads payments over installments; core coverage minimum 71 → 80 | [testing.md](testing.md) |
+| #64 | Release 0.13.0 (versionCode 33); the Baseline Profile journey finds the customer list again when its node goes stale | [build-and-release.md](build-and-release.md) |
+| #69 | LGPD: "Apagar dados pessoais" anonymises a customer for good (migration 14, `anonymize_customer`) and "Exportar meus dados" shares six CSV spreadsheets in a .zip; ADR 0021 | [ADR 0021](../../docs/adr/0021-forget-a-customer-and-export.md), [security.md](../../docs/security.md) |
 
 ## Pull requests in 0.12.0
 

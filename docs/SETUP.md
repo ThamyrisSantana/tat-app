@@ -140,6 +140,7 @@ Until a release key is configured, the release build is signed with the debug ke
    | `GOOGLE_WEB_CLIENT_ID` | Same as `google.webClientId` |
    | `PLAY_SERVICE_ACCOUNT_JSON` | The whole content of the service account's JSON file |
    | `SENTRY_DSN` | Optional: the DSN from "Crash reports" below |
+   | `SENTRY_AUTH_TOKEN` | Optional: the Sentry organization token from "Crash reports" below (step 6), with the `SENTRY_ORG` and `SENTRY_PROJECT` variables |
 
    The base64 of the key, copied to the clipboard:
 
@@ -158,3 +159,4 @@ Release builds can send crash reports to [Sentry](https://sentry.io) without per
 3. In the project's **Settings → Security & Privacy**, turn on **Data Scrubber**, **Use Default Scrubbers** and **Prevent Storing of IP Addresses**.
 4. Copy the DSN from **Settings → Client Keys (DSN)**. It looks like `https://<key>@<org>.ingest.<region>.sentry.io/<project>`.
 5. Add it to `android/local.properties` as `sentry.dsn=<DSN>` for builds made on your computer, and as the `SENTRY_DSN` repository secret for `release.yml`. Keep it out of the repository: it is not a password, but anyone who has it can send fake reports.
+6. Readable stack traces (optional, recommended): in Sentry, **Settings → Developer Settings → Organization Tokens → Create New Token** (it only uploads files: it cannot read reports). Add it as the repository secret `SENTRY_AUTH_TOKEN`, and add two repository **variables** (Settings → Secrets and variables → Actions → Variables): `SENTRY_ORG` with the organization slug and `SENTRY_PROJECT` with the project slug (both are in the project's URL in Sentry). `release.yml` then uploads each build's R8 mapping to Sentry. The token is a password: type it only into GitHub, never into a chat or a file.

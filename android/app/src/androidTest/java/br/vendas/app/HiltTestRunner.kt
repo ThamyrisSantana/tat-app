@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.LocaleList
 import androidx.test.runner.AndroidJUnitRunner
-import br.vendas.app.ui.common.AppText
 import dagger.hilt.android.testing.HiltTestApplication
 
 /**
@@ -17,12 +16,6 @@ import dagger.hilt.android.testing.HiltTestApplication
 class HiltTestRunner : AndroidJUnitRunner() {
     override fun newApplication(classLoader: ClassLoader?, className: String?, context: Context?): Application =
         super.newApplication(classLoader, HiltTestApplication::class.java.name, context)
-
-    // HiltTestApplication replaces VendasApplication, so do what its onCreate does.
-    override fun callApplicationOnCreate(app: Application) {
-        super.callApplicationOnCreate(app)
-        AppText.init(app)
-    }
 
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)

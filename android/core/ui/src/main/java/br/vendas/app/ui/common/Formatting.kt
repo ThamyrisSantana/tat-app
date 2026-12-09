@@ -1,6 +1,7 @@
 package br.vendas.app.ui.common
 
 import android.text.format.DateFormat
+import androidx.annotation.VisibleForTesting
 import br.vendas.app.core.ui.R
 import br.vendas.app.domain.SHOP_ZONE
 import java.time.Instant
@@ -13,9 +14,20 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
+/**
+ * The locale's date pattern for a skeleton such as "ddMM": Android's DateFormat. JVM unit tests have
+ * no Android, so MainDispatcherRule puts a plain one here; setting it drops the formats built so far.
+ */
+@VisibleForTesting
+var bestDatePattern: (Locale, String) -> String = DateFormat::getBestDateTimePattern
+    set(value) {
+        field = value
+        formats = null
+    }
+
 /** Date formats of the language the app is showing, built once per language. */
 private class DateFormats(val locale: Locale) {
-    private fun best(skeleton: String) = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+    private fun best(skeleton: String) = DateTimeFormatter.ofPattern(bestDatePattern(locale, skeleton), locale)
 
     /** "25/11/2026" / "11/25/26" */
     val full: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
@@ -65,12 +77,12 @@ fun localDateFromPickerMillis(millis: Long): LocalDate =
     Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
 
 /** "R$ 1,2 mil" for tight spots such as chart labels. */
-fun br.vendas.app.domain.Money.formatCompact(): String {
+fun br.vendas.app.domain.Money.formatCompact(text: AppText): String {
     val reais = cents / 100.0
     val locale = Locale.getDefault()
     return when {
-        reais >= 1_000_000 -> AppText.get(R.string.money_compact_millions, "%.1f".format(locale, reais / 1_000_000))
-        reais >= 1_000 -> AppText.get(R.string.money_compact_thousands, "%.1f".format(locale, reais / 1_000))
+        reais >= 1_000_000 -> text.get(R.string.money_compact_millions, "%.1f".format(locale, reais / 1_000_000))
+        reais >= 1_000 -> text.get(R.string.money_compact_thousands, "%.1f".format(locale, reais / 1_000))
         else -> "R$ %.0f".format(locale, reais)
     }
 }

@@ -62,6 +62,13 @@ interface SalesRepository {
     /** Hides the customer; their purchase history is kept. */
     suspend fun deactivateCustomer(id: String)
 
+    /**
+     * Erases the customer's name, number and notes, and the notes of her sales and payments, for good (LGPD).
+     * Amounts stay, so balances and reports do not change. The customer is hidden like [deactivateCustomer].
+     * @throws CustomerHasOpenBalanceException while she still owes something.
+     */
+    suspend fun anonymizeCustomer(id: String)
+
     suspend fun products(includeInactive: Boolean = false): List<Product>
 
     /** @throws DuplicateProductException when an active product has the same name. */
@@ -125,6 +132,9 @@ class DuplicatePhoneException(val existingCustomerName: String?) : Exception("Ph
 class DuplicateProductException : Exception("Product name already in use")
 
 class ProductInUseException : Exception("Product is in a sale")
+
+/** The customer still owes something, so her name and number are still needed to collect. */
+class CustomerHasOpenBalanceException : Exception("The customer still owes something")
 
 class PurchaseHasPaymentsException : Exception("Remove the payments first")
 

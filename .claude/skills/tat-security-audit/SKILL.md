@@ -22,12 +22,13 @@ The repo is **public**, the data is personal (customers' names, phone numbers, d
 
 ## 2. Database (`supabase/migrations/`)
 
-For every table: `enable row level security` and policies by `owner_id = auth.uid()` for select/insert/update/delete. Bot tables have RLS and no policies on purpose.
+For every table: `enable row level security` and policies by `owner_id = auth.uid()` for select/insert/update/delete (select only on the money tables). Bot tables have RLS and no policies on purpose.
 
 For every function:
 - `set search_path = ''` and fully qualified names.
 - `revoke all on function … from public, anon;` then `grant execute … to authenticated, service_role;` (pattern from migration 1).
-- `security definer` only where needed (today only in migration 5, `delete_my_account`), and then it filters by `auth.uid()` itself.
+- `security definer` only where needed (`delete_my_account`, the sync and write-limit triggers, and the seven money functions of [ADR 0019](../../../docs/adr/0019-money-writes-only-through-functions.md)), and then it filters by `auth.uid()` (money functions: `public.money_caller()`) itself.
+- Money tables (`purchases`, `purchase_items`, `installments`, `payments`, `payment_allocations`): select-only policy, no insert/update/delete/truncate for `anon` or `authenticated` (`money-writes.test.mjs`).
 - Locks (`for update`) on rows whose money changes; amounts validated (`> 0`, not above what is open).
 - Composite foreign keys keep a row from pointing at another seller's row.
 - A new table that sellers insert into and that can grow without bound gets the `count_seller_write` trigger (write limits, [ADR 0010](../../../docs/adr/0010-write-rate-limits.md)), with a case in `rate-limits.test.mjs`.

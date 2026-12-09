@@ -22,12 +22,19 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class CustomerFormViewModel @Inject constructor(
+class CustomerFormViewModel internal constructor(
     private val repository: SalesRepository,
-    savedStateHandle: SavedStateHandle,
-) : ViewModel() {
     /** Null when creating a customer. */
-    val customerId: String? = savedStateHandle.toRoute<CustomerFormRoute>().customerId
+    val customerId: String?,
+    private val text: AppText,
+) : ViewModel() {
+    /** Reads the customer from the route the screen was opened with; unit tests pass the id directly. */
+    @Inject
+    constructor(
+        repository: SalesRepository,
+        savedStateHandle: SavedStateHandle,
+        text: AppText,
+    ) : this(repository, savedStateHandle.toRoute<CustomerFormRoute>().customerId, text)
 
     var name by mutableStateOf("")
     var phone by mutableStateOf("")
@@ -49,7 +56,7 @@ class CustomerFormViewModel @Inject constructor(
     var loading by mutableStateOf(customerId != null)
     var saving by mutableStateOf(false)
 
-    /** Set after a successful save or removal: the id of the saved customer, or "" when removed. */
+    /** Set after a successful save or removal: the id of the saved customer, or "" when removed or anonymised. */
     var finished by mutableStateOf<String?>(null)
 
     /** Set when the customer being edited could not be loaded: the screen shows it with "Tentar de novo". */
@@ -72,7 +79,7 @@ class CustomerFormViewModel @Inject constructor(
                 phone = PhoneNumbers.format(customer.phone)
                 notes = customer.notes.orEmpty()
             } catch (e: Exception) {
-                loadFailure = failureOf(e)
+                loadFailure = failureOf(e, text)
             } finally {
                 loading = false
             }
@@ -80,9 +87,9 @@ class CustomerFormViewModel @Inject constructor(
     }
 
     fun save() {
-        nameError = if (name.isBlank()) AppText.get(R.string.name_required) else null
+        nameError = if (name.isBlank()) text.get(R.string.name_required) else null
         val normalizedPhone = PhoneNumbers.normalize(phone)
-        phoneError = if (normalizedPhone == null) AppText.get(R.string.phone_invalid) else null
+        phoneError = if (normalizedPhone == null) text.get(R.string.phone_invalid) else null
         if (nameError != null || normalizedPhone == null) return
 
         val input = CustomerInput(name.trim(), normalizedPhone, notes.trim().ifEmpty { null })
@@ -97,9 +104,26 @@ class CustomerFormViewModel @Inject constructor(
                     customerId
                 }
             } catch (e: DuplicatePhoneException) {
-                phoneError = friendlyError(e)
+                phoneError = text.friendlyError(e)
             } catch (e: Exception) {
-                generalError = friendlyError(e)
+                generalError = text.friendlyError(e)
+            } finally {
+                saving = false
+            }
+        }
+    }
+
+    /** Erases the customer's personal data for good (LGPD); the amounts stay. */
+    fun anonymize() {
+        val id = customerId ?: return
+        saving = true
+        generalError = null
+        viewModelScope.launch {
+            try {
+                repository.anonymizeCustomer(id)
+                finished = ""
+            } catch (e: Exception) {
+                generalError = text.friendlyError(e)
             } finally {
                 saving = false
             }
@@ -114,7 +138,7 @@ class CustomerFormViewModel @Inject constructor(
                 repository.deactivateCustomer(id)
                 finished = ""
             } catch (e: Exception) {
-                generalError = friendlyError(e)
+                generalError = text.friendlyError(e)
             } finally {
                 saving = false
             }

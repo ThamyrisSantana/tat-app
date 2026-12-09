@@ -7,7 +7,7 @@ Read this when a task touches SQL, migrations, RLS, Supabase Auth settings or th
 - Region: São Paulo.
 - The app holds only the URL and the **anon key**, in `android/local.properties` (never committed, never read by Claude). Without them the app builds in demo mode.
 - Every table has RLS by `owner_id` (one seller sees only her rows).
-- Money tables (purchases, installments, payments, allocations) are changed through SQL functions. Revoking direct insert/update/delete on them is still to do (roadmap phase 4).
+- Money tables (purchases, purchase_items, installments, payments, payment_allocations) are written only by SQL functions: sellers have a select-only policy and no write grants, and the seven money functions are `security definer` and filter by `public.money_caller()` themselves (migration 13, [ADR 0019](../../docs/adr/0019-money-writes-only-through-functions.md)). Customers, products and shops are still written by the app directly.
 - Writes are limited per seller (migration 11): 120 new customers, products, sales or payments a minute and 2000 a day, refused with HTTP 429. Threat model, limits, backups and account deletion: [`docs/security.md`](../../docs/security.md).
 
 ## Migrations (`supabase/migrations/`, run in order)
@@ -29,8 +29,10 @@ The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is w
 | 11 | `20261208000000_write_rate_limits.sql` | `rate_limit_settings` and `rate_limits` (no access for sellers) and the `count_seller_write` trigger on customers, products, purchases and payments: past 120 inserts a minute or 2000 a day per seller, a write fails with `PT429` / hint `rate_limited` (HTTP 429) ([ADR 0010](../../docs/adr/0010-write-rate-limits.md)) | yes (2026-12-07, seen in the first backup) |
 
 | 12 | `20261208180000_purchase_interest.sql` | `interest_percent` and `interest_amount` on purchases (0 by default, 0 on cash sales); `p_interest_percent` on `create_purchase` (default 0) and `update_purchase` (default null keeps the sale's percent); helper `check_interest_percent` ([ADR 0018](../../docs/adr/0018-interest-on-installments.md)) | **pending** |
+| 13 | `20261208200000_money_writes_only_through_functions.sql` | Sellers can only read purchases, items, installments, payments and allocations (select-only policy, insert/update/delete/truncate revoked); `create_purchase`, `update_purchase`, `update_purchase_details`, `cancel_purchase`, `delete_purchase`, `register_payment` and `delete_payment` become `security definer` and check the seller through the new `money_caller()`. Same rules and messages. Run after 12 ([ADR 0019](../../docs/adr/0019-money-writes-only-through-functions.md)) | **pending** |
+| 14 | `20261208210000_anonymize_customer.sql` | `anonymized_at` on customers; the phone check accepts `''` only for an anonymised customer; `anonymize_customer(id)` (security definer, only `auth.uid()`'s rows; hint `customer_has_open_balance`) ([ADR 0021](../../docs/adr/0021-forget-a-customer-and-export.md)) | **pending** |
 
-Copies of migrations 6 to 10 and 12 were also put in the project files (`migrations/`) for the owner to paste.
+Copies of migrations 6 to 10, 12, 13 and 14 were also put in the project files (`migrations/`) for the owner to paste.
 
 ## Backups
 
