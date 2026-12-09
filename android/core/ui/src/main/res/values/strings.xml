@@ -426,6 +426,10 @@
     <string name="total_to_receive">Total a receber</string>
     <string name="two_parts">%1$s · %2$s</string>
     <string name="undo_failed">Não foi possível desfazer: %1$s</string>
+    <string name="browser_missing">Não encontrei um navegador neste celular para abrir a página.</string>
+    <string name="legal_terms">Termos de uso</string>
+    <string name="legal_privacy">Política de privacidade</string>
+    <string name="legal_agree">Ao continuar, você concorda com os Termos de uso e a Política de privacidade do TAT.</string>
     <string name="whatsapp_missing">Não encontrei o WhatsApp neste celular.</string>
     <string name="year_next">Próximo ano</string>
     <string name="year_previous">Ano anterior</string>
