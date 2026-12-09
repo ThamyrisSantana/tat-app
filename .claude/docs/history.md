@@ -2,10 +2,19 @@
 
 Read this when a task asks what changed, when, or why. Newest first. Add a line here in every PR that changes behaviour; keep the details in the topic file the change belongs to.
 
-## Pull requests on `master` (unreleased, after 0.13.0)
+## Pull requests on `master` (unreleased, after 0.13.1)
 
 | PR | Change | Details in |
 |---|---|---|
+
+## Pull requests in 0.13.1
+
+In preparation as 0.13.1 (versionCode 34) on `release/v0.13.1`, branched from `master` after 0.13.0 merged: visual changes only (0.14.0 is kept for the Room/Flow sync). Feature PRs target `release/v0.13.1`.
+
+| PR | Change | Details in |
+|---|---|---|
+| #70 | Launcher icon: the TAT symbol in light violet and orange on deep navy (`#15112B`), symbol at 42% inside the safe zone; themed icon resized to match | [design-system.md](design-system.md) |
+| (open) | The "Total a receber" card on Início and "Vendidos no mês" on Relatórios use the dark "Resumo do dia" style (colours, TAT symbol in the background) | [design-system.md](design-system.md) |
 
 ## Pull requests in 0.13.0
 
