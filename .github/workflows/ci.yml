@@ -78,6 +78,19 @@ jobs:
       - name: Release build (debug-signed, demo mode)
         run: ./gradlew assembleRelease 2>&1 | tee -a ../gradle.log
 
+      # The component catalog (Showkase), a debug-only app that lists every design system
+      # preview. Built here so a preview that breaks it fails CI; the APK is the "catalog"
+      # artifact, installable beside TAT (app.tat.catalog).
+      - name: Component catalog (debug build)
+        run: ./gradlew :catalog:assembleDebug 2>&1 | tee -a ../gradle.log
+
+      - name: Upload component catalog
+        uses: actions/upload-artifact@v7
+        with:
+          name: catalog
+          path: android/catalog/build/outputs/apk/debug/catalog-debug.apk
+          retention-days: 14
+
       # Size of what a seller downloads, compared with master; fails past +10%.
       - name: APK size
         working-directory: .
@@ -216,6 +229,97 @@ jobs:
           path: android/app/build/outputs/connected_android_test_additional_output/
           if-no-files-found: warn
           retention-days: 7
+
+  # Screenshot tests of the design system (Roborazzi): every @Preview in core/designsystem is
+  # drawn by Robolectric on the JVM, no emulator. On master the images become the reference
+  # (the "screenshots" artifact). Any other run draws them again and compares with master's
+  # latest reference, the way Chromatic works for Storybook: the job summary lists the
+  # components that changed and the "screenshot-diffs" artifact has the report with each
+  # before, after and difference. A change does not fail the job, since it can be on purpose:
+  # look at the images and say whether it is right. See docs/adr/0023-component-catalog.md.
+  screenshots:
+    name: Screenshots (design system)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Reads master's runs to download the reference images.
+      actions: read
+    defaults:
+      run:
+        working-directory: android
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Reference images from master
+        id: reference
+        if: github.ref != 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          run_id=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=master&event=push&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [ -n "$run_id" ] && gh run download "$run_id" -R "$REPO" -n screenshots -D core/designsystem/build/outputs/roborazzi; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No reference screenshots on master yet: this run only draws the components." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Draw the components (reference)
+        if: steps.reference.outputs.found != 'true'
+        run: ./gradlew :core:designsystem:recordRoborazziDebug
+
+      - name: Compare with master
+        if: steps.reference.outputs.found == 'true'
+        run: ./gradlew :core:designsystem:compareRoborazziDebug
+
+      - name: Changed components
+        if: steps.reference.outputs.found == 'true'
+        working-directory: .
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, os
+          path = "android/core/designsystem/build/test-results/roborazzi/results-summary.json"
+          if not os.path.exists(path):
+              print("No Roborazzi summary was written."); raise SystemExit
+          data = json.load(open(path))
+          summary = data.get("summary", {})
+          print("### Screenshots compared with master\n")
+          print(", ".join(f"{k}: {v}" for k, v in summary.items()) + "\n")
+          for result in data.get("results", []):
+              kind = result.get("type", "")
+              if kind in ("changed", "added"):
+                  name = os.path.basename(result.get("golden_file_path") or result.get("actual_file_path") or "")
+                  print(f"- **{kind}**: `{name}`")
+          print("\nBefore, after and difference: the `screenshot-diffs` artifact (open reports/roborazzi/index.html).")
+          PY
+
+      - name: Upload reference screenshots
+        if: github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: android/core/designsystem/build/outputs/roborazzi/
+          retention-days: 90
+
+      - name: Upload screenshots and comparison
+        if: ${{ always() && github.ref != 'refs/heads/master' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-diffs
+          path: |
+            android/core/designsystem/build/outputs/roborazzi/
+            android/core/designsystem/build/reports/roborazzi/
+          if-no-files-found: warn
+          retention-days: 14
 
   database:
     name: Database (RLS and payment rules)
