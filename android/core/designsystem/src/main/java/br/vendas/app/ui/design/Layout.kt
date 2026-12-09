@@ -5,16 +5,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -121,6 +124,27 @@ fun BrandWatermark(modifier: Modifier = Modifier, size: Dp = 170.dp, alpha: Floa
         contentDescription = null,
         modifier = modifier.size(size).alpha(alpha),
     )
+}
+
+/**
+ * The arcs in violet and orange, large and translucent, cut by the top-right corner of a navy card
+ * (the "Resumo do dia" look). Put it first inside the card's Box: it fills the card without
+ * changing its size.
+ */
+@Composable
+fun BoxScope.BrandColorWatermark(modifier: Modifier = Modifier, size: Dp = 200.dp, alpha: Float = 0.32f) {
+    Box(modifier.matchParentSize()) {
+        Image(
+            painterResource(R.drawable.tat_symbol_arcs),
+            contentDescription = null,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .wrapContentSize(Alignment.TopEnd, unbounded = true)
+                .offset(x = size * 0.45f, y = -size * 0.34f)
+                .size(size)
+                .alpha(alpha),
+        )
+    }
 }
 
 /** A round white icon button (back, edit, settings), 48dp so a thumb hits it easily. */

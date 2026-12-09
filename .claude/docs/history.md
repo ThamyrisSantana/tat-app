@@ -15,7 +15,7 @@ In preparation as 0.13.1 (versionCode 34) on `release/v0.13.1`, branched from `m
 | PR | Change | Details in |
 |---|---|---|
 | #70 | Launcher icon: the TAT symbol in light violet and orange on deep navy (`#15112B`), symbol at 42% inside the safe zone; themed icon resized to match | [design-system.md](design-system.md) |
-| (open) | The "Total a receber" card on Início and "Vendidos no mês" on Relatórios use the dark "Resumo do dia" style (colours, TAT symbol in the background) | [design-system.md](design-system.md) |
+| #72 | The "Total a receber" card on Início and "Vendidos no mês" / "Vendidos no ano" on Relatórios use the dark "Resumo do dia" style: `HeroStyle.NAVY`, tokens `darkCard` and `onDarkCardMuted`, coloured TAT arcs in the corner | [design-system.md](design-system.md) |
 
 ## Pull requests in 0.13.0
 

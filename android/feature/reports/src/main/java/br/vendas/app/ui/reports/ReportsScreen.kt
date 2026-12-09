@@ -42,6 +42,7 @@ import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Bar
 import br.vendas.app.ui.design.BarChart
 import br.vendas.app.ui.design.HeroCard
+import br.vendas.app.ui.design.HeroStyle
 import br.vendas.app.ui.design.IconAction
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
@@ -146,6 +147,7 @@ private fun MonthHero(
         label = stringResource(R.string.reports_sold_in_month),
         amount = report.total.format(),
         caption = salesCaption(report),
+        style = HeroStyle.NAVY,
     ) {
         BarChart(
             bars = chartMonths.map {
