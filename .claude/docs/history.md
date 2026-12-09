@@ -16,7 +16,7 @@ In preparation as 0.13.1 (versionCode 34) on `release/v0.13.1`, branched from `m
 |---|---|---|
 | #70 | Launcher icon: the TAT symbol in light violet and orange on deep navy (`#15112B`), symbol at 42% inside the safe zone; themed icon resized to match | [design-system.md](design-system.md) |
 | #72 | The "Total a receber" card on Início and "Vendidos no mês" / "Vendidos no ano" on Relatórios use the dark "Resumo do dia" style: `HeroStyle.NAVY`, tokens `darkCard` and `onDarkCardMuted`, coloured TAT arcs in the corner | [design-system.md](design-system.md) |
-| — | Terms of use rewritten (`site/termos/`: LGPD controller/operator roles, banned uses, future paid plan, not a lender); privacy policy updated for service providers, interest, anonymising and export; the public pages link to each other; links to both pages under the login forms and in Ajustes | [product.md](product.md) |
+| #73 | Terms of use rewritten (`site/termos/`: LGPD controller/operator roles, banned uses, future paid plan, not a lender); privacy policy updated for service providers, interest, anonymising and export; the public pages link to each other; links to both pages under the login forms and in Ajustes | [product.md](product.md) |
 
 ## Pull requests in 0.13.0
 
