@@ -13,7 +13,7 @@ Read this when a task touches installments, payments, editing, cancelling or del
 | Cancel sale | `public.cancel_purchase` | `DemoRepository` | |
 | Edit sale | `public.update_purchase`, `public.update_purchase_details` | `DemoRepository` | `purchases.test.mjs`, `DemoEditPurchaseTest`, `CartOfTest` |
 | Delete sale | `public.delete_purchase` | `DemoRepository` | `purchases.test.mjs`, `DemoDeletePurchaseTest` |
-| Balances | `customer_balances` view | `SalesSnapshot.customerBalances(today)` (cached per day) | `SalesSnapshotTest` |
+| Balances | `customer_balances` view | `SalesSnapshot.customerBalances(today)` (cached per day) | `SalesSnapshotTest`, `CustomerListViewModelTest`, `balances.test.mjs` |
 
 ## Installments
 
@@ -65,6 +65,6 @@ Kept, but excluded from balances (`public.cancel_purchase`). Not possible while 
 
 ## Customers and products
 
-- A customer's WhatsApp number is unique per seller. Removing a customer hides her and keeps her history.
+- A customer's WhatsApp number is unique per seller. Removing a customer hides them and keeps their history, **except while they still owe**: a removed customer with an open installment (of a sale not cancelled) stays in Clientes and Clientes com atraso, marked "Cadastro removido", until paid off, so those lists agree with Início and A receber (which read the installments). New sales for them are refused (`create_purchase` / `update_purchase`; the app hides them in Nova venda and turns off Nova compra); payments are accepted. `customer_balances` view (migration 15) and `SalesSnapshot.customerBalances` (`CustomerBalance.removed`), [ADR 0023](../../docs/adr/0023-removed-customers-who-owe.md).
 - Anonymising a customer (`anonymize_customer`, 2026-12-08, for a customer who asks to be forgotten) is for good: the name becomes "Cliente anônimo", the phone `''`, and her notes and the notes of her sales and payments are erased; amounts stay. Refused while a sale that was not cancelled has an open installment (mirrored in `SalesSnapshot.owesSomething` / `anonymized`).
 - A product no sale has (cancelled ones included) can be deleted; one in a sale is only deactivated (`ProductInUseException`, [ADR 0016](../../docs/adr/0016-delete-unsold-products.md)). A new price does not change past sales.
