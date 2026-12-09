@@ -52,6 +52,7 @@ import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.HeroCard
+import br.vendas.app.ui.design.HeroStyle
 import br.vendas.app.ui.design.KpiRow
 import br.vendas.app.ui.design.KpiTile
 import br.vendas.app.ui.design.ListRow
@@ -119,6 +120,7 @@ fun DashboardScreen(
                             actionIcon = AppIcons.BarChart,
                             onAction = onOpenReports,
                             onClick = onOpenReceivables,
+                            style = HeroStyle.NAVY,
                         ) {
                             OpenAmountBar(data)
                         }
