@@ -38,11 +38,11 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.domain.CustomerBalance
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.PhoneNumbers
-import br.vendas.app.domain.today
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.matchesSearch
+import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AmountWithPill
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CardShape

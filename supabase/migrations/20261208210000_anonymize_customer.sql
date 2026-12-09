@@ -19,7 +19,7 @@
 -- check accepts an empty phone only then. The app reads "empty phone" as
 -- "anonymised".
 --
--- Decision: docs/adr/0020-forget-a-customer.md.
+-- Decision: docs/adr/0021-forget-a-customer-and-export.md.
 
 alter table public.customers add column anonymized_at timestamptz;
 

@@ -1,5 +1,6 @@
 package br.vendas.app.domain
 
+import java.time.Clock
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.YearMonth
@@ -8,7 +9,14 @@ import java.time.ZoneId
 /** The shop's time zone: decides what "today" and "overdue" mean. */
 val SHOP_ZONE: ZoneId = ZoneId.of("America/Sao_Paulo")
 
-fun today(): LocalDate = LocalDate.now(SHOP_ZONE)
+/**
+ * The real clock in the shop's time zone. Code gets a [Clock] injected (Hilt provides this one) so a
+ * test can fix the day; only defaults and previews use it directly.
+ */
+val SHOP_CLOCK: Clock = Clock.system(SHOP_ZONE)
+
+/** Today's date on [this] clock, in the clock's zone (the shop's, for [SHOP_CLOCK]). */
+fun Clock.today(): LocalDate = LocalDate.now(this)
 
 data class Customer(
     val id: String,

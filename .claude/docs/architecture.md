@@ -41,11 +41,11 @@ core/updates/        updates/: "Atualização disponível" (AppUpdateViewModel a
 core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; fonts in res/font) and
                      ui/design/ (Shapes, Layout, Cards, Buttons, DialogParts, Choices, Rows, ConfirmDialog,
                      Charts, AppIcons), with the few texts of these components
-core/ui/             ui/common/ (AppText, Formatting, Errors (friendlyError), SignInErrors, LoadState/AutoLoader,
+core/ui/             ui/common/ (AppText, LocalClock, Formatting, Errors (friendlyError), SignInErrors, LoadState/AutoLoader,
                      LoadStates, UserMessages, WhatsApp, DateField, TextSearch), ui/navigation/Routes.kt,
                      ui/payments/ (PaymentSheet, PaidOffCelebration, coverage text: used by two features),
                      and the app's texts (res/values/strings.xml, res/values-en/strings.xml)
-core/testing/        testing/: FakeSalesRepository, OfflineFakes, MainDispatcherRule, TestTexts (test dependency only)
+core/testing/        testing/: FakeSalesRepository, OfflineFakes, MainDispatcherRule, TestTexts, TestClock (test dependency only)
 feature/<area>/      ui/<area>/: login, dashboard, customers, purchases, receipt, receivables, reports, products,
                      notices, settings, each with <Name>Screen.kt + <Name>ViewModel.kt
 build-logic/         convention plugins: tat.jvm.library, tat.android.library, tat.android.compose,
@@ -109,7 +109,8 @@ Customer names typed by the seller only reach a message through those patterns, 
 
 - One `@HiltViewModel` per screen; the screen observes `loader` (`AutoLoader`/`LoadState`) through `LoadStateContent`.
 - Loading, errors and empty screens follow [ADR 0015](../../docs/adr/0015-screen-states.md): `LoadState.Failed` carries an `ErrorKind` (`OFFLINE`, `GONE`, `PROBLEM`, from `errorKind(e)`; build it with `failureOf(e)`); `AutoLoader` keeps data on screen when a reload fails (`Ready.refreshError`, shown as `RefreshFailedBar`) or is retried; `LoadingBox` waits 300 ms before its spinner. A form that loads by hand keeps a `LoadState.Failed?` and shows `ErrorBox`.
-- Errors go through `friendlyError(e)`; an action's error is drawn with `ErrorText`; messages go through `UserMessages` (with optional undo).
+- "Today" and texts are injected ([ADR 0020](../../docs/adr/0020-injected-clock-and-texts.md)): a ViewModel, repository or worker takes `Clock` (Hilt gives `SHOP_CLOCK`) and calls `clock.today()`, and takes `AppText` for messages; a composable calls `today()` from `ui.common` (reads `LocalClock`, set in `MainActivity`) and `rememberAppText()` for a text built outside `stringResource`. Never `LocalDate.now()` directly.
+- Errors go through `text.friendlyError(e)`; an action's error is drawn with `ErrorText`; messages go through `UserMessages` (with optional undo).
 - Business rules live in `domain/` or `SalesSnapshot` as pure functions with unit tests. Composables only format.
 - Style is checked by ktlint (`android/.editorconfig`, `scripts/ktlint.sh`): imports sorted with java/javax/kotlin last, no fully qualified names inline.
 - Every ViewModel lives in its own `<Name>ViewModel.kt`, next to its screen, so it can be read and unit tested without the UI. Keep files small enough to read in one go: a screen file stays under 300 lines, with its pieces in `<Name>Parts.kt` / `<Name>Forms.kt` files (as `PurchasePickers.kt`, `NewPurchaseParts.kt`, `PurchaseDetailParts.kt`, `CustomerDetailParts.kt`, `ReportsParts.kt`, `ReceiptPaper.kt`, `LoginParts.kt`; the nav bar and banners of `VendasApp.kt` are in `AppChrome.kt`). Pieces get `@Preview` functions fed with the demo data (`DemoRepository().snapshot()`, or a real ViewModel over `DemoAuthGateway`), never typed-in personal data.

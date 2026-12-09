@@ -38,9 +38,9 @@ import br.vendas.app.domain.Interest
 import br.vendas.app.domain.PaymentType
 import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.domain.Purchase
-import br.vendas.app.domain.today
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
+import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.BrandWatermark
 import br.vendas.app.ui.theme.Inter

@@ -32,7 +32,6 @@ import br.vendas.app.domain.CustomerBalance
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.domain.Product
-import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.matchesSearch
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
@@ -216,6 +215,8 @@ internal fun ProductPicker(
     var newProductName by remember { mutableStateOf<String?>(null) }
     var newProductPrice by remember { mutableStateOf("") }
     var formError by remember { mutableStateOf<String?>(null) }
+    val nameRequired = stringResource(R.string.name_required)
+    val priceInvalid = stringResource(R.string.price_invalid)
 
     val visible = products.filter { matchesSearch(it.name, query) }
     val creatingName = newProductName
@@ -230,8 +231,8 @@ internal fun ProductPicker(
     fun save(name: String) {
         val price = Money.parse(newProductPrice)
         formError = when {
-            name.isBlank() -> AppText.get(R.string.name_required)
-            price == null || price <= Money.ZERO -> AppText.get(R.string.price_invalid)
+            name.isBlank() -> nameRequired
+            price == null || price <= Money.ZERO -> priceInvalid
             else -> null
         }
         if (formError == null && price != null) onCreate(name.trim(), price)

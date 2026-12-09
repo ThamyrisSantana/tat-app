@@ -73,7 +73,7 @@ Still to do:
 
 ## A customer asks to be forgotten (LGPD)
 
-The seller is the controller and answers the request in the app ([ADR 0020](adr/0020-forget-a-customer-and-export.md)):
+The seller is the controller and answers the request in the app ([ADR 0021](adr/0021-forget-a-customer-and-export.md)):
 
 1. **Clientes > (customer) > Editar > Apagar dados pessoais**. The confirmation says it cannot be undone.
 2. The app calls `anonymize_customer(id)` (migration `20261208210000_anonymize_customer.sql`). It runs as the function owner, only on rows of `auth.uid()`, and refuses (hint `customer_has_open_balance`) while a sale that was not cancelled has an open installment.

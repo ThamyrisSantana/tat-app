@@ -34,6 +34,7 @@ import br.vendas.app.data.demo.DemoRepository
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.PeriodReport
 import br.vendas.app.domain.Reports
+import br.vendas.app.domain.SHOP_CLOCK
 import br.vendas.app.domain.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
@@ -193,7 +194,7 @@ internal fun EmptyPeriod(name: String, @StringRes hint: Int) {
 /** The current year's report over the demo data the app shows without Supabase. */
 private fun previewReport(): PeriodReport {
     val snapshot = runBlocking { DemoRepository().snapshot() }
-    return Reports.yearReport(snapshot.purchases, snapshot.payments, snapshot.customerNames, today().year)
+    return Reports.yearReport(snapshot.purchases, snapshot.payments, snapshot.customerNames, SHOP_CLOCK.today().year)
 }
 
 @Preview(name = "Números e pagamento", showBackground = true)

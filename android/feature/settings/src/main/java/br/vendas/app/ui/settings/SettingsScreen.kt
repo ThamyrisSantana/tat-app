@@ -46,7 +46,7 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.export.DataExport
 import br.vendas.app.data.export.ExportLabels
-import br.vendas.app.domain.today
+import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.ConfirmDialog
@@ -66,6 +66,7 @@ import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 import java.io.File
 import java.text.DecimalFormatSymbols
+import java.time.LocalDate
 import java.util.Locale
 
 @Composable
@@ -77,6 +78,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
+    val today = today()
     var confirmDelete by remember { mutableStateOf(false) }
     var editPassword by remember { mutableStateOf(false) }
     if (editPassword) {
@@ -185,7 +187,7 @@ fun SettingsScreen(
                         icon = AppIcons.Download,
                         label = stringResource(if (viewModel.exporting) R.string.settings_exporting else R.string.settings_export_data),
                         supporting = viewModel.exportError ?: stringResource(R.string.settings_export_data_hint),
-                        onClick = { exportData(context, viewModel) },
+                        onClick = { exportData(context, viewModel, today) },
                     )
                     RowDivider()
                     MenuRow(icon = AppIcons.SignOut, label = stringResource(R.string.settings_sign_out), tone = Tone.DANGER, onClick = onSignOut)
@@ -285,7 +287,7 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
 }
 
 /** Builds the .zip of spreadsheets in the app's cache and opens the share sheet with it. */
-private fun exportData(context: Context, viewModel: SettingsViewModel) {
+private fun exportData(context: Context, viewModel: SettingsViewModel, today: LocalDate) {
     val res = context.resources
     val (yes, no) = res.getStringArray(R.array.export_yes_no)
     val labels = ExportLabels(
@@ -304,7 +306,7 @@ private fun exportData(context: Context, viewModel: SettingsViewModel) {
         separator = if (DecimalFormatSymbols.getInstance(Locale.getDefault()).decimalSeparator == ',') ';' else ',',
         decimalMark = DecimalFormatSymbols.getInstance(Locale.getDefault()).decimalSeparator,
     )
-    val fileName = DataExport.fileName(context.getString(R.string.export_file_prefix), today())
+    val fileName = DataExport.fileName(context.getString(R.string.export_file_prefix), today)
     viewModel.export(File(context.cacheDir, "exports"), fileName, labels) { file ->
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val intent = Intent(Intent.ACTION_SEND).apply {

@@ -18,12 +18,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.vendas.app.core.ui.R
-import br.vendas.app.domain.today
 import br.vendas.app.reminders.ReminderEntry
 import br.vendas.app.reminders.ReminderInbox
 import br.vendas.app.reminders.ReminderNotifications
 import br.vendas.app.ui.common.EmptyBox
 import br.vendas.app.ui.common.formatLong
+import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.IconBadge
 import br.vendas.app.ui.design.ListRow

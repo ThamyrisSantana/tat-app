@@ -1,4 +1,4 @@
-# 0020. A customer can be anonymised for good; the seller exports her data as spreadsheets
+# 0021. A customer can be anonymised for good; the seller exports her data as spreadsheets
 
 - **Status:** Accepted
 - **Date:** 2026-12-08

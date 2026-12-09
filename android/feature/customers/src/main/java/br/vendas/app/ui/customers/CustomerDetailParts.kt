@@ -40,12 +40,13 @@ import br.vendas.app.domain.PaymentType
 import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.PurchaseSource
 import br.vendas.app.domain.SHOP_ZONE
-import br.vendas.app.domain.today
 import br.vendas.app.domain.totalBought
 import br.vendas.app.domain.totalPaid
 import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
+import br.vendas.app.ui.common.rememberAppText
+import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Overline
@@ -121,17 +122,18 @@ internal fun SummaryCard(detail: CustomerDetail) {
 }
 
 /** "Vestido + 1 item" */
-private fun Purchase.summary(): String {
-    val first = items.firstOrNull() ?: return AppText.get(R.string.purchase_fallback)
+private fun Purchase.summary(text: AppText): String {
+    val first = items.firstOrNull() ?: return text.get(R.string.purchase_fallback)
     val others = items.size - 1
     val name = if (first.quantity > 1) "${first.quantity}x ${first.productName}" else first.productName
-    return if (others == 0) name else AppText.get(R.string.purchase_summary_more, name, AppText.plural(R.plurals.items_count, others))
+    return if (others == 0) name else text.get(R.string.purchase_summary_more, name, text.plural(R.plurals.items_count, others))
 }
 
 /** Open installments first (late ones in red), then the paid ones. */
 @Composable
 internal fun InstallmentsTab(purchases: List<Purchase>, onOpen: (String) -> Unit) {
     val today = today()
+    val appText = rememberAppText()
     val all = purchases.filterNot { it.isCanceled }.flatMap { purchase -> purchase.installments.map { purchase to it } }
     val open = all.filterNot { it.second.isPaid }.sortedBy { it.second.dueDate }
     val paid = all.filter { it.second.isPaid }.sortedByDescending { it.second.dueDate }
@@ -147,7 +149,7 @@ internal fun InstallmentsTab(purchases: List<Purchase>, onOpen: (String) -> Unit
                     if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
                     val late = installment.isOverdue(today)
                     ListRow(
-                        title = purchase.summary(),
+                        title = purchase.summary(appText),
                         subtitle = stringResource(if (late) R.string.installment_late_due else R.string.installment_due, installment.dueDate.formatShort()) +
                             if (installment.isPartiallyPaid) stringResource(R.string.installment_paid_part_lower, installment.paidAmount.format()) else "",
                         subtitleColor = if (late) colors.dangerText else null,
@@ -164,7 +166,7 @@ internal fun InstallmentsTab(purchases: List<Purchase>, onOpen: (String) -> Unit
                 paid.forEachIndexed { index, (purchase, installment) ->
                     if (index > 0) RowDivider(Modifier.padding(horizontal = 16.dp))
                     ListRow(
-                        title = purchase.summary(),
+                        title = purchase.summary(appText),
                         subtitle = installment.paidAt?.let { stringResource(R.string.installment_paid_on, it.atZoneSameInstant(SHOP_ZONE).toLocalDate().formatShort()) } ?: stringResource(R.string.installment_paid),
                         subtitleColor = colors.successText,
                         leading = { NumberChip("${installment.number}/${purchase.installmentCount}", Tone.SUCCESS) },
@@ -181,6 +183,7 @@ internal fun InstallmentsTab(purchases: List<Purchase>, onOpen: (String) -> Unit
 @Composable
 internal fun PurchasesTab(purchases: List<Purchase>, onOpen: (String) -> Unit) {
     val today = today()
+    val appText = rememberAppText()
     val colors = AppTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (purchases.isEmpty()) {
@@ -190,7 +193,7 @@ internal fun PurchasesTab(purchases: List<Purchase>, onOpen: (String) -> Unit) {
             Panel(onClick = { onOpen(purchase.id) }) {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(purchase.summary(), style = MaterialTheme.typography.titleSmall, color = colors.ink)
+                        Text(purchase.summary(appText), style = MaterialTheme.typography.titleSmall, color = colors.ink)
                         val paymentText = if (purchase.paymentType == PaymentType.INSTALLMENTS) {
                             stringResource(R.string.purchase_installments_x, purchase.installmentCount)
                         } else {
@@ -290,6 +293,7 @@ private fun NumberChip(text: String, tone: Tone) {
 }
 
 /** Ana Lima from the demo data the app shows without Supabase: one sale, the first installment late. */
+@Composable
 private fun previewDetail(): CustomerDetail {
     val snapshot = runBlocking { DemoRepository().snapshot() }
     val today = today()
@@ -299,7 +303,7 @@ private fun previewDetail(): CustomerDetail {
         balance = snapshot.customerBalance(id, today),
         purchases = snapshot.purchasesOf(id),
         payments = snapshot.paymentsOf(id),
-        paymentContext = PaymentContext.from(snapshot, id, today = today),
+        paymentContext = PaymentContext.from(snapshot, id, today = today, text = rememberAppText()),
     )
 }
 

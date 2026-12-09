@@ -27,6 +27,7 @@ class RootViewModel @Inject constructor(
     private val reminders: ReminderSettingsRepository,
     private val reminderInbox: ReminderInbox,
     config: AppConfig,
+    private val text: AppText,
 ) : ViewModel() {
     val isDemo = config.isDemo
     val authState = auth.state
@@ -55,7 +56,7 @@ class RootViewModel @Inject constructor(
                 undo()
                 message.undoneText
             } catch (e: Exception) {
-                AppText.get(R.string.undo_failed, friendlyError(e))
+                text.get(R.string.undo_failed, text.friendlyError(e))
             }
             result?.let { userMessages.show(UserMessage(it)) }
         }
@@ -66,7 +67,7 @@ class RootViewModel @Inject constructor(
             try {
                 repository.discardPendingWrite(id)
             } catch (e: Exception) {
-                userMessages.show(UserMessage(friendlyError(e)))
+                userMessages.show(UserMessage(text.friendlyError(e)))
             }
         }
     }
@@ -88,7 +89,7 @@ class RootViewModel @Inject constructor(
             try {
                 auth.deleteAccount()
             } catch (e: Exception) {
-                onError(friendlyError(e))
+                onError(text.friendlyError(e))
                 return@launch
             }
             reminders.stop()

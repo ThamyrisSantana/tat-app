@@ -17,7 +17,10 @@ import javax.inject.Inject
 
 /** First access: the new account names its shop. */
 @HiltViewModel
-class ShopSetupViewModel @Inject constructor(private val settings: SettingsRepository) : ViewModel() {
+class ShopSetupViewModel @Inject constructor(
+    private val settings: SettingsRepository,
+    private val text: AppText,
+) : ViewModel() {
     var name by mutableStateOf("")
     var phone by mutableStateOf("")
     var nameError by mutableStateOf<String?>(null)
@@ -41,9 +44,9 @@ class ShopSetupViewModel @Inject constructor(private val settings: SettingsRepos
     }
 
     fun save() {
-        nameError = if (name.isBlank()) AppText.get(R.string.shop_name_required) else null
+        nameError = if (name.isBlank()) text.get(R.string.shop_name_required) else null
         val normalized = if (phone.isBlank()) "" else PhoneNumbers.normalize(phone)
-        phoneError = if (normalized == null) AppText.get(R.string.phone_invalid) else null
+        phoneError = if (normalized == null) text.get(R.string.phone_invalid) else null
         if (nameError != null || normalized == null || busy) return
         busy = true
         error = null
@@ -52,7 +55,7 @@ class ShopSetupViewModel @Inject constructor(private val settings: SettingsRepos
                 // Once saved, the app opens on its own.
                 settings.save(ShopSettings(name = name, phone = normalized))
             } catch (e: Exception) {
-                error = friendlyError(e)
+                error = text.friendlyError(e)
             } finally {
                 busy = false
             }

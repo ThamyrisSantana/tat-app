@@ -32,11 +32,12 @@ import br.vendas.app.domain.PeriodReport
 import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.Reports
 import br.vendas.app.domain.sum
-import br.vendas.app.domain.today
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatCompact
 import br.vendas.app.ui.common.longName
+import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.common.shortName
+import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Bar
 import br.vendas.app.ui.design.BarChart
@@ -74,8 +75,9 @@ fun ReportsScreen(
                 if (isYear) Reports.yearReport(snapshot.purchases, snapshot.payments, snapshot.customerNames, year)
                 else Reports.monthReport(snapshot.purchases, snapshot.payments, snapshot.customerNames, month)
             }
-            val summary = remember(snapshot, year) { Reports.yearSummary(snapshot.purchases, year, today()) }
-            val openTotal = remember(snapshot) { snapshot.customerBalances(today()).map { it.openAmount }.sum() }
+            val today = today()
+            val summary = remember(snapshot, year, today) { Reports.yearSummary(snapshot.purchases, year, today) }
+            val openTotal = remember(snapshot, today) { snapshot.customerBalances(today).map { it.openAmount }.sum() }
             val colors = AppTheme.colors
 
             LazyColumn(
@@ -134,6 +136,7 @@ private fun MonthHero(
     onSelect: (YearMonth) -> Unit,
 ) {
     val colors = AppTheme.colors
+    val appText = rememberAppText()
     // The chart ends at the selected month, or at the current one when looking back less than 6 months.
     val chartEnd = maxOf(month, minOf(currentMonth, month.plusMonths(CHART_MONTHS - 1L)))
     val chartMonths = remember(purchases, chartEnd) {
@@ -146,7 +149,7 @@ private fun MonthHero(
     ) {
         BarChart(
             bars = chartMonths.map {
-                Bar(it.month.shortName(), it.total.cents, it.total.formatCompact(), highlighted = it.month == month)
+                Bar(it.month.shortName(), it.total.cents, it.total.formatCompact(appText), highlighted = it.month == month)
             },
             onBarClick = { onSelect(chartMonths[it].month) },
             chartHeight = 56.dp,

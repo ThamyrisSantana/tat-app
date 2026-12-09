@@ -41,38 +41,38 @@ fun errorKind(error: Throwable): ErrorKind = when {
 }
 
 /** Turns an exception into a message for the person using the app, in the app's language. */
-fun friendlyError(error: Throwable): String = when (error) {
+fun AppText.friendlyError(error: Throwable): String = when (error) {
     is DuplicatePhoneException ->
         error.existingCustomerName
-            ?.let { AppText.get(R.string.error_duplicate_phone_named, it) }
-            ?: AppText.get(R.string.error_duplicate_phone)
-    is DuplicateProductException -> AppText.get(R.string.error_duplicate_product)
-    is InvalidCredentialsException -> AppText.get(R.string.error_invalid_credentials)
-    is EmailNotConfirmedException -> AppText.get(R.string.error_email_not_confirmed)
-    is InvalidCodeException -> AppText.get(R.string.error_invalid_code)
-    is WeakPasswordException -> AppText.get(R.string.error_weak_password, AuthGateway.MIN_PASSWORD_LENGTH)
-    is SignUpClosedException -> AppText.get(R.string.error_signup_closed)
-    is TooManyRequestsException -> AppText.get(R.string.error_too_many_requests)
-    is NoGoogleAccountException -> AppText.get(R.string.error_no_google_account)
-    is GoogleSignInFailedException -> AppText.get(R.string.error_google_failed, error.code)
-    is ReauthenticationNeededException -> AppText.get(R.string.error_reauthentication)
-    is ProviderDisabledException -> AppText.get(R.string.error_provider_disabled)
-    is InvalidEmailException -> AppText.get(R.string.error_invalid_email)
-    is EmailDeliveryException -> AppText.get(R.string.error_email_delivery)
-    is PurchaseHasPaymentsException -> AppText.get(R.string.error_purchase_has_payments)
-    is CustomerHasOpenBalanceException -> AppText.get(R.string.error_customer_has_open_balance)
-    is ProductInUseException -> AppText.get(R.string.error_product_in_use)
-    is WaitingToBeSentException -> AppText.get(R.string.error_waiting_to_be_sent)
+            ?.let { get(R.string.error_duplicate_phone_named, it) }
+            ?: get(R.string.error_duplicate_phone)
+    is DuplicateProductException -> get(R.string.error_duplicate_product)
+    is InvalidCredentialsException -> get(R.string.error_invalid_credentials)
+    is EmailNotConfirmedException -> get(R.string.error_email_not_confirmed)
+    is InvalidCodeException -> get(R.string.error_invalid_code)
+    is WeakPasswordException -> get(R.string.error_weak_password, AuthGateway.MIN_PASSWORD_LENGTH)
+    is SignUpClosedException -> get(R.string.error_signup_closed)
+    is TooManyRequestsException -> get(R.string.error_too_many_requests)
+    is NoGoogleAccountException -> get(R.string.error_no_google_account)
+    is GoogleSignInFailedException -> get(R.string.error_google_failed, error.code)
+    is ReauthenticationNeededException -> get(R.string.error_reauthentication)
+    is ProviderDisabledException -> get(R.string.error_provider_disabled)
+    is InvalidEmailException -> get(R.string.error_invalid_email)
+    is EmailDeliveryException -> get(R.string.error_email_delivery)
+    is PurchaseHasPaymentsException -> get(R.string.error_purchase_has_payments)
+    is CustomerHasOpenBalanceException -> get(R.string.error_customer_has_open_balance)
+    is ProductInUseException -> get(R.string.error_product_in_use)
+    is WaitingToBeSentException -> get(R.string.error_waiting_to_be_sent)
     is PaymentExceedsOpenAmountException ->
         error.openAmount
-            ?.let { AppText.get(R.string.error_payment_exceeds_amount, it.format()) }
-            ?: AppText.get(R.string.error_payment_exceeds)
-    is NotFoundException -> AppText.get(R.string.error_not_found)
+            ?.let { get(R.string.error_payment_exceeds_amount, it.format()) }
+            ?: get(R.string.error_payment_exceeds)
+    is NotFoundException -> get(R.string.error_not_found)
     else -> if (error.isNetworkError()) {
-        AppText.get(R.string.error_offline)
+        get(R.string.error_offline)
     } else {
         Log.e(TAG, "Unexpected error", error)
         CrashReporting.report(error)
-        AppText.get(R.string.error_unexpected)
+        get(R.string.error_unexpected)
     }
 }

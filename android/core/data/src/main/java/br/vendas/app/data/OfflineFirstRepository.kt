@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
+import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -48,6 +49,7 @@ class OfflineFirstRepository @Inject constructor(
     private val dao: SalesDao,
     private val queue: PendingQueue,
     private val sender: PendingSender,
+    private val clock: Clock,
 ) : SalesRepository {
 
     private val _changes = MutableStateFlow(0)
@@ -115,11 +117,11 @@ class OfflineFirstRepository @Inject constructor(
         _pendingWrites.value = pendingInfo(queue.current(), currentSnapshot())
     }
 
-    override suspend fun customerBalances(): List<CustomerBalance> = snapshot().customerBalances(today())
+    override suspend fun customerBalances(): List<CustomerBalance> = snapshot().customerBalances(clock.today())
 
     override suspend fun customer(id: String): Customer = snapshot().customer(id)
 
-    override suspend fun customerBalance(id: String): CustomerBalance = snapshot().customerBalance(id, today())
+    override suspend fun customerBalance(id: String): CustomerBalance = snapshot().customerBalance(id, clock.today())
 
     override suspend fun products(includeInactive: Boolean): List<Product> = snapshot().products(includeInactive)
 
@@ -303,7 +305,7 @@ class OfflineFirstRepository @Inject constructor(
             _syncStatus.value = SyncStatus()
         }
 
-        val now = System.currentTimeMillis()
+        val now = clock.millis()
         // Without a saved copy there is nothing to show, so always try again: skipping
         // would show an empty list instead of the error that stopped the last attempt.
         val hasCopy = saved != null && !belongsToSomeoneElse
@@ -315,9 +317,9 @@ class OfflineFirstRepository @Inject constructor(
         try {
             val cursor = savedCopy?.cursor?.let(Instant::parse)
             val lastFull = savedCopy?.lastFullSyncAt?.let(Instant::parse)
-            val fullIsDue = lastFull == null || Duration.between(lastFull, Instant.now()) > FULL_SYNC_EVERY
+            val fullIsDue = lastFull == null || Duration.between(lastFull, clock.instant()) > FULL_SYNC_EVERY
             val changed = if (!full && cursor != null && !fullIsDue) fetchChangesOrNull(cursor) else null
-            val syncedAt = Instant.now()
+            val syncedAt = clock.instant()
             val before = if (savedCopy != null) cached ?: dao.load().toSnapshot() else null
 
             val fresh: SalesSnapshot

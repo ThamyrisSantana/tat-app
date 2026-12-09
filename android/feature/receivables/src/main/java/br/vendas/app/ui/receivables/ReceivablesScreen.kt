@@ -40,12 +40,12 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.OpenInstallment
 import br.vendas.app.domain.ReceivableMonth
-import br.vendas.app.domain.today
 import br.vendas.app.ui.common.EmptyBox
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.longName
 import br.vendas.app.ui.common.shortName
+import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AmountWithPill
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
@@ -68,13 +68,13 @@ fun ReceivablesScreen(
     viewModel: ReceivablesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
-    var expanded by rememberSaveable { mutableStateOf<String?>(YearMonth.from(today()).toString()) }
+    val currentMonth = YearMonth.from(today())
+    var expanded by rememberSaveable { mutableStateOf<String?>(currentMonth.toString()) }
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.receivables_title), subtitle = stringResource(R.string.receivables_subtitle), onBack = onBack)
         LoadStateContent(state, onRetry = viewModel.loader::retry) { data ->
             val summary = data.summary
-            val currentMonth = YearMonth.from(today())
             val thisMonth = summary.months.firstOrNull { it.month == currentMonth }?.amount ?: Money.ZERO
             val openCount = summary.months.sumOf { it.installmentCount } + summary.overdueCount
             val customerCount = (data.overdue + data.months.flatMap { it.second }).map { it.customerId }.distinct().size

@@ -30,6 +30,7 @@ import br.vendas.app.domain.today
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.time.Clock
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
@@ -44,8 +45,10 @@ import java.time.OffsetDateTime
  * - [failNext]: the next operation throws this error (a lost connection, a duplicate phone...).
  * - [failAlways]: every operation throws it until set back to null.
  * - [calls]: the operations called, in order, to check what the ViewModel asked for.
+ *
+ * "Today" comes from [clock], fixed on [TEST_TODAY] unless a test passes another day.
  */
-class FakeSalesRepository : SalesRepository {
+class FakeSalesRepository(private val clock: Clock = fixedClock()) : SalesRepository {
     private val _changes = MutableStateFlow(0)
     override val changes: StateFlow<Int> = _changes.asStateFlow()
 
@@ -118,7 +121,7 @@ class FakeSalesRepository : SalesRepository {
 
     override suspend fun customerBalances(): List<CustomerBalance> {
         call("customerBalances")
-        return data.customerBalances(today())
+        return data.customerBalances(clock.today())
     }
 
     override suspend fun customer(id: String): Customer {
@@ -128,7 +131,7 @@ class FakeSalesRepository : SalesRepository {
 
     override suspend fun customerBalance(id: String): CustomerBalance {
         call("customerBalance")
-        return data.customerBalance(id, today())
+        return data.customerBalance(id, clock.today())
     }
 
     override suspend fun createCustomer(input: CustomerInput): Customer {
@@ -231,7 +234,7 @@ class FakeSalesRepository : SalesRepository {
         call("cancelPurchase")
         val purchase = data.purchase(purchaseId)
         if (purchase.hasPayments) throw PurchaseHasPaymentsException()
-        replacePurchase(purchase.copy(canceledAt = OffsetDateTime.now()))
+        replacePurchase(purchase.copy(canceledAt = OffsetDateTime.now(clock)))
     }
 
     override suspend fun deletePurchase(purchaseId: String) {
