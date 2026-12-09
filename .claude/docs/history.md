@@ -6,6 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
+| — | Component catalog: a `@Preview` of every design system component by category (with 200% text), the `:catalog` app (Showkase, debug only) and Roborazzi screenshot tests compared with master in CI; `ConfirmDialog`'s card split out as `ConfirmDialogCard`. No change for the seller | [design-system.md](design-system.md), [ADR 0023](../../docs/adr/0023-component-catalog.md) |
 
 ## Pull requests in 0.13.1
 
