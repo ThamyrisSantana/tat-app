@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two arcs in brand colours (violet and orange) with rounded ends, used as a translucent watermark on navy cards. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path android:pathData="M18,60A21,21 0,0 0,60 60" android:strokeColor="#6A3CF5" android:strokeWidth="18" android:strokeLineCap="round" />
+    <path android:pathData="M60,60A21,21 0,0 1,102 60" android:strokeColor="#FF7A2F" android:strokeWidth="18" android:strokeLineCap="round" />
+</vector>

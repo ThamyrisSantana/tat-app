@@ -50,6 +50,10 @@ data class AppColors(
     val onInverseMuted: Color,
     /** Empty or upcoming segments of progress bars on the violet. */
     val onInverseTrack: Color,
+    /** Deep navy for summary cards (the "Resumo do dia" look); text on it uses onInverseCard. */
+    val darkCard: Color,
+    /** Secondary text on the navy card: soft lavender. */
+    val onDarkCardMuted: Color,
     val brandDark: Color,
     /** Orange accent. */
     val gold: Color,
@@ -95,6 +99,8 @@ private val TatColors = AppColors(
     onInverseCard = Color(0xFFFFFFFF),
     onInverseMuted = Color(0xFFEBE6FF),
     onInverseTrack = Color(0x59FFFFFF),
+    darkCard = Color(0xFF15112B),
+    onDarkCardMuted = Color(0xFFC9C3E3),
     brandDark = Color(0xFF4F2BD9),
     gold = Color(0xFFFF7A2F),
     tomato = Color(0xFFFF7A2F),
