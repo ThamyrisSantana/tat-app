@@ -425,6 +425,10 @@
     <string name="total_to_receive">Total to receive</string>
     <string name="two_parts">%1$s · %2$s</string>
     <string name="undo_failed">Could not undo: %1$s</string>
+    <string name="browser_missing">No browser on this phone to open the page.</string>
+    <string name="legal_terms">Terms of use</string>
+    <string name="legal_privacy">Privacy policy</string>
+    <string name="legal_agree">By continuing, you agree to TAT\'s Terms of use and Privacy policy.</string>
     <string name="whatsapp_missing">WhatsApp is not installed on this phone.</string>
     <string name="year_next">Next year</string>
     <string name="year_previous">Previous year</string>
