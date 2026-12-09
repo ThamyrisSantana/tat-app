@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SettingsRepository
+import br.vendas.app.data.ShopSettings
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.OpenInstallment
 import br.vendas.app.domain.sum
@@ -37,14 +38,22 @@ data class DashboardData(
 )
 
 @HiltViewModel
-class DashboardViewModel @Inject constructor(
+class DashboardViewModel internal constructor(
     private val repository: SalesRepository,
-    settings: SettingsRepository,
+    val settings: StateFlow<ShopSettings>,
     inbox: ReminderInbox,
     private val text: AppText,
     private val clock: Clock,
 ) : ViewModel() {
-    val settings = settings.settings
+    /** Takes the shop from SettingsRepository; unit tests pass it directly, without Android's storage. */
+    @Inject
+    constructor(
+        repository: SalesRepository,
+        settings: SettingsRepository,
+        inbox: ReminderInbox,
+        text: AppText,
+        clock: Clock,
+    ) : this(repository, settings.settings, inbox, text, clock)
 
     /** Daily reminders not seen in "Avisos" yet: the dot on the bell. */
     val unreadNotices: StateFlow<Int> = inbox.entries

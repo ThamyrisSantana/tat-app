@@ -23,3 +23,7 @@ Option 3. `crash/CrashReporting` starts Sentry only when the build has a DSN; `c
 - `CrashScrubberTest` fixes what a report may hold; a new exception that puts personal data in its message needs a new pattern and test.
 - The privacy policy must name Sentry as a processor of these reports.
 - Release stack traces stay obfuscated until the R8 mapping file is uploaded to Sentry (needs a token; still to do).
+
+## Updates
+
+- 2026-12-08: `release.yml` now uploads each build's R8 mapping to Sentry under a UUID built into the app (`SENTRY_AUTH_TOKEN` secret, `SENTRY_ORG` and `SENTRY_PROJECT` variables), so stack traces are readable. Builds made elsewhere stay obfuscated.
