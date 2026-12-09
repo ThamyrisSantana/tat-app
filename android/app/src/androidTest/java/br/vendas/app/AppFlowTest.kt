@@ -185,7 +185,7 @@ class AppFlowTest {
         compose.onNodeWithText("WhatsApp com DDD *").performTextInput("(21) 97777-6666")
         compose.onNodeWithText("Salvar cliente").performClick()
 
-        waitForText("Este número de WhatsApp já é do cliente Ana Lima.")
+        waitForText("Este número de WhatsApp já está no cadastro de Ana Lima.")
     }
 
     @Test
