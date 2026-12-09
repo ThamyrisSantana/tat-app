@@ -84,6 +84,25 @@ class SalesSnapshotTest {
     }
 
     @Test
+    fun `a removed customer who still owes stays in the balances, marked removed, until paid off`() {
+        val owing = snapshot.copy(
+            purchases = snapshot.purchases + purchase("o1", "old", LocalDate.of(2026, 10, 1), listOf(installment("o1", 1, 3000, LocalDate.of(2026, 11, 30)))),
+        )
+
+        val balances = owing.customerBalances(today)
+
+        assertEquals(listOf("Ana", "Antiga", "Bia"), balances.map { it.name })
+        val old = balances.single { it.customerId == "old" }
+        assertTrue(old.removed)
+        assertTrue(old.isOverdue)
+        assertEquals(Money(3000), old.overdueAmount)
+        // The same answer as the customer's own screen and the home screen's overdue list.
+        assertEquals(old, owing.customerBalance("old", today))
+        assertTrue(owing.openInstallmentsDueUntil(today).any { it.customerId == "old" && it.installment.isOverdue(today) })
+        assertFalse(balances.single { it.customerId == "ana" }.removed)
+    }
+
+    @Test
     fun `balances are computed once per day`() {
         assertSame(snapshot.customerBalances(today), snapshot.customerBalances(today))
         assertEquals(Money(0), snapshot.customerBalances(LocalDate.of(2026, 11, 1)).first().overdueAmount)
