@@ -1,6 +1,7 @@
 package br.vendas.app.ui.common
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -32,36 +33,42 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.vendas.app.core.ui.R
 import br.vendas.app.ui.design.AppIcons
-import br.vendas.app.ui.design.ControlShape
+import br.vendas.app.ui.design.ButtonShape
 import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.theme.AppTheme
 import java.time.LocalDate
 
-/** A compact pill with a calendar icon and the date ("20/05"); tapping it opens a calendar. */
+/**
+ * A compact white chip with a border, a calendar icon and the date ("20/05", or "Hoje, 20/05" with
+ * [sayToday] on today's date); tapping it opens a calendar.
+ */
 @Composable
 fun DateChip(
     date: LocalDate,
     onDateChange: (LocalDate) -> Unit,
     contentDescription: String,
     modifier: Modifier = Modifier,
-    background: Color = AppTheme.colors.sunken,
+    background: Color = AppTheme.colors.card,
+    sayToday: Boolean = false,
 ) {
     var open by remember { mutableStateOf(false) }
     val description = "$contentDescription: ${date.formatFull()}"
+    val shown = if (sayToday && date == today()) stringResource(R.string.date_today, date.formatShort()) else date.formatShort()
     Row(
         modifier
             .heightIn(min = 48.dp)
-            .clip(ControlShape)
+            .clip(ButtonShape)
             .background(background)
+            .border(1.dp, AppTheme.colors.fieldBorder, ButtonShape)
             .clickable(role = Role.Button) { open = true }
             .semantics(mergeDescendants = true) { this.contentDescription = description }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(AppIcons.Calendar, contentDescription = null, tint = AppTheme.colors.inverseCard, modifier = Modifier.size(16.dp))
-        Text(date.formatShort(), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = AppTheme.colors.ink)
+        Icon(AppIcons.Calendar, contentDescription = null, tint = AppTheme.colors.ink, modifier = Modifier.size(18.dp))
+        Text(shown, style = MaterialTheme.typography.titleSmall, color = AppTheme.colors.ink)
     }
     if (open) CalendarDialog(date, onDateChange, onDismiss = { open = false })
 }

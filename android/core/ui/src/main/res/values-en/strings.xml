@@ -106,7 +106,7 @@
     <string name="error_payment_exceeds_amount">The amount is more than the open total (%1$s).</string>
     <string name="error_provider_disabled">Google sign-in is not available yet. Use e-mail and password.</string>
     <string name="error_purchase_has_payments">Remove this purchase\'s payments first.</string>
-    <string name="error_product_in_use">This item is already in sales, so it cannot be deleted. Turn off \"Active\" so it does not show in new sales.</string>
+    <string name="error_product_in_use">This item is already in sales, so it cannot be deleted. Turn off “Available for sale” so it does not show in new sales.</string>
     <string name="error_waiting_to_be_sent">This sale has not been sent yet. It can be changed once the internet is back and it is sent.</string>
     <string name="error_reauthentication">For your security, sign out and back in before changing the password.</string>
     <string name="error_signup_closed">Sign-ups are closed right now. Try again later.</string>
@@ -135,7 +135,6 @@
     <string name="filter_settled">Nothing open</string>
     <string name="first_due_date">First due date</string>
     <string name="interest_field">Interest on the total</string>
-    <string name="interest_field_hint">Optional. E.g. 10 for 10%%.</string>
     <string name="interest_added">+ %1$s interest</string>
     <string name="interest_invalid">Use a number from 0 to 100, with up to 2 decimals.</string>
     <string name="sale_interest_invalid">Check the interest: use a number from 0 to 100, with up to 2 decimals.</string>
@@ -187,7 +186,7 @@
     <string name="no_installment_purchases">No installment purchases yet.</string>
     <string name="no_payments">No payments yet.</string>
     <string name="no_purchases">No purchases yet.</string>
-    <string name="notes_add">+ Add a note</string>
+    <string name="notes_add">Add a note</string>
     <string name="notes_prefix">Note: %1$s</string>
     <string name="nothing_open">Nothing open</string>
     <string name="on_time">Up to date</string>
@@ -240,28 +239,26 @@
     <string name="payment_remove_body_purchase">The payment of %1$s will be removed and the installments it paid will be open again.</string>
     <string name="payment_remove_title">Remove payment?</string>
     <string name="phone_invalid">Invalid number. Use area code + number, e.g. 11 99999-8888.</string>
-    <string name="picker_choose_product">Choose the product or service</string>
     <string name="picker_customer_saved_note">The customer is saved to your list and added to this sale.</string>
     <string name="picker_name_or_number">Name or number</string>
     <string name="picker_product_saved_note">The item is saved to your catalog and added to this purchase.</string>
     <string name="picker_save_add">Save and add</string>
     <string name="picker_save_choose">Save and choose</string>
     <string name="picker_who">Who is buying?</string>
-    <string name="plan_chip">#%1$d · %2$s · %3$s</string>
     <string name="plan_equal">%1$d × %2$s</string>
-    <string name="plan_first_differs">1 × %1$s + %2$d × %3$s</string>
+    <string name="plan_last_differs">%1$dx of %2$s (last one %3$s)</string>
     <string name="price_invalid">Invalid price. E.g. 59.90</string>
-    <string name="product_active_switch">Active (shows in sales)</string>
+    <string name="product_active_switch">Available for sale</string>
     <string name="product_add">Add item</string>
     <string name="product_disabled">Disabled</string>
     <string name="product_edit">Edit item</string>
     <string name="product_inactive">Inactive</string>
     <string name="product_delete">Delete item</string>
-    <string name="product_delete_in_sales">It cannot be deleted: this item is already in sales. Turn off \"Active\" so it does not show in new sales.</string>
+    <string name="product_delete_in_sales">this item is already in sales. Turn off “Available for sale” to hide it from new sales.</string>
     <string name="product_delete_title">Delete this item?</string>
     <string name="product_delete_body">%1$s leaves your catalog. This cannot be undone.</string>
     <string name="product_delete_confirm">Delete for good</string>
-    <string name="product_price_note">Changing the price does not change purchases already recorded.</string>
+    <string name="product_price_note">Changing the price does not change sales already recorded.</string>
     <string name="products_empty">Your catalog is empty. Add your products and services.</string>
     <string name="products_search">Search the catalog</string>
     <string name="products_no_match">No item with that name.</string>
@@ -382,7 +379,6 @@
     <string name="brand_line">You take care of customers. TAT takes care of business.</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_exporting">Preparing the files…</string>
-    <string name="settings_export_data_hint">Spreadsheets with customers, sales, installments and payments</string>
     <string name="settings_export_data">Export my data</string>
     <string name="export_share">Send my data</string>
     <string name="export_file_prefix">tat-my-data</string>
@@ -474,10 +470,6 @@
         <item quantity="one">%1$d overdue installment</item>
         <item quantity="other">%1$d overdue installments</item>
     </plurals>
-    <plurals name="plan_more">
-        <item quantity="one">+ %1$d installment</item>
-        <item quantity="other">+ %1$d installments</item>
-    </plurals>
     <plurals name="products_active_count">
         <item quantity="one">%1$d active</item>
         <item quantity="other">%1$d active</item>
@@ -509,8 +501,8 @@
         <item quantity="other">Notices, %1$d unread</item>
     </plurals>
     <string name="reminder_section">Reminders</string>
-    <string name="reminder_switch">Daily collection reminder</string>
-    <string name="reminder_switch_supporting">At %1$d:00, shows who is due today and who is late</string>
+    <string name="reminder_switch">Daily reminder at %1$d:00</string>
+    <string name="reminder_switch_supporting">Shows who is due today and who is late</string>
     <string name="reminder_hour">Time</string>
     <string name="reminder_hour_value">%1$02d:00</string>
     <string name="reminder_earlier">Earlier</string>
@@ -591,4 +583,16 @@
         <item>Cash</item>
         <item>Installments</item>
     </string-array>
+    <string name="product_active_supporting">Shows when picking items for a sale</string>
+    <string name="product_price_label">Price</string>
+    <string name="product_delete_in_sales_title">It cannot be deleted</string>
+    <string name="field_shop_phone_label">Business WhatsApp</string>
+    <string name="field_optional">(optional)</string>
+    <string name="sale_items_label">Items</string>
+    <string name="interest_optional">Optional</string>
+    <string name="plan_preview_title">How it splits</string>
+    <string name="plan_row">#%1$d · %2$s</string>
+    <string name="date_today">Today, %1$s</string>
+    <string name="picker_search_catalog">Search the catalog</string>
+    <string name="product_create_new">Create a new item</string>
 </resources>

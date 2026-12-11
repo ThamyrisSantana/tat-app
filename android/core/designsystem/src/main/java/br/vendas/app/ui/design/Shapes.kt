@@ -2,8 +2,11 @@ package br.vendas.app.ui.design
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import br.vendas.app.ui.theme.AppTheme
 
@@ -35,5 +38,19 @@ fun fieldColors(): TextFieldColors {
         errorLabelColor = colors.dangerText,
         cursorColor = colors.inverseCard,
         errorSupportingTextColor = colors.dangerText,
+    )
+}
+
+/** Switches: navy when on, a grey track with a white thumb when off (the grey keeps 3:1 against the thumb). */
+@Composable
+fun switchColors(): SwitchColors {
+    val colors = AppTheme.colors
+    return SwitchDefaults.colors(
+        checkedThumbColor = colors.card,
+        checkedTrackColor = colors.ink,
+        checkedBorderColor = colors.ink,
+        uncheckedThumbColor = colors.card,
+        uncheckedTrackColor = colors.faint,
+        uncheckedBorderColor = Color.Transparent,
     )
 }
