@@ -42,7 +42,7 @@ import br.vendas.app.ui.theme.AppTheme
 
 /** Initials in a tinted circle: violet normally, red when late, gray when nothing is open. */
 @Composable
-fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 40.dp, tone: Tone? = null) {
+fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 36.dp, tone: Tone? = null) {
     val colors = AppTheme.colors
     val (background, foreground) = when (tone) {
         Tone.DANGER -> colors.dangerBg to colors.dangerText
@@ -185,7 +185,7 @@ fun OverdueAlert(
             .clip(TileShape)
             .background(colors.dangerBg)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(18.dp),
+            .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(colors.card), contentAlignment = Alignment.Center) {
@@ -240,7 +240,7 @@ fun MenuRow(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .heightIn(min = 48.dp)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

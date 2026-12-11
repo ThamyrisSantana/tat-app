@@ -61,7 +61,7 @@ fun ScreenHeader(
     val colors = AppTheme.colors
     if (onBack != null) {
         Row(
-            modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
+            modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CircleIconButton(AppIcons.ChevronLeft, stringResource(R.string.action_back), onBack)
@@ -84,7 +84,7 @@ fun ScreenHeader(
         }
     } else {
         Row(
-            modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 14.dp),
+            modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -147,7 +147,7 @@ fun BoxScope.BrandColorWatermark(modifier: Modifier = Modifier, size: Dp = 200.d
     }
 }
 
-/** A round white icon button (back, edit, settings), 48dp so a thumb hits it easily. */
+/** A round white icon button (back, edit, settings): a 40dp circle inside a 48dp touch area. */
 @Composable
 fun CircleIconButton(
     icon: ImageVector,
@@ -161,11 +161,12 @@ fun CircleIconButton(
         modifier
             .size(48.dp)
             .clip(CircleShape)
-            .background(background)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(20.dp))
+        Box(Modifier.size(40.dp).clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(18.dp))
+        }
     }
 }
 

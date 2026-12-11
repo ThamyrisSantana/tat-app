@@ -166,21 +166,21 @@ data class AppTypography(
 )
 
 private val TatTypography = AppTypography(
-    screenTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.02).em),
-    pageTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
-    sectionTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp),
+    screenTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 21.sp, lineHeight = 26.sp, letterSpacing = (-0.02).em),
+    pageTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp),
+    sectionTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp),
     heroAmount = TextStyle(
         fontFamily = Sora,
         fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 38.sp,
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
         letterSpacing = (-0.02).em,
         fontFeatureSettings = "tnum",
     ),
     amount = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp, fontFeatureSettings = "tnum"),
     overline = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
     message = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
-    periodTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 24.sp),
+    periodTitle = TextStyle(fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
     legend = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp, fontFeatureSettings = "tnum"),
     legendAmount = TextStyle(fontFamily = Inter, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 18.sp, fontFeatureSettings = "tnum"),
     amountStrong = TextStyle(fontFamily = Inter, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 20.sp, fontFeatureSettings = "tnum"),
@@ -198,11 +198,11 @@ object AppTheme {
 }
 
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(20.dp),
 )
 
 /** Numbers line up in columns (tabular figures). */
@@ -216,16 +216,16 @@ private fun style(family: FontFamily, weight: FontWeight, size: Number, line: In
 )
 
 private val AppTypographyScale = Typography(
-    displayLarge = style(Sora, FontWeight.SemiBold, 40, 46, -0.8),
-    displayMedium = style(Sora, FontWeight.SemiBold, 36, 42, -0.6),
-    displaySmall = style(Sora, FontWeight.SemiBold, 32, 38, -0.6),
-    headlineLarge = style(Sora, FontWeight.SemiBold, 26, 32, -0.4),
-    headlineMedium = style(Sora, FontWeight.SemiBold, 22, 28, -0.3),
-    headlineSmall = style(Sora, FontWeight.SemiBold, 20, 26, -0.2),
-    titleLarge = style(Sora, FontWeight.SemiBold, 17, 22),
-    titleMedium = style(Inter, FontWeight.SemiBold, 15, 22),
+    displayLarge = style(Sora, FontWeight.SemiBold, 34, 40, -0.6),
+    displayMedium = style(Sora, FontWeight.SemiBold, 30, 36, -0.5),
+    displaySmall = style(Sora, FontWeight.SemiBold, 26, 32, -0.4),
+    headlineLarge = style(Sora, FontWeight.SemiBold, 22, 28, -0.3),
+    headlineMedium = style(Sora, FontWeight.SemiBold, 20, 26, -0.2),
+    headlineSmall = style(Sora, FontWeight.SemiBold, 18, 24, -0.2),
+    titleLarge = style(Sora, FontWeight.SemiBold, 16, 22),
+    titleMedium = style(Inter, FontWeight.SemiBold, 14, 20),
     titleSmall = style(Inter, FontWeight.SemiBold, 14, 20),
-    bodyLarge = style(Inter, FontWeight.Normal, 15, 22),
+    bodyLarge = style(Inter, FontWeight.Normal, 14, 20),
     bodyMedium = style(Inter, FontWeight.Normal, 13, 18),
     bodySmall = style(Inter, FontWeight.Normal, 12, 16),
     labelLarge = style(Inter, FontWeight.SemiBold, 14, 20),
