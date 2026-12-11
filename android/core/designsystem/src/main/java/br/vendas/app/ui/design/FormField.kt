@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -23,8 +24,8 @@ import br.vendas.app.ui.theme.AppTheme
 /**
  * A text field with its label above it ("Nome", "Preço"), the forms' look since the 2026-12 design.
  * [optionalNote] ("(opcional)") follows the label in grey. TalkBack and the UI tests find the field
- * by its label, as with Material's floating label: the label is part of the field's node and the
- * text drawn above it is hidden from them.
+ * by its label (the field's text and description), as with Material's floating label; the text
+ * drawn above it is hidden from them.
  */
 @Composable
 fun FormField(
@@ -68,7 +69,13 @@ fun FormField(
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.ink),
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics { text = AnnotatedString(listOfNotNull(label, optionalNote).joinToString(" ")) },
+                .semantics {
+                    val name = listOfNotNull(label, optionalNote).joinToString(" ")
+                    // Text lets UI tests find the field by its label; screen readers need the
+                    // description, since an empty field without a placeholder has nothing else to say.
+                    text = AnnotatedString(name)
+                    contentDescription = name
+                },
         )
     }
 }
