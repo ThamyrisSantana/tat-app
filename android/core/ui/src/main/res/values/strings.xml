@@ -107,7 +107,7 @@
     <string name="error_payment_exceeds_amount">O valor é maior que o total em aberto (%1$s).</string>
     <string name="error_provider_disabled">Entrar com Google ainda não está disponível. Use e-mail e senha.</string>
     <string name="error_purchase_has_payments">Remova os pagamentos desta compra primeiro.</string>
-    <string name="error_product_in_use">Este item já aparece em vendas, então não dá para apagar. Desligue \"Ativo\" para ele não aparecer nas vendas novas.</string>
+    <string name="error_product_in_use">Este item já aparece em vendas, então não dá para apagar. Desligue “Disponível para venda” para ele não aparecer nas vendas novas.</string>
     <string name="error_waiting_to_be_sent">Esta venda ainda não foi enviada. Ela poderá ser alterada quando a internet voltar e o envio terminar.</string>
     <string name="error_reauthentication">Por segurança, saia e entre de novo na conta antes de trocar a senha.</string>
     <string name="error_signup_closed">Novos cadastros estão fechados no momento. Tente mais tarde.</string>
@@ -136,7 +136,6 @@
     <string name="filter_settled">Nada em aberto</string>
     <string name="first_due_date">1º vencimento</string>
     <string name="interest_field">Juros sobre o total</string>
-    <string name="interest_field_hint">Opcional. Ex.: 10 para 10%%.</string>
     <string name="interest_added">+ %1$s de juros</string>
     <string name="interest_invalid">Use um número de 0 a 100, com até 2 casas decimais.</string>
     <string name="sale_interest_invalid">Confira os juros: use um número de 0 a 100, com até 2 casas decimais.</string>
@@ -188,7 +187,7 @@
     <string name="no_installment_purchases">Nenhuma compra a prazo ainda.</string>
     <string name="no_payments">Nenhum pagamento registrado.</string>
     <string name="no_purchases">Nenhuma compra registrada.</string>
-    <string name="notes_add">+ Adicionar observação</string>
+    <string name="notes_add">Adicionar observação</string>
     <string name="notes_prefix">Obs.: %1$s</string>
     <string name="nothing_open">Nada em aberto</string>
     <string name="on_time">Em dia</string>
@@ -241,28 +240,26 @@
     <string name="payment_remove_body_purchase">O pagamento de %1$s será removido e as parcelas que ele pagou voltam a ficar em aberto.</string>
     <string name="payment_remove_title">Remover pagamento?</string>
     <string name="phone_invalid">Número inválido. Use DDD + número, ex.: 11 99999-8888.</string>
-    <string name="picker_choose_product">Escolha o produto ou serviço</string>
     <string name="picker_customer_saved_note">Entra na lista de clientes e nesta venda.</string>
     <string name="picker_name_or_number">Nome ou número</string>
     <string name="picker_product_saved_note">Entra no seu catálogo e nesta compra.</string>
     <string name="picker_save_add">Salvar e adicionar</string>
     <string name="picker_save_choose">Salvar e escolher</string>
     <string name="picker_who">Quem está comprando?</string>
-    <string name="plan_chip">%1$dª · %2$s · %3$s</string>
     <string name="plan_equal">%1$dx de %2$s</string>
-    <string name="plan_first_differs">1x de %1$s + %2$dx de %3$s</string>
+    <string name="plan_last_differs">%1$dx de %2$s (última %3$s)</string>
     <string name="price_invalid">Preço inválido. Ex.: 59,90</string>
-    <string name="product_active_switch">Ativo (aparece nas vendas)</string>
+    <string name="product_active_switch">Disponível para venda</string>
     <string name="product_add">Adicionar item</string>
     <string name="product_disabled">Desativado</string>
     <string name="product_edit">Editar item</string>
     <string name="product_inactive">Inativo</string>
     <string name="product_delete">Apagar item</string>
-    <string name="product_delete_in_sales">Não dá para apagar: este item já aparece em vendas. Desligue \"Ativo\" para ele não aparecer nas vendas novas.</string>
+    <string name="product_delete_in_sales">este item já está em vendas. Desligue “Disponível para venda” para escondê-lo das vendas novas.</string>
     <string name="product_delete_title">Apagar este item?</string>
     <string name="product_delete_body">%1$s sai do seu catálogo. Não dá para desfazer.</string>
     <string name="product_delete_confirm">Apagar para sempre</string>
-    <string name="product_price_note">Mudar o preço não altera compras já registradas.</string>
+    <string name="product_price_note">Mudar o preço não altera vendas já registradas.</string>
     <string name="products_empty">Seu catálogo ainda está vazio. Cadastre seus produtos e serviços.</string>
     <string name="products_search">Buscar no catálogo</string>
     <string name="products_no_match">Nenhum item com esse nome.</string>
@@ -383,12 +380,11 @@
     <string name="brand_line">Você cuida da clientela. O TAT cuida do negócio.</string>
     <string name="settings_delete_account">Excluir conta</string>
     <string name="settings_exporting">Preparando os arquivos…</string>
-    <string name="settings_export_data_hint">Planilhas com clientes, vendas, parcelas e pagamentos</string>
     <string name="settings_export_data">Exportar meus dados</string>
     <string name="export_share">Enviar meus dados</string>
     <string name="export_file_prefix">tat-meus-dados</string>
     <string name="settings_demo">Modo demonstração: conecte o Supabase para guardar os dados de verdade.</string>
-    <string name="settings_on_receipt">No comprovante:\u0020</string>
+    <string name="settings_on_receipt">No comprovante aparece:\u0020</string>
     <string name="settings_shop_name_fallback">nome do seu negócio</string>
     <string name="settings_sign_out">Sair da conta</string>
     <string name="settings_title">Ajustes</string>
@@ -485,11 +481,6 @@
         <item quantity="many">%1$d parcelas vencidas</item>
         <item quantity="other">%1$d parcelas vencidas</item>
     </plurals>
-    <plurals name="plan_more">
-        <item quantity="one">+ %1$d parcela</item>
-        <item quantity="many">+ %1$d parcelas</item>
-        <item quantity="other">+ %1$d parcelas</item>
-    </plurals>
     <plurals name="products_active_count">
         <item quantity="one">%1$d ativo</item>
         <item quantity="many">%1$d ativos</item>
@@ -526,8 +517,8 @@
         <item quantity="other">Avisos, %1$d não lidos</item>
     </plurals>
     <string name="reminder_section">Lembretes</string>
-    <string name="reminder_switch">Lembrete diário de cobranças</string>
-    <string name="reminder_switch_supporting">Às %1$dh, avisa quem vence hoje e quem está atrasado</string>
+    <string name="reminder_switch">Lembrete diário às %1$dh</string>
+    <string name="reminder_switch_supporting">Avisa quem vence hoje e quem está atrasado</string>
     <string name="reminder_hour">Horário</string>
     <string name="reminder_hour_value">%1$02d:00</string>
     <string name="reminder_earlier">Mais cedo</string>
@@ -608,4 +599,17 @@
         <item>À vista</item>
         <item>Parcelado</item>
     </string-array>
+    <string name="product_active_supporting">Aparece ao escolher itens numa venda</string>
+    <string name="product_price_label">Preço</string>
+    <string name="price_prefix" translatable="false">R$</string>
+    <string name="product_delete_in_sales_title">Não dá para apagar</string>
+    <string name="field_shop_phone_label">WhatsApp do negócio</string>
+    <string name="field_optional">(opcional)</string>
+    <string name="sale_items_label">Itens</string>
+    <string name="interest_optional">Opcional</string>
+    <string name="plan_preview_title">Como fica</string>
+    <string name="plan_row">%1$dª · %2$s</string>
+    <string name="date_today">Hoje, %1$s</string>
+    <string name="picker_search_catalog">Buscar no catálogo</string>
+    <string name="product_create_new">Criar item novo</string>
 </resources>

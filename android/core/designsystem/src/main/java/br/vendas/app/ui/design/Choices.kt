@@ -109,7 +109,7 @@ fun <T> SegmentedChoice(
     }
 }
 
-/** − value + in a bordered group, for quantities and number of installments. */
+/** − value + in a white bordered group, for quantities and number of installments. */
 @Composable
 fun Stepper(
     value: String,
@@ -125,7 +125,7 @@ fun Stepper(
     Row(
         modifier
             .clip(ButtonShape)
-            .background(colors.sunken)
+            .background(colors.card)
             .border(1.dp, colors.fieldBorder, ButtonShape),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -154,7 +154,7 @@ private fun StepperButton(symbol: String, label: String, enabled: Boolean, onCli
         Text(
             symbol,
             style = MaterialTheme.typography.titleLarge,
-            color = if (enabled) AppTheme.colors.inverseCard else AppTheme.colors.fieldBorder,
+            color = if (enabled) AppTheme.colors.ink else AppTheme.colors.fieldBorder,
             modifier = Modifier.clearAndSetSemantics {},
         )
     }

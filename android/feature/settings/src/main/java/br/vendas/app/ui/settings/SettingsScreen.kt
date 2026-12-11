@@ -3,6 +3,7 @@ package br.vendas.app.ui.settings
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -51,18 +53,20 @@ import br.vendas.app.ui.common.openWebPage
 import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
+import br.vendas.app.ui.design.ButtonShape
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.DialogTitle
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.FormField
+import br.vendas.app.ui.design.GroupLabel
 import br.vendas.app.ui.design.MenuRow
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
-import br.vendas.app.ui.design.SectionHeader
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
@@ -115,49 +119,27 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Panel {
-                SectionHeader(stringResource(R.string.settings_your_shop))
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
+            GroupLabel(stringResource(R.string.settings_your_shop))
+            Panel(contentPadding = PaddingValues(16.dp), modifier = Modifier.padding(bottom = 6.dp)) {
+                FormField(
+                    label = stringResource(R.string.field_shop_name),
                     value = viewModel.name,
                     onValueChange = { viewModel.name = it },
-                    label = { Text(stringResource(R.string.field_shop_name)) },
-                    placeholder = { Text(stringResource(R.string.field_shop_name_placeholder)) },
-                    singleLine = true,
+                    placeholder = stringResource(R.string.field_shop_name_placeholder),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
-                Row(Modifier.padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(AppIcons.Receipt, contentDescription = null, tint = AppTheme.colors.muted, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(8.dp))
-                    val onReceipt = stringResource(R.string.settings_on_receipt)
-                    val nameFallback = stringResource(R.string.settings_shop_name_fallback)
-                    Text(
-                        buildAnnotatedString {
-                            append(onReceipt)
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = AppTheme.colors.inverseCard)) {
-                                append(viewModel.name.trim().ifEmpty { nameFallback })
-                            }
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.colors.muted,
-                    )
-                }
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
+                ReceiptNamePreview(viewModel.name, Modifier.padding(top = 12.dp))
+                FormField(
+                    label = stringResource(R.string.field_shop_phone_label),
+                    optionalNote = stringResource(R.string.field_optional),
                     value = viewModel.phone,
                     onValueChange = viewModel::updatePhone,
-                    label = { Text(stringResource(R.string.field_shop_phone)) },
-                    isError = viewModel.phoneError != null,
-                    supportingText = viewModel.phoneError?.let { { Text(it) } },
-                    singleLine = true,
+                    error = viewModel.phoneError,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    modifier = Modifier.padding(top = 14.dp),
                 )
                 viewModel.error?.let { ErrorText(it, Modifier.padding(start = 4.dp, top = 8.dp)) }
                 PrimaryButton(
@@ -169,14 +151,21 @@ fun SettingsScreen(
                     onClick = viewModel::save,
                     enabled = !viewModel.saving,
                     icon = if (viewModel.saved && !viewModel.saving) AppIcons.Check else null,
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    dark = true,
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 )
             }
             val reminder by viewModel.reminder.collectAsStateWithLifecycle()
-            ReminderPanel(reminder, onEnabledChange = viewModel::setReminderEnabled, onHourChange = viewModel::changeReminderHour)
+            GroupLabel(stringResource(R.string.reminder_section))
+            ReminderPanel(
+                reminder,
+                onEnabledChange = viewModel::setReminderEnabled,
+                onHourChange = viewModel::changeReminderHour,
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
             if (onSignOut != null) {
-                Panel(contentPadding = PaddingValues(top = 16.dp, bottom = 4.dp)) {
-                    SectionHeader(stringResource(R.string.settings_account), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                GroupLabel(stringResource(R.string.settings_account))
+                Panel(contentPadding = PaddingValues(vertical = 4.dp), modifier = Modifier.padding(bottom = 6.dp)) {
                     MenuRow(
                         icon = AppIcons.Lock,
                         label = stringResource(if (viewModel.hasPassword) R.string.password_change else R.string.password_create),
@@ -188,7 +177,8 @@ fun SettingsScreen(
                     MenuRow(
                         icon = AppIcons.Download,
                         label = stringResource(if (viewModel.exporting) R.string.settings_exporting else R.string.settings_export_data),
-                        supporting = viewModel.exportError ?: stringResource(R.string.settings_export_data_hint),
+                        supporting = viewModel.exportError,
+                        showArrow = true,
                         onClick = { exportData(context, viewModel, today) },
                     )
                     RowDivider()
@@ -204,9 +194,9 @@ fun SettingsScreen(
                     }
                 }
             }
+            GroupLabel(stringResource(R.string.settings_about))
             Panel {
-                SectionHeader(stringResource(R.string.settings_about))
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     BrandLogo(height = 34.dp)
                     Spacer(Modifier.width(12.dp))
                     Text(
@@ -242,6 +232,31 @@ fun SettingsScreen(
                 )
             }
         }
+    }
+}
+
+/** "No comprovante aparece: Ateliê da Ana", in a grey box under the business name. */
+@Composable
+private fun ReceiptNamePreview(name: String, modifier: Modifier = Modifier) {
+    val colors = AppTheme.colors
+    val onReceipt = stringResource(R.string.settings_on_receipt)
+    val nameFallback = stringResource(R.string.settings_shop_name_fallback)
+    Row(
+        modifier.fillMaxWidth().clip(ButtonShape).background(colors.sunken).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(AppIcons.Receipt, contentDescription = null, tint = colors.inverseCard, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(
+            buildAnnotatedString {
+                append(onReceipt)
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = colors.ink)) {
+                    append(name.trim().ifEmpty { nameFallback })
+                }
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.muted,
+        )
     }
 }
 

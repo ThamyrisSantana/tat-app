@@ -34,6 +34,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import br.vendas.app.core.designsystem.R
 import br.vendas.app.ui.theme.AppTheme
@@ -224,4 +226,23 @@ fun TextLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun Overline(text: String, modifier: Modifier = Modifier, color: Color = AppTheme.colors.muted) {
     Text(text, style = AppTheme.type.overline, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = modifier)
+}
+
+/**
+ * The small grey capitals over a group of cards ("ITENS", "PAGAMENTO", "SEU NEGÓCIO"). TalkBack
+ * reads it as a heading, in the normal case.
+ */
+@Composable
+fun GroupLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text.uppercase(),
+        style = AppTheme.type.overline.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em),
+        color = AppTheme.colors.muted,
+        modifier = modifier
+            .padding(start = 4.dp, top = 6.dp)
+            .semantics {
+                heading()
+                contentDescription = text
+            },
+    )
 }

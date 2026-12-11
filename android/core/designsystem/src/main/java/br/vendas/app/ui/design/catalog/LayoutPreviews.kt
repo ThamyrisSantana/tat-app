@@ -8,6 +8,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
+import br.vendas.app.ui.design.GroupLabel
 import br.vendas.app.ui.design.IconActionButton
 import br.vendas.app.ui.design.Overline
 import br.vendas.app.ui.design.ScreenHeader
@@ -24,6 +25,8 @@ private fun Headers(fontScale: Float) = Specimen(fontScale) {
     ScreenHeader("Detalhes da venda", subtitle = "Ana Souza", onBack = {}) {
         IconActionButton(AppIcons.Edit, contentDescription = "Editar", onClick = {})
     }
+    StateLabel("GroupLabel · sobre um grupo de cartões")
+    GroupLabel("Pagamento")
     StateLabel("SectionHeader · com legenda e ação")
     SectionHeader("Parcelas atrasadas", subtitle = "3 clientes", action = { TextLink("Ver todas", onClick = {}) })
     StateLabel("Overline")

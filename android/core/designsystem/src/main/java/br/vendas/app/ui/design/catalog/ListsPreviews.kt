@@ -10,6 +10,7 @@ import br.vendas.app.ui.design.AmountWithPill
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.ErrorText
+import br.vendas.app.ui.design.IconTile
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.MenuRow
 import br.vendas.app.ui.design.NoteBox
@@ -64,6 +65,8 @@ private fun Rows(fontScale: Float) = Specimen(fontScale) {
         RowDivider()
         MenuRow(AppIcons.Trash, "Excluir conta", onClick = {}, tone = Tone.DANGER)
     }
+    StateLabel("IconTile · sozinho")
+    IconTile(AppIcons.Smartphone)
 }
 
 @Composable
