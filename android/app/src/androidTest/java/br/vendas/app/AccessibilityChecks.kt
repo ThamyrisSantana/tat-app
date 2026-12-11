@@ -28,15 +28,9 @@ private object CutByScrollingListEdge : TypeSafeMatcher<AccessibilityViewCheckRe
     override fun matchesSafely(result: AccessibilityViewCheckResult): Boolean {
         val element = result.accessibilityHierarchyCheckResult.element ?: return false
         val bounds = element.boundsInScreen
-        var parent = element.parentView
-        while (parent != null) {
-            if (parent.isScrollable == true) {
-                val edges = parent.boundsInScreen
-                return bounds.bottom >= edges.bottom || bounds.top <= edges.top
-            }
-            parent = parent.parentView
-        }
-        return false
+        val list = generateSequence(element.parentView) { it.parentView }.firstOrNull { it.isScrollable == true }
+        val edges = list?.boundsInScreen
+        return edges != null && (bounds.bottom >= edges.bottom || bounds.top <= edges.top)
     }
 
     override fun describeTo(description: Description) {
