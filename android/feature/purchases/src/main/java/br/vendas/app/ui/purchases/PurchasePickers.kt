@@ -42,8 +42,6 @@ import br.vendas.app.domain.Product
 import br.vendas.app.ui.common.matchesSearch
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
-import br.vendas.app.ui.design.DialogConfirmButton
-import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.FormField
@@ -51,7 +49,7 @@ import br.vendas.app.ui.design.PickerSheet
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.SecondaryButton
-import br.vendas.app.ui.design.fieldColors
+import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.core.designsystem.R as DesignR
 
@@ -98,34 +96,23 @@ internal fun CustomerPicker(
     PickerSheet(
         title = stringResource(if (formName == null) R.string.picker_who else R.string.add_customer),
         onDismiss = onDismiss,
+        dismissible = !creating,
         footer = {
             if (formName != null) {
-                DialogDismissButton(stringResource(DesignR.string.action_back), onClick = { newName = null }, enabled = !creating)
-                DialogConfirmButton(
-                    stringResource(R.string.picker_save_choose),
+                SecondaryButton(stringResource(DesignR.string.action_back), onClick = { newName = null }, enabled = !creating, modifier = Modifier.weight(1f))
+                PrimaryButton(
+                    stringResource(if (creating) R.string.action_saving else R.string.picker_save_choose),
                     onClick = { onCreate(formName, newPhone) },
-                    enabled = formName.isNotBlank() && newPhone.isNotBlank(),
-                    busy = creating,
+                    enabled = !creating && formName.isNotBlank() && newPhone.isNotBlank(),
+                    dark = true,
+                    modifier = Modifier.weight(2f),
                 )
             }
         },
     ) {
         if (formName == null) {
             Column {
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(stringResource(R.string.picker_name_or_number)) },
-                    leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = stringResource(R.string.action_clear)) }
-                        }
-                    },
-                    singleLine = true,
-                )
+                PickerSearchField(query, onQueryChange = { query = it }, placeholder = stringResource(R.string.picker_name_or_number))
                 if (visible.isEmpty()) {
                     Text(
                         stringResource(if (customers.isEmpty()) R.string.customers_empty else R.string.customers_none_found),
@@ -139,7 +126,7 @@ internal fun CustomerPicker(
                             Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(customer) }.padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Avatar(customer.name, size = 36.dp)
+                            Avatar(customer.name, size = 40.dp, tone = Tone.NEUTRAL)
                             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                 Text(customer.name, color = AppTheme.colors.ink)
                                 Text(
@@ -160,42 +147,36 @@ internal fun CustomerPicker(
                     },
                     icon = AppIcons.Plus,
                     onClick = ::startCreating,
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    dark = true,
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 )
             }
         } else {
-            Column {
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                FormField(
+                    label = stringResource(R.string.field_name),
                     value = formName,
                     onValueChange = {
                         newName = it
                         if (createError != null) onClearCreateError()
                     },
-                    label = { Text(stringResource(R.string.field_name)) },
-                    singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 )
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
+                FormField(
+                    label = stringResource(R.string.field_whatsapp),
                     value = newPhone,
                     onValueChange = {
                         newPhone = it
                         if (createError != null) onClearCreateError()
                     },
-                    label = { Text(stringResource(R.string.field_whatsapp)) },
-                    placeholder = { Text(stringResource(R.string.field_whatsapp_placeholder)) },
-                    singleLine = true,
+                    placeholder = stringResource(R.string.field_whatsapp_placeholder),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    modifier = Modifier.padding(top = 8.dp),
                 )
                 Text(
                     stringResource(R.string.picker_customer_saved_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = AppTheme.colors.muted,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(start = 2.dp),
                 )
                 createError?.let {
                     ErrorText(it, Modifier.padding(top = 8.dp))
@@ -266,7 +247,7 @@ internal fun ProductPicker(
     ) {
         if (creatingName == null) {
             Column {
-                CatalogSearchField(query, onQueryChange = { query = it })
+                PickerSearchField(query, onQueryChange = { query = it }, placeholder = stringResource(R.string.picker_search_catalog))
                 if (visible.isEmpty()) {
                     Text(
                         stringResource(if (products.isEmpty()) R.string.products_empty else R.string.products_none_found),
@@ -322,9 +303,9 @@ internal fun ProductPicker(
     }
 }
 
-/** The grey search box of the item picker, with an X to clear it once something is typed. */
+/** The grey search box of the pickers, with an X to clear it once something is typed. */
 @Composable
-private fun CatalogSearchField(query: String, onQueryChange: (String) -> Unit) {
+private fun PickerSearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String) {
     val colors = AppTheme.colors
     OutlinedTextField(
         shape = FieldShape,
@@ -339,7 +320,7 @@ private fun CatalogSearchField(query: String, onQueryChange: (String) -> Unit) {
         ),
         value = query,
         onValueChange = onQueryChange,
-        placeholder = { Text(stringResource(R.string.picker_search_catalog), color = colors.muted) },
+        placeholder = { Text(placeholder, color = colors.muted) },
         leadingIcon = { Icon(AppIcons.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
         trailingIcon = {
             if (query.isNotEmpty()) {

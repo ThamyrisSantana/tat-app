@@ -125,7 +125,6 @@
     <string name="field_repeat_password">Repeat the new password</string>
     <string name="field_shop_name">Business name</string>
     <string name="field_shop_name_placeholder">E.g. Ana\'s Studio</string>
-    <string name="field_shop_phone">Business WhatsApp (optional)</string>
     <string name="field_shop_phone_hint">Shown on the receipt so customers can reach you.</string>
     <string name="field_whatsapp">WhatsApp with area code</string>
     <string name="field_whatsapp_placeholder">11 99999-8888</string>

@@ -4,11 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,10 +46,10 @@ import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
-import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.FormField
 import br.vendas.app.ui.design.IconActionButton
+import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
-import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 
 /**
@@ -121,51 +120,41 @@ fun CustomerFormScreen(
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    value = viewModel.name,
-                    onValueChange = viewModel::updateName,
-                    label = { Text(stringResource(R.string.field_name_required)) },
-                    isError = viewModel.nameError != null,
-                    supportingText = viewModel.nameError?.let { { Text(it) } },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    value = viewModel.phone,
-                    onValueChange = viewModel::updatePhone,
-                    label = { Text(stringResource(R.string.field_whatsapp_required)) },
-                    placeholder = { Text("11 99999-8888") },
-                    isError = viewModel.phoneError != null,
-                    supportingText = {
-                        Text(viewModel.phoneError ?: stringResource(R.string.customer_phone_hint))
-                    },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                )
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    value = viewModel.notes,
-                    onValueChange = { viewModel.notes = it },
-                    label = { Text(stringResource(R.string.field_notes)) },
-                    minLines = 2,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                )
+            Panel(contentPadding = PaddingValues(16.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    FormField(
+                        label = stringResource(R.string.field_name_required),
+                        value = viewModel.name,
+                        onValueChange = viewModel::updateName,
+                        error = viewModel.nameError,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    )
+                    FormField(
+                        label = stringResource(R.string.field_whatsapp_required),
+                        value = viewModel.phone,
+                        onValueChange = viewModel::updatePhone,
+                        placeholder = "11 99999-8888",
+                        hint = stringResource(R.string.customer_phone_hint),
+                        error = viewModel.phoneError,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    )
+                    FormField(
+                        label = stringResource(R.string.field_notes),
+                        optionalNote = stringResource(R.string.field_optional),
+                        value = viewModel.notes,
+                        onValueChange = { viewModel.notes = it },
+                        minLines = 2,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    )
+                }
             }
             viewModel.generalError?.let { ErrorText(it, Modifier.padding(top = 12.dp)) }
             PrimaryButton(
                 text = stringResource(if (customerId == null) R.string.customer_save else R.string.action_save),
                 onClick = viewModel::save,
                 enabled = !viewModel.saving,
-                modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 56.dp),
+                dark = true,
+                modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
             )
             if (customerId != null) {
                 TextButton(
