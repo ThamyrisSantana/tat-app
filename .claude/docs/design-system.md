@@ -9,7 +9,7 @@ Read this when a task touches colours, typography, components, dialogs or access
 | Main | violet `#6A3CF5` |
 | Accent | orange `#FF7A2F` |
 | Ink and dark buttons | deep navy `#15112B` |
-| Background | lilac-grey canvas with white cards |
+| Background | neutral light-grey canvas (`#F5F5F5`, no lilac tint) with white cards |
 
 The app is always light, regardless of the phone's dark mode.
 
