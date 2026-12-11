@@ -2,12 +2,13 @@ package br.vendas.app
 
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
-import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckResultUtils.matchesChecks
+import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckResultUtils.matchesCheck
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityViewCheckResult
 import com.google.android.apps.common.testing.accessibility.framework.checks.TouchTargetSizeCheck
 import com.google.android.apps.common.testing.accessibility.framework.integrations.espresso.AccessibilityValidator
+import com.google.android.apps.common.testing.accessibility.framework.uielement.ViewHierarchyElement
+import org.hamcrest.CoreMatchers.allOf
 import org.hamcrest.Description
-import org.hamcrest.Matchers.allOf
 import org.hamcrest.TypeSafeMatcher
 
 /**
@@ -19,18 +20,18 @@ fun ComposeTestRule.enableTatAccessibilityChecks() {
     enableAccessibilityChecks(
         AccessibilityValidator()
             .setRunChecksFromRootView(true)
-            .setSuppressingResultMatcher(allOf(matchesChecks(TouchTargetSizeCheck::class.java), CutByScrollingListEdge)),
+            .setSuppressingResultMatcher(allOf(matchesCheck(TouchTargetSizeCheck::class.java), CutByScrollingListEdge)),
     )
 }
 
 /** A result for an element whose visible bounds end exactly at the top or bottom edge of a scrolling ancestor. */
 private object CutByScrollingListEdge : TypeSafeMatcher<AccessibilityViewCheckResult>() {
     override fun matchesSafely(result: AccessibilityViewCheckResult): Boolean {
-        val element = result.accessibilityHierarchyCheckResult.element ?: return false
-        val bounds = element.boundsInScreen
-        val list = generateSequence(element.parentView) { it.parentView }.firstOrNull { it.isScrollable == true }
-        val edges = list?.boundsInScreen
-        return edges != null && (bounds.bottom >= edges.bottom || bounds.top <= edges.top)
+        val element: ViewHierarchyElement = result.accessibilityHierarchyCheckResult.element ?: return false
+        var list: ViewHierarchyElement? = element.parentView
+        while (list != null && list.isScrollable != true) list = list.parentView
+        return list != null &&
+            (element.boundsInScreen.bottom >= list.boundsInScreen.bottom || element.boundsInScreen.top <= list.boundsInScreen.top)
     }
 
     override fun describeTo(description: Description) {
