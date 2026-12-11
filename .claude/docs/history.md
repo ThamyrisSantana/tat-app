@@ -2,11 +2,19 @@
 
 Read this when a task asks what changed, when, or why. Newest first. Add a line here in every PR that changes behaviour; keep the details in the topic file the change belongs to.
 
-## Pull requests on `master` (unreleased, after 0.13.1)
+## Pull requests on `master` (unreleased, after 0.13.2)
 
 | PR | Change | Details in |
 |---|---|---|
 | #80 | Compact sizes, closer to PicPay: smaller titles, hero amounts and body text, tighter corners (cards 16dp), 48dp buttons, 40dp round icon buttons, smaller avatars, badges and navigation bar | [design-system.md](design-system.md) |
+
+## Pull requests in 0.13.2
+
+In preparation as 0.13.2 (versionCode 35) on `release/v0.13.2`, branched from `master` after 0.13.1 merged (and was uploaded): the compact sizes and the neutral gray background, removed customers who still owe kept in the overdue list (migration 15, already on the server), and the design-system component catalog. The free and Pro plans (#79, migration 16) wait for the day Pro is turned on; 0.14.0 stays reserved for the Room/Flow sync. Feature PRs #76, #77, #78 and #80 target `release/v0.13.2`; each adds its own row below.
+
+| PR | Change | Details in |
+|---|---|---|
+| #81 | Release 0.13.2 (versionCode 35) | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.13.1
 
