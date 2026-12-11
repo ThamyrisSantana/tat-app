@@ -6,15 +6,15 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| #78 | Neutral light-gray background (`#F5F5F5`) instead of the lilac gray; borders, dividers, tracks and recessed boxes also neutral; cards stay white | [design-system.md](design-system.md) |
 
 ## Pull requests in 0.13.2
 
-In preparation as 0.13.2 (versionCode 35) on `release/v0.13.2`, branched from `master` after 0.13.1 merged (and was uploaded): the compact sizes and the neutral gray background, removed customers who still owe kept in the overdue list (migration 15, already on the server), and the design-system component catalog. The free and Pro plans (#79, migration 16) wait for the day Pro is turned on; 0.14.0 stays reserved for the Room/Flow sync. Feature PRs #76, #77, #78 and #80 target `release/v0.13.2`; each adds its own row below.
+In preparation as 0.13.2 (versionCode 35) on `release/v0.13.2`, branched from `master` after 0.13.1 merged (and was uploaded): the compact sizes and the neutral gray background, removed customers who still owe kept in the overdue list (migration 15, already on the server), and the design-system component catalog. The free and Pro plans (#79, migration 16) wait for the day Pro is turned on; 0.14.0 stays reserved for the Room/Flow sync. Feature PRs #76, #77, #78 and #80 target `release/v0.13.2`; their rows are moved here from the unreleased table as they merge.
 
 | PR | Change | Details in |
 |---|---|---|
 | #81 | Release 0.13.2 (versionCode 35) | [build-and-release.md](build-and-release.md) |
+| #78 | Neutral light-gray background (`#F5F5F5`) instead of the lilac gray; borders, dividers, tracks and recessed boxes also neutral; cards stay white | [design-system.md](design-system.md) |
 
 ## Pull requests in 0.13.1
 
