@@ -36,10 +36,10 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.ui.common.ErrorBox
 import br.vendas.app.ui.common.LoadingBox
 import br.vendas.app.ui.design.AppIcons
-import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.IconActionButton
 import br.vendas.app.ui.design.TextLink
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
@@ -84,7 +84,7 @@ fun NewPurchaseScreen(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircleIconButton(AppIcons.Close, stringResource(R.string.close_without_saving), leave)
+            IconActionButton(AppIcons.Close, stringResource(R.string.close_without_saving), leave)
             Text(
                 stringResource(if (viewModel.isEditing) R.string.sale_edit_title else R.string.add_sale),
                 style = AppTheme.type.pageTitle,

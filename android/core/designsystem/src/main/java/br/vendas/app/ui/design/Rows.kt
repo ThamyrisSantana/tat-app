@@ -143,7 +143,7 @@ fun NoteBox(text: String, modifier: Modifier = Modifier, tone: Tone = Tone.INFO,
         else -> colors.infoBg to colors.infoText
     }
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(background).padding(horizontal = 12.dp, vertical = 10.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(background).padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(icon, contentDescription = null, tint = foreground, modifier = Modifier.size(18.dp))

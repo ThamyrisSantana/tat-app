@@ -43,10 +43,10 @@ import br.vendas.app.domain.Money
 import br.vendas.app.ui.common.DateChip
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
+import br.vendas.app.ui.design.ButtonShape
 import br.vendas.app.ui.design.CardShape
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
-import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.SegmentedChoice
@@ -97,7 +97,7 @@ private fun Modifier.dashedBorder(color: Color): Modifier = drawBehind {
         width = 1.5.dp.toPx(),
         pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
     )
-    drawRoundRect(color = color, cornerRadius = CornerRadius(size.height / 2), style = stroke)
+    drawRoundRect(color = color, cornerRadius = CornerRadius(10.dp.toPx()), style = stroke)
 }
 
 /** Who is buying and when: the customer (or a button to pick one) and the sale date. */
@@ -139,7 +139,7 @@ internal fun CartPanel(viewModel: NewPurchaseViewModel, onAddProduct: () -> Unit
                     .padding(top = 10.dp)
                     .fillMaxWidth()
                     .heightIn(min = 44.dp)
-                    .clip(PillShape)
+                    .clip(ButtonShape)
                     .dashedBorder(colors.fieldBorder)
                     .clickable(role = Role.Button, onClick = onAddProduct),
                 horizontalArrangement = Arrangement.Center,
@@ -190,8 +190,8 @@ internal fun TotalBar(viewModel: NewPurchaseViewModel) {
     Row(
         Modifier
             .fillMaxWidth()
-            .shadow(16.dp, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), ambientColor = colors.ink, spotColor = colors.ink)
-            .background(colors.card, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+            .shadow(16.dp, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp), ambientColor = colors.ink, spotColor = colors.ink)
+            .background(colors.card, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
             .imePadding()
             .navigationBarsPadding()
             .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 16.dp),

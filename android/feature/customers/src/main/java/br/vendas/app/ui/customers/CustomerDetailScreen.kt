@@ -38,9 +38,9 @@ import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.openWhatsApp
 import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.design.AppIcons
-import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
+import br.vendas.app.ui.design.IconActionButton
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
@@ -73,7 +73,7 @@ fun CustomerDetailScreen(
             subtitle = ready?.let { stringResource(R.string.customer_whatsapp, PhoneNumbers.format(it.customer.phone)) },
             onBack = onBack,
         ) {
-            CircleIconButton(AppIcons.Edit, stringResource(R.string.customer_edit), onEdit)
+            IconActionButton(AppIcons.Edit, stringResource(R.string.customer_edit), onEdit)
         }
         LoadStateContent(state, onRetry = viewModel.loader::retry) { detail ->
             val owes = detail.balance.openAmount > Money.ZERO

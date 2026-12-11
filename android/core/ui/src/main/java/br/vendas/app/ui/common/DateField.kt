@@ -32,9 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.vendas.app.core.ui.R
 import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.ControlShape
 import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.DialogDismissButton
-import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.theme.AppTheme
 import java.time.LocalDate
 
@@ -52,7 +52,7 @@ fun DateChip(
     Row(
         modifier
             .heightIn(min = 48.dp)
-            .clip(PillShape)
+            .clip(ControlShape)
             .background(background)
             .clickable(role = Role.Button) { open = true }
             .semantics(mergeDescendants = true) { this.contentDescription = description }

@@ -41,8 +41,8 @@ import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.ControlShape
 import br.vendas.app.ui.design.Panel
-import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.ui.theme.VendasTheme
@@ -55,7 +55,7 @@ internal fun Summary(detail: PurchaseDetail) {
     val today = today()
     val colors = AppTheme.colors
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(colors.inverseCard).padding(18.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.inverseCard).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
@@ -186,7 +186,7 @@ internal fun InstallmentRow(installment: Installment, count: Int, enabled: Boole
             Row(
                 Modifier
                     .heightIn(min = 40.dp)
-                    .clip(PillShape)
+                    .clip(ControlShape)
                     .background(if (enabled) colors.infoBg else colors.sunken)
                     .clickable(role = Role.Button, enabled = enabled, onClick = onPay)
                     .padding(horizontal = 14.dp),

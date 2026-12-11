@@ -78,7 +78,7 @@ fun AddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
     // accessibility tree, so TalkBack and the UI tests could not find "Nova venda".
     FloatingActionButton(
         onClick = onClick,
-        shape = PillShape,
+        shape = ButtonShape,
         containerColor = AppTheme.colors.inverseCard,
         contentColor = AppTheme.colors.onInverseCard,
         modifier = modifier,

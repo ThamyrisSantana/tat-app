@@ -10,8 +10,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.vendas.app.ui.design.AddButton
 import br.vendas.app.ui.design.AppIcons
-import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.IconAction
+import br.vendas.app.ui.design.IconActionButton
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.TextLink
@@ -32,10 +32,10 @@ private fun Buttons(fontScale: Float) = Specimen(fontScale) {
         SecondaryButton("Compartilhar", onClick = {}, icon = AppIcons.Share)
         SecondaryButton("Editar", onClick = {}, icon = AppIcons.Edit, enabled = false)
     }
-    StateLabel("AddButton, CircleIconButton, IconAction, TextLink")
+    StateLabel("AddButton, IconActionButton, IconAction, TextLink")
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         AddButton("Nova venda", onClick = {})
-        CircleIconButton(AppIcons.Edit, contentDescription = "Editar", onClick = {})
+        IconActionButton(AppIcons.Edit, contentDescription = "Editar", onClick = {})
         IconAction(AppIcons.Search, contentDescription = "Buscar", onClick = {})
     }
     TextLink("Ver todas", onClick = {})

@@ -8,7 +8,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
-import br.vendas.app.ui.design.CircleIconButton
+import br.vendas.app.ui.design.IconActionButton
 import br.vendas.app.ui.design.Overline
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SectionHeader
@@ -18,11 +18,11 @@ import br.vendas.app.ui.design.TextLink
 private fun Headers(fontScale: Float) = Specimen(fontScale) {
     StateLabel("ScreenHeader · tela principal")
     ScreenHeader("Clientes", subtitle = "24") {
-        CircleIconButton(AppIcons.Search, contentDescription = "Buscar", onClick = {})
+        IconActionButton(AppIcons.Search, contentDescription = "Buscar", onClick = {})
     }
     StateLabel("ScreenHeader · página aberta de outra (voltar)")
     ScreenHeader("Detalhes da venda", subtitle = "Ana Souza", onBack = {}) {
-        CircleIconButton(AppIcons.Edit, contentDescription = "Editar", onClick = {})
+        IconActionButton(AppIcons.Edit, contentDescription = "Editar", onClick = {})
     }
     StateLabel("SectionHeader · com legenda e ação")
     SectionHeader("Parcelas atrasadas", subtitle = "3 clientes", action = { TextLink("Ver todas", onClick = {}) })

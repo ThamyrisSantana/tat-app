@@ -45,10 +45,10 @@ import br.vendas.app.ui.common.ErrorBox
 import br.vendas.app.ui.common.LoadingBox
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
-import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.IconActionButton
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
@@ -81,7 +81,7 @@ fun CustomerFormScreen(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircleIconButton(AppIcons.Close, stringResource(R.string.close_without_saving), onBack)
+            IconActionButton(AppIcons.Close, stringResource(R.string.close_without_saving), onBack)
             Text(
                 stringResource(if (customerId == null) R.string.add_customer else R.string.customer_edit),
                 style = AppTheme.type.pageTitle,
