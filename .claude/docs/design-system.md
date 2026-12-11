@@ -42,6 +42,18 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 - `MenuRow`: a settings row (icon, label, optional line under it, optional arrow; `Tone.DANGER` red, `Tone.NEUTRAL` grey).
 - `SearchField`: the pill search box with an X to clear (Clientes, Produtos); matching through `matchesSearch` (`ui/common/TextSearch.kt`, ignores case and accents).
 
+## Component catalog and screenshots ([ADR 0023](../../docs/adr/0023-component-catalog.md))
+
+Every component has a `@Preview` in `core/designsystem/src/main/java/br/vendas/app/ui/design/catalog/`, one file per category (`CatalogGroup`: Fundamentos, Botões, Cartões, Listas e avisos, Escolhas e campos, Gráficos, Diálogos, Estrutura da tela). Each category has its states side by side (enabled, disabled, busy, each `Tone`, `HeroStyle`, `TileStyle`) and a second preview at 200% text (`LARGE_FONT`). Previews draw through `Specimen(fontScale)` (the TAT theme on the canvas) and are public, because Showkase calls them from the catalog app. Dialogs are previewed without their window (`ConfirmDialogCard`). `PickerSheet` has no preview (a bottom sheet needs a window).
+
+The same previews feed three places, as Storybook stories do:
+
+- **Android Studio**'s preview pane (open any file in `catalog/`).
+- **The catalog app** (`android/catalog`, Showkase 1.0.5): a separate debug-only app, `app.tat.catalog`, that lists the previews by group with search, and shows each one also with large text, right to left and display scaling. CI builds it on every run (the `catalog` artifact is the APK); on the PC, `./gradlew.bat :catalog:installDebug` with the phone on USB.
+- **Screenshot tests** (Roborazzi 1.81.0 on Robolectric 4.18.1, Android 16, Pixel 5 size): one test per preview, generated from the previews by Roborazzi's Gradle plugin, no emulator. CI's "Screenshots" job keeps master's images as the reference and lists the components a pull request changed (see [testing.md](testing.md)).
+
+A new component gets a preview in its category file, with each state it has, in the same PR. The app is always light, so there are no dark-mode previews; Showkase's own dark-mode view of a component is not how the app looks.
+
 ## Accessibility
 
 - Every clickable has a `role`; selections use `selectable`.
