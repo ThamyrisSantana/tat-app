@@ -8,7 +8,6 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 2. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.
 3. **Permission to download the npm package `subset-font`** to shrink the Inter font (about 300 KB).
 4. **Subscription model**: price, free trial and free-tier limits (proposal in the project files, `planos/monetizacao.md`; recommended 30 customers, R$ 14,90/month, R$ 119,90/year, 30-day trial).
-5. **Run migration 16** (`20261211000000_plans_and_entitlements.sql`, plans) in the Supabase SQL Editor, after 15 (PR 77). It changes nothing while `plan_settings.pro_enabled` is false.
 
 ## Launch checklist
 
