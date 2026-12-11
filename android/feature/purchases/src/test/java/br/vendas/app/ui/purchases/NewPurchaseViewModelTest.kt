@@ -60,6 +60,19 @@ class NewPurchaseViewModelTest {
     }
 
     @Test
+    fun `a removed customer who still owes is not offered for a new sale`() = runTest {
+        repository.givenCustomer("Ana")
+        val removed = repository.givenCustomer("Bia")
+        repository.givenPurchase(NewPurchase(removed.id, listOf(NewPurchaseItem(batom.id, 1)), 1, LocalDate.of(2026, 11, 1), null, null))
+        repository.deactivateCustomer(removed.id)
+        val viewModel = newSale()
+
+        advanceUntilIdle()
+
+        assertEquals(listOf("Ana"), viewModel.customers.map { it.name })
+    }
+
+    @Test
     fun `a load without internet shows the error and loading again works`() = runTest {
         repository.failNext = IOException("timeout")
         val viewModel = newSale()

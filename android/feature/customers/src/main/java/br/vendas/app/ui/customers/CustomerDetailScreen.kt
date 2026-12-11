@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +47,7 @@ import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.SegmentedChoice
 import br.vendas.app.ui.payments.PaidOffCelebration
 import br.vendas.app.ui.payments.PaymentSheet
+import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.core.designsystem.R as DesignR
 
 private enum class CustomerTab { INSTALLMENTS, PURCHASES, PAYMENTS }
@@ -107,7 +110,18 @@ fun CustomerDetailScreen(
                             stringResource(R.string.purchase_new),
                             onClick = onNewPurchase,
                             icon = AppIcons.Plus,
+                            // The database refuses new sales for a removed customer.
+                            enabled = !detail.balance.removed,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    }
+                }
+                if (detail.balance.removed) {
+                    item {
+                        Text(
+                            stringResource(R.string.customer_removed_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AppTheme.colors.muted,
                         )
                     }
                 }

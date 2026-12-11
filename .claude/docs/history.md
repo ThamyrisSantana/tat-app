@@ -14,6 +14,7 @@ In preparation as 0.13.2 (versionCode 35) on `release/v0.13.2`, branched from `m
 | PR | Change | Details in |
 |---|---|---|
 | #81 | Release 0.13.2 (versionCode 35) | [build-and-release.md](build-and-release.md) |
+| #77 | Fix: "Clientes com atraso" showed nobody while Início showed a late installment, because the customer had been removed. A removed customer who still owes now stays in Clientes and Clientes com atraso ("Cadastro removido") until paid off, without new sales; migration 15 keeps the `customer_balances` view in line ([ADR 0024](../../docs/adr/0024-removed-customers-who-owe.md)) | [business-rules.md](business-rules.md) |
 | #78 | Neutral light-gray background (`#F5F5F5`) instead of the lilac gray; borders, dividers, tracks and recessed boxes also neutral; cards stay white | [design-system.md](design-system.md) |
 | #76 | Component catalog: a `@Preview` of every design system component by category (with 200% text), the `:catalog` app (Showkase, debug only) and Roborazzi screenshot tests compared with master in CI; `ConfirmDialog`'s card split out as `ConfirmDialogCard`. No change for the seller | [design-system.md](design-system.md), [ADR 0023](../../docs/adr/0023-component-catalog.md) |
 | #80 | Compact sizes, closer to PicPay: smaller titles, hero amounts and body text, tighter corners (cards 16dp), 48dp buttons, 40dp round icon buttons, smaller avatars, badges and navigation bar | [design-system.md](design-system.md) |

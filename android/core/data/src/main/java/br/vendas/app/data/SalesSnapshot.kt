@@ -48,17 +48,23 @@ data class SalesSnapshot(
     @Volatile
     private var balances: Pair<LocalDate, List<CustomerBalance>>? = null
 
+    /**
+     * Active customers, plus removed ones that still owe: the overdue list, Início and A receber
+     * must agree on who is late, and a debt does not vanish when the customer is removed.
+     */
     fun customerBalances(today: LocalDate): List<CustomerBalance> {
         balances?.let { (day, list) -> if (day == today) return list }
-        return customers.filter { it.active }
-            .map { balanceOf(it.customer, today) }
+        return customers
+            .map { balanceOf(it, today) }
+            .filter { !it.removed || it.openAmount > Money.ZERO }
             .sortedBy { it.name.lowercase() }
             .also { balances = today to it }
     }
 
     fun customer(id: String): Customer = customersById[id]?.customer ?: throw NotFoundException()
 
-    fun customerBalance(id: String, today: LocalDate): CustomerBalance = balanceOf(customer(id), today)
+    fun customerBalance(id: String, today: LocalDate): CustomerBalance =
+        balanceOf(customersById[id] ?: throw NotFoundException(), today)
 
     /** True while a sale of the customer that was not cancelled has an installment not fully paid. */
     fun owesSomething(customerId: String): Boolean =
@@ -143,7 +149,8 @@ data class SalesSnapshot(
             .sortedBy { it.installment.dueDate }
     }
 
-    private fun balanceOf(customer: Customer, today: LocalDate): CustomerBalance {
+    private fun balanceOf(record: CustomerRecord, today: LocalDate): CustomerBalance {
+        val customer = record.customer
         val open = purchasesByCustomer[customer.id].orEmpty()
             .filter { !it.isCanceled }
             .flatMap { it.installments }
@@ -162,6 +169,7 @@ data class SalesSnapshot(
             monthlyDue = firstMonth?.let { month ->
                 MonthDue(month, coming.filter { YearMonth.from(it.dueDate) == month }.map { it.remaining }.sum())
             },
+            removed = !record.active,
         )
     }
 

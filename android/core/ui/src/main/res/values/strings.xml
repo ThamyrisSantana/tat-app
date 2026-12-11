@@ -67,8 +67,10 @@
     <string name="customer_anonymize_confirm">Apagar para sempre</string>
     <string name="customer_anonymize_title">Apagar os dados de %1$s?</string>
     <string name="customer_remove">Remover cliente</string>
-    <string name="customer_remove_body">Sai da lista de clientes, mas o histórico de compras continua guardado.</string>
+    <string name="customer_remove_body">Sai da lista de clientes, mas o histórico de compras continua guardado. Se ainda houver parcela em aberto, continua na lista até quitar, sem novas vendas.</string>
     <string name="customer_remove_title">Remover cliente?</string>
+    <string name="customer_removed">Cadastro removido</string>
+    <string name="customer_removed_note">Cadastro removido. Continua na lista até quitar o que está em aberto e não aceita novas vendas.</string>
     <string name="customer_save">Salvar cliente</string>
     <string name="customer_total_paid">Já pagou %1$s de %2$s em compras</string>
     <string name="customer_whatsapp">WhatsApp %1$s</string>
