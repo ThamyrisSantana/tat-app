@@ -11,7 +11,6 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 5. **Run migration 12** (`20261208180000_purchase_interest.sql`, interest on installments) in the Supabase SQL Editor before installing the build that has the interest field.
 6. **Run migration 13** (`20261208200000_money_writes_only_through_functions.sql`, money tables written only by the functions) in the Supabase SQL Editor, after 12. No app build depends on it; installed apps keep working.
 7. **Run migration 14** (`20261208210000_anonymize_customer.sql`, "Apagar dados pessoais") in the Supabase SQL Editor before installing the 0.13.0 build. Run it after 13 (file name order); the two do not conflict.
-8. **Run migration 15** (`20261209000000_balances_keep_removed_debtors.sql`, removed customers who owe stay in the balances view) in the Supabase SQL Editor, after 14. No app build depends on it; it keeps the view in line with the app.
 
 ## Launch checklist
 
