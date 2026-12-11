@@ -103,7 +103,7 @@ class DemoTourTest {
 
     /** A new sale on credit, from the home screen. */
     private fun newSaleOnCredit() {
-        compose.onNodeWithText("Nova venda").performClick()
+        compose.onNodeWithContentDescription("Nova venda").performClick()
         waitForText("Quem está comprando?")
         pause()
         compose.onNodeWithText("Nome ou número").performTextInput("maria")
