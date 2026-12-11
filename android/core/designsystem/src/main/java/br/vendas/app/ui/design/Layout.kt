@@ -2,6 +2,7 @@ package br.vendas.app.ui.design
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,7 +64,7 @@ fun ScreenHeader(
             modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircleIconButton(AppIcons.ChevronLeft, stringResource(R.string.action_back), onBack)
+            IconActionButton(AppIcons.ChevronLeft, stringResource(R.string.action_back), onBack)
             Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     title,
@@ -147,9 +147,9 @@ fun BoxScope.BrandColorWatermark(modifier: Modifier = Modifier, size: Dp = 200.d
     }
 }
 
-/** A round white icon button (back, edit, settings): a 40dp circle inside a 48dp touch area. */
+/** A white icon button (back, edit, notices, settings): a 40dp rounded square inside a 48dp touch area. */
 @Composable
-fun CircleIconButton(
+fun IconActionButton(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
@@ -160,11 +160,14 @@ fun CircleIconButton(
     Box(
         modifier
             .size(48.dp)
-            .clip(CircleShape)
+            .clip(ButtonShape)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(40.dp).clip(ButtonShape).background(background).border(1.dp, AppTheme.colors.divider, ButtonShape),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(18.dp))
         }
     }

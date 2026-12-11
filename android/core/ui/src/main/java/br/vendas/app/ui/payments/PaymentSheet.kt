@@ -61,8 +61,8 @@ import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
-import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.IconActionButton
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.fieldColors
@@ -185,7 +185,7 @@ fun PaymentSheet(
                         color = AppTheme.colors.muted,
                     )
                 }
-                CircleIconButton(AppIcons.Close, stringResource(DesignR.string.action_close), onDismiss)
+                IconActionButton(AppIcons.Close, stringResource(DesignR.string.action_close), onDismiss)
             }
 
             if (context.suggestions.isNotEmpty()) {
@@ -193,7 +193,7 @@ fun PaymentSheet(
             }
 
             OutlinedTextField(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = fieldColors().copy(unfocusedIndicatorColor = AppTheme.colors.card),
                 value = amountText,
                 onValueChange = { amountText = it },
@@ -305,9 +305,9 @@ private fun SuggestionCards(suggestions: List<Pair<String, Money>>, selected: Mo
                 Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(if (isSelected) colors.inverseCard else colors.card)
-                    .border(1.5.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, RoundedCornerShape(18.dp))
+                    .border(1.5.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, RoundedCornerShape(10.dp))
                     .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(value) }
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.Center,

@@ -60,8 +60,8 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.BrandWatermark
-import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.IconActionButton
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.core.designsystem.R as DesignR
@@ -89,7 +89,7 @@ internal fun AuthLayout(hero: @Composable ColumnScope.() -> Unit, form: @Composa
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                     .background(colors.card)
                     .navigationBarsPadding()
                     .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp),
@@ -103,7 +103,7 @@ internal fun AuthLayout(hero: @Composable ColumnScope.() -> Unit, form: @Composa
 @Composable
 internal fun BrandHero() {
     val colors = AppTheme.colors
-    Box(Modifier.size(68.dp).clip(RoundedCornerShape(22.dp)).background(colors.card), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(68.dp).clip(RoundedCornerShape(14.dp)).background(colors.card), contentAlignment = Alignment.Center) {
         BrandLogo(height = 48.dp)
     }
     val line1 = stringResource(R.string.hero_line1)
@@ -127,7 +127,7 @@ internal fun BrandHero() {
 @Composable
 internal fun StepHero(title: String, subtitle: String, onBack: () -> Unit) {
     val colors = AppTheme.colors
-    CircleIconButton(AppIcons.Back, contentDescription = stringResource(DesignR.string.action_back), onClick = onBack)
+    IconActionButton(AppIcons.Back, contentDescription = stringResource(DesignR.string.action_back), onClick = onBack)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             title,

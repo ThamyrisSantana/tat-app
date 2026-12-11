@@ -46,7 +46,7 @@ UI in pt-BR by default, plus English (follows the phone's language). Money is al
 | **Atualização disponível** (`core/updates`, [ADR 0017](../../docs/adr/0017-in-app-updates.md)) | When Google Play has a newer TAT, a violet line at the top of the main screens says "Tem uma versão nova do TAT." with **Agora não** and **Atualizar**. Atualizar opens Play's confirmation, then the download runs while the user keeps working ("Baixando a versão nova… 42%"); when it ends, "A versão nova está pronta." with **Reiniciar** installs it and opens TAT again. Agora não hides it until TAT is opened again. Only for installs from Play: the test APK and demo builds never show it. |
 | **Demo mode** | Without Supabase settings the app runs on in-memory sample data, with no login and a banner. UI tests and CI builds use it. |
 
-The add button sits in the same place on every main screen (bottom right, a pill-shaped FAB with a plus icon and its label): Dashboard "Nova venda", Clientes "Cadastrar cliente", Catálogo "Novo item".
+"Nova venda" is the violet + in the middle of the navigation bar, on every main screen. The navigation bar shows icons only (Início, Clientes, Relatórios, Catálogo; TalkBack reads their names). The other add buttons sit bottom right (a FAB with a plus icon and its label): Clientes "Cadastrar cliente", Catálogo "Novo item".
 
 Form fields clear their error ("Número inválido" and so on) as soon as the value becomes valid, without another tap on Save.
 

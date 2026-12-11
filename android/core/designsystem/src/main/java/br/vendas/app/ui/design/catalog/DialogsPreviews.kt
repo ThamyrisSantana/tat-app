@@ -56,7 +56,7 @@ private fun Confirmations(fontScale: Float) = Specimen(fontScale) {
 private fun FormDialog(fontScale: Float) = Specimen(fontScale) {
     StateLabel("DialogTitle + DialogConfirmButton + DialogDismissButton")
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(AppTheme.colors.card).padding(24.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppTheme.colors.card).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ProvideTextStyle(MaterialTheme.typography.titleLarge.copy(color = AppTheme.colors.ink)) {

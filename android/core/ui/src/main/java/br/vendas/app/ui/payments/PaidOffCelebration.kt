@@ -113,7 +113,7 @@ fun PaidOffCelebration(paidOff: PaidOff, onDone: () -> Unit) {
                         scaleX = 0.85f + 0.15f * pop.value
                         scaleY = 0.85f + 0.15f * pop.value
                     }
-                    .clip(RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(colors.card)
                     .padding(horizontal = 24.dp, vertical = 28.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite },

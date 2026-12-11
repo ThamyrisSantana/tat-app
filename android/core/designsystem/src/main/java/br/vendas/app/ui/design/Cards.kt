@@ -88,7 +88,7 @@ fun HeroCard(
                     Row(
                         Modifier
                             .heightIn(min = 34.dp)
-                            .clip(PillShape)
+                            .clip(ControlShape)
                             .background(colors.onInverseCard.copy(alpha = 0.18f))
                             .then(if (onAction != null) Modifier.clickable(role = Role.Button, onClick = onAction) else Modifier)
                             .padding(horizontal = 12.dp),

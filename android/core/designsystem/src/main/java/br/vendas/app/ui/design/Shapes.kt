@@ -7,13 +7,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import br.vendas.app.ui.theme.AppTheme
 
-val CardShape = RoundedCornerShape(16.dp)
-val TileShape = RoundedCornerShape(16.dp)
-val HeroShape = RoundedCornerShape(20.dp)
-val ButtonShape = RoundedCornerShape(50)
+val CardShape = RoundedCornerShape(12.dp)
+val TileShape = RoundedCornerShape(12.dp)
+val HeroShape = RoundedCornerShape(16.dp)
+val ButtonShape = RoundedCornerShape(10.dp)
 val PillShape = RoundedCornerShape(50)
-val FieldShape = RoundedCornerShape(12.dp)
-internal val ChipShape = RoundedCornerShape(8.dp)
+val FieldShape = RoundedCornerShape(10.dp)
+val ChipShape = RoundedCornerShape(6.dp)
+
+/** Small controls inside a card: filter chips, date chips, steppers, segment thumbs. */
+val ControlShape = RoundedCornerShape(8.dp)
 
 /** Text fields: white with a light border that turns violet when focused. */
 @Composable

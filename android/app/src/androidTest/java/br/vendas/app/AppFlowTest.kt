@@ -218,8 +218,8 @@ class AppFlowTest {
 
     @Test
     fun newSaleFromHomePicksTheCustomerAndCanBeUndone() {
-        waitForText("Nova venda")
-        compose.onNodeWithText("Nova venda").performClick()
+        waitForDescription("Nova venda")
+        compose.onNodeWithContentDescription("Nova venda").performClick()
         waitForText("Quem está comprando?")
         compose.onNodeWithText("Nome ou número").performTextInput("maria")
         compose.onNodeWithText("Maria Silva").performClick()
@@ -235,8 +235,8 @@ class AppFlowTest {
 
     @Test
     fun newSaleCanRegisterTheCustomer() {
-        waitForText("Nova venda")
-        compose.onNodeWithText("Nova venda").performClick()
+        waitForDescription("Nova venda")
+        compose.onNodeWithContentDescription("Nova venda").performClick()
         waitForText("Quem está comprando?")
         compose.onNodeWithText("Nome ou número").performTextInput("carla dias")
         compose.onNodeWithText("Cadastrar \"Carla Dias\"").performClick()
@@ -412,6 +412,12 @@ class AppFlowTest {
         folder.mkdirs()
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
         File(folder, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun waitForDescription(description: String) {
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     private fun waitForText(text: String, exact: Boolean = false) {
