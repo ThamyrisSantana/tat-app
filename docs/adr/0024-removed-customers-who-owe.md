@@ -1,4 +1,4 @@
-# 0023. A removed customer who still owes stays in the lists
+# 0024. A removed customer who still owes stays in the lists
 
 - **Status:** Accepted
 - **Date:** 2026-12-09

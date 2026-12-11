@@ -28,4 +28,4 @@ Every PR that changes an important decision about business rules, technology or 
 | [0020](0020-injected-clock-and-texts.md) | "Today" (`Clock`) and translated texts (`AppText`) are injected, not global | Accepted |
 | [0021](0021-forget-a-customer-and-export.md) | A customer can be anonymised for good; the seller exports her data as spreadsheets | Accepted |
 | [0022](0022-services-in-the-catalog.md) | Services share the catalog with products; every text is gender-neutral | Accepted |
-| [0023](0023-removed-customers-who-owe.md) | A removed customer who still owes stays in the lists until paid off | Accepted |
+| [0024](0024-removed-customers-who-owe.md) | A removed customer who still owes stays in the lists until paid off | Accepted |

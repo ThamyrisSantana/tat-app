@@ -6,7 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| #77 | Fix: "Clientes com atraso" showed nobody while Início showed a late installment, because the customer had been removed. A removed customer who still owes now stays in Clientes and Clientes com atraso ("Cadastro removido") until paid off, without new sales; migration 15 keeps the `customer_balances` view in line ([ADR 0023](../../docs/adr/0023-removed-customers-who-owe.md)) | [business-rules.md](business-rules.md) |
+| #77 | Fix: "Clientes com atraso" showed nobody while Início showed a late installment, because the customer had been removed. A removed customer who still owes now stays in Clientes and Clientes com atraso ("Cadastro removido") until paid off, without new sales; migration 15 keeps the `customer_balances` view in line ([ADR 0024](../../docs/adr/0024-removed-customers-who-owe.md)) | [business-rules.md](business-rules.md) |
 
 ## Pull requests in 0.13.1
 
