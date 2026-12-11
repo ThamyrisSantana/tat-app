@@ -163,7 +163,7 @@ How the data is protected (threat model, per-seller write limits, nightly backup
 ## Design system
 
 <p align="center">
-  <img src="docs/assets/palette.svg" alt="TAT colour palette: violet #6A3CF5, orange #FF7A2F, deep navy #15112B, white cards on a lilac-grey canvas, and status colours" width="100%">
+  <img src="docs/assets/palette.svg" alt="TAT colour palette: violet #6A3CF5, orange #FF7A2F, deep navy #15112B, white cards on a light-grey canvas, and status colours" width="100%">
 </p>
 
 The app is always light, whatever the phone's dark mode. Everything lives in the `:core:designsystem` module: `ui/theme/` (tokens) and `ui/design/` (components); screens use tokens only (`AppTheme.colors.*`, `AppTheme.type.*`) and never raw colours.
