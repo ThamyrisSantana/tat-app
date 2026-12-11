@@ -7,10 +7,7 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 1. **Register the upload key SHA-1** as a Google Android OAuth client, and later the Play App Signing SHA-1.
 2. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.
 3. **Permission to download the npm package `subset-font`** to shrink the Inter font (about 300 KB).
-4. **Subscription model**: price, free trial and free-tier limits.
-5. **Run migration 12** (`20261208180000_purchase_interest.sql`, interest on installments) in the Supabase SQL Editor before installing the build that has the interest field.
-6. **Run migration 13** (`20261208200000_money_writes_only_through_functions.sql`, money tables written only by the functions) in the Supabase SQL Editor, after 12. No app build depends on it; installed apps keep working.
-7. **Run migration 14** (`20261208210000_anonymize_customer.sql`, "Apagar dados pessoais") in the Supabase SQL Editor before installing the 0.13.0 build. Run it after 13 (file name order); the two do not conflict.
+4. **Subscription model**: price, free trial and free-tier limits (proposal in the project files, `planos/monetizacao.md`; recommended 30 customers, R$ 14,90/month, R$ 119,90/year; trial decided: 15 days).
 
 ## Launch checklist
 

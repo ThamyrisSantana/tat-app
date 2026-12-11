@@ -8,7 +8,7 @@ Read this when a task touches a screen, a user-facing text, or what a feature do
 - Brand line on the login screen: "Você cuida da clientela. O TAT cuida do negócio."
 - First users: a small group of people known to the owner, through a Play Store closed test.
 - It is **sale on credit, not a loan**: no money lent, and TAT itself charges nothing. Since 2026-12-08 the user may add interest to their own sale in installments ([ADR 0018](../../docs/adr/0018-interest-on-installments.md)); that is their price for paying later, not a loan. Store texts and Play Console answers must make that clear, because Google is strict with lending apps: say TAT does not lend money, not that no interest exists.
-- Business model (planned, phase 3): monthly subscription through Google Play Billing, with a free tier (for example, up to 10 customers). Price and limits are not decided yet.
+- Business model (planned, phase 3, [ADR 0023](../../docs/adr/0023-free-and-pro-plans.md)): a free plan (customer limit, 30 proposed) and one subscription, TAT Pro, through Google Play Billing and RevenueCat, recorded in the database. The receipt stays free and unlimited; Pro adds unlimited customers, full reports, the Pix QR code and a custom receipt. Trial: 15 days (owner, 2026-12-11). Price is proposed (R$ 14,90/month, R$ 119,90/year), not confirmed.
 - Phase 2 (discussed, not approved): a WhatsApp bot that registers a sale from a message. The database already has its tables ([database.md](database.md)).
 
 ## Language and money

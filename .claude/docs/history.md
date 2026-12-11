@@ -6,6 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
+| #79 | Plans in the database (migration 16, off until switched on): settings, features, entitlements, billing events, `current_plan()`, trial with the shop, free customer limit (`PT402`), Pix and receipt settings on shops; ADR 0023 proposed | [database.md](database.md), [ADR 0023](../../docs/adr/0023-free-and-pro-plans.md) |
 
 ## Pull requests in 0.13.1
 
