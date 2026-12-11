@@ -47,8 +47,13 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 - `IconBadge(icon, tone)`: an icon in a tinted circle. Used by `ConfirmDialog`, the "could not load" screen (`ErrorBox`: badge, title, message, Tentar de novo; the title and icon follow the `ErrorKind`: "Sem internet" with `WifiOff`, "Isso não está mais aqui" without a retry button, or "Não deu para carregar"), empty states (`EmptyBox(message, icon = …)`) and the empty month in Relatórios.
 - `RefreshFailedBar`: a warning-coloured bar over data that could not be updated ("Não deu para atualizar", the reason); the whole bar is the Tentar de novo button. Drawn by `LoadStateContent`.
 - `ErrorText(message)`: the only way to show a failed action's message (message style, `dangerText`, read by TalkBack as it appears). Rules for all these states: [ADR 0015](../../docs/adr/0015-screen-states.md).
-- `PickerSheet(title, onDismiss, footer) { … }`: a bottom sheet that opens fully, with the X title and buttons on the right; used by the customer and product pickers in Nova venda.
-- `MenuRow`: a settings row (icon, label, optional line under it, optional arrow; `Tone.DANGER` red, `Tone.NEUTRAL` grey).
+- `PickerSheet(title, onDismiss, dismissible, footer) { … }`: a bottom sheet that opens fully, with a bold title and the X in a grey rounded square, and buttons on the right (or across, when they take a weight: Cancelar + navy Salvar); used by the customer and item pickers in Nova venda and by Novo item / Editar item in Catálogo. `dismissible = false` while saving.
+- `MenuRow`: a settings row (icon in an `IconTile`, label, optional line under it, optional arrow; `Tone.DANGER` red, `Tone.NEUTRAL` grey).
+- `FormField(label, …, optionalNote, prefix, error)`: a text field with its label above it in dark text ("Nome", "Preço" with the "R$" prefix, "WhatsApp do negócio (opcional)"), the forms' look since the owner's 2026-12-11 design (Editar item, item picker, Ajustes). The label is part of the field's node, so TalkBack and UI tests find the field by it, as with Material's floating label.
+- `GroupLabel`: the small grey capitals over a group of cards ("ITENS", "PAGAMENTO", "SEU NEGÓCIO"); a heading for TalkBack.
+- `IconTile`: an icon in a 36dp grey rounded square, at the start of `MenuRow` and of the reminder row in Ajustes.
+- `switchColors()`: every `Switch` is navy when on and grey when off.
+- `Stepper` and `DateChip` are white with a hairline border and dark symbols ("Hoje, 09/12" with `sayToday`). Form saves in sheets and Ajustes, and "Salvar venda", are navy (`PrimaryButton(dark = true)`), as in the owner's design.
 - `SearchField`: the search box (10dp corners) with an X to clear (Clientes, Produtos); matching through `matchesSearch` (`ui/common/TextSearch.kt`, ignores case and accents).
 
 ## Component catalog and screenshots ([ADR 0023](../../docs/adr/0023-component-catalog.md))
