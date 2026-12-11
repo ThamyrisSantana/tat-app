@@ -178,7 +178,7 @@ fun PaymentSheet(
         ) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.payment_register), style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp), color = AppTheme.colors.ink)
+                    Text(stringResource(R.string.payment_register), style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp), color = AppTheme.colors.ink)
                     Text(
                         stringResource(R.string.pay_subtitle, context.customerName, context.openAmount.format()),
                         style = MaterialTheme.typography.bodyMedium,
@@ -200,7 +200,7 @@ fun PaymentSheet(
                 label = { Text(stringResource(R.string.pay_amount)) },
                 prefix = { Text("R$ ", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.muted) },
                 // Big amount, in the brand's display font.
-                textStyle = AppTheme.type.heroAmount.copy(color = AppTheme.colors.ink, fontSize = 28.sp, lineHeight = 34.sp),
+                textStyle = AppTheme.type.heroAmount.copy(color = AppTheme.colors.ink, fontSize = 24.sp, lineHeight = 30.sp),
                 singleLine = true,
                 isError = amountText.isNotBlank() && amount == null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

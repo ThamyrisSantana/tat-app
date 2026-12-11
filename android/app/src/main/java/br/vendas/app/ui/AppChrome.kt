@@ -73,11 +73,11 @@ internal fun NavBar(destination: NavDestination?, onSelect: (TopLevel) -> Unit, 
             .navigationBarsPadding()
             .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
             .fillMaxWidth()
-            .height(68.dp)
+            .height(60.dp)
             .shadow(16.dp, PillShape, ambientColor = colors.navBar, spotColor = colors.navBar)
             .clip(PillShape)
             .background(colors.navBar)
-            .padding(6.dp),
+            .padding(5.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         TOP_LEVEL.forEach { item ->
@@ -96,9 +96,9 @@ internal fun NavBar(destination: NavDestination?, onSelect: (TopLevel) -> Unit, 
                         this.selected = selected
                     },
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
             ) {
-                Icon(item.icon, contentDescription = null, tint = if (selected) colors.inverseCard else colors.navInactive, modifier = Modifier.size(22.dp))
+                Icon(item.icon, contentDescription = null, tint = if (selected) colors.inverseCard else colors.navInactive, modifier = Modifier.size(20.dp))
                 Text(
                     label,
                     style = MaterialTheme.typography.labelSmall,

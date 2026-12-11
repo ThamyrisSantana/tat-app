@@ -89,7 +89,7 @@ fun <T> SegmentedChoice(
 ) {
     val colors = AppTheme.colors
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(AppTheme.colors.track).padding(4.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppTheme.colors.track).padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         options.forEach { (value, label) ->
@@ -98,12 +98,12 @@ fun <T> SegmentedChoice(
                 Modifier
                     .weight(1f)
                     .heightIn(min = 40.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(13.dp))
                     .background(if (isSelected) colors.card else Color.Transparent)
                     .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(value) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = if (isSelected) colors.ink else colors.muted)
+                Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = if (isSelected) colors.ink else colors.muted)
             }
         }
     }
