@@ -44,55 +44,75 @@ fun ConfirmDialog(
     busy: Boolean = false,
     error: String? = null,
 ) {
-    val colors = AppTheme.colors
     Dialog(
         onDismissRequest = { if (!busy) onDismiss() },
         properties = DialogProperties(dismissOnBackPress = !busy, dismissOnClickOutside = !busy),
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(colors.card)
-                .padding(horizontal = 24.dp, vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            IconBadge(icon, if (danger) Tone.DANGER else Tone.INFO)
-            Spacer(Modifier.height(16.dp))
+        ConfirmDialogCard(title, message, confirmText, dismissText, onConfirm, onDismiss, icon, danger, busy, error)
+    }
+}
+
+/**
+ * The card inside [ConfirmDialog], without the dialog window, so previews and the component
+ * catalog can draw it in place.
+ */
+@Composable
+internal fun ConfirmDialogCard(
+    title: String,
+    message: String,
+    confirmText: String,
+    dismissText: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    icon: ImageVector = AppIcons.Warning,
+    danger: Boolean = true,
+    busy: Boolean = false,
+    error: String? = null,
+) {
+    val colors = AppTheme.colors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.card)
+            .padding(horizontal = 24.dp, vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        IconBadge(icon, if (danger) Tone.DANGER else Tone.INFO)
+        Spacer(Modifier.height(16.dp))
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLarge,
+            color = colors.ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = colors.muted, textAlign = TextAlign.Center)
+        error?.let {
+            Spacer(Modifier.height(12.dp))
             Text(
-                title,
-                style = MaterialTheme.typography.titleLarge,
-                color = colors.ink,
+                it,
+                style = AppTheme.type.message,
+                color = colors.dangerText,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() },
             )
-            Spacer(Modifier.height(8.dp))
-            Text(message, style = MaterialTheme.typography.bodyMedium, color = colors.muted, textAlign = TextAlign.Center)
-            error?.let {
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    it,
-                    style = AppTheme.type.message,
-                    color = colors.dangerText,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Spacer(Modifier.height(24.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                PrimaryButton(
-                    text = confirmText,
-                    onClick = onConfirm,
-                    enabled = !busy,
-                    danger = danger,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                DialogDismissButton(
-                    text = dismissText,
-                    onClick = onDismiss,
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                )
-            }
+        }
+        Spacer(Modifier.height(24.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            PrimaryButton(
+                text = confirmText,
+                onClick = onConfirm,
+                enabled = !busy,
+                danger = danger,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            DialogDismissButton(
+                text = dismissText,
+                onClick = onDismiss,
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            )
         }
     }
 }

@@ -52,8 +52,8 @@ fun PrimaryButton(
             disabledContainerColor = colors.fieldBorder,
             disabledContentColor = colors.faint,
         ),
-        contentPadding = if (compact) PaddingValues(horizontal = 14.dp, vertical = 6.dp) else PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-        modifier = modifier.heightIn(min = if (compact) 36.dp else 52.dp),
+        contentPadding = if (compact) PaddingValues(horizontal = 14.dp, vertical = 6.dp) else PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+        modifier = modifier.heightIn(min = if (compact) 36.dp else 48.dp),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -78,14 +78,14 @@ fun AddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
     // accessibility tree, so TalkBack and the UI tests could not find "Nova venda".
     FloatingActionButton(
         onClick = onClick,
-        shape = PillShape,
+        shape = ButtonShape,
         containerColor = AppTheme.colors.inverseCard,
         contentColor = AppTheme.colors.onInverseCard,
         modifier = modifier,
     ) {
-        Row(Modifier.padding(start = 16.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(12.dp))
+        Row(Modifier.padding(start = 14.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
             Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
@@ -112,8 +112,8 @@ fun SecondaryButton(
             disabledContentColor = colors.faint,
         ),
         border = if (colors.card == colors.canvas) BorderStroke(1.dp, colors.fieldBorder) else null,
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
-        modifier = modifier.heightIn(min = 46.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+        modifier = modifier.heightIn(min = 48.dp),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = if (enabled) colors.inverseCard else colors.faint, modifier = Modifier.size(18.dp))

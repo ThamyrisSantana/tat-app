@@ -156,6 +156,7 @@ private fun CustomerCard(customer: CustomerBalance, today: java.time.LocalDate, 
             Text(customer.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 when {
+                    customer.removed -> stringResource(R.string.customer_removed)
                     nextDueDate != null -> stringResource(R.string.installment_due, nextDueDate.formatShort())
                     owes -> PhoneNumbers.format(customer.phone)
                     else -> stringResource(R.string.nothing_open)

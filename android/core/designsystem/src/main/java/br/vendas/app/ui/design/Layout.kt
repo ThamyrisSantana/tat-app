@@ -2,6 +2,7 @@ package br.vendas.app.ui.design
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +34,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import br.vendas.app.core.designsystem.R
 import br.vendas.app.ui.theme.AppTheme
@@ -61,10 +63,10 @@ fun ScreenHeader(
     val colors = AppTheme.colors
     if (onBack != null) {
         Row(
-            modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
+            modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircleIconButton(AppIcons.ChevronLeft, stringResource(R.string.action_back), onBack)
+            IconActionButton(AppIcons.ChevronLeft, stringResource(R.string.action_back), onBack)
             Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     title,
@@ -84,7 +86,7 @@ fun ScreenHeader(
         }
     } else {
         Row(
-            modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 14.dp),
+            modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -147,9 +149,9 @@ fun BoxScope.BrandColorWatermark(modifier: Modifier = Modifier, size: Dp = 200.d
     }
 }
 
-/** A round white icon button (back, edit, settings), 48dp so a thumb hits it easily. */
+/** A white icon button (back, edit, notices, settings): a 40dp rounded square inside a 48dp touch area. */
 @Composable
-fun CircleIconButton(
+fun IconActionButton(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
@@ -160,12 +162,16 @@ fun CircleIconButton(
     Box(
         modifier
             .size(48.dp)
-            .clip(CircleShape)
-            .background(background)
+            .clip(ButtonShape)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(20.dp))
+        Box(
+            Modifier.size(40.dp).clip(ButtonShape).background(background).border(1.dp, AppTheme.colors.divider, ButtonShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(18.dp))
+        }
     }
 }
 
@@ -220,4 +226,23 @@ fun TextLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun Overline(text: String, modifier: Modifier = Modifier, color: Color = AppTheme.colors.muted) {
     Text(text, style = AppTheme.type.overline, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = modifier)
+}
+
+/**
+ * The small grey capitals over a group of cards ("ITENS", "PAGAMENTO", "SEU NEGÓCIO"). TalkBack
+ * reads it as a heading, in the normal case.
+ */
+@Composable
+fun GroupLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text.uppercase(),
+        style = AppTheme.type.overline.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em),
+        color = AppTheme.colors.muted,
+        modifier = modifier
+            .padding(start = 4.dp, top = 6.dp)
+            .semantics {
+                heading()
+                contentDescription = text
+            },
+    )
 }

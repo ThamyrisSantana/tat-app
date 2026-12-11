@@ -121,7 +121,7 @@ fun RefreshFailedBar(failure: LoadState.Failed, onRetry: () -> Unit, modifier: M
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 8.dp)
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(colors.warningBg)
             .clickable(role = Role.Button, onClickLabel = retry, onClick = onRetry)
             .semantics { liveRegion = LiveRegionMode.Polite }

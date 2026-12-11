@@ -3,13 +3,11 @@ package br.vendas.app.ui.purchases
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -32,7 +30,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -41,17 +38,19 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.data.demo.DemoRepository
 import br.vendas.app.domain.Money
 import br.vendas.app.ui.common.DateChip
+import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
+import br.vendas.app.ui.design.ButtonShape
 import br.vendas.app.ui.design.CardShape
+import br.vendas.app.ui.design.GroupLabel
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
-import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.SegmentedChoice
 import br.vendas.app.ui.design.Stepper
-import br.vendas.app.ui.design.TextLink
+import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.ui.theme.VendasTheme
 import kotlinx.coroutines.runBlocking
@@ -91,44 +90,65 @@ internal fun LockedNotice() {
     }
 }
 
-/** A dashed rounded outline, like the "Adicionar produto" button of the design. */
+/** A dashed rounded outline, like the "Adicionar item" button of the design. */
 private fun Modifier.dashedBorder(color: Color): Modifier = drawBehind {
     val stroke = Stroke(
         width = 1.5.dp.toPx(),
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),
     )
-    drawRoundRect(color = color, cornerRadius = CornerRadius(size.height / 2), style = stroke)
+    drawRoundRect(color = color, cornerRadius = CornerRadius(10.dp.toPx()), style = stroke)
 }
 
-/** Who is buying and when: the customer (or a button to pick one) and the sale date. */
+/**
+ * Who is buying and when: the customer (or a button to pick one) and the sale date. Tapping the
+ * customer changes it, while it can change.
+ */
 @Composable
 internal fun WhoAndWhen(viewModel: NewPurchaseViewModel, onPickCustomer: () -> Unit) {
     val customer = viewModel.customer
     val colors = AppTheme.colors
     Row(
-        Modifier.fillMaxWidth().clip(CardShape).background(colors.card).padding(horizontal = 14.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().clip(CardShape).background(colors.card).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (customer == null) {
             PrimaryButton(stringResource(R.string.sale_pick_customer), onClick = { onPickCustomer() }, icon = AppIcons.Person, modifier = Modifier.weight(1f))
         } else {
-            Avatar(customer.name)
-            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(stringResource(R.string.customer_label), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.muted)
-                Text(customer.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(
+                Modifier
+                    .weight(1f)
+                    .clip(ButtonShape)
+                    .then(
+                        if (viewModel.canChangeCustomer) {
+                            Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.action_change)) { onPickCustomer() }
+                        } else {
+                            Modifier
+                        },
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Avatar(customer.name, size = 44.dp, tone = Tone.NEUTRAL)
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(stringResource(R.string.customer_label), style = MaterialTheme.typography.bodySmall, color = colors.muted)
+                    Text(customer.name, style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
-            if (viewModel.canChangeCustomer) TextLink(stringResource(R.string.action_change), onClick = { onPickCustomer() })
         }
-        Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(32.dp).background(colors.divider))
-        DateChip(viewModel.purchaseDate, onDateChange = { viewModel.purchaseDate = it }, contentDescription = stringResource(R.string.purchase_date))
+        Spacer(Modifier.width(12.dp))
+        DateChip(
+            viewModel.purchaseDate,
+            onDateChange = { viewModel.purchaseDate = it },
+            contentDescription = stringResource(R.string.purchase_date),
+            sayToday = true,
+        )
     }
 }
 
-/** What is being bought: one row per product and the dashed "Adicionar produto" button. */
+/** What is being bought: one row per item and the dashed "Adicionar item" button. */
 @Composable
 internal fun CartPanel(viewModel: NewPurchaseViewModel, onAddProduct: () -> Unit) {
     val colors = AppTheme.colors
-    Panel(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 12.dp)) {
+    Panel(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 14.dp)) {
         viewModel.cart.forEachIndexed { index, item ->
             CartRow(item, viewModel::changeQuantity, editable = !viewModel.locked)
             if (!viewModel.locked || index < viewModel.cart.lastIndex) RowDivider()
@@ -136,31 +156,33 @@ internal fun CartPanel(viewModel: NewPurchaseViewModel, onAddProduct: () -> Unit
         if (!viewModel.locked) {
             Row(
                 Modifier
-                    .padding(top = 10.dp)
+                    .padding(top = 12.dp)
                     .fillMaxWidth()
-                    .heightIn(min = 44.dp)
-                    .clip(PillShape)
-                    .dashedBorder(colors.fieldBorder)
+                    .heightIn(min = 48.dp)
+                    .clip(ButtonShape)
+                    .dashedBorder(colors.muted)
                     .clickable(role = Role.Button, onClick = onAddProduct),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(AppIcons.Plus, contentDescription = null, tint = colors.inverseCard, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.product_add), style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = colors.inverseCard)
+                Icon(AppIcons.Plus, contentDescription = null, tint = colors.ink, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.product_add), style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp), color = colors.ink)
             }
         }
     }
 }
 
-/** How it is paid: cash or installments, with the plan; only described when the sale is locked. */
+/**
+ * How it is paid: "PAGAMENTO", then cash or installments and, for installments, the card with the
+ * plan; only described when the sale is locked.
+ */
 @Composable
-internal fun PaymentPanel(viewModel: NewPurchaseViewModel) {
-    val colors = AppTheme.colors
-    Panel(contentPadding = PaddingValues(14.dp)) {
-        Text(stringResource(R.string.payment_label), style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = colors.muted)
-        if (viewModel.locked) {
-            // The plan cannot change while payments exist: it is only described.
+internal fun PaymentSection(viewModel: NewPurchaseViewModel) {
+    GroupLabel(stringResource(R.string.payment_label), Modifier.padding(top = 6.dp))
+    if (viewModel.locked) {
+        // The plan cannot change while payments exist: it is only described.
+        Panel {
             Text(
                 if (viewModel.onInstallments) {
                     stringResource(R.string.sale_plan_installments, viewModel.installmentCount)
@@ -168,18 +190,33 @@ internal fun PaymentPanel(viewModel: NewPurchaseViewModel) {
                     stringResource(R.string.payment_cash)
                 },
                 style = MaterialTheme.typography.titleSmall,
-                color = colors.ink,
-                modifier = Modifier.padding(top = 8.dp),
+                color = AppTheme.colors.ink,
             )
-        } else {
-            SegmentedChoice(
-                options = listOf(false to stringResource(R.string.payment_cash), true to stringResource(R.string.payment_installments)),
-                selected = viewModel.onInstallments,
-                onSelect = { viewModel.onInstallments = it },
-                modifier = Modifier.padding(top = 12.dp),
-            )
-            if (viewModel.onInstallments) InstallmentOptions(viewModel)
         }
+    } else {
+        SegmentedChoice(
+            options = listOf(false to stringResource(R.string.payment_cash), true to stringResource(R.string.payment_installments)),
+            selected = viewModel.onInstallments,
+            onSelect = { viewModel.onInstallments = it },
+        )
+        if (viewModel.onInstallments) InstallmentOptions(viewModel)
+    }
+}
+
+/** "+ Adicionar observação", in dark text with a plus. */
+@Composable
+internal fun AddNoteLink(onClick: () -> Unit) {
+    Row(
+        Modifier
+            .heightIn(min = 48.dp)
+            .clip(ButtonShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(AppIcons.Plus, contentDescription = null, tint = AppTheme.colors.ink, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.notes_add), style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp), color = AppTheme.colors.ink)
     }
 }
 
@@ -190,8 +227,8 @@ internal fun TotalBar(viewModel: NewPurchaseViewModel) {
     Row(
         Modifier
             .fillMaxWidth()
-            .shadow(16.dp, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), ambientColor = colors.ink, spotColor = colors.ink)
-            .background(colors.card, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+            .shadow(16.dp, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp), ambientColor = colors.ink, spotColor = colors.ink)
+            .background(colors.card, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
             .imePadding()
             .navigationBarsPadding()
             .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 16.dp),
@@ -199,7 +236,10 @@ internal fun TotalBar(viewModel: NewPurchaseViewModel) {
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(stringResource(R.string.total), style = MaterialTheme.typography.bodySmall, color = colors.muted)
-            Text(viewModel.total.format(), style = MaterialTheme.typography.headlineSmall, color = colors.ink)
+            Text(viewModel.total.format(), style = AppTheme.type.heroAmount, color = colors.ink)
+            if (viewModel.onInstallments && !viewModel.locked && viewModel.plan.isNotEmpty()) {
+                Text(planSummary(viewModel.plan, rememberAppText()), style = MaterialTheme.typography.bodySmall, color = colors.muted)
+            }
             if (viewModel.interest > Money.ZERO) {
                 Text(
                     stringResource(R.string.total_with_interest, viewModel.subtotal.format(), viewModel.interest.format()),
@@ -222,6 +262,7 @@ internal fun TotalBar(viewModel: NewPurchaseViewModel) {
             onClick = viewModel::save,
             // An edit with nothing changed has nothing to save.
             enabled = !viewModel.saving && viewModel.missing == null && (!viewModel.isEditing || viewModel.hasUnsavedChanges),
+            dark = true,
         )
     }
 }

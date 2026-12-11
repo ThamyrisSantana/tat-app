@@ -232,14 +232,13 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
 
             val showNavBar = TOP_LEVEL.any { destination.isOn(it.routeClass) } &&
                 !(destination.isOn(CustomersRoute::class) && backStack?.toRoute<CustomersRoute>()?.overdueOnly == true)
-            // Bottom of the screen, from top to bottom: "Nova venda" (home only), messages, navigation bar.
+            // Bottom of the screen, from top to bottom: the add button (Clientes, Catálogo), messages, navigation bar with "Nova venda".
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                 // The products dialog lives in that screen's ViewModel, so the button reaches it there.
                 val productsViewModel = backStack
                     ?.takeIf { destination.isOn(ProductsRoute::class) }
                     ?.let { hiltViewModel<ProductListViewModel>(it) }
                 val addAction: Pair<Int, () -> Unit>? = when {
-                    destination.isOn(DashboardRoute::class) -> R.string.add_sale to { navController.navigate(NewPurchaseRoute()) }
                     showNavBar && destination.isOn(CustomersRoute::class) -> R.string.add_customer to { navController.navigate(CustomerFormRoute()) }
                     productsViewModel != null -> R.string.add_product to productsViewModel::startNew
                     else -> null
@@ -260,6 +259,7 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                     NavBar(
                         destination = destination,
                         onSelect = { navController.navigateTopLevel(it.route) },
+                        onAdd = { navController.navigate(NewPurchaseRoute()) },
                     )
                 } else {
                     Spacer(Modifier.navigationBarsPadding())

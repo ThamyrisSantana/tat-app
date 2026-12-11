@@ -60,9 +60,12 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.BrandWatermark
-import br.vendas.app.ui.design.CircleIconButton
+import br.vendas.app.ui.design.FieldLabel
 import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.IconActionButton
+import br.vendas.app.ui.design.TileShape
 import br.vendas.app.ui.design.fieldColors
+import br.vendas.app.ui.design.labelledField
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.core.designsystem.R as DesignR
 
@@ -89,7 +92,7 @@ internal fun AuthLayout(hero: @Composable ColumnScope.() -> Unit, form: @Composa
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                     .background(colors.card)
                     .navigationBarsPadding()
                     .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp),
@@ -103,7 +106,7 @@ internal fun AuthLayout(hero: @Composable ColumnScope.() -> Unit, form: @Composa
 @Composable
 internal fun BrandHero() {
     val colors = AppTheme.colors
-    Box(Modifier.size(68.dp).clip(RoundedCornerShape(22.dp)).background(colors.card), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(68.dp).clip(TileShape).background(colors.card), contentAlignment = Alignment.Center) {
         BrandLogo(height = 48.dp)
     }
     val line1 = stringResource(R.string.hero_line1)
@@ -127,7 +130,7 @@ internal fun BrandHero() {
 @Composable
 internal fun StepHero(title: String, subtitle: String, onBack: () -> Unit) {
     val colors = AppTheme.colors
-    CircleIconButton(AppIcons.Back, contentDescription = stringResource(DesignR.string.action_back), onClick = onBack)
+    IconActionButton(AppIcons.Back, contentDescription = stringResource(DesignR.string.action_back), onClick = onBack)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             title,
@@ -146,41 +149,46 @@ internal fun FormTitle(text: String) {
 
 @Composable
 internal fun EmailField(state: TextFieldState, imeAction: ImeAction, onDone: () -> Unit = {}) {
-    OutlinedTextField(
-        shape = FieldShape,
-        colors = fieldColors(),
-        state = state,
-        label = { Text(stringResource(R.string.field_email)) },
-        placeholder = { Text(stringResource(R.string.field_email_placeholder)) },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = imeAction),
-        onKeyboardAction = { if (imeAction == ImeAction.Done) onDone() else it() },
-        modifier = Modifier.fillMaxWidth(),
-    )
+    val label = stringResource(R.string.field_email)
+    Column {
+        FieldLabel(label)
+        OutlinedTextField(
+            shape = FieldShape,
+            colors = fieldColors(),
+            state = state,
+            placeholder = { Text(stringResource(R.string.field_email_placeholder)) },
+            lineLimits = TextFieldLineLimits.SingleLine,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = imeAction),
+            onKeyboardAction = { if (imeAction == ImeAction.Done) onDone() else it() },
+            modifier = Modifier.fillMaxWidth().labelledField(label),
+        )
+    }
 }
 
 @Composable
 internal fun PasswordField(state: TextFieldState, label: String, onDone: () -> Unit, hint: String? = null) {
     var visible by remember { mutableStateOf(false) }
-    OutlinedSecureTextField(
-        shape = FieldShape,
-        colors = fieldColors(),
-        state = state,
-        label = { Text(label) },
-        supportingText = hint?.let { { Text(it) } },
-        trailingIcon = {
-            IconButton(onClick = { visible = !visible }) {
-                Icon(
-                    if (visible) AppIcons.EyeOff else AppIcons.Eye,
-                    contentDescription = stringResource(if (visible) R.string.password_hide else R.string.password_show),
-                    modifier = Modifier.size(21.dp),
-                )
-            }
-        },
-        textObfuscationMode = if (visible) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
-        onKeyboardAction = { onDone() },
-        modifier = Modifier.fillMaxWidth(),
-    )
+    Column {
+        FieldLabel(label)
+        OutlinedSecureTextField(
+            shape = FieldShape,
+            colors = fieldColors(),
+            state = state,
+            supportingText = hint?.let { { Text(it) } },
+            trailingIcon = {
+                IconButton(onClick = { visible = !visible }) {
+                    Icon(
+                        if (visible) AppIcons.EyeOff else AppIcons.Eye,
+                        contentDescription = stringResource(if (visible) R.string.password_hide else R.string.password_show),
+                        modifier = Modifier.size(21.dp),
+                    )
+                }
+            },
+            textObfuscationMode = if (visible) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
+            onKeyboardAction = { onDone() },
+            modifier = Modifier.fillMaxWidth().labelledField(label),
+        )
+    }
 }
 
 /** White status bar icons while this screen shows, since it sits on violet. */
