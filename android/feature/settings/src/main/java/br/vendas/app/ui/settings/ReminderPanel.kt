@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,11 +34,14 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import br.vendas.app.core.ui.R
 import br.vendas.app.reminders.ReminderNotifications
 import br.vendas.app.reminders.ReminderSettings
+import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.ErrorText
+import br.vendas.app.ui.design.IconTile
+import br.vendas.app.ui.design.MenuRow
 import br.vendas.app.ui.design.Panel
-import br.vendas.app.ui.design.SectionHeader
+import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.Stepper
-import br.vendas.app.ui.design.TextLink
+import br.vendas.app.ui.design.switchColors
 import br.vendas.app.ui.theme.AppTheme
 
 /**
@@ -47,7 +50,7 @@ import br.vendas.app.ui.theme.AppTheme
  * notification settings for TAT, the way back after a refusal.
  */
 @Composable
-fun ReminderPanel(settings: ReminderSettings, onEnabledChange: (Boolean) -> Unit, onHourChange: (Int) -> Unit) {
+fun ReminderPanel(settings: ReminderSettings, onEnabledChange: (Boolean) -> Unit, onHourChange: (Int) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var denied by remember { mutableStateOf(false) }
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -74,40 +77,33 @@ fun ReminderPanel(settings: ReminderSettings, onEnabledChange: (Boolean) -> Unit
     }
     val blocked = settings.enabled && !notificationsOn
 
-    Panel {
-        SectionHeader(stringResource(R.string.reminder_section))
+    Panel(modifier, contentPadding = PaddingValues(vertical = 4.dp)) {
         // The whole row toggles, so the target is large and TalkBack reads label and state together.
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .padding(top = 8.dp)
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .toggleable(
                     value = settings.enabled,
                     role = Role.Switch,
                     onValueChange = { if (it) turnOn() else onEnabledChange(false) },
-                ),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.reminder_switch), color = AppTheme.colors.ink)
-                Text(
-                    stringResource(R.string.reminder_switch_supporting, settings.hour),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.colors.muted,
                 )
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            IconTile(AppIcons.Bell)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.reminder_switch, settings.hour), style = MaterialTheme.typography.titleSmall, color = AppTheme.colors.ink)
+                Text(stringResource(R.string.reminder_switch_supporting), style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted)
             }
             Spacer(Modifier.width(12.dp))
-            Switch(
-                checked = settings.enabled,
-                onCheckedChange = null,
-                colors = SwitchDefaults.colors(checkedTrackColor = AppTheme.colors.inverseCard),
-            )
+            Switch(checked = settings.enabled, onCheckedChange = null, colors = switchColors())
         }
         if (settings.enabled) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(top = 8.dp).fillMaxWidth(),
+                modifier = Modifier.padding(start = 66.dp, end = 16.dp, bottom = 8.dp).fillMaxWidth(),
             ) {
                 Text(stringResource(R.string.reminder_hour), color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
                 Stepper(
@@ -126,19 +122,21 @@ fun ReminderPanel(settings: ReminderSettings, onEnabledChange: (Boolean) -> Unit
             blocked -> stringResource(R.string.reminder_notifications_off)
             else -> null
         }
-        problem?.let { ErrorText(it, Modifier.padding(top = 8.dp)) }
+        problem?.let { ErrorText(it, Modifier.padding(start = 66.dp, end = 16.dp, bottom = 8.dp)) }
+        RowDivider()
         // After two refusals Android stops asking, so the phone's settings are the only way back; they
         // are also where she can silence the reminder or the icon dot without turning it off here.
-        TextLink(
-            stringResource(R.string.reminder_open_system_settings),
+        MenuRow(
+            icon = AppIcons.Smartphone,
+            label = stringResource(R.string.reminder_open_system_settings),
+            showArrow = true,
             onClick = { context.startActivity(ReminderNotifications.systemSettingsIntent(context)) },
-            modifier = Modifier.padding(top = 4.dp),
         )
         Text(
             stringResource(R.string.reminder_privacy_note),
             style = MaterialTheme.typography.bodySmall,
             color = AppTheme.colors.muted,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(start = 66.dp, end = 16.dp, bottom = 12.dp),
         )
     }
 }
