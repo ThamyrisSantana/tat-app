@@ -6,6 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
+| #PRNUM | Compact sizes, closer to PicPay: smaller titles, hero amounts and body text, tighter corners (cards 16dp), 48dp buttons, 40dp round icon buttons, smaller avatars, badges and navigation bar | [design-system.md](design-system.md) |
 
 ## Pull requests in 0.13.1
 

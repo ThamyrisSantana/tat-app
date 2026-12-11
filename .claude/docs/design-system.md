@@ -15,6 +15,15 @@ The app is always light, regardless of the phone's dark mode.
 
 **Launcher icon** (`app/src/main/res`, adaptive): the TAT symbol (light violet `#8B6BFF` and orange, no wordmark) on deep navy `#15112B`, at 42% scale so it sits well inside the safe zone; a one-colour copy for Android 13+ themed icons. The Play Store icon is a separate image uploaded in the Play Console.
 
+## Sizes (compact scale, 2026-12)
+
+The owner found the app too big next to apps like PicPay, so the tokens follow a compact scale. Keep new screens on it instead of adding inline sizes:
+
+- Text: screen title 21sp, page title 15sp, section title 14sp, hero amount 26sp, body 14sp, captions 12sp; `headlineSmall` (KPI values) 18sp, `titleLarge` 16sp.
+- Corners: cards and tiles 16dp, hero card 20dp, fields 12dp, chips 8dp; buttons stay pills.
+- Buttons are 48dp tall (the touch minimum); round icon buttons draw a 40dp circle inside a 48dp touch area; avatars 36dp; `IconBadge` 48dp.
+- Hero card padding 16dp; screen header padding 8–14dp; the floating navigation bar is 60dp tall.
+
 ## Tokens only
 
 Use `AppTheme.colors.*` and `AppTheme.type.*` (defined in `ui/theme/Theme.kt`). Never write `Color(0x…)` or `Color.White` in a screen. Notable tokens:
@@ -49,7 +58,7 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 - Text contrast meets WCAG AA.
 - Headings use `semantics { heading() }`.
 - Icon buttons have `contentDescription`.
-- Tappable list rows (`ListRow`) are at least 48dp tall; round icon buttons and the − / + stepper buttons are 48dp.
+- Tappable list rows (`ListRow`) are at least 48dp tall; round icon buttons (40dp circle) and the − / + stepper buttons have 48dp touch areas.
 - The stepper's buttons are named for TalkBack ("Mais parcelas", "Aumentar quantidade"), not read as "plus".
 - `BarChart` with `onBarClick` is one touch target (the tap opens the bar under the finger) with one TalkBack custom action per bar ("Abrir janeiro"), because twelve bars are narrower than 48dp each.
 - `faint` (3.4:1 on white) is only for disabled content and decorative icons, never for text.
