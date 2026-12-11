@@ -20,9 +20,9 @@ The app is always light, regardless of the phone's dark mode.
 The owner found the app too big next to apps like PicPay, so the tokens follow a compact scale. Keep new screens on it instead of adding inline sizes:
 
 - Text: screen title 21sp, page title 15sp, section title 14sp, hero amount 26sp, body 14sp, captions 12sp; `headlineSmall` (KPI values) 18sp, `titleLarge` 16sp.
-- Corners: cards and tiles 16dp, hero card 20dp, fields 12dp, chips 8dp; buttons stay pills.
-- Buttons are 48dp tall (the touch minimum); round icon buttons draw a 40dp circle inside a 48dp touch area; avatars 36dp; `IconBadge` 48dp.
-- Hero card padding 16dp; screen header padding 8–14dp; the floating navigation bar is 60dp tall.
+- Corners (smaller since 2026-12-11, the owner asked for every corner in the app to follow them): cards and tiles 12dp, hero card 16dp, buttons and fields 10dp (buttons are no longer pills), small controls inside a card (filter pills, date chip, hero action) 8dp (`ControlShape`), chips 6dp, dialogs, sheets and bottom bars 16dp. Only progress bars, status pills and the navigation bar stay fully round. Use the shapes in `ui/design/Shapes.kt`, not a new `RoundedCornerShape`.
+- Buttons are 48dp tall (the touch minimum); icon buttons (`IconActionButton`: bell, settings, back) draw a 40dp white rounded square with a hairline border inside a 48dp touch area; avatars 36dp; `IconBadge` 48dp.
+- Hero card padding 16dp; screen header padding 8–14dp; the floating navigation bar is a 60dp navy pill with icons only (no labels on screen, TalkBack reads each name) and a violet + in the middle that opens Nova venda.
 
 ## Tokens only
 
@@ -37,9 +37,9 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 
 ## Components (`ui/design/`)
 
-- `HeroCard`: the card that leads a screen (label, big amount, caption, optional action pill and content). `style = HeroStyle.VIOLET` (default) is violet with the white arcs faint in the corner (A receber); `HeroStyle.NAVY` is the "Resumo do dia" look: navy, with the TAT arcs in violet and orange, large and translucent, cut by the top-right corner (`BrandColorWatermark`, drawable `tat_symbol_arcs`). NAVY is used by "Total a receber" on Início and "Vendidos no mês" / "Vendidos no ano" on Relatórios. Content inside a hero card uses the `onInverse*` colours, which read on both.
-- Pill buttons: `PrimaryButton` (violet; `dark` = navy; `danger` = red) and `SecondaryButton` (white).
-- `Panel` cards, `ListRow`, `StatusPill`, `PillTabs` and `SegmentedChoice` (accessible as Tab and RadioButton), `AddButton` for the FAB (a plain FAB with an icon and text row, because Material's extended FAB left the label out of the accessibility tree).
+- `HeroCard`: the card that leads a screen (label, big amount, caption, optional action pill and content). `style = HeroStyle.VIOLET` (default) is violet with the white arcs faint in the corner (A receber); `HeroStyle.NAVY` is the "Resumo do dia" look: navy, with the TAT arcs in violet and orange, large and translucent, cut by the top-right corner (`BrandColorWatermark`, drawable `tat_symbol_arcs`). NAVY is used by "Total a receber" on Início and on A receber, and by "Vendidos no mês" / "Vendidos no ano" on Relatórios. On Início it also shows the bar split into Em atraso / Em 7 dias / Depois with the amount under each. Content inside a hero card uses the `onInverse*` colours, which read on both.
+- Pill buttons: `PrimaryButton` (violet; `dark` = navy; `danger` = red) and `SecondaryButton` (white), both with 10dp corners despite the name.
+- `Panel` cards, `ListRow`, `StatusPill`, `PillTabs` and `SegmentedChoice` (accessible as Tab and RadioButton), `AddButton` for the FAB (Clientes and Catálogo; Início has the + in the navigation bar instead) (a plain FAB with an icon and text row, because Material's extended FAB left the label out of the accessibility tree).
 - **Confirmations** ("are you sure?") use `ConfirmDialog`: icon in a tinted circle, centred title and text, full-width pill buttons with the action on top. Never Material `AlertDialog` for them. Used for: removing a payment, cancelling or deleting a sale, discarding a sale being typed, removing a customer, deleting the account.
 - **Form and picker dialogs** use `DialogTitle(text, onClose)` (X at the top right), `DialogConfirmButton` (violet; `busy` shows a spinner; `danger` makes it red) and `DialogDismissButton` (grey).
 - Any save button shows loading and disabled states.
@@ -49,7 +49,7 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 - `ErrorText(message)`: the only way to show a failed action's message (message style, `dangerText`, read by TalkBack as it appears). Rules for all these states: [ADR 0015](../../docs/adr/0015-screen-states.md).
 - `PickerSheet(title, onDismiss, footer) { … }`: a bottom sheet that opens fully, with the X title and buttons on the right; used by the customer and product pickers in Nova venda.
 - `MenuRow`: a settings row (icon, label, optional line under it, optional arrow; `Tone.DANGER` red, `Tone.NEUTRAL` grey).
-- `SearchField`: the pill search box with an X to clear (Clientes, Produtos); matching through `matchesSearch` (`ui/common/TextSearch.kt`, ignores case and accents).
+- `SearchField`: the search box (10dp corners) with an X to clear (Clientes, Produtos); matching through `matchesSearch` (`ui/common/TextSearch.kt`, ignores case and accents).
 
 ## Component catalog and screenshots ([ADR 0023](../../docs/adr/0023-component-catalog.md))
 
@@ -70,7 +70,7 @@ A new component gets a preview in its category file, with each state it has, in 
 - Text contrast meets WCAG AA.
 - Headings use `semantics { heading() }`.
 - Icon buttons have `contentDescription`.
-- Tappable list rows (`ListRow`) are at least 48dp tall; round icon buttons (40dp circle) and the − / + stepper buttons have 48dp touch areas.
+- Tappable list rows (`ListRow`) are at least 48dp tall; icon buttons (40dp rounded square) and the − / + stepper buttons have 48dp touch areas.
 - The stepper's buttons are named for TalkBack ("Mais parcelas", "Aumentar quantidade"), not read as "plus".
 - `BarChart` with `onBarClick` is one touch target (the tap opens the bar under the finger) with one TalkBack custom action per bar ("Abrir janeiro"), because twelve bars are narrower than 48dp each.
 - `faint` (3.4:1 on white) is only for disabled content and decorative icons, never for text.
