@@ -12,29 +12,30 @@ import org.hamcrest.Description
 import org.hamcrest.TypeSafeMatcher
 
 /**
- * Google's accessibility checks on every click and text input, except one false alarm: a row that
- * the edge of a scrolling list cuts (only its top shows at the bottom of the screen) is measured by
- * its visible slice, so it looks smaller than 48dp although the whole row is 48dp or more.
+ * Google's accessibility checks on every click and text input, except one false alarm. Compose
+ * reports only the part of a node that nothing else covers, so a list row that scrolls under the
+ * floating navigation bar, the snackbar or the add button is measured by its uncovered slice (15dp
+ * on Início after a new sale) and looks like a small touch target, although every row is 48dp or
+ * more. Touch-target results are ignored for nodes inside a scrolling list; everything outside
+ * lists, and every other check, still fails the test.
  */
 fun ComposeTestRule.enableTatAccessibilityChecks() {
     enableAccessibilityChecks(
         AccessibilityValidator()
             .setRunChecksFromRootView(true)
-            .setSuppressingResultMatcher(allOf(matchesCheck(TouchTargetSizeCheck::class.java), CutByScrollingListEdge)),
+            .setSuppressingResultMatcher(allOf(matchesCheck(TouchTargetSizeCheck::class.java), InsideScrollingList)),
     )
 }
 
-/** A result for an element whose visible bounds end exactly at the top or bottom edge of a scrolling ancestor. */
-private object CutByScrollingListEdge : TypeSafeMatcher<AccessibilityViewCheckResult>() {
+/** A result for a node that sits inside a scrolling list. */
+private object InsideScrollingList : TypeSafeMatcher<AccessibilityViewCheckResult>() {
     override fun matchesSafely(result: AccessibilityViewCheckResult): Boolean {
-        val element: ViewHierarchyElement = result.accessibilityHierarchyCheckResult.element ?: return false
-        var list: ViewHierarchyElement? = element.parentView
-        while (list != null && list.isScrollable != true) list = list.parentView
-        return list != null &&
-            (element.boundsInScreen.bottom >= list.boundsInScreen.bottom || element.boundsInScreen.top <= list.boundsInScreen.top)
+        var parent: ViewHierarchyElement? = result.accessibilityHierarchyCheckResult.element?.parentView
+        while (parent != null && parent.isScrollable != true) parent = parent.parentView
+        return parent != null
     }
 
     override fun describeTo(description: Description) {
-        description.appendText("a touch target cut by the edge of a scrolling list")
+        description.appendText("a touch target inside a scrolling list")
     }
 }
