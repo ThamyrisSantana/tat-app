@@ -19,7 +19,7 @@ Option 3. A free plan (customer limit, default 30) and TAT Pro. The receipt sent
 
 ## Consequences
 
-- Migration `20261211000000_plans_and_entitlements.sql`: `plan_settings` (switch, limit, trial days), `plan_features` (feature to plan), `entitlements` (read-only for sellers), `billing_events`, `current_plan()`, a 30-day trial created with the shop, the customer limit trigger (`PT402` / `plan_limit`), Pix and receipt columns on `shops` (`PT402` / `plan_feature`), and `apply_billing_event` for the service role. Tests: `supabase/tests/plans.test.mjs`.
+- Migration `20261211000000_plans_and_entitlements.sql`: `plan_settings` (switch, limit, trial days), `plan_features` (feature to plan), `entitlements` (read-only for sellers), `billing_events`, `current_plan()`, a 15-day trial created with the shop (decided by the owner on 2026-12-11), the customer limit trigger (`PT402` / `plan_limit`), Pix and receipt columns on `shops` (`PT402` / `plan_feature`), and `apply_billing_event` for the service role. Tests: `supabase/tests/plans.test.mjs`.
 - `pro_enabled` starts false: everyone is treated as Pro until the owner switches it on, so the code can ship before the launch date.
 - Features the phone computes from data it already holds (reports, the Pix QR) are gated in the app only; a modified APK could unlock them, which is accepted.
 - Deleting the account removes the plan rows but does not cancel a Play subscription: the app must say so.

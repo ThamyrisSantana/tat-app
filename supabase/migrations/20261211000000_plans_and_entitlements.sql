@@ -19,7 +19,7 @@
 --   * billing_events: the RevenueCat events already applied, so an event sent
 --     twice or late is applied once. Only the event id, type and time.
 --   * current_plan(): what the app reads (plan, features, customer count).
---   * A 30-day trial for every account, created with its shop (first access).
+--   * A 15-day trial for every account, created with its shop (first access).
 --   * The free plan's customer limit, checked by a trigger on customers: a
 --     new customer, or a removed one brought back, past the limit fails with
 --     SQLSTATE PT402 (HTTP 402 through PostgREST) and hint 'plan_limit'.
@@ -40,7 +40,7 @@ create table public.plan_settings (
   id boolean primary key default true check (id),
   pro_enabled boolean not null default false,
   free_customer_limit integer not null default 30 check (free_customer_limit > 0),
-  trial_days integer not null default 30 check (trial_days >= 0)
+  trial_days integer not null default 15 check (trial_days >= 0)
 );
 
 insert into public.plan_settings default values;

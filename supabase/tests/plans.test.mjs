@@ -1,6 +1,6 @@
 // Checks migration 20261211000000_plans_and_entitlements: Pro switched off
 // changes nothing, the free plan's customer limit (PT402 / plan_limit), the
-// 30-day trial on first access, the receipt settings that need Pro, the Pix key
+// 15-day trial on first access, the receipt settings that need Pro, the Pix key
 // formats, current_plan(), RevenueCat events applied once and in the right
 // order, and that sellers only read their own plan and never write it.
 import { PGlite } from '@electric-sql/pglite';
@@ -26,7 +26,7 @@ const event = (id, owner, type, at, status, expires, source = 'play') => rows(db
 // ---- Defaults: Pro off, nobody is limited -----------------------------------
 {
   const [s] = await admin(`select pro_enabled, free_customer_limit, trial_days from plan_settings`);
-  ok(!s.pro_enabled && s.free_customer_limit === 30 && s.trial_days === 30, 'defaults: Pro off, 30 customers, 30-day trial');
+  ok(!s.pro_enabled && s.free_customer_limit === 30 && s.trial_days === 15, 'defaults: Pro off, 30 customers, 15-day trial');
   await admin(`update plan_settings set free_customer_limit = 3`);
   await as(db, 'authenticated', A);
   await addCustomers(3);
@@ -69,8 +69,8 @@ await admin(`update plan_settings set pro_enabled = true`);
 {
   await as(db, 'authenticated', A);
   await rows(db, `insert into shops (name) values ('Loja da Ana')`);
-  const [t] = await admin(`select source, status, expires_at > now() + interval '29 days' as month from entitlements where owner_id = $1`, [A]);
-  ok(t?.source === 'trial' && t.status === 'active' && t.month, 'creating the shop starts a 30-day trial');
+  const [t] = await admin(`select source, status, expires_at > now() + interval '14 days' as month from entitlements where owner_id = $1`, [A]);
+  ok(t?.source === 'trial' && t.status === 'active' && t.month, 'creating the shop starts a 15-day trial');
   await as(db, 'authenticated', A);
   ok(await addCustomer('Sexta') === null, 'during the trial the limit does not apply');
   const p = await plan(A);

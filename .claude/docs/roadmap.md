@@ -7,7 +7,7 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 1. **Register the upload key SHA-1** as a Google Android OAuth client, and later the Play App Signing SHA-1.
 2. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.
 3. **Permission to download the npm package `subset-font`** to shrink the Inter font (about 300 KB).
-4. **Subscription model**: price, free trial and free-tier limits (proposal in the project files, `planos/monetizacao.md`; recommended 30 customers, R$ 14,90/month, R$ 119,90/year, 30-day trial).
+4. **Subscription model**: price, free trial and free-tier limits (proposal in the project files, `planos/monetizacao.md`; recommended 30 customers, R$ 14,90/month, R$ 119,90/year; trial decided: 15 days).
 
 ## Launch checklist
 
