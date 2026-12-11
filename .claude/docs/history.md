@@ -6,6 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
+| #78 | Neutral light-gray background (`#F5F5F5`) instead of the lilac gray; borders, dividers, tracks and recessed boxes also neutral; cards stay white | [design-system.md](design-system.md) |
 
 ## Pull requests in 0.13.2
 

@@ -22,7 +22,7 @@ import br.vendas.app.core.designsystem.R
 
 /**
  * TAT brand colors: violet as the main color, orange as the accent, a deep
- * navy for text and dark buttons, on a soft lilac-gray canvas with white cards.
+ * navy for text and dark buttons, on a neutral light-gray canvas (no lilac tint) with white cards.
  * Status tones pair a tinted background with a strong text.
  */
 @Immutable
@@ -84,17 +84,17 @@ data class AppColors(
 )
 
 private val TatColors = AppColors(
-    canvas = Color(0xFFF4F3F8),
+    canvas = Color(0xFFF5F5F5),
     card = Color(0xFFFFFFFF),
     cardBorder = Color(0xFFFFFFFF),
-    fieldBorder = Color(0xFFE3E0EE),
-    divider = Color(0xFFEFEDF5),
-    sunken = Color(0xFFF4F3F8),
+    fieldBorder = Color(0xFFE5E5E5),
+    divider = Color(0xFFEEEEEE),
+    sunken = Color(0xFFF5F5F5),
     ink = Color(0xFF15112B),
     inkSoft = Color(0xFF4A4560),
     muted = Color(0xFF6B6680),
     faint = Color(0xFF8E89A3),
-    track = Color(0xFFE3E0EE),
+    track = Color(0xFFE5E5E5),
     inverseCard = Color(0xFF6A3CF5),
     onInverseCard = Color(0xFFFFFFFF),
     onInverseMuted = Color(0xFFEBE6FF),
@@ -116,7 +116,7 @@ private val TatColors = AppColors(
     successSolid = Color(0xFF12B886),
     infoBg = Color(0xFFECE8FF),
     infoText = Color(0xFF4F2BD9),
-    neutralBg = Color(0xFFF0EFF4),
+    neutralBg = Color(0xFFF0F0F0),
     neutralText = Color(0xFF4A4560),
     peachBg = Color(0xFFFDECEA),
     peachText = Color(0xFFB42318),

@@ -50,7 +50,7 @@ import kotlinx.coroutines.runBlocking
 
 // Fixed colors, so the image looks the same on every phone.
 private val Paper = Color(0xFFFFFFFF)
-private val PaperBox = Color(0xFFF4F3F8)
+private val PaperBox = Color(0xFFF5F5F5)
 private val PaperInk = Color(0xFF15112B)
 private val PaperSoft = Color(0xFF4A4560)
 private val PaperMuted = Color(0xFF6B6680)

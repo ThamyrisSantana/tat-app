@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="tat_canvas">#F4F3F8</color>
+    <color name="tat_canvas">#F5F5F5</color>
 
-    <!-- Cream window behind the app, so launch and screen changes never flash white. -->
+    <!-- Light-gray window behind the app, so launch and screen changes never flash white. -->
     <style name="Theme.Tat" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/tat_canvas</item>
     </style>
