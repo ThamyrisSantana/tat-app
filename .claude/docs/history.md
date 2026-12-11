@@ -2,11 +2,21 @@
 
 Read this when a task asks what changed, when, or why. Newest first. Add a line here in every PR that changes behaviour; keep the details in the topic file the change belongs to.
 
-## Pull requests on `master` (unreleased, after 0.13.1)
+## Pull requests on `master` (unreleased, after 0.13.2)
 
 | PR | Change | Details in |
 |---|---|---|
+| #76 | Component catalog: a `@Preview` of every design system component by category (with 200% text), the `:catalog` app (Showkase, debug only) and Roborazzi screenshot tests compared with master in CI; `ConfirmDialog`'s card split out as `ConfirmDialogCard`. No change for the seller | [design-system.md](design-system.md), [ADR 0023](../../docs/adr/0023-component-catalog.md) |
+
+## Pull requests in 0.13.2
+
+In preparation as 0.13.2 (versionCode 35) on `release/v0.13.2`, branched from `master` after 0.13.1 merged (and was uploaded): the compact sizes and the neutral gray background, removed customers who still owe kept in the overdue list (migration 15, already on the server), and the design-system component catalog. The free and Pro plans (#79, migration 16) wait for the day Pro is turned on; 0.14.0 stays reserved for the Room/Flow sync. Feature PRs #76, #77, #78 and #80 target `release/v0.13.2`; their rows are moved here from the unreleased table as they merge.
+
+| PR | Change | Details in |
+|---|---|---|
+| #81 | Release 0.13.2 (versionCode 35) | [build-and-release.md](build-and-release.md) |
 | #77 | Fix: "Clientes com atraso" showed nobody while Início showed a late installment, because the customer had been removed. A removed customer who still owes now stays in Clientes and Clientes com atraso ("Cadastro removido") until paid off, without new sales; migration 15 keeps the `customer_balances` view in line ([ADR 0024](../../docs/adr/0024-removed-customers-who-owe.md)) | [business-rules.md](business-rules.md) |
+| #78 | Neutral light-gray background (`#F5F5F5`) instead of the lilac gray; borders, dividers, tracks and recessed boxes also neutral; cards stay white | [design-system.md](design-system.md) |
 
 ## Pull requests in 0.13.1
 
