@@ -1,0 +1,26 @@
+# 0023. Free and Pro plans, enforced in the database
+
+- **Status:** Proposed (values for limit, price and trial still to be confirmed by the owner)
+- **Date:** 2026-12-11
+
+## Context
+
+TAT launches free and will charge through a subscription (phase 3 of the launch plan). The owner wants a free plan that stays useful and paid features on top. Google Play requires Play Billing for digital features (15% fee in Brazil), an iPhone version may come later, and the repository is public, so anything enforced only by the app can be unlocked by a modified APK. Customers, products and shops are written by the app directly (migration 13 left them out of the functions).
+
+## Options
+
+1. **Pay per feature** (one-time unlocks for reports, receipts…). Good: looks fair. Bad: many products to maintain, little revenue, confusing.
+2. **One subscription, checked only in the app** (Play Billing Library). Good: no server work. Bad: a modified app unlocks everything; no shared state for an iPhone version.
+3. **One subscription ("TAT Pro"), verified on a server and stored in the database**, with RevenueCat talking to Google and Apple and calling a Supabase Edge Function. Good: one source of truth for both stores; limits that matter are enforced by Postgres; the package can change without a release. Bad: one more service (free under US$ 2,500 a month of revenue) and a first Edge Function.
+
+## Decision
+
+Option 3. A free plan (customer limit, default 30) and TAT Pro. The receipt sent over WhatsApp stays free and unlimited, because it carries the TAT mark and brings new users; only its customisation is Pro. Data is never hidden from an account that loses Pro, and the LGPD tools stay free.
+
+## Consequences
+
+- Migration `20261211000000_plans_and_entitlements.sql`: `plan_settings` (switch, limit, trial days), `plan_features` (feature to plan), `entitlements` (read-only for sellers), `billing_events`, `current_plan()`, a 30-day trial created with the shop, the customer limit trigger (`PT402` / `plan_limit`), Pix and receipt columns on `shops` (`PT402` / `plan_feature`), and `apply_billing_event` for the service role. Tests: `supabase/tests/plans.test.mjs`.
+- `pro_enabled` starts false: everyone is treated as Pro until the owner switches it on, so the code can ship before the launch date.
+- Features the phone computes from data it already holds (reports, the Pix QR) are gated in the app only; a modified APK could unlock them, which is accepted.
+- Deleting the account removes the plan rows but does not cancel a Play subscription: the app must say so.
+- Still to come: the webhook Edge Function, the billing module and screens in the app, the terms of use and privacy policy, the Play Console products. Plan: `planos/construir-planos.md` in the project files.
