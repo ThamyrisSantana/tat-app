@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,10 +37,9 @@ import br.vendas.app.ui.common.LoadingBox
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
-import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.FormField
 import br.vendas.app.ui.design.GroupLabel
 import br.vendas.app.ui.design.IconActionButton
-import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 
 @Composable
@@ -113,14 +111,13 @@ fun NewPurchaseScreen(
                     CartPanel(viewModel, onAddProduct = { picking = true })
                     PaymentSection(viewModel)
                     if (showNotes || viewModel.notes.isNotEmpty()) {
-                        OutlinedTextField(
-                            shape = FieldShape,
-                            colors = fieldColors(),
+                        FormField(
+                            label = stringResource(R.string.field_notes),
+                            optionalNote = stringResource(R.string.field_optional),
                             value = viewModel.notes,
                             onValueChange = { viewModel.notes = it },
-                            label = { Text(stringResource(R.string.field_notes)) },
+                            minLines = 2,
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                            modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
                         AddNoteLink(onClick = { showNotes = true })

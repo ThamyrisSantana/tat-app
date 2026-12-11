@@ -126,7 +126,6 @@
     <string name="field_repeat_password">Repita a nova senha</string>
     <string name="field_shop_name">Nome do negócio</string>
     <string name="field_shop_name_placeholder">Ex.: Ateliê da Ana</string>
-    <string name="field_shop_phone">WhatsApp do negócio (opcional)</string>
     <string name="field_shop_phone_hint">Sai no comprovante, para quem comprou falar com você.</string>
     <string name="field_whatsapp">WhatsApp com DDD</string>
     <string name="field_whatsapp_placeholder">11 99999-8888</string>
