@@ -84,8 +84,8 @@ internal fun AuthLayout(hero: @Composable ColumnScope.() -> Unit, form: @Composa
         BrandWatermark(Modifier.align(Alignment.TopEnd).offset(x = 150.dp, y = (-90).dp), size = 420.dp, alpha = 0.12f)
         Column(Modifier.fillMaxSize().verticalScroll(scroll).heightIn(min = maxHeight)) {
             Column(
-                Modifier.statusBarsPadding().padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                Modifier.statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = hero,
             )
             Spacer(Modifier.weight(1f))
@@ -95,7 +95,7 @@ internal fun AuthLayout(hero: @Composable ColumnScope.() -> Unit, form: @Composa
                     .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                     .background(colors.card)
                     .navigationBarsPadding()
-                    .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp),
+                    .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 content = form,
             )
@@ -106,8 +106,8 @@ internal fun AuthLayout(hero: @Composable ColumnScope.() -> Unit, form: @Composa
 @Composable
 internal fun BrandHero() {
     val colors = AppTheme.colors
-    Box(Modifier.size(68.dp).clip(TileShape).background(colors.card), contentAlignment = Alignment.Center) {
-        BrandLogo(height = 48.dp)
+    Box(Modifier.size(48.dp).clip(TileShape).background(colors.card), contentAlignment = Alignment.Center) {
+        BrandLogo(height = 32.dp)
     }
     val line1 = stringResource(R.string.hero_line1)
     val line2 = stringResource(R.string.hero_line2)
@@ -116,13 +116,13 @@ internal fun BrandHero() {
             append(line1)
             withStyle(SpanStyle(color = colors.peachLight)) { append(line2) }
         },
-        style = AppTheme.type.heroAmount.copy(fontSize = 32.sp, lineHeight = 36.sp),
+        style = AppTheme.type.heroAmount.copy(fontSize = 24.sp, lineHeight = 28.sp),
         color = colors.onInverseCard,
         modifier = Modifier.semantics { heading() },
     )
     Text(
         stringResource(R.string.hero_tagline),
-        style = MaterialTheme.typography.bodyLarge,
+        style = MaterialTheme.typography.bodyMedium,
         color = colors.onInverseMuted,
     )
 }
@@ -134,11 +134,11 @@ internal fun StepHero(title: String, subtitle: String, onBack: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             title,
-            style = AppTheme.type.heroAmount.copy(fontSize = 28.sp, lineHeight = 34.sp),
+            style = AppTheme.type.heroAmount.copy(fontSize = 22.sp, lineHeight = 28.sp),
             color = colors.onInverseCard,
             modifier = Modifier.semantics { heading() },
         )
-        Text(subtitle, style = MaterialTheme.typography.bodyLarge, color = colors.onInverseMuted)
+        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = colors.onInverseMuted)
     }
 }
 
