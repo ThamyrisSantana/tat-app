@@ -293,8 +293,8 @@ class AppFlowTest {
 
     @Test
     fun receivablesShowTotalsByMonth() {
-        waitForText("Vence em 7 dias")
-        compose.onNodeWithText("Vence em 7 dias").performClick()
+        waitForText("Vencem nos próximos 7 dias")
+        compose.onNodeWithText("Vencem nos próximos 7 dias").performClick()
         waitForText("Previsão de recebimento")
         compose.onNodeWithText("Total a receber").assertIsDisplayed()
     }
