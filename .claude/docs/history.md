@@ -6,7 +6,8 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| (this PR) | The owner found the "Cadastro removido" mark too easy to miss. A removed customer who still owes now carries an amber "Cadastro removido" tag with an icon under the name in Clientes, Clientes com atraso, Início and A receber, and their screen opens with an amber "Cadastro removido" box that says why Nova compra is off. `StatusPill` takes an optional icon, `ListRow` a `tag` line, `NoteBox` a `title`; `OpenInstallment.customerRemoved` | [product.md](product.md), [design-system.md](design-system.md) |
+| #92 | The owner found the "Cadastro removido" mark too easy to miss. A removed customer who still owes now carries an amber "Cadastro removido" tag with an icon under the name in Clientes, Clientes com atraso, Início and A receber, and their screen opens with an amber "Cadastro removido" box that says why Nova compra is off. `StatusPill` takes an optional icon, `ListRow` a `tag` line, `NoteBox` a `title`; `OpenInstallment.customerRemoved` | [product.md](product.md), [design-system.md](design-system.md) |
+| #88 | The bottom message (toast) gets an X to close it and rounder 14dp corners, as in the owner's reference, and a slightly see-through navy (90%); new `Toast` component in the design system and the catalog | [design-system.md](design-system.md) |
 | #90 | The owner kept only the new navigation bar from 0.13.2 (icons only, violet + for Nova venda in the middle) and asked to undo the rest of its look: reverts #78 (gray background), #80 (compact sizes), #82 (smaller corners and design marks, except the navigation bar), #83 and #84 (form designs and labels above fields) and #85 (Início list links, compact login). #76 (catalog) and #77 (removed customers who owe) stay | [design-system.md](design-system.md), [product.md](product.md) |
 
 ## Pull requests in 0.13.2
