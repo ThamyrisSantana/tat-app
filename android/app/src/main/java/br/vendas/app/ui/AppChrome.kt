@@ -4,15 +4,16 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,47 +65,60 @@ internal val TOP_LEVEL = listOf(
     TopLevel(ProductsRoute, ProductsRoute::class, R.string.nav_products, AppIcons.Tag),
 )
 
-/** Floating deep-navy pill with every section's icon and name; the current one sits on a white pill. */
+/**
+ * Floating deep-navy pill with one icon per section and the violet "Nova venda" button in the
+ * middle. The icons have no labels on screen; TalkBack reads each section's name.
+ */
 @Composable
-internal fun NavBar(destination: NavDestination?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier) {
+internal fun NavBar(destination: NavDestination?, onSelect: (TopLevel) -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier) {
     val colors = AppTheme.colors
+    val addLabel = stringResource(R.string.add_sale)
     Row(
         modifier
             .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
+            .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 16.dp)
             .fillMaxWidth()
-            .height(68.dp)
+            .height(60.dp)
             .shadow(16.dp, PillShape, ambientColor = colors.navBar, spotColor = colors.navBar)
             .clip(PillShape)
             .background(colors.navBar)
-            .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        TOP_LEVEL.forEach { item ->
+        TOP_LEVEL.forEachIndexed { index, item ->
+            if (index == TOP_LEVEL.size / 2) {
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(colors.inverseCard)
+                        .clickable(role = Role.Button, onClickLabel = addLabel, onClick = onAdd)
+                        .clearAndSetSemantics {
+                            contentDescription = addLabel
+                            role = Role.Button
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(AppIcons.Plus, contentDescription = null, tint = colors.onInverseCard, modifier = Modifier.size(22.dp))
+                }
+            }
             val selected = destination.isOn(item.routeClass)
             val label = stringResource(item.label)
-            Column(
+            Box(
                 Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clip(PillShape)
-                    .background(if (selected) colors.card else Color.Transparent)
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(if (selected) colors.onInverseCard.copy(alpha = 0.14f) else Color.Transparent)
                     .clickable { onSelect(item) }
                     .clearAndSetSemantics {
                         contentDescription = label
                         role = Role.Tab
                         this.selected = selected
                     },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+                contentAlignment = Alignment.Center,
             ) {
-                Icon(item.icon, contentDescription = null, tint = if (selected) colors.inverseCard else colors.navInactive, modifier = Modifier.size(22.dp))
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (selected) colors.ink else colors.navInactive,
-                    maxLines = 1,
-                )
+                Icon(item.icon, contentDescription = null, tint = if (selected) colors.onInverseCard else colors.navInactive, modifier = Modifier.size(22.dp))
             }
         }
     }
@@ -209,5 +223,5 @@ private fun UpdateBannerPreview() {
 @Preview(name = "Barra de navegação", showBackground = true)
 @Composable
 private fun NavBarPreview() {
-    VendasTheme { NavBar(destination = null, onSelect = {}) }
+    VendasTheme { NavBar(destination = null, onSelect = {}, onAdd = {}) }
 }
