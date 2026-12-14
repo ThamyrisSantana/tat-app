@@ -13,7 +13,8 @@ import br.vendas.app.ui.theme.AppTheme
 val CardShape = RoundedCornerShape(12.dp)
 val TileShape = RoundedCornerShape(12.dp)
 val HeroShape = RoundedCornerShape(16.dp)
-val ButtonShape = RoundedCornerShape(10.dp)
+val ButtonCornerRadius = 10.dp
+val ButtonShape = RoundedCornerShape(ButtonCornerRadius)
 val PillShape = RoundedCornerShape(50)
 val FieldShape = RoundedCornerShape(10.dp)
 val ChipShape = RoundedCornerShape(6.dp)

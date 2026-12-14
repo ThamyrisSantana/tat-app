@@ -3,10 +3,8 @@ package br.vendas.app.ui.design
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +33,7 @@ fun DialogTitle(text: String, onClose: (() -> Unit)? = null) {
     }
 }
 
-/** A dialog's main action: violet text, grey while disabled, and a small spinner while [busy]. */
+/** A dialog's main action: violet text, grey while disabled, and a the hopping dots while [busy]. */
 @Composable
 fun DialogConfirmButton(
     text: String,
@@ -55,7 +53,7 @@ fun DialogConfirmButton(
         ),
     ) {
         if (busy) {
-            CircularProgressIndicator(Modifier.size(16.dp), color = colors.faint, strokeWidth = 2.dp)
+            LoadingDots(colors.faint, dotSize = 5.dp)
             Spacer(Modifier.width(8.dp))
         }
         Text(text, style = MaterialTheme.typography.labelLarge)
