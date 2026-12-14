@@ -24,7 +24,6 @@ import br.vendas.app.testing.MainDispatcherRule
 import br.vendas.app.testing.MemoryShopSettingsStore
 import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
-import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.UserMessages
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -108,42 +107,6 @@ class RootViewModelTest {
         assertEquals(ShopStatus.READY, viewModel.shopStatus.value)
         assertEquals(ana, shop.settings.value)
         assertEquals(listOf("keep@8"), scheduler.calls)
-    }
-
-    @Test
-    fun `undo runs the change back and confirms it`() = runTest {
-        val viewModel = viewModel()
-        var undone = false
-
-        viewModel.messages.test {
-            viewModel.undo(UserMessage("Pagamento apagado", undoneText = "Pagamento de volta", undo = { undone = true }))
-
-            assertEquals("Pagamento de volta", awaitItem().text)
-        }
-        assertTrue(undone)
-    }
-
-    @Test
-    fun `an undo that fails says why`() = runTest {
-        val viewModel = viewModel()
-
-        viewModel.messages.test {
-            viewModel.undo(UserMessage("Pagamento apagado", "Pagamento de volta") { throw IOException("no route to host") })
-
-            assertEquals(text(R.string.undo_failed, text(R.string.error_offline)), awaitItem().text)
-        }
-    }
-
-    @Test
-    fun `a message without undo does nothing`() = runTest {
-        val viewModel = viewModel()
-
-        viewModel.messages.test {
-            viewModel.undo(UserMessage("Venda salva"))
-            advanceUntilIdle()
-
-            expectNoEvents()
-        }
     }
 
     @Test

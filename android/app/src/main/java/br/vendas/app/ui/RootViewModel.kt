@@ -2,7 +2,6 @@ package br.vendas.app.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.AuthState
 import br.vendas.app.data.SalesRepository
@@ -45,20 +44,6 @@ class RootViewModel @Inject constructor(
                     settings.refresh()
                 }
             }
-        }
-    }
-
-    /** Runs the undo here, so it finishes even if the snackbar or the screen that sent it goes away. */
-    fun undo(message: UserMessage) {
-        val undo = message.undo ?: return
-        viewModelScope.launch {
-            val result = try {
-                undo()
-                message.undoneText
-            } catch (e: Exception) {
-                text.get(R.string.undo_failed, text.friendlyError(e))
-            }
-            result?.let { userMessages.show(UserMessage(it)) }
         }
     }
 

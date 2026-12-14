@@ -97,7 +97,7 @@ class CustomerDetailViewModelTest {
     }
 
     @Test
-    fun `a payment shows it is done, closes the sheet after, shows the message with undo, and undo takes it back`() = runTest {
+    fun `a payment shows it is done, closes the sheet after, and shows the message`() = runTest {
         repository.givenPurchase(sale(ana.id, bolsa.id, 2, today))
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -120,12 +120,6 @@ class CustomerDetailViewModelTest {
             assertNull(viewModel.paidOff)
             assertEquals(Money(6000), ready(viewModel).balance.openAmount)
             assertEquals(1, ready(viewModel).payments.size)
-
-            message.undo?.invoke()
-            advanceUntilIdle()
-
-            assertEquals(Money(10000), ready(viewModel).balance.openAmount)
-            assertTrue(ready(viewModel).payments.isEmpty())
         }
     }
 
