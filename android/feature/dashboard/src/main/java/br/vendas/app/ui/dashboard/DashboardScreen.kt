@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -40,12 +39,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.vendas.app.core.ui.R
 import br.vendas.app.domain.OpenInstallment
-import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.LoadStateContent
+import br.vendas.app.ui.common.RemovedCustomerTag
 import br.vendas.app.ui.common.formatLong
 import br.vendas.app.ui.common.formatShort
-import br.vendas.app.ui.common.openWhatsApp
-import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
@@ -75,13 +72,13 @@ fun DashboardScreen(
     onOpenReports: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenNotices: () -> Unit,
+    /** "Cobrar" on a late installment: opens that purchase's receipt, which goes to the customer's WhatsApp. */
+    onCharge: (String) -> Unit,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val unreadNotices by viewModel.unreadNotices.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val appText = rememberAppText()
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -166,12 +163,11 @@ fun DashboardScreen(
                                     ),
                                     subtitleColor = AppTheme.colors.dangerText,
                                     leading = { Avatar(item.customerName, tone = Tone.DANGER) },
+                                    tag = if (item.customerRemoved) ({ RemovedCustomerTag() }) else null,
                                     trailing = {
                                         PrimaryButton(
                                             stringResource(R.string.action_charge),
-                                            onClick = {
-                                                openWhatsApp(context, data.phones[item.customerId].orEmpty(), chargeMessage(item, appText))
-                                            },
+                                            onClick = { onCharge(item.installment.purchaseId) },
                                             dark = true,
                                             compact = true,
                                         )
@@ -192,6 +188,7 @@ fun DashboardScreen(
                                     subtitle = stringResource(R.string.installment_due_line, item.installment.number, item.installmentCount, weekdayAndDate(item.installment.dueDate)) +
                                         if (item.installment.isPartiallyPaid) stringResource(R.string.installment_paid_part, item.installment.paidAmount.format()) else "",
                                     leading = { Avatar(item.customerName) },
+                                    tag = if (item.customerRemoved) ({ RemovedCustomerTag() }) else null,
                                     trailing = { Text(item.installment.remaining.format(), style = AppTheme.type.amount, color = AppTheme.colors.ink) },
                                     onClick = { onOpenCustomer(item.customerId) },
                                 )
@@ -251,19 +248,6 @@ private fun InstallmentList(items: List<OpenInstallment>, row: @Composable (Open
 /** "sex, 22/05" */
 private fun weekdayAndDate(date: LocalDate): String =
     date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).removeSuffix(".") + ", " + date.formatShort()
-
-/** A friendly reminder of one late installment. The seller reviews it in WhatsApp before sending. */
-private fun chargeMessage(item: OpenInstallment, text: AppText): String {
-    val firstName = item.customerName.substringBefore(' ')
-    return text.get(
-        R.string.charge_message,
-        firstName,
-        item.installment.number,
-        item.installmentCount,
-        item.installment.remaining.format(),
-        item.installment.dueDate.formatShort(),
-    )
-}
 
 /** The bell that opens "Avisos", with an orange dot while a daily reminder is unread. */
 @Composable

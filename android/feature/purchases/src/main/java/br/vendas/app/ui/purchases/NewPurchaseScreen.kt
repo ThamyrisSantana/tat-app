@@ -36,6 +36,7 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.ui.common.ErrorBox
 import br.vendas.app.ui.common.LoadingBox
 import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.BUTTON_DONE_HOLD_MILLIS
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
@@ -43,6 +44,7 @@ import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.TextLink
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
+import kotlinx.coroutines.delay
 
 @Composable
 fun NewPurchaseScreen(
@@ -55,7 +57,13 @@ fun NewPurchaseScreen(
     // A sale started from the home screen opens the customer picker once, right away.
     var askedForCustomer by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(viewModel.saved) { if (viewModel.saved) onSaved() }
+    LaunchedEffect(viewModel.saved) {
+        if (viewModel.saved) {
+            // A new sale shows "Venda salva" with confetti on its button for a moment first.
+            if (!viewModel.isEditing) delay(BUTTON_DONE_HOLD_MILLIS)
+            onSaved()
+        }
+    }
     LaunchedEffect(viewModel.loading) {
         if (!viewModel.loading && viewModel.canChangeCustomer && viewModel.customer == null && !askedForCustomer) {
             askedForCustomer = true
@@ -71,13 +79,13 @@ fun NewPurchaseScreen(
     // The pickers are dialogs and handle back on their own.
     var confirmingDiscard by remember { mutableStateOf(false) }
     val leave: () -> Unit = {
-        if (viewModel.hasUnsavedChanges) {
-            if (!viewModel.saving) confirmingDiscard = true
-        } else if (!viewModel.saving) {
-            onBack()
+        when {
+            viewModel.saving || viewModel.saved -> Unit
+            viewModel.hasUnsavedChanges -> confirmingDiscard = true
+            else -> onBack()
         }
     }
-    BackHandler(enabled = viewModel.hasUnsavedChanges || viewModel.saving, onBack = leave)
+    BackHandler(enabled = viewModel.hasUnsavedChanges || viewModel.saving || viewModel.saved, onBack = leave)
 
     Column(Modifier.fillMaxSize()) {
         Row(

@@ -11,7 +11,6 @@
     <string name="action_remove">Remover</string>
     <string name="action_save">Salvar</string>
     <string name="action_saved">Salvo</string>
-    <string name="action_saving">Salvando…</string>
     <string name="action_search">Buscar</string>
     <string name="action_try_again">Tentar de novo</string>
     <string name="load_failed_title">Não deu para carregar</string>
@@ -44,11 +43,12 @@
     <string name="bar_in_7_days">Em 7 dias</string>
     <string name="bar_later">Depois</string>
     <string name="cart_each">%1$s cada · %2$s</string>
+    <string name="charge_caption">Oi, %1$s! Tudo bem? Segue o comprovante da sua compra de %2$s. Ficou em aberto:\n%3$s\nTotal em aberto: %4$s</string>
     <string name="charge_line">• Parcela %1$d/%2$d: %3$s, vence %4$s</string>
-    <string name="charge_message">Olá, %1$s! Passando para lembrar da parcela %2$d/%3$d de %4$s, que venceu em %5$s.</string>
-    <string name="charge_message_list">Olá, %1$s! Passando para lembrar das parcelas em aberto:\n%2$s\nTotal: %3$s</string>
+    <string name="charge_line_overdue">• Parcela %1$d/%2$d: %3$s, venceu %4$s</string>
+    <string name="charge_pick_open">%1$s · em aberto %2$s</string>
+    <string name="charge_pick_title">Qual compra cobrar?</string>
     <string name="close_without_saving">Fechar sem salvar</string>
-    <string name="code_checking">Conferindo…</string>
     <string name="code_confirm">Confirmar e entrar</string>
     <string name="code_form_title">Código do e-mail</string>
     <string name="code_resend">Reenviar código</string>
@@ -70,7 +70,7 @@
     <string name="customer_remove_body">Sai da lista de clientes, mas o histórico de compras continua guardado. Se ainda houver parcela em aberto, continua na lista até quitar, sem novas vendas.</string>
     <string name="customer_remove_title">Remover cliente?</string>
     <string name="customer_removed">Cadastro removido</string>
-    <string name="customer_removed_note">Cadastro removido. Continua na lista até quitar o que está em aberto e não aceita novas vendas.</string>
+    <string name="customer_removed_note">Continua na lista até quitar o que está em aberto e não aceita novas vendas.</string>
     <string name="customer_save">Salvar cliente</string>
     <string name="customer_total_paid">Já pagou %1$s de %2$s em compras</string>
     <string name="customer_whatsapp">WhatsApp %1$s</string>
@@ -147,7 +147,6 @@
     <string name="forgot_form_title">Qual é o seu e-mail?</string>
     <string name="forgot_link">Esqueci minha senha</string>
     <string name="forgot_send_code">Enviar código</string>
-    <string name="forgot_sending">Enviando…</string>
     <string name="forgot_subtitle">Enviamos um código para o seu e-mail e você cria uma senha nova.</string>
     <string name="forgot_title">Esqueceu a senha?</string>
     <string name="google_continue">Continuar com Google</string>
@@ -217,6 +216,7 @@
     <string name="pay_purchase_prefix">Compra de %1$s ·\u0020</string>
     <string name="pay_register_amount">Registrar %1$s</string>
     <string name="pay_registered">Pagamento de %1$s registrado.</string>
+    <string name="pay_done">Pagamento registrado</string>
     <string name="pay_settles">Quita a parcela</string>
     <string name="pay_subtitle">%1$s · em aberto %2$s</string>
     <string name="pay_this_installment">Esta parcela</string>
@@ -299,6 +299,7 @@
     <string name="receipt_amount_paid">Valor pago</string>
     <string name="receipt_canceled">COMPRA CANCELADA</string>
     <string name="receipt_caption">Oi, %1$s! Segue o comprovante da sua compra de %2$s.</string>
+    <string name="receipt_charge_to">Cobrar %1$s</string>
     <string name="receipt_dates">Compra em %1$s · emitido em %2$s</string>
     <string name="receipt_each">%1$s cada</string>
     <string name="receipt_file_prefix">comprovante</string>
@@ -375,6 +376,7 @@
     <string name="sale_pick_customer">Escolher cliente</string>
     <string name="sale_recorded">Venda de %1$s registrada.</string>
     <string name="sale_save">Salvar venda</string>
+    <string name="sale_saved_done">Venda salva</string>
     <string name="sale_save_changes">Salvar alterações</string>
     <string name="sale_plan_installments">A prazo em %1$dx</string>
     <string name="sale_updated">Compra atualizada.</string>
@@ -399,13 +401,11 @@
     <string name="setup_subtitle">O nome aparece nos comprovantes e nas mensagens de cobrança. Dá para mudar depois em Ajustes.</string>
     <string name="setup_title">Qual é o nome do seu negócio?</string>
     <string name="shop_name_required">Digite o nome do negócio.</string>
-    <string name="signin_busy">Entrando…</string>
     <string name="signin_button">Entrar</string>
     <string name="signin_create_account">Criar conta</string>
     <string name="signin_divider">ou entre com e-mail</string>
     <string name="signin_no_account">Ainda não tem conta?</string>
     <string name="signin_title">Entrar</string>
-    <string name="signup_busy">Criando…</string>
     <string name="signup_button">Criar conta</string>
     <string name="signup_divider">ou crie com e-mail</string>
     <string name="signup_form_title">Seus dados de acesso</string>

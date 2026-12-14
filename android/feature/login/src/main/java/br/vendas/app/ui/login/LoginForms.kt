@@ -62,11 +62,12 @@ private fun Feedback(viewModel: LoginViewModel) {
 }
 
 @Composable
-private fun SubmitButton(text: String, busyText: String, viewModel: LoginViewModel, onClick: () -> Unit) {
+private fun SubmitButton(text: String, viewModel: LoginViewModel, onClick: () -> Unit) {
     PrimaryButton(
-        text = if (viewModel.busy) busyText else text,
+        text = text,
         onClick = onClick,
         enabled = !viewModel.busy,
+        loading = viewModel.busy && !viewModel.busyWithGoogle,
         dark = true,
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 56.dp),
     )
@@ -110,7 +111,7 @@ internal fun ColumnScope.SignInForm(viewModel: LoginViewModel) {
         modifier = Modifier.align(Alignment.End).offset(y = (-6).dp),
     )
     Feedback(viewModel)
-    SubmitButton(stringResource(R.string.signin_button), stringResource(R.string.signin_busy), viewModel, viewModel::signIn)
+    SubmitButton(stringResource(R.string.signin_button), viewModel, viewModel::signIn)
     SwitchLine(stringResource(R.string.signin_no_account), stringResource(R.string.signin_create_account)) { viewModel.open(AuthStep.SIGN_UP) }
     LegalLine()
 }
@@ -127,7 +128,7 @@ internal fun ColumnScope.SignUpForm(viewModel: LoginViewModel) {
         hint = stringResource(R.string.password_hint, AuthGateway.MIN_PASSWORD_LENGTH),
     )
     Feedback(viewModel)
-    SubmitButton(stringResource(R.string.signup_button), stringResource(R.string.signup_busy), viewModel, viewModel::signUp)
+    SubmitButton(stringResource(R.string.signup_button), viewModel, viewModel::signUp)
     SwitchLine(stringResource(R.string.signup_has_account), stringResource(R.string.signin_button)) { viewModel.open(AuthStep.SIGN_IN) }
     LegalLine()
 }
@@ -137,7 +138,7 @@ internal fun ColumnScope.ForgotPasswordForm(viewModel: LoginViewModel) {
     FormTitle(stringResource(R.string.forgot_form_title))
     EmailField(viewModel.email, ImeAction.Done, onDone = viewModel::sendResetCode)
     Feedback(viewModel)
-    SubmitButton(stringResource(R.string.forgot_send_code), stringResource(R.string.forgot_sending), viewModel, viewModel::sendResetCode)
+    SubmitButton(stringResource(R.string.forgot_send_code), viewModel, viewModel::sendResetCode)
 }
 
 /** Code from the e-mail, plus the new password when resetting it. */
@@ -171,7 +172,6 @@ internal fun ColumnScope.CodeForm(viewModel: LoginViewModel, askNewPassword: Boo
     Feedback(viewModel)
     SubmitButton(
         stringResource(if (askNewPassword) R.string.code_save_password else R.string.code_confirm),
-        stringResource(R.string.code_checking),
         viewModel,
         submit,
     )
