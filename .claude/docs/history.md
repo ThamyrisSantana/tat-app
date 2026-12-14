@@ -7,6 +7,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 | PR | Change | Details in |
 |---|---|---|
 | #89 | Loading state on the action buttons: the label fades, the button narrows to three hopping dots, then a check with "Pagamento registrado" / "Venda salva" and confetti for a new payment or a new sale (the paid-off celebration follows when the sheet closes); "Salvando…" / "Entrando…" texts removed | [design-system.md](design-system.md), [product.md](product.md) |
+| #88 | The bottom message (toast) gets an X to close it and rounder 14dp corners, as in the owner's reference, and a slightly see-through navy (90%); new `Toast` component in the design system and the catalog | [design-system.md](design-system.md) |
 | #90 | The owner kept only the new navigation bar from 0.13.2 (icons only, violet + for Nova venda in the middle) and asked to undo the rest of its look: reverts #78 (gray background), #80 (compact sizes), #82 (smaller corners and design marks, except the navigation bar), #83 and #84 (form designs and labels above fields) and #85 (Início list links, compact login). #76 (catalog) and #77 (removed customers who owe) stay | [design-system.md](design-system.md), [product.md](product.md) |
 
 ## Pull requests in 0.13.2

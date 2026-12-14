@@ -42,6 +42,7 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 - `ErrorText(message)`: the only way to show a failed action's message (message style, `dangerText`, read by TalkBack as it appears). Rules for all these states: [ADR 0015](../../docs/adr/0015-screen-states.md).
 - `PickerSheet(title, onDismiss, footer) { … }`: a bottom sheet that opens fully, with the X title and buttons on the right; used by the customer and product pickers in Nova venda.
 - `MenuRow`: a settings row (icon, label, optional line under it, optional arrow; `Tone.DANGER` red, `Tone.NEUTRAL` grey).
+- `Toast(message, onClose, actionLabel, onAction)`: the message at the bottom of the screen ("Venda salva", "Pagamento registrado · Desfazer"), drawn by `VendasApp`'s `SnackbarHost` through `Toast(data)`. Navy bar at 90% opacity (`TOAST_ALPHA`, the owner found it too solid) with white text, the action in lavender and an X ("Fechar", 48dp touch area) that puts it away at once; 14dp corners (`ToastShape`) and a soft shadow, as in the owner's 2026-12-14 reference. Not Material's `Snackbar`, whose dismiss icon and label are not the app's.
 - `SearchField`: the pill search box with an X to clear (Clientes, Produtos); matching through `matchesSearch` (`ui/common/TextSearch.kt`, ignores case and accents).
 
 ## Component catalog and screenshots ([ADR 0023](../../docs/adr/0023-component-catalog.md))
