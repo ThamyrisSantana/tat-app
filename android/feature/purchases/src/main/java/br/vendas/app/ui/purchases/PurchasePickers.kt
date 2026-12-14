@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import br.vendas.app.core.designsystem.R as DesignR
 import br.vendas.app.core.ui.R
 import br.vendas.app.domain.CustomerBalance
 import br.vendas.app.domain.Money
@@ -44,6 +43,7 @@ import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.SheetActions
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
+import br.vendas.app.core.designsystem.R as DesignR
 
 /**
  * Lets the user pick who is buying by name or number or, when the customer
