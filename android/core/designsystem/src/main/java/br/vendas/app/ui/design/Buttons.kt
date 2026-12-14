@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
@@ -69,6 +70,7 @@ fun PrimaryButton(
     loading: Boolean = false,
     doneText: String? = null,
     celebrate: Boolean = false,
+    shape: Shape = ButtonShape,
 ) {
     val colors = AppTheme.colors
     val done = doneText != null
@@ -103,7 +105,7 @@ fun PrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled && !busy,
-        shape = ButtonShape,
+        shape = shape,
         colors = ButtonDefaults.buttonColors(
             containerColor = container,
             contentColor = colors.onInverseCard,
@@ -212,7 +214,7 @@ fun AddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
     }
 }
 
-/** White pill button with dark text and a violet icon. */
+/** White pill button with dark text and a violet icon; [outlined] always draws its grey border. */
 @Composable
 fun SecondaryButton(
     text: String,
@@ -220,19 +222,21 @@ fun SecondaryButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    outlined: Boolean = false,
+    shape: Shape = ButtonShape,
 ) {
     val colors = AppTheme.colors
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = ButtonShape,
+        shape = shape,
         colors = ButtonDefaults.buttonColors(
             containerColor = colors.card,
             contentColor = colors.ink,
             disabledContainerColor = colors.card,
             disabledContentColor = colors.faint,
         ),
-        border = if (colors.card == colors.canvas) BorderStroke(1.dp, colors.fieldBorder) else null,
+        border = if (outlined || colors.card == colors.canvas) BorderStroke(1.dp, colors.fieldBorder) else null,
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
         modifier = modifier.heightIn(min = 46.dp),
     ) {
