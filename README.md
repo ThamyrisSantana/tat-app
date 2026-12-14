@@ -91,7 +91,7 @@ Version history and notes are under [Releases](https://github.com/ThamyrisSantan
 | **Customer page** | Total owed, status, next due date. Record a payment, send a WhatsApp reminder, start a new purchase. Tabs for installments, purchases and payments. |
 | **New sale** | Customer and product pickers (a product can be created on the spot), quantities, cash or 2 to 24 installments, first due date and an installment preview. |
 | **Purchase** | One bar per installment, items, partly paid installments ("Pago X de Y"), receipt, payments for this purchase, and cancel. |
-| **Payment** | Suggested or custom amount, date and note, with a preview of how the money will be applied. Undo from the snackbar. A short celebration plays when a purchase is paid off. |
+| **Payment** | Suggested or custom amount, date and note, with a preview of how the money will be applied. A short celebration plays when a purchase is paid off. |
 | **Receipt** | A receipt image to share on WhatsApp or save to the gallery. |
 | **Receivables and reports** | What is owed per month; amount sold, amount received and average ticket per month, with charts. |
 | **Products** | Name and price. A new price never changes past sales; products are deactivated, never deleted. |
@@ -109,7 +109,7 @@ The database functions are the source of truth. The app mirrors them in pure Kot
   1. What is due now is paid first: the chosen installment (or the oldest open one) and every installment already overdue on the payment date.
   2. Anything left is **split equally over the future installments**, so all of them get smaller. Cents that do not divide go to the earliest ones.
   3. A payment can never exceed what is open. Each payment row says what it paid, for example *"Pagou parcela 2 e R$ 15,00 dividido entre as parcelas 3 a 5"*.
-- **Undo** puts the paid installments back to open (`public.delete_payment`). **Cancelling a purchase** keeps it but removes it from balances (`public.cancel_purchase`).
+- **Removing a payment** puts the paid installments back to open (`public.delete_payment`). **Cancelling a purchase** keeps it but removes it from balances (`public.cancel_purchase`).
 
 ## Tech stack
 
