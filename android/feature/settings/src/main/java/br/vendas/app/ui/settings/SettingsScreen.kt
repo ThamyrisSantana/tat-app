@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,6 +59,7 @@ import br.vendas.app.ui.design.DialogConfirmButton
 import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.DialogTitle
 import br.vendas.app.ui.design.ErrorText
+import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.FormField
 import br.vendas.app.ui.design.GroupLabel
 import br.vendas.app.ui.design.MenuRow
@@ -66,6 +68,7 @@ import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.Tone
+import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 import java.io.File
 import java.text.DecimalFormatSymbols
@@ -277,20 +280,28 @@ private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> 
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                FormField(
-                    label = stringResource(R.string.field_new_password),
+                OutlinedTextField(
+                    shape = FieldShape,
+                    colors = fieldColors(),
                     value = viewModel.newPassword,
                     onValueChange = { viewModel.newPassword = it },
-                    hint = stringResource(R.string.password_hint, AuthGateway.MIN_PASSWORD_LENGTH),
+                    label = { Text(stringResource(R.string.field_new_password)) },
+                    supportingText = { Text(stringResource(R.string.password_hint, AuthGateway.MIN_PASSWORD_LENGTH)) },
+                    singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                FormField(
-                    label = stringResource(R.string.field_repeat_password),
+                OutlinedTextField(
+                    shape = FieldShape,
+                    colors = fieldColors(),
                     value = viewModel.confirmPassword,
                     onValueChange = { viewModel.confirmPassword = it },
+                    label = { Text(stringResource(R.string.field_repeat_password)) },
+                    singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 viewModel.passwordError?.let { ErrorText(it) }
             }

@@ -2,6 +2,7 @@ package br.vendas.app.ui.payments
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,8 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -62,14 +61,11 @@ import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
-import br.vendas.app.ui.design.FieldLabel
 import br.vendas.app.ui.design.FieldShape
-import br.vendas.app.ui.design.FormField
 import br.vendas.app.ui.design.IconActionButton
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.fieldColors
-import br.vendas.app.ui.design.labelledField
 import br.vendas.app.ui.theme.AppTheme
 import java.time.LocalDate
 import br.vendas.app.core.designsystem.R as DesignR
@@ -182,12 +178,7 @@ fun PaymentSheet(
         ) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        stringResource(R.string.payment_register),
-                        style = AppTheme.type.screenTitle,
-                        color = AppTheme.colors.ink,
-                        modifier = Modifier.semantics { heading() },
-                    )
+                    Text(stringResource(R.string.payment_register), style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp), color = AppTheme.colors.ink)
                     Text(
                         stringResource(R.string.pay_subtitle, context.customerName, context.openAmount.format()),
                         style = MaterialTheme.typography.bodyMedium,
@@ -201,23 +192,20 @@ fun PaymentSheet(
                 SuggestionCards(context.suggestions, selected = amount, onSelect = { amountText = it.toInputText() })
             }
 
-            Column {
-                val amountLabel = stringResource(R.string.pay_amount)
-                FieldLabel(amountLabel)
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    value = amountText,
-                    onValueChange = { amountText = it },
-                    prefix = { Text("R$ ", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.muted) },
-                    // Big amount, in the brand's display font.
-                    textStyle = AppTheme.type.heroAmount.copy(color = AppTheme.colors.ink),
-                    singleLine = true,
-                    isError = amountText.isNotBlank() && amount == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth().labelledField(amountLabel),
-                )
-            }
+            OutlinedTextField(
+                shape = RoundedCornerShape(16.dp),
+                colors = fieldColors().copy(unfocusedIndicatorColor = AppTheme.colors.card),
+                value = amountText,
+                onValueChange = { amountText = it },
+                label = { Text(stringResource(R.string.pay_amount)) },
+                prefix = { Text("R$ ", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.muted) },
+                // Big amount, in the brand's display font.
+                textStyle = AppTheme.type.heroAmount.copy(color = AppTheme.colors.ink, fontSize = 24.sp, lineHeight = 30.sp),
+                singleLine = true,
+                isError = amountText.isNotBlank() && amount == null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.pay_date), style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp), color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
@@ -279,12 +267,14 @@ fun PaymentSheet(
                 }
             }
 
-            FormField(
-                label = stringResource(R.string.pay_note),
-                optionalNote = stringResource(R.string.field_optional),
+            OutlinedTextField(
+                shape = FieldShape,
+                colors = fieldColors(),
                 value = notes,
                 onValueChange = { notes = it },
+                label = { Text(stringResource(R.string.pay_note)) },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                modifier = Modifier.fillMaxWidth(),
             )
 
             error?.let { Text(it, color = AppTheme.colors.dangerText, style = MaterialTheme.typography.bodyMedium) }
@@ -293,7 +283,6 @@ fun PaymentSheet(
                 text = if (amount != null && preview?.isSuccess == true) stringResource(R.string.pay_register_amount, amount.format()) else stringResource(R.string.payment_register),
                 onClick = { if (amount != null) onConfirm(amount, paidOn, notes.trim().ifEmpty { null }) },
                 enabled = !busy && preview?.isSuccess == true,
-                dark = true,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
             )
         }
