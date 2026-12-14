@@ -20,6 +20,7 @@ Released as 0.13.3 (versionCode 36), merged to `master` on 2026-12-14 (tag `v0.1
 
 | PR | Change | Details in |
 |---|---|---|
+| #96 | Release 0.13.4 (versionCode 37), draft until #94 and #95 merge into it | [build-and-release.md](build-and-release.md) |
 | #93 | Release 0.13.3 (versionCode 36) | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.13.2
