@@ -15,8 +15,8 @@ val PillShape = RoundedCornerShape(50)
 val FieldShape = RoundedCornerShape(16.dp)
 internal val ChipShape = RoundedCornerShape(10.dp)
 
-/** The message bar at the bottom of the screen ([Toast]): rounded but not a pill, as in the owner's reference. */
-val ToastShape = RoundedCornerShape(14.dp)
+/** The message bar at the top of the screen ([Toast]): rounder than a card, almost a pill on one line. */
+val ToastShape = RoundedCornerShape(24.dp)
 
 /** Text fields: white with a light border that turns violet when focused. */
 @Composable
