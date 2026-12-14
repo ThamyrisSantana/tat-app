@@ -6,7 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| #PR | Cobrar now sends the sale's Comprovante image straight to the customer's WhatsApp chat with a text of what is still open (on Cliente and Início); the text-only WhatsApp charge message is gone. A customer with several open sales picks one first | [product.md](product.md) |
+| #91 | Cobrar now sends the sale's Comprovante image straight to the customer's WhatsApp chat with a text of what is still open (on Cliente and Início); the text-only WhatsApp charge message is gone. A customer with several open sales picks one first | [product.md](product.md) |
 
 ## Pull requests in 0.13.2
 
