@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import br.vendas.app.ui.design.FormField
 import br.vendas.app.ui.design.PillTabs
 import br.vendas.app.ui.design.SearchField
 import br.vendas.app.ui.design.SegmentedChoice
@@ -30,16 +29,12 @@ private fun Choices(fontScale: Float) = Specimen(fontScale) {
     StateLabel("SearchField · vazio e com texto")
     SearchField("", onQueryChange = {}, placeholder = "Buscar cliente")
     SearchField("Ana", onQueryChange = {}, placeholder = "Buscar cliente")
-    StateLabel("FormField · com prefixo, opcional vazio, com erro")
-    FormField("Preço", value = "25,00", onValueChange = {}, prefix = "R$")
-    FormField("WhatsApp do negócio", value = "", onValueChange = {}, optionalNote = "(opcional)", placeholder = "(11) 91234-5678")
-    FormField("Nome", value = "", onValueChange = {}, error = "Informe o nome.")
 }
 
-@Preview(name = "Escolhas, busca e campos", group = CatalogGroup.CHOICES, widthDp = PREVIEW_WIDTH)
+@Preview(name = "Escolhas e busca", group = CatalogGroup.CHOICES, widthDp = PREVIEW_WIDTH)
 @Composable
 fun ChoicesPreview() = Choices(fontScale = 1f)
 
-@Preview(name = "Escolhas, busca e campos · fonte 200%", group = CatalogGroup.CHOICES, widthDp = PREVIEW_WIDTH)
+@Preview(name = "Escolhas e busca · fonte 200%", group = CatalogGroup.CHOICES, widthDp = PREVIEW_WIDTH)
 @Composable
 fun ChoicesLargeFontPreview() = Choices(fontScale = LARGE_FONT)
