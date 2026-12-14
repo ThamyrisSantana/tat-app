@@ -27,6 +27,13 @@ object AppIcons {
         "M4.5 20.5v-.5A5.5 5.5 0 0 1 10 14.5h4a5.5 5.5 0 0 1 5.5 5.5v.5",
     )
 
+    /** A person with a minus: a customer whose record was removed. */
+    val PersonRemoved by icon(
+        "M5.5 7.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0",
+        "M1.5 20.5v-.5A5.5 5.5 0 0 1 7 14.5h4a5.5 5.5 0 0 1 5.5 5.5v.5",
+        "M16 10.5h6",
+    )
+
     private const val CALENDAR = "M5 4.5h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM16 2.5v4M8 2.5v4M3 10h18"
 
     val Calendar by icon(CALENDAR)
