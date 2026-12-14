@@ -88,9 +88,9 @@ class AppFlowTest {
     }
 
     @Test
-    fun lateListTitleOpensOnlyLateCustomers() {
-        waitForText("Parcelas atrasadas")
-        compose.onNodeWithText("Parcelas atrasadas").performClick()
+    fun lateTileOpensOnlyLateCustomers() {
+        waitForText("parcelas vencidas")
+        compose.onNodeWithText("parcelas vencidas", substring = true).performClick()
 
         waitForText("Pedro Alves")
         compose.onNodeWithText("Ana Lima").assertIsDisplayed()
@@ -182,8 +182,7 @@ class AppFlowTest {
         openNewCustomerForm()
         compose.onNodeWithText("Nome *").performTextInput("Carla Dias")
         compose.onNodeWithText("WhatsApp com DDD *").performTextInput("(21) 97777-6666")
-        // With the keyboard open, the button sits below the visible part of the form.
-        compose.onNodeWithText("Salvar cliente").performScrollTo().performClick()
+        compose.onNodeWithText("Salvar cliente").performClick()
 
         waitForText("Este número de WhatsApp já está no cadastro de Ana Lima.")
     }
@@ -193,8 +192,7 @@ class AppFlowTest {
         openNewCustomerForm()
         compose.onNodeWithText("Nome *").performTextInput("Carla Dias")
         compose.onNodeWithText("WhatsApp com DDD *").performTextInput("31 91234-5678")
-        // With the keyboard open, the button sits below the visible part of the form.
-        compose.onNodeWithText("Salvar cliente").performScrollTo().performClick()
+        compose.onNodeWithText("Salvar cliente").performClick()
 
         waitForText("WhatsApp (31) 91234-5678")
     }
@@ -295,8 +293,8 @@ class AppFlowTest {
 
     @Test
     fun receivablesShowTotalsByMonth() {
-        waitForText("Vencem nos próximos 7 dias")
-        compose.onNodeWithText("Vencem nos próximos 7 dias").performClick()
+        waitForText("Vence em 7 dias")
+        compose.onNodeWithText("Vence em 7 dias").performClick()
         waitForText("Previsão de recebimento")
         compose.onNodeWithText("Total a receber").assertIsDisplayed()
     }
