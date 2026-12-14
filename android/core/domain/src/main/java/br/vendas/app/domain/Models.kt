@@ -198,6 +198,8 @@ data class OpenInstallment(
     val customerId: String,
     val customerName: String,
     val installmentCount: Int,
+    /** The customer's record was removed while this is still owed (see [CustomerBalance.removed]). */
+    val customerRemoved: Boolean = false,
 )
 
 data class NewPurchaseItem(val productId: String, val quantity: Int)
