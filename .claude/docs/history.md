@@ -6,6 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
+| #89 | Loading state on the action buttons: the label fades, the button narrows to three hopping dots, then a check with "Pagamento registrado" / "Venda salva" and confetti for a new payment or a new sale (the paid-off celebration follows when the sheet closes); "Salvando…" / "Entrando…" texts removed | [design-system.md](design-system.md), [product.md](product.md) |
 
 ## Pull requests in 0.13.2
 
