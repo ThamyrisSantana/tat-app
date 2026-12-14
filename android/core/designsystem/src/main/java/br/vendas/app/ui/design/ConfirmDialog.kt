@@ -103,7 +103,7 @@ internal fun ConfirmDialogCard(
             PrimaryButton(
                 text = confirmText,
                 onClick = onConfirm,
-                enabled = !busy,
+                loading = busy,
                 danger = danger,
                 modifier = Modifier.fillMaxWidth(),
             )

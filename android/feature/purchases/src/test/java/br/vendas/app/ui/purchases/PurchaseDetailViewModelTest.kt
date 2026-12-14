@@ -95,7 +95,7 @@ class PurchaseDetailViewModelTest {
     }
 
     @Test
-    fun `a payment closes the sheet, shows the message with undo, and undo takes it back`() = runTest {
+    fun `a payment shows it is done, closes the sheet after, shows the message with undo, and undo takes it back`() = runTest {
         val (viewModel, detail) = loaded()
         viewModel.openPayment(detail, detail.purchase.installments.first())
 
@@ -105,7 +105,12 @@ class PurchaseDetailViewModelTest {
             advanceUntilIdle()
 
             assertEquals(text(R.string.pay_registered, Money(5000).format()), message.text)
+            // The sheet stays open while its button says the payment is recorded.
+            assertNotNull(viewModel.paymentContext)
+            assertTrue(viewModel.paymentDone)
+            viewModel.closePayment()
             assertNull(viewModel.paymentContext)
+            assertFalse(viewModel.paymentDone)
             assertFalse(viewModel.busy)
             assertNull(viewModel.error)
             // Half paid: nothing to celebrate yet.
@@ -132,6 +137,9 @@ class PurchaseDetailViewModelTest {
         viewModel.registerPayment(Money(10000), today, notes = "Pagou tudo")
         advanceUntilIdle()
 
+        // The celebration waits for the sheet to close.
+        assertNull(viewModel.paidOff)
+        viewModel.closePayment()
         assertEquals(PaidOff("Ana", 1, Money(10000)), viewModel.paidOff)
         viewModel.dismissPaidOff()
         assertNull(viewModel.paidOff)

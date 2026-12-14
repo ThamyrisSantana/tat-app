@@ -26,7 +26,13 @@ private fun Buttons(fontScale: Float) = Specimen(fontScale) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PrimaryButton("Cobrar", onClick = {}, compact = true)
         PrimaryButton("Cobrar", onClick = {}, compact = true, enabled = false)
+        PrimaryButton("Cobrar", onClick = {}, compact = true, loading = true)
     }
+    StateLabel("PrimaryButton · carregando e concluído")
+    PrimaryButton("Salvar venda", onClick = {}, modifier = Modifier.fillMaxWidth(), dark = true, loading = true)
+    PrimaryButton("Salvar", onClick = {}, modifier = Modifier.fillMaxWidth(), loading = true)
+    PrimaryButton("Registrar R$ 50,00", onClick = {}, modifier = Modifier.fillMaxWidth(), dark = true, doneText = "Pagamento registrado", celebrate = true)
+    PrimaryButton("Salvar venda", onClick = {}, modifier = Modifier.fillMaxWidth(), doneText = "Venda salva")
     StateLabel("SecondaryButton")
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SecondaryButton("Compartilhar", onClick = {}, icon = AppIcons.Share)

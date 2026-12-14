@@ -161,13 +161,9 @@ fun SettingsScreen(
                 )
                 viewModel.error?.let { ErrorText(it, Modifier.padding(start = 4.dp, top = 8.dp)) }
                 PrimaryButton(
-                    when {
-                        viewModel.saving -> stringResource(R.string.action_saving)
-                        viewModel.saved -> stringResource(R.string.action_saved)
-                        else -> stringResource(R.string.action_save)
-                    },
+                    stringResource(if (viewModel.saved) R.string.action_saved else R.string.action_save),
                     onClick = viewModel::save,
-                    enabled = !viewModel.saving,
+                    loading = viewModel.saving,
                     icon = if (viewModel.saved && !viewModel.saving) AppIcons.Check else null,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )

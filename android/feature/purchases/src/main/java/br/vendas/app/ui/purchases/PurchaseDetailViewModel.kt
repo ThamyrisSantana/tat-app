@@ -75,12 +75,23 @@ class PurchaseDetailViewModel internal constructor(
     var paidOff by mutableStateOf<PaidOff?>(null)
         private set
 
+    /**
+     * True for a moment after a payment is recorded: the sheet stays open while its button shows
+     * "Pagamento registrado", then the screen calls [closePayment].
+     */
+    var paymentDone by mutableStateOf(false)
+        private set
+
+    /** What the payment just recorded paid off, shown once the sheet closes. */
+    private var pendingPaidOff: PaidOff? = null
+
     fun dismissPaidOff() {
         paidOff = null
     }
 
     fun openPayment(detail: PurchaseDetail, installment: Installment?) {
         error = null
+        paymentDone = false
         paymentContext = PaymentContext.from(
             snapshot = detail.snapshot,
             customerId = detail.purchase.customerId,
@@ -91,19 +102,24 @@ class PurchaseDetailViewModel internal constructor(
         )
     }
 
+    /** Closes the payment sheet; after a payment, this is when a purchase paid off is celebrated. */
     fun closePayment() {
         paymentContext = null
+        paymentDone = false
+        paidOff = pendingPaidOff ?: paidOff
+        pendingPaidOff = null
     }
 
     fun registerPayment(amount: Money, paidOn: LocalDate, notes: String?) {
         val context = paymentContext ?: return
+        if (paymentDone) return
         act {
             val paymentId = repository.registerPayment(
                 NewPayment(context.customerId, amount, paidOn, context.purchaseId, context.installmentId, notes),
             )
-            paymentContext = null
             messages.show(paymentRegisteredMessage(repository, paymentId, amount, text))
-            paidOff = PaidOff.of(repository.snapshot(), paymentId)
+            pendingPaidOff = PaidOff.of(repository.snapshot(), paymentId)
+            paymentDone = true
         }
     }
 
