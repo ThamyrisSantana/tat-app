@@ -3,6 +3,7 @@ package br.vendas.app
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -69,7 +70,7 @@ class OfflineFlowTest {
     /** Every click also checks the whole screen for accessibility problems. */
     @Before
     fun enableAccessibilityChecks() {
-        compose.enableTatAccessibilityChecks()
+        compose.enableAccessibilityChecks()
     }
 
     @Test

@@ -7,6 +7,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 | PR | Change | Details in |
 |---|---|---|
 | #91 | Cobrar now sends the sale's Comprovante image straight to the customer's WhatsApp chat with a text of what is still open (on Cliente and Início); the text-only WhatsApp charge message is gone. A customer with several open sales picks one first | [product.md](product.md) |
+| (this PR) | The owner kept only the new navigation bar from 0.13.2 (icons only, violet + for Nova venda in the middle) and asked to undo the rest of its look: reverts #78 (gray background), #80 (compact sizes), #82 (smaller corners and design marks, except the navigation bar), #83 and #84 (form designs and labels above fields) and #85 (Início list links, compact login). #76 (catalog) and #77 (removed customers who owe) stay | [design-system.md](design-system.md), [product.md](product.md) |
 
 ## Pull requests in 0.13.2
 
@@ -18,11 +19,6 @@ In preparation as 0.13.2 (versionCode 35) on `release/v0.13.2`, branched from `m
 | #77 | Fix: "Clientes com atraso" showed nobody while Início showed a late installment, because the customer had been removed. A removed customer who still owes now stays in Clientes and Clientes com atraso ("Cadastro removido") until paid off, without new sales; migration 15 keeps the `customer_balances` view in line ([ADR 0024](../../docs/adr/0024-removed-customers-who-owe.md)) | [business-rules.md](business-rules.md) |
 | #78 | Neutral light-gray background (`#F5F5F5`) instead of the lilac gray; borders, dividers, tracks and recessed boxes also neutral; cards stay white | [design-system.md](design-system.md) |
 | #76 | Component catalog: a `@Preview` of every design system component by category (with 200% text), the `:catalog` app (Showkase, debug only) and Roborazzi screenshot tests compared with master in CI; `ConfirmDialog`'s card split out as `ConfirmDialogCard`. No change for the seller | [design-system.md](design-system.md), [ADR 0023](../../docs/adr/0023-component-catalog.md) |
-| #80 | Compact sizes, closer to PicPay: smaller titles, hero amounts and body text, tighter corners (cards 16dp), 48dp buttons, 40dp round icon buttons, smaller avatars, badges and navigation bar | [design-system.md](design-system.md) |
-| #82 | Owner's design marks: smaller corners everywhere (cards 12dp, buttons 10dp instead of pills, hero 16dp), icon-only navigation bar with the + for Nova venda in the middle (replaces the Início FAB), bell and settings as rounded squares, amounts under Em atraso / Em 7 dias / Depois in Início's Total a receber, navy Total a receber on A receber | [design-system.md](design-system.md), [product.md](product.md) |
-| #83 | Owner's design for Editar item (now a bottom sheet), the item picker, Nova venda and Ajustes: labels above the fields, grey capitals over card groups, white steppers and date chips, the installment card with "Como fica", navy save buttons, settings rows with the icon in a grey square; the bottom bar's plan summary now names the last installment, which is the one carrying the cents | [design-system.md](design-system.md), [product.md](product.md) |
-| #84 | The rest of the app in the new form style: labels above the fields in the customer form, the customer picker, Registrar pagamento, Criar/Trocar senha, the first-access screen, login and the Nova venda note; navy save buttons there; Registrar pagamento's amount field with the 10dp corners | [design-system.md](design-system.md) |
-| #85 | Owner's marks on Início and login: the Em atraso / Vence em 7 dias tiles removed, a ">" on the list titles opens Clientes com atraso and A receber; a smaller login hero so the sign-in buttons show, and "Você cuida dos clientes" | [product.md](product.md) |
 
 ## Pull requests in 0.13.1
 
