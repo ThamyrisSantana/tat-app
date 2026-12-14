@@ -54,7 +54,7 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 - `IconTile`: an icon in a 36dp grey rounded square, at the start of `MenuRow` and of the reminder row in Ajustes.
 - `switchColors()`: every `Switch` is navy when on and grey when off.
 - `Stepper` and `DateChip` are white with a hairline border and dark symbols ("Hoje, 09/12" with `sayToday`). Form saves in sheets and Ajustes, and "Salvar venda", are navy (`PrimaryButton(dark = true)`), as in the owner's design.
-- `Toast(message, onClose, actionLabel, onAction)`: the message at the bottom of the screen ("Venda salva", "Pagamento registrado · Desfazer"), drawn by `VendasApp`'s `SnackbarHost` through `Toast(data)`. Navy bar with white text, the action in lavender and an X ("Fechar", 48dp touch area) that puts it away at once; 14dp corners and a soft shadow, as in the owner's reference. Not Material's `Snackbar`, whose dismiss icon and label are not the app's.
+- `Toast(message, onClose, actionLabel, onAction)`: the message at the bottom of the screen ("Venda salva", "Pagamento registrado · Desfazer"), drawn by `VendasApp`'s `SnackbarHost` through `Toast(data)`. Navy bar at 90% opacity (`TOAST_ALPHA`, the owner found it too solid) with white text, the action in lavender and an X ("Fechar", 48dp touch area) that puts it away at once; 14dp corners and a soft shadow, as in the owner's reference. Not Material's `Snackbar`, whose dismiss icon and label are not the app's.
 - `SearchField`: the search box (10dp corners) with an X to clear (Clientes, Produtos); matching through `matchesSearch` (`ui/common/TextSearch.kt`, ignores case and accents).
 
 ## Component catalog and screenshots ([ADR 0023](../../docs/adr/0023-component-catalog.md))

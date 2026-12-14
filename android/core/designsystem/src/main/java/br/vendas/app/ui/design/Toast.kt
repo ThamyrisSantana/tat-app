@@ -26,7 +26,9 @@ import br.vendas.app.ui.theme.AppTheme
 /**
  * The app's message at the bottom of the screen ("Venda salva", "Pagamento registrado · Desfazer"):
  * a navy bar with white text, an optional violet action and a close (X) at the end, so the message
- * can be put away without waiting for it to go by itself.
+ * can be put away without waiting for it to go by itself. The navy is slightly see-through
+ * ([TOAST_ALPHA]), so the bar feels lighter over the screen; white text keeps over 12:1 contrast
+ * even over a white card.
  */
 @Composable
 fun Toast(
@@ -43,7 +45,7 @@ fun Toast(
             .heightIn(min = 52.dp)
             .shadow(8.dp, ToastShape)
             .clip(ToastShape)
-            .background(colors.snackbar)
+            .background(colors.snackbar.copy(alpha = TOAST_ALPHA))
             .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -68,6 +70,9 @@ fun Toast(
         }
     }
 }
+
+/** How opaque the toast's navy is: 90%, a touch of what is behind shows through. */
+private const val TOAST_ALPHA = 0.9f
 
 /** [Toast] for a message shown through a `SnackbarHost`: the action and the X answer it. */
 @Composable
