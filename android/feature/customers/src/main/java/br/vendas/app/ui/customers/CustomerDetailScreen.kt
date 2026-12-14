@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import br.vendas.app.core.designsystem.R as DesignR
 import br.vendas.app.core.ui.R
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.Payment
@@ -34,12 +35,12 @@ import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.AppSheet
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.NoteBox
-import br.vendas.app.ui.design.PickerSheet
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
@@ -48,7 +49,6 @@ import br.vendas.app.ui.design.SegmentedChoice
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.payments.PaidOffCelebration
 import br.vendas.app.ui.payments.PaymentSheet
-import br.vendas.app.core.designsystem.R as DesignR
 
 private enum class CustomerTab { INSTALLMENTS, PURCHASES, PAYMENTS }
 
@@ -208,7 +208,7 @@ private fun openPurchases(detail: CustomerDetail): List<Purchase> =
 @Composable
 private fun ChargePickerSheet(purchases: List<Purchase>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val appText = rememberAppText()
-    PickerSheet(title = stringResource(R.string.charge_pick_title), onDismiss = onDismiss) {
+    AppSheet(title = stringResource(R.string.charge_pick_title), onDismiss = onDismiss) {
         purchases.forEachIndexed { index, purchase ->
             if (index > 0) RowDivider()
             ListRow(

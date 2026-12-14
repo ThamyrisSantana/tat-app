@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -50,19 +49,19 @@ import br.vendas.app.ui.common.LegalPages
 import br.vendas.app.ui.common.openWebPage
 import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.AppSheet
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.ConfirmDialog
-import br.vendas.app.ui.design.DialogConfirmButton
-import br.vendas.app.ui.design.DialogDismissButton
-import br.vendas.app.ui.design.DialogTitle
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.FormField
 import br.vendas.app.ui.design.MenuRow
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SectionHeader
+import br.vendas.app.ui.design.SheetActions
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
@@ -244,59 +243,47 @@ fun SettingsScreen(
 @Composable
 private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> Unit, onDone: () -> Unit) {
     val creating = !viewModel.hasPassword
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = AppTheme.colors.card,
-        title = {
-            DialogTitle(
-                stringResource(if (creating) R.string.password_create else R.string.password_change),
-                onClose = if (viewModel.changingPassword) null else onDismiss,
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (creating) {
-                    Text(
-                        stringResource(R.string.password_create_explainer),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    value = viewModel.newPassword,
-                    onValueChange = { viewModel.newPassword = it },
-                    label = { Text(stringResource(R.string.field_new_password)) },
-                    supportingText = { Text(stringResource(R.string.password_hint, AuthGateway.MIN_PASSWORD_LENGTH)) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    value = viewModel.confirmPassword,
-                    onValueChange = { viewModel.confirmPassword = it },
-                    label = { Text(stringResource(R.string.field_repeat_password)) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                viewModel.passwordError?.let { ErrorText(it) }
-            }
-        },
-        confirmButton = {
-            DialogConfirmButton(
-                stringResource(R.string.password_save),
-                onClick = { viewModel.changePassword(onDone) },
-                enabled = viewModel.newPassword.isNotEmpty() && viewModel.confirmPassword.isNotEmpty(),
+    AppSheet(
+        title = stringResource(if (creating) R.string.password_create else R.string.password_change),
+        onDismiss = onDismiss,
+        dismissible = !viewModel.changingPassword,
+        footer = {
+            SheetActions(
+                dismissText = stringResource(R.string.action_cancel),
+                onDismiss = onDismiss,
+                confirmText = stringResource(R.string.password_save),
+                onConfirm = { viewModel.changePassword(onDone) },
+                confirmEnabled = viewModel.newPassword.isNotEmpty() && viewModel.confirmPassword.isNotEmpty(),
                 busy = viewModel.changingPassword,
             )
         },
-        dismissButton = { DialogDismissButton(stringResource(R.string.action_cancel), onClick = onDismiss, enabled = !viewModel.changingPassword) },
-    )
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (creating) {
+                Text(
+                    stringResource(R.string.password_create_explainer),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.colors.muted,
+                )
+            }
+            FormField(
+                label = stringResource(R.string.field_new_password),
+                value = viewModel.newPassword,
+                onValueChange = { viewModel.newPassword = it },
+                hint = stringResource(R.string.password_hint, AuthGateway.MIN_PASSWORD_LENGTH),
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            )
+            FormField(
+                label = stringResource(R.string.field_repeat_password),
+                value = viewModel.confirmPassword,
+                onValueChange = { viewModel.confirmPassword = it },
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            )
+            viewModel.passwordError?.let { ErrorText(it) }
+        }
+    }
 }
 
 /** Builds the .zip of spreadsheets in the app's cache and opens the share sheet with it. */
