@@ -77,12 +77,10 @@
     <string name="customers_none_found">No customer found.</string>
     <string name="customers_overdue_title">Overdue customers</string>
     <string name="customers_search">Search by name or number</string>
-    <string name="dashboard_due_7_days">Due in 7 days</string>
     <string name="dashboard_due_next_7_days">Due in the next 7 days</string>
     <string name="dashboard_hello">Hello!</string>
     <string name="dashboard_hello_name">Hello, %1$s!</string>
     <string name="dashboard_nothing_due">Nothing is due in the next 7 days.</string>
-    <string name="dashboard_nothing_overdue">Nothing overdue</string>
     <string name="dashboard_overdue_installments">Overdue installments</string>
     <string name="dashboard_report">Report</string>
     <string name="delete_account_body">This permanently erases your business data: customers, sales, payments, products and services. It cannot be undone.</string>
@@ -465,10 +463,6 @@
         <item quantity="one">Overdue for %1$d day</item>
         <item quantity="other">Overdue for %1$d days</item>
     </plurals>
-    <plurals name="overdue_installments_count">
-        <item quantity="one">%1$d overdue installment</item>
-        <item quantity="other">%1$d overdue installments</item>
-    </plurals>
     <plurals name="products_active_count">
         <item quantity="one">%1$d active</item>
         <item quantity="other">%1$d active</item>
@@ -594,4 +588,7 @@
     <string name="date_today">Today, %1$s</string>
     <string name="picker_search_catalog">Search the catalog</string>
     <string name="product_create_new">Create a new item</string>
+    <string name="dashboard_open_overdue">See who has late installments</string>
+    <string name="dashboard_open_receivables">See everything still to receive</string>
+    <string name="dashboard_nothing_overdue">Nothing overdue</string>
 </resources>
