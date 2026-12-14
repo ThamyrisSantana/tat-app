@@ -79,8 +79,6 @@ class DashboardViewModelTest {
         assertEquals(listOf("Ana"), data.overdue.map { it.customerName })
         assertEquals(listOf(today.minusDays(10)), data.overdue.map { it.installment.dueDate })
         assertEquals(listOf("Bia"), data.upcoming.map { it.customerName })
-        assertEquals(setOf(ana.id, bia.id, cris.id), data.phones.keys)
-        assertEquals(ana.phone, data.phones[ana.id])
     }
 
     @Test

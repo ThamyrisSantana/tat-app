@@ -42,9 +42,11 @@
     <string name="bar_in_7_days">In 7 days</string>
     <string name="bar_later">Later</string>
     <string name="cart_each">%1$s each · %2$s</string>
+    <string name="charge_caption">Hi %1$s! Here is the receipt for your purchase on %2$s. Still open:\n%3$s\nTotal open: %4$s</string>
     <string name="charge_line">• Installment %1$d/%2$d: %3$s, due %4$s</string>
-    <string name="charge_message">Hi %1$s! Just a reminder about installment %2$d/%3$d of %4$s, which was due on %5$s.</string>
-    <string name="charge_message_list">Hi %1$s! Just a reminder about your open installments:\n%2$s\nTotal: %3$s</string>
+    <string name="charge_line_overdue">• Installment %1$d/%2$d: %3$s, was due %4$s</string>
+    <string name="charge_pick_open">%1$s · %2$s open</string>
+    <string name="charge_pick_title">Which purchase to remind about?</string>
     <string name="close_without_saving">Close without saving</string>
     <string name="code_confirm">Confirm and sign in</string>
     <string name="code_form_title">Code from the e-mail</string>
@@ -296,6 +298,7 @@
     <string name="receipt_amount_paid">Amount paid</string>
     <string name="receipt_canceled">PURCHASE CANCELED</string>
     <string name="receipt_caption">Hi %1$s! Here is the receipt for your purchase on %2$s.</string>
+    <string name="receipt_charge_to">Remind %1$s</string>
     <string name="receipt_dates">Purchased on %1$s · issued on %2$s</string>
     <string name="receipt_each">%1$s each</string>
     <string name="receipt_file_prefix">receipt</string>
