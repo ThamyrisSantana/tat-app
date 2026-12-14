@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.vendas.app.core.ui.R
-import br.vendas.app.domain.Money
 import br.vendas.app.domain.OpenInstallment
 import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.LoadStateContent
@@ -51,9 +50,9 @@ import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.BrandLogo
+import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.HeroCard
 import br.vendas.app.ui.design.HeroStyle
-import br.vendas.app.ui.design.IconActionButton
 import br.vendas.app.ui.design.KpiRow
 import br.vendas.app.ui.design.KpiTile
 import br.vendas.app.ui.design.ListRow
@@ -104,7 +103,7 @@ fun DashboardScreen(
             }
             NoticesButton(unreadNotices, onOpenNotices)
             Spacer(Modifier.width(8.dp))
-            IconActionButton(AppIcons.Settings, stringResource(R.string.settings_title), onOpenSettings)
+            CircleIconButton(AppIcons.Settings, stringResource(R.string.settings_title), onOpenSettings)
         }
         LoadStateContent(state, onRetry = viewModel.loader::retry) { data ->
             PullToRefreshBox(isRefreshing = viewModel.refreshing, onRefresh = viewModel::refresh, modifier = Modifier.fillMaxSize()) {
@@ -209,7 +208,7 @@ fun DashboardScreen(
 @Composable
 private fun OpenAmountBar(data: DashboardData) {
     val colors = AppTheme.colors
-    val later = (data.totalOpen.cents - data.overdueTotal.cents - data.dueSoonTotal.cents).coerceAtLeast(0)
+    val later = data.totalOpen.cents - data.overdueTotal.cents - data.dueSoonTotal.cents
     val parts = listOf(
         Triple(stringResource(R.string.overdue), data.overdueTotal.cents, colors.gold),
         Triple(stringResource(R.string.bar_in_7_days), data.dueSoonTotal.cents, colors.onInverseCard),
@@ -224,16 +223,11 @@ private fun OpenAmountBar(data: DashboardData) {
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        parts.forEach { (label, cents, color) ->
-            // Each legend entry is read as one item: "Em atraso, R$ 66,66".
-            Column(Modifier.semantics(mergeDescendants = true) {}) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(if (color == colors.onInverseTrack) colors.onInverseMuted else color))
-                    Spacer(Modifier.width(6.dp))
-                    Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.onInverseMuted)
-                }
-                Spacer(Modifier.height(2.dp))
-                Text(Money(cents).format(), style = AppTheme.type.amount, color = colors.onInverseCard)
+        parts.forEach { (label, _, color) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(if (color == colors.onInverseTrack) colors.onInverseMuted else color))
+                Spacer(Modifier.width(6.dp))
+                Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.onInverseMuted)
             }
         }
     }
@@ -280,12 +274,12 @@ private fun NoticesButton(unread: Int, onClick: () -> Unit) {
         stringResource(R.string.notices_title)
     }
     Box {
-        IconActionButton(AppIcons.Bell, description, onClick)
+        CircleIconButton(AppIcons.Bell, description, onClick)
         if (unread > 0) {
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 8.dp, end = 8.dp)
+                    .padding(top = 10.dp, end = 11.dp)
                     .size(9.dp)
                     .clip(CircleShape)
                     .background(AppTheme.colors.gold),

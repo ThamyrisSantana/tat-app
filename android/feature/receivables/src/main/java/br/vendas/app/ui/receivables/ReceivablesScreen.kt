@@ -51,7 +51,6 @@ import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.HeroCard
 import br.vendas.app.ui.design.HeroFigure
-import br.vendas.app.ui.design.HeroStyle
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PillShape
@@ -92,7 +91,6 @@ fun ReceivablesScreen(
                             pluralStringResource(R.plurals.installments_count, openCount, openCount),
                             pluralStringResource(R.plurals.customers_count, customerCount, customerCount),
                         ),
-                        style = HeroStyle.NAVY,
                     ) {
                         Row {
                             HeroFigure(stringResource(R.string.overdue), summary.overdue.format(), Modifier.weight(1f))
@@ -195,7 +193,7 @@ private fun MonthPanel(
             Box(
                 Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(if (current) colors.warningBg else colors.infoBg),
                 contentAlignment = Alignment.Center,
             ) {

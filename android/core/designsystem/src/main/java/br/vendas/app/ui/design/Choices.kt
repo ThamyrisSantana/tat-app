@@ -53,9 +53,9 @@ fun <T> PillTabs(
             Box(
                 Modifier
                     .heightIn(min = 36.dp)
-                    .clip(ControlShape)
+                    .clip(PillShape)
                     .background(if (isSelected) colors.inverseCard else colors.card)
-                    .border(1.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, ControlShape)
+                    .border(1.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, PillShape)
                     .selectable(selected = isSelected, role = Role.Tab) { onSelect(value) }
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
@@ -89,7 +89,7 @@ fun <T> SegmentedChoice(
 ) {
     val colors = AppTheme.colors
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(AppTheme.colors.track).padding(3.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppTheme.colors.track).padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         options.forEach { (value, label) ->
@@ -98,7 +98,7 @@ fun <T> SegmentedChoice(
                 Modifier
                     .weight(1f)
                     .heightIn(min = 40.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(13.dp))
                     .background(if (isSelected) colors.card else Color.Transparent)
                     .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(value) },
                 contentAlignment = Alignment.Center,
@@ -124,9 +124,9 @@ fun Stepper(
     val colors = AppTheme.colors
     Row(
         modifier
-            .clip(ButtonShape)
+            .clip(PillShape)
             .background(colors.sunken)
-            .border(1.dp, colors.fieldBorder, ButtonShape),
+            .border(1.dp, colors.fieldBorder, PillShape),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StepperButton("−", decreaseLabel, canDecrease, onDecrease)
