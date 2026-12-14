@@ -20,7 +20,7 @@ The app is always light, regardless of the phone's dark mode.
 The owner found the app too big next to apps like PicPay, so the tokens follow a compact scale. Keep new screens on it instead of adding inline sizes:
 
 - Text: screen title 21sp, page title 15sp, section title 14sp, hero amount 26sp, body 14sp, captions 12sp; `headlineSmall` (KPI values) 18sp, `titleLarge` 16sp.
-- Corners (smaller since 2026-12-11, the owner asked for every corner in the app to follow them): cards and tiles 12dp, hero card 16dp, buttons and fields 10dp (buttons are no longer pills), small controls inside a card (filter pills, date chip, hero action) 8dp (`ControlShape`), chips 6dp, dialogs, sheets and bottom bars 16dp. Only progress bars, status pills and the navigation bar stay fully round. Use the shapes in `ui/design/Shapes.kt`, not a new `RoundedCornerShape`.
+- Corners (smaller since 2026-12-11, the owner asked for every corner in the app to follow them): cards and tiles 12dp, hero card 16dp, buttons and fields 10dp (buttons are no longer pills), small controls inside a card (filter pills, date chip, hero action) 8dp (`ControlShape`), chips 6dp, dialogs, sheets and bottom bars 16dp, the message bar (`Toast`) 14dp (`ToastShape`, from the owner's 2026-12-14 reference). Only progress bars, status pills and the navigation bar stay fully round. Use the shapes in `ui/design/Shapes.kt`, not a new `RoundedCornerShape`.
 - Buttons are 48dp tall (the touch minimum); icon buttons (`IconActionButton`: bell, settings, back) draw a 40dp white rounded square with a hairline border inside a 48dp touch area; avatars 36dp; `IconBadge` 48dp.
 - Hero card padding 16dp; screen header padding 8–14dp; the floating navigation bar is a 60dp navy pill with icons only (no labels on screen, TalkBack reads each name) and a violet + in the middle that opens Nova venda.
 
@@ -54,6 +54,7 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 - `IconTile`: an icon in a 36dp grey rounded square, at the start of `MenuRow` and of the reminder row in Ajustes.
 - `switchColors()`: every `Switch` is navy when on and grey when off.
 - `Stepper` and `DateChip` are white with a hairline border and dark symbols ("Hoje, 09/12" with `sayToday`). Form saves in sheets and Ajustes, and "Salvar venda", are navy (`PrimaryButton(dark = true)`), as in the owner's design.
+- `Toast(message, onClose, actionLabel, onAction)`: the message at the bottom of the screen ("Venda salva", "Pagamento registrado · Desfazer"), drawn by `VendasApp`'s `SnackbarHost` through `Toast(data)`. Navy bar with white text, the action in lavender and an X ("Fechar", 48dp touch area) that puts it away at once; 14dp corners and a soft shadow, as in the owner's reference. Not Material's `Snackbar`, whose dismiss icon and label are not the app's.
 - `SearchField`: the search box (10dp corners) with an X to clear (Clientes, Produtos); matching through `matchesSearch` (`ui/common/TextSearch.kt`, ignores case and accents).
 
 ## Component catalog and screenshots ([ADR 0023](../../docs/adr/0023-component-catalog.md))
