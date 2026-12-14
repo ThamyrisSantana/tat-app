@@ -21,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -30,18 +29,20 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.Payment
 import br.vendas.app.domain.PhoneNumbers
-import br.vendas.app.ui.common.AppText
+import br.vendas.app.domain.Purchase
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
-import br.vendas.app.ui.common.openWhatsApp
 import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.IconActionButton
+import br.vendas.app.ui.design.ListRow
+import br.vendas.app.ui.design.PickerSheet
 import br.vendas.app.ui.design.PrimaryButton
+import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.SegmentedChoice
@@ -58,13 +59,14 @@ fun CustomerDetailScreen(
     onEdit: () -> Unit,
     onNewPurchase: () -> Unit,
     onOpenPurchase: (String) -> Unit,
+    /** "Cobrar": opens the receipt of that purchase, which goes to the customer's WhatsApp. */
+    onCharge: (String) -> Unit,
     viewModel: CustomerDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
     var paymentToDelete by remember { mutableStateOf<Payment?>(null) }
     var tab by rememberSaveable { mutableStateOf(CustomerTab.INSTALLMENTS) }
-    val context = LocalContext.current
-    val appText = rememberAppText()
+    var pickingCharge by rememberSaveable { mutableStateOf(false) }
     val ready = (state as? LoadState.Ready)?.data
 
     Column(Modifier.fillMaxSize()) {
@@ -99,7 +101,14 @@ fun CustomerDetailScreen(
                     ) {
                         PrimaryButton(
                             text = stringResource(R.string.action_charge),
-                            onClick = { openWhatsApp(context, detail.customer.phone, chargeMessage(detail, appText)) },
+                            onClick = {
+                                // One open purchase goes straight to its receipt; with more, the seller picks one.
+                                val open = openPurchases(detail)
+                                when {
+                                    open.size == 1 -> onCharge(open.single().id)
+                                    open.size > 1 -> pickingCharge = true
+                                }
+                            },
                             icon = AppIcons.Chat,
                             dark = true,
                             // Nothing to charge without an open purchase (none yet, or all paid or canceled).
@@ -155,6 +164,17 @@ fun CustomerDetailScreen(
                     onConfirm = viewModel::registerPayment,
                 )
             }
+
+            if (pickingCharge) {
+                ChargePickerSheet(
+                    purchases = openPurchases(detail),
+                    onPick = {
+                        pickingCharge = false
+                        onCharge(it)
+                    },
+                    onDismiss = { pickingCharge = false },
+                )
+            }
         }
     }
 
@@ -176,21 +196,25 @@ fun CustomerDetailScreen(
     }
 }
 
-/** A friendly reminder listing the open installments. The user reviews it in WhatsApp before sending. */
-private fun chargeMessage(detail: CustomerDetail, text: AppText): String {
-    val firstName = detail.customer.name.substringBefore(' ')
-    val lines = detail.purchases
-        .filterNot { it.isCanceled }
-        .flatMap { purchase -> purchase.installments.filterNot { it.isPaid }.map { purchase to it } }
-        .sortedBy { (_, installment) -> installment.dueDate }
-        .joinToString("\n") { (purchase, installment) ->
-            text.get(
-                R.string.charge_line,
-                installment.number,
-                purchase.installmentCount,
-                installment.remaining.format(),
-                installment.dueDate.formatShort(),
+/** Purchases with something still to pay, the one due first on top. */
+private fun openPurchases(detail: CustomerDetail): List<Purchase> =
+    detail.purchases
+        .filter { !it.isCanceled && it.openAmount > Money.ZERO }
+        .sortedBy { purchase -> purchase.installments.filterNot { it.isPaid }.minOfOrNull { it.dueDate } }
+
+/** "Qual compra cobrar?": one row per open purchase, with its date and what is still open. */
+@Composable
+private fun ChargePickerSheet(purchases: List<Purchase>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val appText = rememberAppText()
+    PickerSheet(title = stringResource(R.string.charge_pick_title), onDismiss = onDismiss) {
+        purchases.forEachIndexed { index, purchase ->
+            if (index > 0) RowDivider()
+            ListRow(
+                title = purchase.summary(appText),
+                subtitle = stringResource(R.string.charge_pick_open, purchase.purchaseDate.formatShort(), purchase.openAmount.format()),
+                showArrow = true,
+                onClick = { onPick(purchase.id) },
             )
         }
-    return text.get(R.string.charge_message_list, firstName, lines, detail.balance.openAmount.format())
+    }
 }

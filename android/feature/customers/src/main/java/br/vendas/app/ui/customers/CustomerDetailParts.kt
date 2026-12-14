@@ -122,7 +122,7 @@ internal fun SummaryCard(detail: CustomerDetail) {
 }
 
 /** "Vestido + 1 item" */
-private fun Purchase.summary(text: AppText): String {
+internal fun Purchase.summary(text: AppText): String {
     val first = items.firstOrNull() ?: return text.get(R.string.purchase_fallback)
     val others = items.size - 1
     val name = if (first.quantity > 1) "${first.quantity}x ${first.productName}" else first.productName

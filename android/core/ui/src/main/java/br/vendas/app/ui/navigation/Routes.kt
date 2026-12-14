@@ -45,4 +45,8 @@ data class NewPurchaseRoute(val customerId: String? = null, val purchaseId: Stri
 data class PurchaseRoute(val purchaseId: String)
 
 @Serializable
-data class ReceiptRoute(val purchaseId: String)
+data class ReceiptRoute(
+    val purchaseId: String,
+    /** Opened from "Cobrar": the receipt goes straight to the customer's WhatsApp with what is still open. */
+    val charge: Boolean = false,
+)

@@ -152,6 +152,7 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                         onOpenReports = { navController.navigateTopLevel(ReportsRoute) },
                         onOpenSettings = { navController.navigate(SettingsRoute) },
                         onOpenNotices = { navController.navigate(NoticesRoute) },
+                        onCharge = { navController.navigate(ReceiptRoute(it, charge = true)) },
                     )
                 }
                 screen<CustomersRoute> { entry ->
@@ -194,6 +195,7 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                         onEdit = { navController.navigate(CustomerFormRoute(customerId)) },
                         onNewPurchase = { navController.navigate(NewPurchaseRoute(customerId)) },
                         onOpenPurchase = { navController.navigate(PurchaseRoute(it)) },
+                        onCharge = { navController.navigate(ReceiptRoute(it, charge = true)) },
                     )
                 }
                 screen<CustomerFormRoute> { entry ->
