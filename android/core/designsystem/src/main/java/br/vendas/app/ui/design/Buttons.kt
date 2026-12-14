@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -47,7 +46,7 @@ import br.vendas.app.ui.theme.AppTheme
 import kotlin.math.roundToInt
 
 /**
- * The call-to-action button: violet by default, deep navy when [dark], red when [danger].
+ * The pill call-to-action button: violet by default, deep navy when [dark], red when [danger].
  *
  * While [loading], the label fades out, the button narrows to a short pill around three hopping
  * dots and taps are ignored; the button keeps its place, so nothing around it moves. When
@@ -100,13 +99,11 @@ fun PrimaryButton(
     }
     val burst = rememberConfettiBurst(fire = done && celebrate)
     val loadingDescription = stringResource(R.string.button_loading)
-    val minHeight = if (compact) 36.dp else 48.dp
-    // Rounder as it narrows, so the short pill around the dots is a real pill.
-    val corner = ButtonCornerRadius + (minHeight / 2 - ButtonCornerRadius) * shrink
+    val minHeight = if (compact) 36.dp else 52.dp
     Button(
         onClick = onClick,
         enabled = enabled && !busy,
-        shape = RoundedCornerShape(corner),
+        shape = ButtonShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = container,
             contentColor = colors.onInverseCard,
@@ -114,7 +111,7 @@ fun PrimaryButton(
             disabledContainerColor = if (busy) container else colors.fieldBorder,
             disabledContentColor = if (busy) colors.onInverseCard else colors.faint,
         ),
-        contentPadding = if (compact) PaddingValues(horizontal = 14.dp, vertical = 6.dp) else PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+        contentPadding = if (compact) PaddingValues(horizontal = 14.dp, vertical = 6.dp) else PaddingValues(horizontal = 20.dp, vertical = 14.dp),
         modifier = modifier
             .heightIn(min = minHeight)
             .semantics { if (waiting) stateDescription = loadingDescription }
@@ -202,14 +199,14 @@ fun AddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
     // accessibility tree, so TalkBack and the UI tests could not find "Nova venda".
     FloatingActionButton(
         onClick = onClick,
-        shape = ButtonShape,
+        shape = PillShape,
         containerColor = AppTheme.colors.inverseCard,
         contentColor = AppTheme.colors.onInverseCard,
         modifier = modifier,
     ) {
-        Row(Modifier.padding(start = 14.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
+        Row(Modifier.padding(start = 16.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(12.dp))
             Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
@@ -236,8 +233,8 @@ fun SecondaryButton(
             disabledContentColor = colors.faint,
         ),
         border = if (colors.card == colors.canvas) BorderStroke(1.dp, colors.fieldBorder) else null,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-        modifier = modifier.heightIn(min = 48.dp),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+        modifier = modifier.heightIn(min = 46.dp),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = if (enabled) colors.inverseCard else colors.faint, modifier = Modifier.size(18.dp))

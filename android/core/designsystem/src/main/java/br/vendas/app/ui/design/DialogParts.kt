@@ -33,7 +33,7 @@ fun DialogTitle(text: String, onClose: (() -> Unit)? = null) {
     }
 }
 
-/** A dialog's main action: violet text, grey while disabled, and a the hopping dots while [busy]. */
+/** A dialog's main action: violet text, grey while disabled, and the hopping dots while [busy]. */
 @Composable
 fun DialogConfirmButton(
     text: String,
