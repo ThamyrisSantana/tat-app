@@ -21,6 +21,9 @@ val ChipShape = RoundedCornerShape(6.dp)
 /** Small controls inside a card: filter chips, date chips, steppers, segment thumbs. */
 val ControlShape = RoundedCornerShape(8.dp)
 
+/** The message bar at the bottom of the screen ([Toast]): a little rounder than a card, not a pill. */
+val ToastShape = RoundedCornerShape(14.dp)
+
 /** Text fields: white with a light border that turns violet when focused. */
 @Composable
 fun fieldColors(): TextFieldColors {

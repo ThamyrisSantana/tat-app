@@ -17,6 +17,7 @@ import br.vendas.app.ui.design.NoteBox
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.ProgressLine
 import br.vendas.app.ui.design.RowDivider
+import br.vendas.app.ui.design.Toast
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.theme.AppTheme
 
@@ -81,6 +82,10 @@ private fun Notices(fontScale: Float) = Specimen(fontScale) {
     ProgressLine(0f)
     ProgressLine(0.4f)
     ProgressLine(1f, color = AppTheme.colors.successSolid)
+    StateLabel("Toast · só a mensagem, com Desfazer, texto longo")
+    Toast("Venda salva", onClose = {})
+    Toast("Pagamento registrado", onClose = {}, actionLabel = "Desfazer")
+    Toast("Sem internet: a venda fica guardada e é enviada quando a conexão voltar.", onClose = {})
 }
 
 @Preview(name = "Linhas de lista", group = CatalogGroup.LISTS, widthDp = PREVIEW_WIDTH)
