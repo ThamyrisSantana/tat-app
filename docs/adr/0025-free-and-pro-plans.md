@@ -1,4 +1,4 @@
-# 0023. Free and Pro plans, enforced in the database
+# 0025. Free and Pro plans, enforced in the database
 
 - **Status:** Proposed (values for limit, price and trial still to be confirmed by the owner)
 - **Date:** 2026-12-11

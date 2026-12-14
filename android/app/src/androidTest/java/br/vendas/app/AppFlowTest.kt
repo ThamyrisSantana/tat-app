@@ -12,7 +12,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -62,7 +61,7 @@ class AppFlowTest {
     @Before
     fun enableAccessibilityChecks() {
         hilt.inject()
-        compose.enableAccessibilityChecks()
+        compose.enableTatAccessibilityChecks()
     }
 
     @Test
@@ -89,9 +88,9 @@ class AppFlowTest {
     }
 
     @Test
-    fun lateTileOpensOnlyLateCustomers() {
-        waitForText("parcelas vencidas")
-        compose.onNodeWithText("parcelas vencidas", substring = true).performClick()
+    fun lateListTitleOpensOnlyLateCustomers() {
+        waitForText("Parcelas atrasadas")
+        compose.onNodeWithText("Parcelas atrasadas").performClick()
 
         waitForText("Pedro Alves")
         compose.onNodeWithText("Ana Lima").assertIsDisplayed()
@@ -183,7 +182,8 @@ class AppFlowTest {
         openNewCustomerForm()
         compose.onNodeWithText("Nome *").performTextInput("Carla Dias")
         compose.onNodeWithText("WhatsApp com DDD *").performTextInput("(21) 97777-6666")
-        compose.onNodeWithText("Salvar cliente").performClick()
+        // With the keyboard open, the button sits below the visible part of the form.
+        compose.onNodeWithText("Salvar cliente").performScrollTo().performClick()
 
         waitForText("Este número de WhatsApp já está no cadastro de Ana Lima.")
     }
@@ -193,7 +193,8 @@ class AppFlowTest {
         openNewCustomerForm()
         compose.onNodeWithText("Nome *").performTextInput("Carla Dias")
         compose.onNodeWithText("WhatsApp com DDD *").performTextInput("31 91234-5678")
-        compose.onNodeWithText("Salvar cliente").performClick()
+        // With the keyboard open, the button sits below the visible part of the form.
+        compose.onNodeWithText("Salvar cliente").performScrollTo().performClick()
 
         waitForText("WhatsApp (31) 91234-5678")
     }
@@ -219,8 +220,8 @@ class AppFlowTest {
 
     @Test
     fun newSaleFromHomePicksTheCustomerAndCanBeUndone() {
-        waitForText("Nova venda")
-        compose.onNodeWithText("Nova venda").performClick()
+        waitForDescription("Nova venda")
+        compose.onNodeWithContentDescription("Nova venda").performClick()
         waitForText("Quem está comprando?")
         compose.onNodeWithText("Nome ou número").performTextInput("maria")
         compose.onNodeWithText("Maria Silva").performClick()
@@ -236,8 +237,8 @@ class AppFlowTest {
 
     @Test
     fun newSaleCanRegisterTheCustomer() {
-        waitForText("Nova venda")
-        compose.onNodeWithText("Nova venda").performClick()
+        waitForDescription("Nova venda")
+        compose.onNodeWithContentDescription("Nova venda").performClick()
         waitForText("Quem está comprando?")
         compose.onNodeWithText("Nome ou número").performTextInput("carla dias")
         compose.onNodeWithText("Cadastrar \"Carla Dias\"").performClick()
@@ -245,8 +246,8 @@ class AppFlowTest {
         compose.onNodeWithText("WhatsApp com DDD").performTextInput("31 91234-5678")
         compose.onNodeWithText("Salvar e escolher").performClick()
 
-        // The new customer is picked: the customer panel shows the name and "Trocar".
-        waitForText("Trocar")
+        // The new customer is picked: the customer panel shows the name, and tapping it changes the customer.
+        waitForText("Carla Dias")
         compose.onNodeWithText("Carla Dias").assertIsDisplayed()
     }
 
@@ -255,11 +256,11 @@ class AppFlowTest {
         openCustomer("Ana Lima")
         compose.onNodeWithText("Nova compra").performClick()
         compose.onNodeWithText("Adicionar item").performClick()
-        compose.onNodeWithText("Buscar").performTextInput("blusa")
+        compose.onNodeWithText("Buscar no catálogo").performTextInput("blusa")
         compose.onNodeWithText("Nenhum item encontrado.").assertIsDisplayed()
 
         compose.onNodeWithText("Cadastrar \"Blusa\"").performClick()
-        compose.onNodeWithText("Preço (R$)").performTextInput("49,90")
+        compose.onNodeWithText("Preço").performTextInput("49,90")
         compose.onNodeWithText("Salvar e adicionar").performClick()
 
         waitForText("R$ 49,90 cada · R$ 49,90")
@@ -294,8 +295,8 @@ class AppFlowTest {
 
     @Test
     fun receivablesShowTotalsByMonth() {
-        waitForText("Vence em 7 dias")
-        compose.onNodeWithText("Vence em 7 dias").performClick()
+        waitForText("Vencem nos próximos 7 dias")
+        compose.onNodeWithText("Vencem nos próximos 7 dias").performClick()
         waitForText("Previsão de recebimento")
         compose.onNodeWithText("Total a receber").assertIsDisplayed()
     }
@@ -309,17 +310,17 @@ class AppFlowTest {
         }
         waitForText("Parcelas atrasadas")
         compose.onNodeWithContentDescription("Ajustes").performClick()
-        waitForText("Lembrete diário de cobranças")
+        waitForText("Lembrete diário às 9h")
         // The way to the phone's own notification settings for TAT is always there.
         compose.onNodeWithText("Notificações do TAT no celular").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Lembrete diário de cobranças").performScrollTo().performClick()
+        compose.onNodeWithText("Lembrete diário às 9h").performScrollTo().performClick()
 
         waitForText("09:00")
         compose.onNodeWithContentDescription("Mais tarde").performScrollTo().performClick()
         waitForText("10:00")
-        compose.onNodeWithText("Às 10h", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Lembrete diário às 10h").assertIsDisplayed()
 
-        compose.onNodeWithText("Lembrete diário de cobranças").performScrollTo().performClick()
+        compose.onNodeWithText("Lembrete diário às 10h").performScrollTo().performClick()
         waitUntilGone("10:00")
     }
 
@@ -413,6 +414,12 @@ class AppFlowTest {
         folder.mkdirs()
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
         File(folder, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun waitForDescription(description: String) {
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     private fun waitForText(text: String, exact: Boolean = false) {

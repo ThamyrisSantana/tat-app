@@ -69,6 +69,26 @@ class CustomerListViewModelTest {
     }
 
     @Test
+    fun `a removed customer who is late stays in the overdue list until paid off`() = runTest {
+        val late = repository.givenCustomer("Ana")
+        val settled = repository.givenCustomer("Bia")
+        cashSale(late.id, daysAgo = 1)
+        cashSale(settled.id, daysAgo = 5, paid = Money(2500))
+        repository.deactivateCustomer(late.id)
+        repository.deactivateCustomer(settled.id)
+        val viewModel = viewModel(overdueOnly = true)
+
+        advanceUntilIdle()
+
+        val balances = (viewModel.loader.state.value as LoadState.Ready).data
+        assertEquals(listOf("Ana"), balances.map { it.name })
+        val ana = balances.single()
+        assertTrue(ana.removed)
+        assertTrue(CustomerFilter.OVERDUE.accepts(ana))
+        assertEquals(Money(2500), ana.overdueAmount)
+    }
+
+    @Test
     fun `a first load without internet shows the offline message`() = runTest {
         repository.failNext = IOException("no route to host")
         val viewModel = viewModel()

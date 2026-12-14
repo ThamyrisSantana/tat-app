@@ -81,14 +81,14 @@ fun HeroCard(
         } else {
             BrandWatermark(Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = (-50).dp))
         }
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = secondary, modifier = Modifier.weight(1f))
                 if (actionLabel != null) {
                     Row(
                         Modifier
                             .heightIn(min = 34.dp)
-                            .clip(PillShape)
+                            .clip(ControlShape)
                             .background(colors.onInverseCard.copy(alpha = 0.18f))
                             .then(if (onAction != null) Modifier.clickable(role = Role.Button, onClick = onAction) else Modifier)
                             .padding(horizontal = 12.dp),
@@ -104,7 +104,7 @@ fun HeroCard(
                 amount,
                 style = AppTheme.type.heroAmount.copy(color = colors.onInverseCard),
                 maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 32.sp, stepSize = 1.sp),
+                autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 26.sp, stepSize = 1.sp),
             )
             caption?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = secondary) }
             if (progress != null) {
@@ -130,7 +130,7 @@ fun HeroCard(
 fun HeroFigure(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium), color = AppTheme.colors.onInverseMuted)
-        Text(value, style = AppTheme.type.amount.copy(fontSize = 17.sp), color = AppTheme.colors.onInverseCard)
+        Text(value, style = AppTheme.type.amount.copy(fontSize = 15.sp), color = AppTheme.colors.onInverseCard)
     }
 }
 
@@ -174,13 +174,13 @@ fun KpiTile(
             .clip(TileShape)
             .background(containerColor ?: background)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = foreground, maxLines = 2, modifier = Modifier.weight(1f))
             if (icon != null) {
-                Box(Modifier.size(32.dp).clip(CircleShape).background(iconBackground), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(28.dp).clip(CircleShape).background(iconBackground), contentAlignment = Alignment.Center) {
                     Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(16.dp))
                 }
             }
@@ -190,7 +190,7 @@ fun KpiTile(
             value,
             style = MaterialTheme.typography.headlineSmall.copy(color = valueColor ?: foreground),
             maxLines = 1,
-            autoSize = TextAutoSize.StepBased(minFontSize = 13.sp, maxFontSize = 20.sp, stepSize = 1.sp),
+            autoSize = TextAutoSize.StepBased(minFontSize = 13.sp, maxFontSize = 18.sp, stepSize = 1.sp),
         )
         caption?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }

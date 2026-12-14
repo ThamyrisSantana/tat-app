@@ -18,7 +18,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,11 +40,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import br.vendas.app.core.ui.R
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.ErrorText
-import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.FormField
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.TextLink
-import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 
 @Composable
@@ -82,40 +80,32 @@ fun ShopSetupScreen(onSignOut: () -> Unit, viewModel: ShopSetupViewModel = hiltV
             color = colors.muted,
         )
         Panel {
-            OutlinedTextField(
-                shape = FieldShape,
-                colors = fieldColors(),
+            FormField(
+                label = stringResource(R.string.field_shop_name),
                 value = viewModel.name,
                 onValueChange = viewModel::updateName,
-                label = { Text(stringResource(R.string.field_shop_name)) },
-                placeholder = { Text(stringResource(R.string.field_shop_name_placeholder)) },
-                isError = viewModel.nameError != null,
-                supportingText = viewModel.nameError?.let { { Text(it) } },
-                singleLine = true,
+                placeholder = stringResource(R.string.field_shop_name_placeholder),
+                error = viewModel.nameError,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
-                shape = FieldShape,
-                colors = fieldColors(),
+            FormField(
+                label = stringResource(R.string.field_shop_phone_label),
+                optionalNote = stringResource(R.string.field_optional),
                 value = viewModel.phone,
                 onValueChange = viewModel::updatePhone,
-                label = { Text(stringResource(R.string.field_shop_phone)) },
-                isError = viewModel.phoneError != null,
-                supportingText = { Text(viewModel.phoneError ?: stringResource(R.string.field_shop_phone_hint)) },
-                singleLine = true,
+                hint = stringResource(R.string.field_shop_phone_hint),
+                error = viewModel.phoneError,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
                 // The keyboard's OK starts, like the button.
                 keyboardActions = KeyboardActions(onDone = { viewModel.save() }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp)
-                    .onFocusChanged { phoneFocused = it.isFocused },
+                modifier = Modifier.padding(top = 14.dp),
+                fieldModifier = Modifier.onFocusChanged { phoneFocused = it.isFocused },
             )
         }
         viewModel.error?.let { ErrorText(it) }
         PrimaryButton(
             text = stringResource(if (viewModel.busy) R.string.action_saving else R.string.setup_start),
+            dark = true,
             onClick = viewModel::save,
             enabled = !viewModel.busy,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).bringIntoViewRequester(startButton),

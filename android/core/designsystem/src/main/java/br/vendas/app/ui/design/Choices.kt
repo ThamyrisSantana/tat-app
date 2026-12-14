@@ -53,9 +53,9 @@ fun <T> PillTabs(
             Box(
                 Modifier
                     .heightIn(min = 36.dp)
-                    .clip(PillShape)
+                    .clip(ControlShape)
                     .background(if (isSelected) colors.inverseCard else colors.card)
-                    .border(1.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, PillShape)
+                    .border(1.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, ControlShape)
                     .selectable(selected = isSelected, role = Role.Tab) { onSelect(value) }
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
@@ -89,7 +89,7 @@ fun <T> SegmentedChoice(
 ) {
     val colors = AppTheme.colors
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(AppTheme.colors.track).padding(4.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(AppTheme.colors.track).padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         options.forEach { (value, label) ->
@@ -98,18 +98,18 @@ fun <T> SegmentedChoice(
                 Modifier
                     .weight(1f)
                     .heightIn(min = 40.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(if (isSelected) colors.card else Color.Transparent)
                     .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(value) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = if (isSelected) colors.ink else colors.muted)
+                Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = if (isSelected) colors.ink else colors.muted)
             }
         }
     }
 }
 
-/** − value + in a bordered group, for quantities and number of installments. */
+/** − value + in a white bordered group, for quantities and number of installments. */
 @Composable
 fun Stepper(
     value: String,
@@ -124,9 +124,9 @@ fun Stepper(
     val colors = AppTheme.colors
     Row(
         modifier
-            .clip(PillShape)
-            .background(colors.sunken)
-            .border(1.dp, colors.fieldBorder, PillShape),
+            .clip(ButtonShape)
+            .background(colors.card)
+            .border(1.dp, colors.fieldBorder, ButtonShape),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StepperButton("−", decreaseLabel, canDecrease, onDecrease)
@@ -154,7 +154,7 @@ private fun StepperButton(symbol: String, label: String, enabled: Boolean, onCli
         Text(
             symbol,
             style = MaterialTheme.typography.titleLarge,
-            color = if (enabled) AppTheme.colors.inverseCard else AppTheme.colors.fieldBorder,
+            color = if (enabled) AppTheme.colors.ink else AppTheme.colors.fieldBorder,
             modifier = Modifier.clearAndSetSemantics {},
         )
     }
