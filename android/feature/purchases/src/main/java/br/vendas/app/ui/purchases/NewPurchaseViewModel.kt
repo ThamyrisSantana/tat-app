@@ -225,7 +225,7 @@ class NewPurchaseViewModel internal constructor(
                     if (initialCustomerId != null) {
                         customer = repository.customer(initialCustomerId)
                     } else {
-                        customers = repository.customerBalances().sortedBy { it.name.lowercase() }
+                        customers = sellableCustomers()
                     }
                     products = repository.products()
                 }
@@ -238,13 +238,17 @@ class NewPurchaseViewModel internal constructor(
         }
     }
 
+    /** Customers that can get a new sale: removed ones still listed because they owe cannot. */
+    private suspend fun sellableCustomers() =
+        repository.customerBalances().filterNot { it.removed }.sortedBy { it.name.lowercase() }
+
     /** Fills the screen with the purchase being edited. */
     private suspend fun loadPurchase(purchaseId: String) {
         val purchase = repository.purchase(purchaseId)
         val allProducts = repository.products(includeInactive = true)
         customer = repository.customer(purchase.customerId)
         locked = purchase.hasPayments
-        if (!locked) customers = repository.customerBalances().sortedBy { it.name.lowercase() }
+        if (!locked) customers = sellableCustomers()
         products = allProducts.filter { it.active }
         keptPrices = purchase.items.associate { it.productId to it.unitPrice }
         cart.clear()
@@ -334,7 +338,7 @@ class NewPurchaseViewModel internal constructor(
             try {
                 val created = repository.createCustomer(CustomerInput(name.trim(), normalizedPhone, notes = null))
                 customer = created
-                customers = repository.customerBalances().sortedBy { it.name.lowercase() }
+                customers = sellableCustomers()
                 onDone()
             } catch (e: Exception) {
                 createCustomerError = text.friendlyError(e)

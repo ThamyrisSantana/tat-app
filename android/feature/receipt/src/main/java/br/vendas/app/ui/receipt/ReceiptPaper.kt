@@ -50,7 +50,7 @@ import kotlinx.coroutines.runBlocking
 
 // Fixed colors, so the image looks the same on every phone.
 private val Paper = Color(0xFFFFFFFF)
-private val PaperBox = Color(0xFFF4F3F8)
+private val PaperBox = Color(0xFFF5F5F5)
 private val PaperInk = Color(0xFF15112B)
 private val PaperSoft = Color(0xFF4A4560)
 private val PaperMuted = Color(0xFF6B6680)
@@ -74,7 +74,7 @@ private fun paperStyle(size: Double, weight: FontWeight = FontWeight.Normal, fam
 @Composable
 fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier: Modifier = Modifier) {
     val number = purchase.id.replace("-", "").take(8).uppercase()
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Paper)) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Paper)) {
         Column(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -100,7 +100,7 @@ fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier
                 )
             }
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(PaperBox).padding(horizontal = 14.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(PaperBox).padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -135,7 +135,7 @@ fun Receipt(purchase: Purchase, customer: Customer, shop: ShopSettings, modifier
                 }
             }
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(PaperBox).padding(horizontal = 14.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(PaperBox).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(

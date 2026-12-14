@@ -22,6 +22,8 @@ rootProject.name = "vendas-app"
 // core modules and never another feature.
 include(":app")
 include(":baselineprofile")
+// The design system's component catalog (Showkase), a separate debug-only app; see docs/adr/0023.
+include(":catalog")
 include(":core:domain")
 include(":core:data")
 include(":core:crash")

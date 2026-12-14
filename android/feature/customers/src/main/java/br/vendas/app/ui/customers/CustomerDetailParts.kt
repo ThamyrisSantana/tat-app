@@ -67,7 +67,7 @@ internal fun SummaryCard(detail: CustomerDetail) {
     val colors = AppTheme.colors
     val balance = detail.balance
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(colors.card).padding(16.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.card).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
@@ -95,7 +95,7 @@ internal fun SummaryCard(detail: CustomerDetail) {
             }
         }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val boxModifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp))
+            val boxModifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(10.dp))
             if (balance.isOverdue) {
                 Column(boxModifier.background(colors.dangerBg).padding(horizontal = 12.dp, vertical = 8.dp)) {
                     Text(balance.daysOverdue(today()).toInt().let { pluralStringResource(R.plurals.overdue_days, it, it) }, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.dangerText)

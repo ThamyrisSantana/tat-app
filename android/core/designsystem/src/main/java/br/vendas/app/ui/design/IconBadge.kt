@@ -20,7 +20,7 @@ import br.vendas.app.ui.theme.AppTheme
  * beside it says what it means.
  */
 @Composable
-fun IconBadge(icon: ImageVector, tone: Tone, modifier: Modifier = Modifier, size: Dp = 56.dp) {
+fun IconBadge(icon: ImageVector, tone: Tone, modifier: Modifier = Modifier, size: Dp = 48.dp) {
     val colors = AppTheme.colors
     val (background, tint) = when (tone) {
         Tone.NEUTRAL -> colors.neutralBg to colors.muted

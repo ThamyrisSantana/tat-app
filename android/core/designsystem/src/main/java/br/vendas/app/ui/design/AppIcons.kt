@@ -86,6 +86,8 @@ object AppIcons {
     )
 
     /** A paper slip with a torn edge: the receipt. */
+    val Smartphone by icon("M7.5 2.5h9a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z", "M11 18h2")
+
     val Receipt by icon("M6 2h12v20l-3-2-3 2-3-2-3 2z", "M9 7h6M9 11h6M9 15h3")
 
     /** A banknote: money received. */

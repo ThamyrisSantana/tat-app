@@ -49,6 +49,11 @@ data class CustomerBalance(
     val oldestOverdueDate: LocalDate? = null,
     /** What is due in the first month (this month or later) that has open installments. */
     val monthlyDue: MonthDue? = null,
+    /**
+     * The customer was removed but still owes: they stay in the lists until paid off, and cannot
+     * get new sales (the database refuses them).
+     */
+    val removed: Boolean = false,
 ) {
     val isOverdue: Boolean get() = overdueAmount > Money.ZERO
 

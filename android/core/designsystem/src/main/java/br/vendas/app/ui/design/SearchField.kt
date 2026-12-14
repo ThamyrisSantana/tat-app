@@ -31,7 +31,7 @@ fun SearchField(query: String, onQueryChange: (String) -> Unit, placeholder: Str
             }
         },
         singleLine = true,
-        shape = PillShape,
+        shape = FieldShape,
         colors = fieldColors().copy(unfocusedIndicatorColor = AppTheme.colors.card),
         modifier = modifier.fillMaxWidth(),
     )

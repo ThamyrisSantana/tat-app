@@ -40,7 +40,8 @@ core/updates/        updates/: "Atualização disponível" (AppUpdateViewModel a
                      UpdateBanner shown by AppChrome's StatusBanners), UpdateSource / PlayUpdateSource (Play behind an interface), di/UpdateModule (AppUpdateManager), its texts
 core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; fonts in res/font) and
                      ui/design/ (Shapes, Layout, Cards, Buttons, DialogParts, Choices, Rows, ConfirmDialog,
-                     Charts, AppIcons), with the few texts of these components
+                     Charts, AppIcons), with the few texts of these components; ui/design/catalog/ holds a
+                     @Preview of every component by category (fed to the catalog and the screenshot tests)
 core/ui/             ui/common/ (AppText, LocalClock, Formatting, Errors (friendlyError), SignInErrors, LoadState/AutoLoader,
                      LoadStates, UserMessages, WhatsApp, DateField, TextSearch), ui/navigation/Routes.kt,
                      ui/payments/ (PaymentSheet, PaidOffCelebration, coverage text: used by two features),
@@ -48,6 +49,8 @@ core/ui/             ui/common/ (AppText, LocalClock, Formatting, Errors (friend
 core/testing/        testing/: FakeSalesRepository, OfflineFakes, MainDispatcherRule, TestTexts, TestClock (test dependency only)
 feature/<area>/      ui/<area>/: login, dashboard, customers, purchases, receipt, receivables, reports, products,
                      notices, settings, each with <Name>Screen.kt + <Name>ViewModel.kt
+catalog/             the component catalog app (Showkase over core/designsystem's previews), debug only,
+                     app.tat.catalog; never part of the store app ([ADR 0023](../../docs/adr/0023-component-catalog.md))
 build-logic/         convention plugins: tat.jvm.library, tat.android.library, tat.android.compose,
                      tat.android.hilt, tat.android.feature
 ```
