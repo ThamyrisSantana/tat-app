@@ -6,7 +6,7 @@ Read this when a task asks what changed, when, or why. Newest first. Add a line 
 
 | PR | Change | Details in |
 |---|---|---|
-| #TBD | The bottom message (toast) gets an X to close it and rounder 14dp corners, as in the owner's reference; new `Toast` component in the design system and the catalog | [design-system.md](design-system.md) |
+| #88 | The bottom message (toast) gets an X to close it and rounder 14dp corners, as in the owner's reference; new `Toast` component in the design system and the catalog | [design-system.md](design-system.md) |
 
 ## Pull requests in 0.13.2
 
