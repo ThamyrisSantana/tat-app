@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -49,6 +47,7 @@ import br.vendas.app.ui.customers.CustomerFormScreen
 import br.vendas.app.ui.customers.CustomerListScreen
 import br.vendas.app.ui.dashboard.DashboardScreen
 import br.vendas.app.ui.design.AddButton
+import br.vendas.app.ui.design.Toast
 import br.vendas.app.ui.login.LoginScreen
 import br.vendas.app.ui.navigation.CustomerFormRoute
 import br.vendas.app.ui.navigation.CustomerRoute
@@ -152,6 +151,7 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                         onOpenReports = { navController.navigateTopLevel(ReportsRoute) },
                         onOpenSettings = { navController.navigate(SettingsRoute) },
                         onOpenNotices = { navController.navigate(NoticesRoute) },
+                        onCharge = { navController.navigate(ReceiptRoute(it, charge = true)) },
                     )
                 }
                 screen<CustomersRoute> { entry ->
@@ -194,6 +194,7 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                         onEdit = { navController.navigate(CustomerFormRoute(customerId)) },
                         onNewPurchase = { navController.navigate(NewPurchaseRoute(customerId)) },
                         onOpenPurchase = { navController.navigate(PurchaseRoute(it)) },
+                        onCharge = { navController.navigate(ReceiptRoute(it, charge = true)) },
                     )
                 }
                 screen<CustomerFormRoute> { entry ->
@@ -247,13 +248,7 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                     AddButton(stringResource(text), onClick, Modifier.align(Alignment.End).padding(end = 16.dp, bottom = 12.dp))
                 }
                 SnackbarHost(snackbarHostState) { data ->
-                    Snackbar(
-                        snackbarData = data,
-                        shape = RoundedCornerShape(12.dp),
-                        containerColor = AppTheme.colors.snackbar,
-                        contentColor = AppTheme.colors.onSnackbar,
-                        actionColor = AppTheme.colors.snackbarAction,
-                    )
+                    Toast(data, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
                 }
                 if (showNavBar) {
                     NavBar(

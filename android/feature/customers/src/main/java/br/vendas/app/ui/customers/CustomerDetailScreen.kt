@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -30,24 +27,27 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.Payment
 import br.vendas.app.domain.PhoneNumbers
-import br.vendas.app.ui.common.AppText
+import br.vendas.app.domain.Purchase
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
-import br.vendas.app.ui.common.openWhatsApp
 import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
+import br.vendas.app.ui.design.ListRow
+import br.vendas.app.ui.design.NoteBox
+import br.vendas.app.ui.design.PickerSheet
 import br.vendas.app.ui.design.PrimaryButton
+import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.SegmentedChoice
+import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.payments.PaidOffCelebration
 import br.vendas.app.ui.payments.PaymentSheet
-import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.core.designsystem.R as DesignR
 
 private enum class CustomerTab { INSTALLMENTS, PURCHASES, PAYMENTS }
@@ -58,13 +58,14 @@ fun CustomerDetailScreen(
     onEdit: () -> Unit,
     onNewPurchase: () -> Unit,
     onOpenPurchase: (String) -> Unit,
+    /** "Cobrar": opens the receipt of that purchase, which goes to the customer's WhatsApp. */
+    onCharge: (String) -> Unit,
     viewModel: CustomerDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
     var paymentToDelete by remember { mutableStateOf<Payment?>(null) }
     var tab by rememberSaveable { mutableStateOf(CustomerTab.INSTALLMENTS) }
-    val context = LocalContext.current
-    val appText = rememberAppText()
+    var pickingCharge by rememberSaveable { mutableStateOf(false) }
     val ready = (state as? LoadState.Ready)?.data
 
     Column(Modifier.fillMaxSize()) {
@@ -81,6 +82,17 @@ fun CustomerDetailScreen(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                // First thing on the screen, so nobody misses that the record was removed.
+                if (detail.balance.removed) {
+                    item {
+                        NoteBox(
+                            stringResource(R.string.customer_removed_note),
+                            tone = Tone.WARNING,
+                            icon = AppIcons.PersonRemoved,
+                            title = stringResource(R.string.customer_removed),
+                        )
+                    }
+                }
                 item { SummaryCard(detail) }
                 item {
                     PrimaryButton(
@@ -99,7 +111,14 @@ fun CustomerDetailScreen(
                     ) {
                         PrimaryButton(
                             text = stringResource(R.string.action_charge),
-                            onClick = { openWhatsApp(context, detail.customer.phone, chargeMessage(detail, appText)) },
+                            onClick = {
+                                // One open purchase goes straight to its receipt; with more, the seller picks one.
+                                val open = openPurchases(detail)
+                                when {
+                                    open.size == 1 -> onCharge(open.single().id)
+                                    open.size > 1 -> pickingCharge = true
+                                }
+                            },
                             icon = AppIcons.Chat,
                             dark = true,
                             // Nothing to charge without an open purchase (none yet, or all paid or canceled).
@@ -113,15 +132,6 @@ fun CustomerDetailScreen(
                             // The database refuses new sales for a removed customer.
                             enabled = !detail.balance.removed,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                    }
-                }
-                if (detail.balance.removed) {
-                    item {
-                        Text(
-                            stringResource(R.string.customer_removed_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.colors.muted,
                         )
                     }
                 }
@@ -150,9 +160,21 @@ fun CustomerDetailScreen(
                 PaymentSheet(
                     context = detail.paymentContext,
                     busy = viewModel.busy,
+                    done = viewModel.paymentDone,
                     error = viewModel.error,
-                    onDismiss = { viewModel.sheetOpen = false },
+                    onDismiss = viewModel::closeSheet,
                     onConfirm = viewModel::registerPayment,
+                )
+            }
+
+            if (pickingCharge) {
+                ChargePickerSheet(
+                    purchases = openPurchases(detail),
+                    onPick = {
+                        pickingCharge = false
+                        onCharge(it)
+                    },
+                    onDismiss = { pickingCharge = false },
                 )
             }
         }
@@ -176,21 +198,25 @@ fun CustomerDetailScreen(
     }
 }
 
-/** A friendly reminder listing the open installments. The user reviews it in WhatsApp before sending. */
-private fun chargeMessage(detail: CustomerDetail, text: AppText): String {
-    val firstName = detail.customer.name.substringBefore(' ')
-    val lines = detail.purchases
-        .filterNot { it.isCanceled }
-        .flatMap { purchase -> purchase.installments.filterNot { it.isPaid }.map { purchase to it } }
-        .sortedBy { (_, installment) -> installment.dueDate }
-        .joinToString("\n") { (purchase, installment) ->
-            text.get(
-                R.string.charge_line,
-                installment.number,
-                purchase.installmentCount,
-                installment.remaining.format(),
-                installment.dueDate.formatShort(),
+/** Purchases with something still to pay, the one due first on top. */
+private fun openPurchases(detail: CustomerDetail): List<Purchase> =
+    detail.purchases
+        .filter { !it.isCanceled && it.openAmount > Money.ZERO }
+        .sortedBy { purchase -> purchase.installments.filterNot { it.isPaid }.minOfOrNull { it.dueDate } }
+
+/** "Qual compra cobrar?": one row per open purchase, with its date and what is still open. */
+@Composable
+private fun ChargePickerSheet(purchases: List<Purchase>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val appText = rememberAppText()
+    PickerSheet(title = stringResource(R.string.charge_pick_title), onDismiss = onDismiss) {
+        purchases.forEachIndexed { index, purchase ->
+            if (index > 0) RowDivider()
+            ListRow(
+                title = purchase.summary(appText),
+                subtitle = stringResource(R.string.charge_pick_open, purchase.purchaseDate.formatShort(), purchase.openAmount.format()),
+                showArrow = true,
+                onClick = { onPick(purchase.id) },
             )
         }
-    return text.get(R.string.charge_message_list, firstName, lines, detail.balance.openAmount.format())
+    }
 }

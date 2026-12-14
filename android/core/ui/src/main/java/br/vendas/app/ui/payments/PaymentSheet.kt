@@ -31,9 +31,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,12 +63,14 @@ import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.BUTTON_DONE_HOLD_MILLIS
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import br.vendas.app.core.designsystem.R as DesignR
 
@@ -134,6 +138,9 @@ data class PaymentContext(
 /**
  * Bottom sheet to record money received. Any amount up to what is open is
  * accepted; the preview shows which installments it pays before confirming.
+ *
+ * While [busy] the button shows its loading dots. Once the payment is recorded ([done]) the button
+ * says so, with confetti, and after [BUTTON_DONE_HOLD_MILLIS] the sheet calls [onDismiss].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -143,19 +150,31 @@ fun PaymentSheet(
     error: String?,
     onDismiss: () -> Unit,
     onConfirm: (amount: Money, paidOn: LocalDate, notes: String?) -> Unit,
+    done: Boolean = false,
 ) {
-    var amountText by remember { mutableStateOf(context.suggestions.firstOrNull()?.second?.toInputText().orEmpty()) }
+    // The screen's data reloads as soon as the payment is saved; the sheet keeps showing what was
+    // paid (not "nothing open") until it closes.
+    val frozenKey: Any = if (busy || done) Unit else context
+    val shown = remember(frozenKey) { context }
+    val dismiss by rememberUpdatedState(onDismiss)
+    LaunchedEffect(done) {
+        if (done) {
+            delay(BUTTON_DONE_HOLD_MILLIS)
+            dismiss()
+        }
+    }
+    var amountText by remember { mutableStateOf(shown.suggestions.firstOrNull()?.second?.toInputText().orEmpty()) }
     val today = today()
     var paidOn by remember { mutableStateOf(today) }
     var notes by remember { mutableStateOf("") }
     val amount = Money.parse(amountText)
 
-    val preview = remember(amount, paidOn, context) {
+    val preview = remember(amount, paidOn, shown) {
         if (amount == null || amount <= Money.ZERO) {
             null
         } else {
             try {
-                Result.success(PaymentAllocator.allocate(amount, context.candidates, paidOn, context.installmentId))
+                Result.success(PaymentAllocator.allocate(amount, shown.candidates, paidOn, shown.installmentId))
             } catch (e: PaymentExceedsOpenAmountException) {
                 Result.failure(e)
             }
@@ -180,7 +199,7 @@ fun PaymentSheet(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(R.string.payment_register), style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp), color = AppTheme.colors.ink)
                     Text(
-                        stringResource(R.string.pay_subtitle, context.customerName, context.openAmount.format()),
+                        stringResource(R.string.pay_subtitle, shown.customerName, shown.openAmount.format()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = AppTheme.colors.muted,
                     )
@@ -188,8 +207,8 @@ fun PaymentSheet(
                 CircleIconButton(AppIcons.Close, stringResource(DesignR.string.action_close), onDismiss)
             }
 
-            if (context.suggestions.isNotEmpty()) {
-                SuggestionCards(context.suggestions, selected = amount, onSelect = { amountText = it.toInputText() })
+            if (shown.suggestions.isNotEmpty()) {
+                SuggestionCards(shown.suggestions, selected = amount, onSelect = { amountText = it.toInputText() })
             }
 
             OutlinedTextField(
@@ -228,13 +247,13 @@ fun PaymentSheet(
                         modifier = Modifier.padding(top = 6.dp),
                     )
                     preview.isFailure -> Text(
-                        stringResource(R.string.error_payment_exceeds_amount, context.openAmount.format()),
+                        stringResource(R.string.error_payment_exceeds_amount, shown.openAmount.format()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = AppTheme.colors.dangerText,
                         modifier = Modifier.padding(top = 6.dp),
                     )
                     else -> preview.getOrThrow().forEach { allocation ->
-                        val candidate = context.candidates.first { it.installmentId == allocation.installmentId }
+                        val candidate = shown.candidates.first { it.installmentId == allocation.installmentId }
                         val settles = allocation.amount >= candidate.remaining
                         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(
@@ -251,7 +270,7 @@ fun PaymentSheet(
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    context.labels[allocation.installmentId].orEmpty().replaceFirstChar { it.uppercase() },
+                                    shown.labels[allocation.installmentId].orEmpty().replaceFirstChar { it.uppercase() },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = AppTheme.colors.ink,
                                 )
@@ -282,7 +301,10 @@ fun PaymentSheet(
             PrimaryButton(
                 text = if (amount != null && preview?.isSuccess == true) stringResource(R.string.pay_register_amount, amount.format()) else stringResource(R.string.payment_register),
                 onClick = { if (amount != null) onConfirm(amount, paidOn, notes.trim().ifEmpty { null }) },
-                enabled = !busy && preview?.isSuccess == true,
+                enabled = preview?.isSuccess == true,
+                loading = busy,
+                doneText = if (done) stringResource(R.string.pay_done) else null,
+                celebrate = true,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
             )
         }

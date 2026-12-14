@@ -176,6 +176,7 @@ fun PurchaseDetailScreen(
                 PaymentSheet(
                     context = context,
                     busy = viewModel.busy,
+                    done = viewModel.paymentDone,
                     error = viewModel.error,
                     onDismiss = viewModel::closePayment,
                     onConfirm = viewModel::registerPayment,

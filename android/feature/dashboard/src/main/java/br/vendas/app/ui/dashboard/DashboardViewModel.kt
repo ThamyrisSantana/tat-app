@@ -33,8 +33,6 @@ data class DashboardData(
     val overdue: List<OpenInstallment>,
     /** Installments due in the next 7 days. */
     val upcoming: List<OpenInstallment>,
-    /** WhatsApp number of each customer, to charge from the list. */
-    val phones: Map<String, String>,
 )
 
 @HiltViewModel
@@ -72,7 +70,6 @@ class DashboardViewModel internal constructor(
             dueSoonTotal = upcoming.map { it.installment.remaining }.sum(),
             overdue = overdue,
             upcoming = upcoming,
-            phones = snapshot.customers.associate { it.customer.id to it.customer.phone },
         )
     }
 

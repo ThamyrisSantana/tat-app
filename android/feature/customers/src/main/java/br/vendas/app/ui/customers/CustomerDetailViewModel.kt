@@ -73,6 +73,7 @@ class CustomerDetailViewModel internal constructor(
     }
 
     var sheetOpen by mutableStateOf(false)
+        private set
     var busy by mutableStateOf(false)
         private set
     var error by mutableStateOf<String?>(null)
@@ -82,30 +83,54 @@ class CustomerDetailViewModel internal constructor(
     var paidOff by mutableStateOf<PaidOff?>(null)
         private set
 
+    /**
+     * True for a moment after a payment is recorded: the sheet stays open while its button shows
+     * "Pagamento registrado", then the screen calls [closeSheet].
+     */
+    var paymentDone by mutableStateOf(false)
+        private set
+
+    /** What the payment just recorded paid off, shown once the sheet closes. */
+    private var pendingPaidOff: PaidOff? = null
+
     fun dismissPaidOff() {
         paidOff = null
     }
 
     fun openSheet() {
         error = null
+        paymentDone = false
         sheetOpen = true
     }
 
-    fun registerPayment(amount: Money, paidOn: LocalDate, notes: String?) = act(closeSheet = true) {
-        val paymentId = repository.registerPayment(NewPayment(customerId, amount, paidOn, notes = notes))
-        messages.show(paymentRegisteredMessage(repository, paymentId, amount, text))
-        paidOff = PaidOff.of(repository.snapshot(), paymentId)
+    /** Closes the payment sheet; after a payment, this is when a debt paid off is celebrated. */
+    fun closeSheet() {
+        sheetOpen = false
+        paymentDone = false
+        paidOff = pendingPaidOff ?: paidOff
+        pendingPaidOff = null
     }
 
-    fun deletePayment(payment: Payment) = act(closeSheet = false) { repository.deletePayment(payment.id) }
+    fun registerPayment(amount: Money, paidOn: LocalDate, notes: String?) {
+        if (paymentDone) return
+        act { record(amount, paidOn, notes) }
+    }
 
-    private fun act(closeSheet: Boolean, block: suspend () -> Unit) {
+    private suspend fun record(amount: Money, paidOn: LocalDate, notes: String?) {
+        val paymentId = repository.registerPayment(NewPayment(customerId, amount, paidOn, notes = notes))
+        messages.show(paymentRegisteredMessage(repository, paymentId, amount, text))
+        pendingPaidOff = PaidOff.of(repository.snapshot(), paymentId)
+        paymentDone = true
+    }
+
+    fun deletePayment(payment: Payment) = act { repository.deletePayment(payment.id) }
+
+    private fun act(block: suspend () -> Unit) {
         busy = true
         error = null
         viewModelScope.launch {
             try {
                 block()
-                if (closeSheet) sheetOpen = false
             } catch (e: Exception) {
                 error = text.friendlyError(e)
             } finally {

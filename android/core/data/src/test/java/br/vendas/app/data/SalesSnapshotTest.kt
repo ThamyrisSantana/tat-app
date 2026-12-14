@@ -98,7 +98,11 @@ class SalesSnapshotTest {
         assertEquals(Money(3000), old.overdueAmount)
         // The same answer as the customer's own screen and the home screen's overdue list.
         assertEquals(old, owing.customerBalance("old", today))
-        assertTrue(owing.openInstallmentsDueUntil(today).any { it.customerId == "old" && it.installment.isOverdue(today) })
+        val open = owing.openInstallmentsDueUntil(today)
+        assertTrue(open.any { it.customerId == "old" && it.installment.isOverdue(today) })
+        // Início and A receber tag the row "Cadastro removido" from this flag.
+        assertTrue(open.filter { it.customerId == "old" }.all { it.customerRemoved })
+        assertTrue(open.filter { it.customerId != "old" }.none { it.customerRemoved })
         assertFalse(balances.single { it.customerId == "ana" }.removed)
     }
 
