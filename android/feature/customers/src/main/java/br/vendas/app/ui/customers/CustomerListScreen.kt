@@ -40,6 +40,7 @@ import br.vendas.app.domain.Money
 import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
+import br.vendas.app.ui.common.RemovedCustomerTag
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.matchesSearch
 import br.vendas.app.ui.common.today
@@ -127,56 +128,65 @@ fun CustomerListScreen(
     }
 }
 
-/** One customer as a white card: initials, name, next due date, amount owed and status. */
+/**
+ * One customer as a white card: initials, name, next due date, amount owed and status, and the
+ * "Cadastro removido" tag under it all for a removed customer who still owes.
+ */
 @Composable
 private fun CustomerCard(customer: CustomerBalance, today: java.time.LocalDate, onClick: () -> Unit) {
     val colors = AppTheme.colors
     val owes = customer.openAmount > Money.ZERO
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
             .clip(CardShape)
             .background(colors.card)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Avatar(
-            customer.name,
-            size = 44.dp,
-            tone = when {
-                customer.isOverdue -> Tone.DANGER
-                owes -> null
-                else -> Tone.NEUTRAL
-            },
-        )
-        Spacer(Modifier.width(12.dp))
-        val nextDueDate = customer.nextDueDate
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(customer.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                when {
-                    customer.removed -> stringResource(R.string.customer_removed)
-                    nextDueDate != null -> stringResource(R.string.installment_due, nextDueDate.formatShort())
-                    owes -> PhoneNumbers.format(customer.phone)
-                    else -> stringResource(R.string.nothing_open)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Avatar(
+                customer.name,
+                size = AVATAR_SIZE,
+                tone = when {
+                    customer.isOverdue -> Tone.DANGER
+                    owes -> null
+                    else -> Tone.NEUTRAL
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.muted,
             )
+            Spacer(Modifier.width(AVATAR_GAP))
+            val nextDueDate = customer.nextDueDate
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(customer.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    when {
+                        nextDueDate != null -> stringResource(R.string.installment_due, nextDueDate.formatShort())
+                        owes -> PhoneNumbers.format(customer.phone)
+                        else -> stringResource(R.string.nothing_open)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.muted,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            when {
+                customer.isOverdue -> AmountWithPill(
+                    customer.openAmount.format(),
+                    stringResource(R.string.amount_overdue, customer.overdueAmount.format()),
+                    Tone.DANGER,
+                )
+                owes -> AmountWithPill(customer.openAmount.format(), stringResource(R.string.on_time), Tone.SUCCESS)
+                else -> Text(customer.openAmount.format(), style = AppTheme.type.amount, color = colors.muted)
+            }
         }
-        Spacer(Modifier.width(8.dp))
-        when {
-            customer.isOverdue -> AmountWithPill(
-                customer.openAmount.format(),
-                stringResource(R.string.amount_overdue, customer.overdueAmount.format()),
-                Tone.DANGER,
-            )
-            owes -> AmountWithPill(customer.openAmount.format(), stringResource(R.string.on_time), Tone.SUCCESS)
-            else -> Text(customer.openAmount.format(), style = AppTheme.type.amount, color = colors.muted)
-        }
+        // Under the whole row, lined up with the name: beside it, the tag would squeeze a long name out.
+        if (customer.removed) RemovedCustomerTag(Modifier.padding(start = AVATAR_SIZE + AVATAR_GAP))
     }
 }
+
+private val AVATAR_SIZE = 44.dp
+private val AVATAR_GAP = 12.dp
 
 private fun matches(customer: CustomerBalance, query: String): Boolean {
     if (query.isBlank()) return true

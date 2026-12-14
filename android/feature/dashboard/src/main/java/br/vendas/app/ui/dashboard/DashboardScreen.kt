@@ -42,6 +42,7 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.domain.OpenInstallment
 import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.LoadStateContent
+import br.vendas.app.ui.common.RemovedCustomerTag
 import br.vendas.app.ui.common.formatLong
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.openWhatsApp
@@ -166,6 +167,7 @@ fun DashboardScreen(
                                     ),
                                     subtitleColor = AppTheme.colors.dangerText,
                                     leading = { Avatar(item.customerName, tone = Tone.DANGER) },
+                                    tag = if (item.customerRemoved) ({ RemovedCustomerTag() }) else null,
                                     trailing = {
                                         PrimaryButton(
                                             stringResource(R.string.action_charge),
@@ -192,6 +194,7 @@ fun DashboardScreen(
                                     subtitle = stringResource(R.string.installment_due_line, item.installment.number, item.installmentCount, weekdayAndDate(item.installment.dueDate)) +
                                         if (item.installment.isPartiallyPaid) stringResource(R.string.installment_paid_part, item.installment.paidAmount.format()) else "",
                                     leading = { Avatar(item.customerName) },
+                                    tag = if (item.customerRemoved) ({ RemovedCustomerTag() }) else null,
                                     trailing = { Text(item.installment.remaining.format(), style = AppTheme.type.amount, color = AppTheme.colors.ink) },
                                     onClick = { onOpenCustomer(item.customerId) },
                                 )

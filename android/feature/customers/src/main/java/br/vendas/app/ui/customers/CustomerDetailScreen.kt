@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,13 +39,14 @@ import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
+import br.vendas.app.ui.design.NoteBox
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SecondaryButton
 import br.vendas.app.ui.design.SegmentedChoice
+import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.payments.PaidOffCelebration
 import br.vendas.app.ui.payments.PaymentSheet
-import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.core.designsystem.R as DesignR
 
 private enum class CustomerTab { INSTALLMENTS, PURCHASES, PAYMENTS }
@@ -81,6 +80,17 @@ fun CustomerDetailScreen(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                // First thing on the screen, so nobody misses that the record was removed.
+                if (detail.balance.removed) {
+                    item {
+                        NoteBox(
+                            stringResource(R.string.customer_removed_note),
+                            tone = Tone.WARNING,
+                            icon = AppIcons.PersonRemoved,
+                            title = stringResource(R.string.customer_removed),
+                        )
+                    }
+                }
                 item { SummaryCard(detail) }
                 item {
                     PrimaryButton(
@@ -113,15 +123,6 @@ fun CustomerDetailScreen(
                             // The database refuses new sales for a removed customer.
                             enabled = !detail.balance.removed,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                    }
-                }
-                if (detail.balance.removed) {
-                    item {
-                        Text(
-                            stringResource(R.string.customer_removed_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.colors.muted,
                         )
                     }
                 }
