@@ -13,6 +13,7 @@ In preparation as 0.13.4 (versionCode 37) on `release/v0.13.4`, branched from `m
 | #89 | Loading state on the action buttons: the label fades, the button narrows to three hopping dots, then a check with "Pagamento registrado" / "Venda salva" and confetti for a new payment or a new sale (the paid-off celebration follows when the sheet closes); "Salvando…" / "Entrando…" texts removed | [design-system.md](design-system.md), [product.md](product.md) |
 | #88 | The bottom message (toast) gets an X to close it and rounder 14dp corners, as in the owner's reference, and a slightly see-through navy (90%); new `Toast` component in the design system and the catalog | [design-system.md](design-system.md) |
 | #90 | The owner kept only the new navigation bar from 0.13.2 (icons only, violet + for Nova venda in the middle) and asked to undo the rest of its look: reverts #78 (gray background), #80 (compact sizes), #82 (smaller corners and design marks, except the navigation bar), #83 and #84 (form designs and labels above fields) and #85 (Início list links, compact login). #76 (catalog) and #77 (removed customers who owe) stay | [design-system.md](design-system.md), [product.md](product.md) |
+| #96 | Release 0.13.4 (versionCode 37), draft until #94 and #95 merge into it | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.13.3
 
@@ -20,7 +21,6 @@ Released as 0.13.3 (versionCode 36), merged to `master` on 2026-12-14 (tag `v0.1
 
 | PR | Change | Details in |
 |---|---|---|
-| #96 | Release 0.13.4 (versionCode 37), draft until #94 and #95 merge into it | [build-and-release.md](build-and-release.md) |
 | #93 | Release 0.13.3 (versionCode 36) | [build-and-release.md](build-and-release.md) |
 
 ## Pull requests in 0.13.2
