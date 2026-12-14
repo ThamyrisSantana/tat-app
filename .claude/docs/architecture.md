@@ -39,7 +39,7 @@ core/reminders/      reminders/: daily charge reminder (ReminderSettingsReposito
 core/updates/        updates/: "Atualização disponível" (AppUpdateViewModel asks Play on every resume, UpdateState,
                      UpdateBanner shown by AppChrome's StatusBanners), UpdateSource / PlayUpdateSource (Play behind an interface), di/UpdateModule (AppUpdateManager), its texts
 core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; fonts in res/font) and
-                     ui/design/ (Shapes, Layout, Cards, Buttons, DialogParts, Choices, Rows, ConfirmDialog,
+                     ui/design/ (Shapes, Layout, Cards, Buttons, Sheets, FormField, Choices, Rows, ConfirmDialog,
                      Charts, AppIcons), with the few texts of these components; ui/design/catalog/ holds a
                      @Preview of every component by category (fed to the catalog and the screenshot tests)
 core/ui/             ui/common/ (AppText, LocalClock, Formatting, Errors (friendlyError), SignInErrors, LoadState/AutoLoader,
