@@ -21,15 +21,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -93,33 +100,45 @@ fun ListRow(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     showArrow: Boolean = false,
+    /**
+     * A small tag on a line of its own under the row, lined up with the title, such as "Cadastro removido".
+     * Under the whole row (not beside the name) so neither the name nor the tag is cut on a narrow phone.
+     */
+    tag: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    Row(
+    var leadingWidth by remember { mutableIntStateOf(0) }
+    Column(
         modifier
             .fillMaxWidth()
             // A one-line row is 46dp from padding and text alone; tappable rows need 48dp.
             .heightIn(min = 48.dp)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
     ) {
-        if (leading != null) {
-            leading()
-            Spacer(Modifier.width(12.dp))
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = AppTheme.colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            subtitle?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = subtitleColor ?: AppTheme.colors.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (leading != null) {
+                Box(Modifier.onSizeChanged { leadingWidth = it.width }) { leading() }
+                Spacer(Modifier.width(12.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall, color = AppTheme.colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                subtitle?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = subtitleColor ?: AppTheme.colors.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            if (trailing != null) {
+                Spacer(Modifier.width(8.dp))
+                trailing()
+            }
+            if (showArrow) {
+                Icon(AppIcons.ChevronRight, contentDescription = null, tint = AppTheme.colors.faint, modifier = Modifier.padding(start = 6.dp).size(20.dp))
             }
         }
-        if (trailing != null) {
-            Spacer(Modifier.width(8.dp))
-            trailing()
-        }
-        if (showArrow) {
-            Icon(AppIcons.ChevronRight, contentDescription = null, tint = AppTheme.colors.faint, modifier = Modifier.padding(start = 6.dp).size(20.dp))
+        if (tag != null) {
+            val indent = if (leading != null) with(LocalDensity.current) { leadingWidth.toDp() } + 12.dp else 0.dp
+            Box(Modifier.padding(start = indent)) { tag() }
         }
     }
 }
@@ -135,7 +154,7 @@ fun AmountWithPill(amount: String, pill: String?, tone: Tone, modifier: Modifier
 
 /** A tinted note with an icon. */
 @Composable
-fun NoteBox(text: String, modifier: Modifier = Modifier, tone: Tone = Tone.INFO, icon: ImageVector = AppIcons.Info) {
+fun NoteBox(text: String, modifier: Modifier = Modifier, tone: Tone = Tone.INFO, icon: ImageVector = AppIcons.Info, title: String? = null) {
     val colors = AppTheme.colors
     val (background, foreground) = when (tone) {
         Tone.WARNING -> colors.warningBg to colors.warningText
@@ -147,7 +166,14 @@ fun NoteBox(text: String, modifier: Modifier = Modifier, tone: Tone = Tone.INFO,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(icon, contentDescription = null, tint = foreground, modifier = Modifier.size(18.dp))
-        Text(text, style = AppTheme.type.message, color = foreground)
+        if (title == null) {
+            Text(text, style = AppTheme.type.message, color = foreground)
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall, color = foreground, modifier = Modifier.semantics { heading() })
+                Text(text, style = AppTheme.type.message, color = foreground)
+            }
+        }
     }
 }
 

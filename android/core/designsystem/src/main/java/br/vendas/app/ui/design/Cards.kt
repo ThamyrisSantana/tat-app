@@ -198,9 +198,9 @@ fun KpiTile(
 
 enum class Tone { NEUTRAL, INFO, SUCCESS, WARNING, DANGER }
 
-/** Small rounded status label with a tinted background. */
+/** Small rounded status label with a tinted background, and an optional icon before the text. */
 @Composable
-fun StatusPill(text: String, tone: Tone, modifier: Modifier = Modifier) {
+fun StatusPill(text: String, tone: Tone, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     val colors = AppTheme.colors
     val (background, foreground) = when (tone) {
         Tone.NEUTRAL -> colors.neutralBg to colors.neutralText
@@ -209,11 +209,22 @@ fun StatusPill(text: String, tone: Tone, modifier: Modifier = Modifier) {
         Tone.WARNING -> colors.warningBg to colors.warningText
         Tone.DANGER -> colors.dangerBg to colors.dangerText
     }
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        color = foreground,
-        maxLines = 1,
-        modifier = modifier.clip(ChipShape).background(background).padding(horizontal = 8.dp, vertical = 2.dp),
-    )
+    if (icon == null) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            color = foreground,
+            maxLines = 1,
+            modifier = modifier.clip(ChipShape).background(background).padding(horizontal = 8.dp, vertical = 2.dp),
+        )
+    } else {
+        Row(
+            modifier.clip(ChipShape).background(background).padding(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = foreground, modifier = Modifier.size(14.dp))
+            Text(text, style = MaterialTheme.typography.labelMedium, color = foreground, maxLines = 1)
+        }
+    }
 }

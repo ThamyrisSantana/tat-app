@@ -16,6 +16,7 @@ import br.vendas.app.ui.design.NoteBox
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.ProgressLine
 import br.vendas.app.ui.design.RowDivider
+import br.vendas.app.ui.design.StatusPill
 import br.vendas.app.ui.design.Toast
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.theme.AppTheme
@@ -48,6 +49,16 @@ private fun Rows(fontScale: Float) = Specimen(fontScale) {
             showArrow = true,
             onClick = {},
         )
+        RowDivider()
+        ListRow(
+            "Fernanda Albuquerque Siqueira",
+            subtitle = "Atrasada há 12 dias",
+            subtitleColor = AppTheme.colors.dangerText,
+            leading = { Avatar("Fernanda Albuquerque Siqueira", tone = Tone.DANGER) },
+            tag = { StatusPill("Cadastro removido", Tone.WARNING, icon = AppIcons.PersonRemoved) },
+            trailing = { AmountWithPill("R$ 60,00", "Atrasada", Tone.DANGER) },
+            onClick = {},
+        )
     }
     StateLabel("Avatar · cada tom")
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -73,6 +84,12 @@ private fun Notices(fontScale: Float) = Specimen(fontScale) {
     NoteBox("O comprovante vai pelo WhatsApp do cliente.")
     NoteBox("Sem internet: a venda fica guardada e é enviada depois.", tone = Tone.WARNING, icon = AppIcons.WifiOff)
     NoteBox("Esta venda tem pagamentos e não pode ser apagada.", tone = Tone.DANGER, icon = AppIcons.Warning)
+    NoteBox(
+        "Continua na lista até quitar o que está em aberto. Não aceita novas vendas.",
+        tone = Tone.WARNING,
+        icon = AppIcons.PersonRemoved,
+        title = "Cadastro removido",
+    )
     StateLabel("ErrorText")
     ErrorText("Não deu para salvar. Confira a internet e tente de novo.")
     StateLabel("ProgressLine · 0%, 40%, 100%")
