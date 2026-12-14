@@ -42,6 +42,7 @@ import br.vendas.app.domain.OpenInstallment
 import br.vendas.app.domain.ReceivableMonth
 import br.vendas.app.ui.common.EmptyBox
 import br.vendas.app.ui.common.LoadStateContent
+import br.vendas.app.ui.common.RemovedCustomerTag
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.longName
 import br.vendas.app.ui.common.shortName
@@ -250,6 +251,7 @@ private fun InstallmentLine(item: OpenInstallment, overdue: Boolean, onOpenCusto
         subtitle = stringResource(R.string.installment_number, installment.number, item.installmentCount) +
             if (installment.isPartiallyPaid) stringResource(R.string.installment_paid_part_lower, installment.paidAmount.format()) else "",
         leading = { Avatar(item.customerName, size = 36.dp, tone = if (overdue) Tone.DANGER else null) },
+        tag = if (item.customerRemoved) ({ RemovedCustomerTag() }) else null,
         trailing = {
             if (overdue) {
                 AmountWithPill(installment.remaining.format(), stringResource(R.string.overdue_since, installment.dueDate.formatShort()), Tone.DANGER)

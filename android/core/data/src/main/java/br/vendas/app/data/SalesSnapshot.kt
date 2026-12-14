@@ -143,6 +143,7 @@ data class SalesSnapshot(
                             customerId = purchase.customerId,
                             customerName = names[purchase.customerId].orEmpty(),
                             installmentCount = purchase.installmentCount,
+                            customerRemoved = customersById[purchase.customerId]?.active == false,
                         )
                     }
             }

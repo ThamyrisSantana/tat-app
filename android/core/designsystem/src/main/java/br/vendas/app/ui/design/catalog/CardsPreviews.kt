@@ -62,6 +62,7 @@ private fun Tiles(fontScale: Float) = Specimen(fontScale) {
         StatusPill("Atrasada", Tone.DANGER)
         StatusPill("Em aberto", Tone.INFO)
         StatusPill("Cancelada", Tone.NEUTRAL)
+        StatusPill("Cadastro removido", Tone.WARNING, icon = AppIcons.PersonRemoved)
     }
     StateLabel("Panel")
     Panel {
