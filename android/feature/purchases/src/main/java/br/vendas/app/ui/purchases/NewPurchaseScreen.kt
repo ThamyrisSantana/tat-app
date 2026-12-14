@@ -39,8 +39,8 @@ import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
-import br.vendas.app.ui.design.GroupLabel
 import br.vendas.app.ui.design.IconActionButton
+import br.vendas.app.ui.design.TextLink
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 
@@ -104,14 +104,13 @@ fun NewPurchaseScreen(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     if (viewModel.locked) LockedNotice()
 
                     WhoAndWhen(viewModel, onPickCustomer = { pickingCustomer = true })
-                    GroupLabel(stringResource(R.string.sale_items_label), Modifier.padding(top = 6.dp))
                     CartPanel(viewModel, onAddProduct = { picking = true })
-                    PaymentSection(viewModel)
+                    PaymentPanel(viewModel)
                     if (showNotes || viewModel.notes.isNotEmpty()) {
                         OutlinedTextField(
                             shape = FieldShape,
@@ -123,7 +122,7 @@ fun NewPurchaseScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
-                        AddNoteLink(onClick = { showNotes = true })
+                        TextLink(stringResource(R.string.notes_add), onClick = { showNotes = true })
                     }
                     viewModel.saveError?.let { ErrorText(it) }
                     Spacer(Modifier.height(8.dp))
