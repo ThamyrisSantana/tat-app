@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +33,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -190,24 +190,24 @@ private fun Modifier.narrowWhileLoading(fraction: Float, narrowest: Dp): Modifie
 }
 
 /**
- * The "add" action of a main screen ("Nova venda", "Novo cliente", "Novo produto"). Every screen
- * shows it in the same place: bottom right, just above the navigation bar.
+ * The "add" action of a main section ("+ Cliente", "+ Item"), on the right of its [ScreenHeader]
+ * title: a compact deep navy button, the colour of the navigation bar. The short [text] is what
+ * the screen shows; TalkBack reads [description] ("Cadastrar cliente") instead.
  */
 @Composable
-fun AddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    // A plain FAB with a row inside: Material's extended FAB left its label out of the
-    // accessibility tree, so TalkBack and the UI tests could not find "Nova venda".
-    FloatingActionButton(
+fun HeaderAddButton(text: String, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = AppTheme.colors
+    Button(
         onClick = onClick,
-        shape = PillShape,
-        containerColor = AppTheme.colors.inverseCard,
-        contentColor = AppTheme.colors.onInverseCard,
-        modifier = modifier,
+        shape = HeaderButtonShape,
+        colors = ButtonDefaults.buttonColors(containerColor = colors.navBar, contentColor = colors.onInverseCard),
+        contentPadding = PaddingValues(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+        modifier = modifier.heightIn(min = 40.dp).semantics { contentDescription = description },
     ) {
-        Row(Modifier.padding(start = 16.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(12.dp))
-            Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Row(Modifier.clearAndSetSemantics {}, verticalAlignment = Alignment.CenterVertically) {
+            Icon(AppIcons.Plus, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), maxLines = 1)
         }
     }
 }

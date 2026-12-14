@@ -378,8 +378,8 @@ class AppFlowTest {
 
     private fun openNewCustomerForm() {
         compose.onNodeWithContentDescription("Clientes").performClick()
-        waitForText("Cadastrar cliente")
-        compose.onNodeWithText("Cadastrar cliente").performClick()
+        waitForContentDescription("Cadastrar cliente")
+        compose.onNodeWithContentDescription("Cadastrar cliente").performClick()
         waitForText("As iniciais aparecem na lista de clientes")
     }
 

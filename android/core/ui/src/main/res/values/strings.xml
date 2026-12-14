@@ -21,6 +21,8 @@
     <string name="action_undo">Desfazer</string>
     <string name="add_customer">Cadastrar cliente</string>
     <string name="add_product">Novo item</string>
+    <string name="add_customer_short">Cliente</string>
+    <string name="add_product_short">Item</string>
     <string name="add_sale">Nova venda</string>
     <string name="amount_overdue">%1$s em atraso</string>
     <string name="banner_demo">Modo demonstração: dados de exemplo, apagados ao fechar o app.</string>
