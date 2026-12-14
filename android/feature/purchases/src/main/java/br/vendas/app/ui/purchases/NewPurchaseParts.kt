@@ -252,17 +252,15 @@ internal fun TotalBar(viewModel: NewPurchaseViewModel) {
             }
         }
         PrimaryButton(
-            text = stringResource(
-                when {
-                    viewModel.saving -> R.string.action_saving
-                    viewModel.isEditing -> R.string.sale_save_changes
-                    else -> R.string.sale_save
-                },
-            ),
+            text = stringResource(if (viewModel.isEditing) R.string.sale_save_changes else R.string.sale_save),
             onClick = viewModel::save,
             // An edit with nothing changed has nothing to save.
-            enabled = !viewModel.saving && viewModel.missing == null && (!viewModel.isEditing || viewModel.hasUnsavedChanges),
+            enabled = viewModel.missing == null && (!viewModel.isEditing || viewModel.hasUnsavedChanges),
             dark = true,
+            loading = viewModel.saving,
+            // A new sale is celebrated; an edit just closes.
+            doneText = if (viewModel.saved && !viewModel.isEditing) stringResource(R.string.sale_saved_done) else null,
+            celebrate = true,
         )
     }
 }

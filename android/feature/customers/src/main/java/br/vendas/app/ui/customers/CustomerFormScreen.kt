@@ -152,7 +152,7 @@ fun CustomerFormScreen(
             PrimaryButton(
                 text = stringResource(if (customerId == null) R.string.customer_save else R.string.action_save),
                 onClick = viewModel::save,
-                enabled = !viewModel.saving,
+                loading = viewModel.saving,
                 dark = true,
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
             )

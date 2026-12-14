@@ -104,10 +104,10 @@ fun ShopSetupScreen(onSignOut: () -> Unit, viewModel: ShopSetupViewModel = hiltV
         }
         viewModel.error?.let { ErrorText(it) }
         PrimaryButton(
-            text = stringResource(if (viewModel.busy) R.string.action_saving else R.string.setup_start),
+            text = stringResource(R.string.setup_start),
             dark = true,
             onClick = viewModel::save,
-            enabled = !viewModel.busy,
+            loading = viewModel.busy,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).bringIntoViewRequester(startButton),
         )
         TextLink(stringResource(R.string.setup_other_account), onClick = onSignOut, modifier = Modifier.align(Alignment.CenterHorizontally))

@@ -207,9 +207,10 @@ private fun ProductDialog(
         footer = {
             SecondaryButton(stringResource(R.string.action_cancel), onClick = onDismiss, enabled = !saving, modifier = Modifier.weight(1f))
             PrimaryButton(
-                stringResource(if (saving) R.string.action_saving else R.string.action_save),
+                stringResource(R.string.action_save),
                 onClick = ::save,
-                enabled = !saving && name.isNotBlank() && price.isNotBlank(),
+                enabled = name.isNotBlank() && price.isNotBlank(),
+                loading = saving,
                 dark = true,
                 modifier = Modifier.weight(2f),
             )

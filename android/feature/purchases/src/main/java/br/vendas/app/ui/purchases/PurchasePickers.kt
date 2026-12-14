@@ -101,9 +101,10 @@ internal fun CustomerPicker(
             if (formName != null) {
                 SecondaryButton(stringResource(DesignR.string.action_back), onClick = { newName = null }, enabled = !creating, modifier = Modifier.weight(1f))
                 PrimaryButton(
-                    stringResource(if (creating) R.string.action_saving else R.string.picker_save_choose),
+                    stringResource(R.string.picker_save_choose),
                     onClick = { onCreate(formName, newPhone) },
-                    enabled = !creating && formName.isNotBlank() && newPhone.isNotBlank(),
+                    enabled = formName.isNotBlank() && newPhone.isNotBlank(),
+                    loading = creating,
                     dark = true,
                     modifier = Modifier.weight(2f),
                 )
@@ -236,9 +237,10 @@ internal fun ProductPicker(
             if (creatingName != null) {
                 SecondaryButton(stringResource(DesignR.string.action_back), onClick = { newProductName = null }, enabled = !creating, modifier = Modifier.weight(1f))
                 PrimaryButton(
-                    stringResource(if (creating) R.string.action_saving else R.string.picker_save_add),
+                    stringResource(R.string.picker_save_add),
                     onClick = { save(creatingName) },
-                    enabled = !creating && creatingName.isNotBlank() && newProductPrice.isNotBlank(),
+                    enabled = creatingName.isNotBlank() && newProductPrice.isNotBlank(),
+                    loading = creating,
                     dark = true,
                     modifier = Modifier.weight(2f),
                 )

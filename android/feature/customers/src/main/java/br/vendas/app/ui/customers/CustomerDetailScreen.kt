@@ -150,8 +150,9 @@ fun CustomerDetailScreen(
                 PaymentSheet(
                     context = detail.paymentContext,
                     busy = viewModel.busy,
+                    done = viewModel.paymentDone,
                     error = viewModel.error,
-                    onDismiss = { viewModel.sheetOpen = false },
+                    onDismiss = viewModel::closeSheet,
                     onConfirm = viewModel::registerPayment,
                 )
             }

@@ -97,7 +97,7 @@ class CustomerDetailViewModelTest {
     }
 
     @Test
-    fun `a payment closes the sheet, shows the message with undo, and undo takes it back`() = runTest {
+    fun `a payment shows it is done, closes the sheet after, shows the message with undo, and undo takes it back`() = runTest {
         repository.givenPurchase(sale(ana.id, bolsa.id, 2, today))
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -110,8 +110,13 @@ class CustomerDetailViewModelTest {
             advanceUntilIdle()
 
             assertEquals(text(R.string.pay_registered, Money(4000).format()), message.text)
-            assertFalse(viewModel.sheetOpen)
+            // The sheet stays open while its button says the payment is recorded.
+            assertTrue(viewModel.sheetOpen)
+            assertTrue(viewModel.paymentDone)
             assertFalse(viewModel.busy)
+            viewModel.closeSheet()
+            assertFalse(viewModel.sheetOpen)
+            assertFalse(viewModel.paymentDone)
             assertNull(viewModel.paidOff)
             assertEquals(Money(6000), ready(viewModel).balance.openAmount)
             assertEquals(1, ready(viewModel).payments.size)
@@ -135,6 +140,9 @@ class CustomerDetailViewModelTest {
         viewModel.registerPayment(Money(12500), today, notes = null)
         advanceUntilIdle()
 
+        // The celebration waits for the sheet to close.
+        assertNull(viewModel.paidOff)
+        viewModel.closeSheet()
         assertEquals(PaidOff("Ana", 2, Money(12500)), viewModel.paidOff)
         assertEquals(Money.ZERO, ready(viewModel).balance.openAmount)
         viewModel.dismissPaidOff()
@@ -155,6 +163,7 @@ class CustomerDetailViewModelTest {
 
         assertEquals(text(R.string.error_offline), viewModel.error)
         assertTrue(viewModel.sheetOpen)
+        assertFalse(viewModel.paymentDone)
         assertFalse(viewModel.busy)
 
         viewModel.openSheet()

@@ -10,7 +10,6 @@
     <string name="action_remove">Remove</string>
     <string name="action_save">Save</string>
     <string name="action_saved">Saved</string>
-    <string name="action_saving">Saving…</string>
     <string name="action_search">Search</string>
     <string name="action_try_again">Try again</string>
     <string name="load_failed_title">Couldn\'t load this</string>
@@ -47,7 +46,6 @@
     <string name="charge_message">Hi %1$s! Just a reminder about installment %2$d/%3$d of %4$s, which was due on %5$s.</string>
     <string name="charge_message_list">Hi %1$s! Just a reminder about your open installments:\n%2$s\nTotal: %3$s</string>
     <string name="close_without_saving">Close without saving</string>
-    <string name="code_checking">Checking…</string>
     <string name="code_confirm">Confirm and sign in</string>
     <string name="code_form_title">Code from the e-mail</string>
     <string name="code_resend">Resend code</string>
@@ -142,7 +140,6 @@
     <string name="forgot_form_title">What is your e-mail?</string>
     <string name="forgot_link">Forgot my password</string>
     <string name="forgot_send_code">Send code</string>
-    <string name="forgot_sending">Sending…</string>
     <string name="forgot_subtitle">We e-mail you a code and you create a new password.</string>
     <string name="forgot_title">Forgot your password?</string>
     <string name="google_continue">Continue with Google</string>
@@ -212,6 +209,7 @@
     <string name="pay_purchase_prefix">Purchase of %1$s ·\u0020</string>
     <string name="pay_register_amount">Record %1$s</string>
     <string name="pay_registered">Payment of %1$s recorded.</string>
+    <string name="pay_done">Payment recorded</string>
     <string name="pay_settles">Pays off the installment</string>
     <string name="pay_subtitle">%1$s · %2$s open</string>
     <string name="pay_this_installment">This installment</string>
@@ -368,6 +366,7 @@
     <string name="sale_pick_customer">Choose customer</string>
     <string name="sale_recorded">Sale of %1$s recorded.</string>
     <string name="sale_save">Save sale</string>
+    <string name="sale_saved_done">Sale saved</string>
     <string name="sale_save_changes">Save changes</string>
     <string name="sale_plan_installments">%1$d installments</string>
     <string name="sale_updated">Purchase updated.</string>
@@ -391,13 +390,11 @@
     <string name="setup_subtitle">The name shows on receipts and payment reminders. You can change it later in Settings.</string>
     <string name="setup_title">What is your business called?</string>
     <string name="shop_name_required">Enter the business name.</string>
-    <string name="signin_busy">Signing in…</string>
     <string name="signin_button">Sign in</string>
     <string name="signin_create_account">Create account</string>
     <string name="signin_divider">or sign in with e-mail</string>
     <string name="signin_no_account">No account yet?</string>
     <string name="signin_title">Sign in</string>
-    <string name="signup_busy">Creating…</string>
     <string name="signup_button">Create account</string>
     <string name="signup_divider">or sign up with e-mail</string>
     <string name="signup_form_title">Your sign-in details</string>

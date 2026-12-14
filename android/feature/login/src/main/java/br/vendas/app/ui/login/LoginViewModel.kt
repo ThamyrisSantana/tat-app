@@ -55,6 +55,10 @@ class LoginViewModel @Inject constructor(
     var busy by mutableStateOf(false)
         private set
 
+    /** True while [busy] is the Google sign-in, so the e-mail button does not show its loading dots. */
+    var busyWithGoogle by mutableStateOf(false)
+        private set
+
     /** Seconds until another code can be requested. */
     var resendIn by mutableIntStateOf(0)
         private set
@@ -200,6 +204,7 @@ class LoginViewModel @Inject constructor(
     private fun launchStep(fromGoogle: Boolean = false, block: suspend () -> Unit) {
         if (busy) return
         busy = true
+        busyWithGoogle = fromGoogle
         error = null
         errorFromGoogle = fromGoogle
         viewModelScope.launch {
