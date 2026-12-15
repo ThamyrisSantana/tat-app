@@ -224,7 +224,17 @@
     <string name="pay_registered">Payment of %1$s recorded.</string>
     <string name="pay_done">Payment recorded</string>
     <string name="pay_settles">Pays off the installment</string>
-    <string name="pay_subtitle">%1$s · %2$s open</string>
+    <string name="pay_title">Payment from %1$s</string>
+    <string name="pay_by_installment">By installment</string>
+    <string name="pay_what_is_paid">What is being paid?</string>
+    <string name="pay_mark_all">Select all</string>
+    <string name="pay_unmark_all">Clear all</string>
+    <string name="pay_row_title">Installment %1$d/%2$d</string>
+    <string name="pay_row_due">Due %1$s</string>
+    <string name="pay_row_overdue">Was due %1$s</string>
+    <string name="pay_row_next">next</string>
+    <string name="pay_row_purchase">Purchase of %1$s</string>
+    <string name="pay_note_chip">Note</string>
     <string name="pay_this_installment">This installment</string>
     <string name="pay_will_remain">%1$s will remain</string>
     <string name="payment_cash">Upfront</string>
@@ -599,4 +609,8 @@
     <string name="date_use_today">Use today, %1$s</string>
     <string name="date_use_yesterday">Use yesterday, %1$s</string>
     <string name="date_use">Use %1$s</string>
+    <plurals name="pay_open_summary">
+        <item quantity="one">%1$s open · %2$d installment</item>
+        <item quantity="other">%1$s open · %2$d installments</item>
+    </plurals>
 </resources>
