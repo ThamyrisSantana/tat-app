@@ -46,4 +46,4 @@ Majors (for example supabase-kt 3 → 4, Room 2 → 3) get their own PR with the
 ## 5. Finish
 
 - PR body: the table from step 1 for this group, links to release notes, what to test on the phone. Merging needs the owner's OK.
-- Update versions mentioned in `.claude/docs/architecture.md` (technology table) and the README badges via `tat-docs-sync`, plus a `history.md` line.
+- Update versions mentioned in `.claude/docs/architecture.md` (technology table) and the README badges via `tat-docs-sync`.

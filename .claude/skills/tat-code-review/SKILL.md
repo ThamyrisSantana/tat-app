@@ -35,7 +35,7 @@ Goal: find real bugs and every place the change breaks a rule the owner has fixe
 | 10 | One `@HiltViewModel` per screen; business logic in `domain/` or `SalesSnapshot` with tests; composables only format; module rules: no Android in `core/domain`, no feature importing another feature, shared build settings in `build-logic` | architecture.md, ADR 0014 |
 | 11 | No secrets, no `local.properties`, no personal data in logs (run the quick part of `tat-security-audit`) | CLAUDE.md |
 | 12 | "Credit sale, not a loan" wording in any user or store text | product.md |
-| 13 | Docs updated in the same PR for every changed fact, plus a `history.md` line (`tat-docs-sync`) | CLAUDE.md |
+| 13 | Docs updated in the same PR for every changed fact (`tat-docs-sync`); no per-PR changelog file | CLAUDE.md |
 | 14 | Commits small, Conventional Commits, English, attribution lines; version bump in its own commit | CLAUDE.md |
 | 15 | A new migration is called out in the PR body and in `roadmap.md` as an owner step | CLAUDE.md |
 | 16 | CI green on the head commit | build-and-release.md |
