@@ -8,6 +8,11 @@
     <string name="overdue_see_customers">See overdue customers</string>
     <string name="stepper_decrease">Decrease</string>
     <string name="stepper_increase">Increase</string>
+    <string name="amount_past_due">%1$s past due</string>
+    <plurals name="customers_with_overdue">
+        <item quantity="one">%1$d customer overdue</item>
+        <item quantity="other">%1$d customers overdue</item>
+    </plurals>
     <plurals name="overdue_customers_count">
         <item quantity="one">%1$d customer with an overdue payment</item>
         <item quantity="other">%1$d customers with overdue payments</item>

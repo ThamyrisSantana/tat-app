@@ -27,7 +27,6 @@
     <string name="add_product_short">Item</string>
     <string name="add_sale">New sale</string>
     <string name="amount_late">%1$s late</string>
-    <string name="amount_past_due">%1$s past due</string>
     <string name="customer_next_due">Next: %1$s</string>
     <string name="customer_was_due">Was due %1$s</string>
     <string name="amount_overdue">%1$s overdue</string>
@@ -506,10 +505,6 @@
     <string name="notices_yesterday">Yesterday</string>
     <string name="notices_new">New</string>
     <string name="notices_footer">Notices stay on this phone only, up to the last %1$d. Tap one to see what is left to receive.</string>
-    <plurals name="customers_with_overdue">
-        <item quantity="one">%1$d customer overdue</item>
-        <item quantity="other">%1$d customers overdue</item>
-    </plurals>
     <plurals name="notices_unread">
         <item quantity="one">Notices, %1$d unread</item>
         <item quantity="other">Notices, %1$d unread</item>
