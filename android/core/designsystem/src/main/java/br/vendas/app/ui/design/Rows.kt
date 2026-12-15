@@ -145,10 +145,10 @@ fun ListRow(
 
 /** Amount on the right of a row, with an optional status pill under it. */
 @Composable
-fun AmountWithPill(amount: String, pill: String?, tone: Tone, modifier: Modifier = Modifier, amountColor: Color? = null) {
+fun AmountWithPill(amount: String, pill: String?, tone: Tone, modifier: Modifier = Modifier, amountColor: Color? = null, dot: Boolean = false) {
     Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(amount, style = AppTheme.type.amount, color = amountColor ?: AppTheme.colors.ink, maxLines = 1)
-        pill?.let { StatusPill(it, tone) }
+        pill?.let { StatusPill(it, tone, dot = dot) }
     }
 }
 
@@ -240,6 +240,38 @@ fun OverdueAlert(
                 Icon(AppIcons.ChevronRight, contentDescription = null, tint = colors.dangerText, modifier = Modifier.size(18.dp))
             }
         }
+    }
+}
+
+/**
+ * A light red strip over the Clientes list: a clock in a white circle, how many customers are late
+ * and how much is past due, and an arrow; the whole strip opens the late customers.
+ */
+@Composable
+fun OverdueStrip(customerCount: Int, total: Money, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = AppTheme.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(TileShape)
+            .background(colors.dangerBg)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(colors.card), contentAlignment = Alignment.Center) {
+            Icon(AppIcons.Clock, contentDescription = null, tint = colors.dangerText, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                pluralStringResource(R.plurals.customers_with_overdue, customerCount, customerCount),
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.dangerText,
+            )
+            Text(stringResource(R.string.amount_past_due, total.format()), style = MaterialTheme.typography.bodySmall, color = colors.dangerText)
+        }
+        Icon(AppIcons.ChevronRight, contentDescription = null, tint = colors.dangerText, modifier = Modifier.size(20.dp))
     }
 }
 

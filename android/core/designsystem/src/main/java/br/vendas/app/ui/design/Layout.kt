@@ -55,6 +55,8 @@ fun ScreenHeader(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    /** A short number in a grey pill beside a top-level title ("Clientes 7"). */
+    count: String? = null,
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -96,6 +98,15 @@ fun ScreenHeader(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.semantics { heading() },
                 )
+                count?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.neutralText,
+                        maxLines = 1,
+                        modifier = Modifier.padding(bottom = 4.dp).clip(PillShape).background(colors.neutralBg).padding(horizontal = 10.dp, vertical = 2.dp),
+                    )
+                }
                 subtitle?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = colors.muted, maxLines = 1, modifier = Modifier.padding(bottom = 5.dp))
                 }

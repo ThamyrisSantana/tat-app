@@ -17,6 +17,7 @@ import br.vendas.app.ui.design.HeroStyle
 import br.vendas.app.ui.design.KpiRow
 import br.vendas.app.ui.design.KpiTile
 import br.vendas.app.ui.design.OverdueAlert
+import br.vendas.app.ui.design.OverdueStrip
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.StatusPill
 import br.vendas.app.ui.design.TileStyle
@@ -63,6 +64,8 @@ private fun Tiles(fontScale: Float) = Specimen(fontScale) {
         StatusPill("Em aberto", Tone.INFO)
         StatusPill("Cancelada", Tone.NEUTRAL)
         StatusPill("Cadastro removido", Tone.WARNING, icon = AppIcons.PersonRemoved)
+        StatusPill("Em dia", Tone.SUCCESS, dot = true)
+        StatusPill("R$ 42,50 atrasado", Tone.DANGER, dot = true)
     }
     StateLabel("Panel")
     Panel {
@@ -75,6 +78,8 @@ private fun Tiles(fontScale: Float) = Specimen(fontScale) {
         names = listOf("Ana Souza", "Bruno Lima", "Carla Dias", "Davi Rocha"),
         onClick = {},
     )
+    StateLabel("OverdueStrip")
+    OverdueStrip(customerCount = 2, total = Money(10_250), onClick = {})
 }
 
 @Preview(name = "HeroCard", group = CatalogGroup.CARDS, widthDp = PREVIEW_WIDTH)
