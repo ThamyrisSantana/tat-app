@@ -34,7 +34,7 @@ This skill prepares the version on GitHub. Building and signing the `.aab` is th
 
 The Play Console text ("Novidades desta versão") is not written here: the owner asks for it with `tat-play-notes` when she publishes, so it covers whatever really went in.
 
-Also write `docs/releases/<versionName>.md` (in commit 2), from the PRs merged since the last version (`git log <last-tag>..HEAD --merges --oneline`; `history.md` is frozen and no longer lists them): first line `# TAT <versionName>`, then the version and code, "## What's new" in **English** (app labels quoted as on screen, in pt-BR, with a short gloss), "## Server update" when a migration is needed, and the contact line ("Questions or problems: …"), like the files already there. Public text: never the owner's name. CI fails without it, and after the merge the GitHub release workflow turns it into the tag `v<versionName>` and the release on GitHub.
+Also write `docs/releases/<versionName>.md` (in commit 2), from the PRs merged since the last version (`git log <last-tag>..HEAD --merges --oneline`): first line `# TAT <versionName>`, then the version and code, "## What's new" in **English** (app labels quoted as on screen, in pt-BR, with a short gloss), "## Server update" when a migration is needed, and the contact line ("Questions or problems: …"), like the files already there. Public text: never the owner's name. CI fails without it, and after the merge the GitHub release workflow turns it into the tag `v<versionName>` and the release on GitHub.
 
 ## 5. Open the PR
 

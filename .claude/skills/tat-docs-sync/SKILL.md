@@ -53,4 +53,4 @@ Docs are retrieved by topic: `CLAUDE.md` holds the rules and an index, each fact
   ```
 - Names in the docs exist in the code (`rg -n "<ClassOrFunction>" android supabase`).
 - Commit as `docs: …` in the same PR as the change when possible.
-- Never add a line to `.claude/docs/history.md`: it is frozen since 2026-12-15 (owner's decision). What changed is in the PR, `git log` and the version's release notes; why is in the PR body or an ADR.
+- There is no per-PR changelog (`.claude/docs/history.md` was removed on 2026-12-15, owner's decision; do not recreate it). What changed is in the PR, `git log` and the version's release notes; why is in the PR body or an ADR.
