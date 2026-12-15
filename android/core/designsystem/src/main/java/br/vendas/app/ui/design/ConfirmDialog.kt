@@ -81,6 +81,15 @@ fun ConfirmDialog(
     }
 }
 
+@Composable
+private fun ConfirmBody(message: String, error: String?) {
+    Text(message, style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.muted)
+    error?.let {
+        Spacer(Modifier.height(12.dp))
+        Text(it, style = AppTheme.type.message, color = AppTheme.colors.dangerText)
+    }
+}
+
 /** The icon on the left, the question and under it the message on the right. */
 @Composable
 private fun IconHeader(title: String, message: String, icon: ImageVector, danger: Boolean) {
