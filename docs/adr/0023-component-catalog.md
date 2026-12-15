@@ -21,7 +21,7 @@ Option 2. The previews live in `core/designsystem/.../ui/design/catalog/` (one f
 ## Consequences
 
 - A new or changed component gets a preview of each of its states in its category file, in the same PR (`design-system.md`). Previews are public functions, because Showkase calls them from `:catalog`.
-- Dialogs are previewed through their card without the window (`ConfirmDialogCard`); bottom sheets (`PickerSheet`) are not previewed.
+- Dialogs are previewed through their card without the window (`ConfirmDialogCard`); bottom sheets (`PickerSheet`) are not previewed. Update 2026-12-14: every modal became a bottom sheet (`AppSheet`), previewed without its window through `SheetCard`.
 - `testDebugUnitTest` also renders every preview (Robolectric), so a preview that crashes fails the unit tests. The "Screenshots (design system)" job lists changed components but does not fail: a visual change can be intended. Reference images expire with the artifact (90 days); the next `master` run records them again.
 - Showkase's processor runs through KSP: on a Kotlin or KSP update, `:catalog:assembleDebug` in CI is where an incompatibility shows. If Showkase stops working, the previews and the screenshot tests still stand on their own.
 - Files: `android/catalog/`, `android/core/designsystem/build.gradle.kts` (Showkase metadata, Roborazzi), `.github/workflows/ci.yml` (catalog build, Screenshots job), `gradle/libs.versions.toml`.
