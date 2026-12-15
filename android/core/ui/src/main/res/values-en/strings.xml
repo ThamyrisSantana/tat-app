@@ -24,6 +24,9 @@
     <string name="add_customer_short">Customer</string>
     <string name="add_product_short">Item</string>
     <string name="add_sale">New sale</string>
+    <string name="amount_late">%1$s late</string>
+    <string name="customer_next_due">Next: %1$s</string>
+    <string name="customer_was_due">Was due %1$s</string>
     <string name="amount_overdue">%1$s overdue</string>
     <string name="banner_demo">Demo mode: sample data, erased when the app closes.</string>
     <string name="banner_offline">Offline.</string>
@@ -417,7 +420,6 @@
     <string name="signup_subtitle">It takes a minute. Then just add your customers.</string>
     <string name="signup_title">Create your account</string>
     <string name="sort_amount">Highest amount</string>
-    <string name="sort_label">Sort:</string>
     <string name="sort_name">Name A–Z</string>
     <string name="status_canceled">Canceled</string>
     <string name="status_missing">%1$s left</string>

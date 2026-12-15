@@ -37,6 +37,7 @@ object AppIcons {
     private const val CALENDAR = "M5 4.5h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM16 2.5v4M8 2.5v4M3 10h18"
 
     val Calendar by icon(CALENDAR)
+    val Clock by icon("M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", "M12 7v5l3 2")
 
     /** Installments to receive. */
     val CalendarCheck by icon(CALENDAR, "M9 15.5l2 2 4-4")

@@ -25,6 +25,9 @@
     <string name="add_customer_short">Cliente</string>
     <string name="add_product_short">Item</string>
     <string name="add_sale">Nova venda</string>
+    <string name="amount_late">%1$s atrasado</string>
+    <string name="customer_next_due">Próxima: %1$s</string>
+    <string name="customer_was_due">Venceu %1$s</string>
     <string name="amount_overdue">%1$s em atraso</string>
     <string name="banner_demo">Modo demonstração: dados de exemplo, apagados ao fechar o app.</string>
     <string name="banner_offline">Sem internet.</string>
@@ -418,7 +421,6 @@
     <string name="signup_subtitle">Leva um minuto. Depois é só cadastrar a sua clientela.</string>
     <string name="signup_title">Crie sua conta</string>
     <string name="sort_amount">Maior valor</string>
-    <string name="sort_label">Ordenar:</string>
     <string name="sort_name">Nome A–Z</string>
     <string name="status_canceled">Cancelada</string>
     <string name="status_missing">Falta %1$s</string>

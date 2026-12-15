@@ -148,6 +148,7 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                         onOpenCustomer = { navController.navigate(CustomerRoute(it)) },
                         onBack = if (filtered) ({ navController.popBackStack() }) else null,
                         onAddCustomer = { navController.navigate(CustomerFormRoute()) },
+                        onOpenOverdue = { navController.navigate(CustomersRoute(overdueOnly = true)) },
                     )
                 }
                 screen<ReceivablesRoute> {
