@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -113,17 +111,9 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
         }
     }
 
-    val undoLabel = stringResource(R.string.action_undo)
     LaunchedEffect(Unit) {
         // A new message replaces the one on screen.
-        root.messages.collectLatest { message ->
-            val result = snackbarHostState.showSnackbar(
-                message = message.text,
-                actionLabel = if (message.undo != null) undoLabel else null,
-                duration = if (message.undo != null) SnackbarDuration.Long else SnackbarDuration.Short,
-            )
-            if (result == SnackbarResult.ActionPerformed) root.undo(message)
-        }
+        root.messages.collectLatest { message -> snackbarHostState.showSnackbar(message.text) }
     }
 
     Scaffold(
@@ -232,11 +222,8 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
 
             val showNavBar = TOP_LEVEL.any { destination.isOn(it.routeClass) } &&
                 !(destination.isOn(CustomersRoute::class) && backStack?.toRoute<CustomersRoute>()?.overdueOnly == true)
-            // Bottom of the screen, from top to bottom: messages, navigation bar with "Nova venda".
+            // Bottom of the screen: the navigation bar with "Nova venda".
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                SnackbarHost(snackbarHostState) { data ->
-                    Toast(data, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
-                }
                 if (showNavBar) {
                     NavBar(
                         destination = destination,
@@ -246,6 +233,11 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                 } else {
                     Spacer(Modifier.navigationBarsPadding())
                 }
+            }
+            // Messages at the top, over the screen's header, so they never cover a screen's
+            // bottom buttons (a save in progress, the payment celebration) or the navigation bar.
+            SnackbarHost(snackbarHostState, Modifier.align(Alignment.TopCenter)) { data ->
+                Toast(data, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
             }
         }
     }

@@ -9,7 +9,7 @@ Read this when a task touches installments, payments, editing, cancelling or del
 | Installment plan | `public.create_purchase` | `domain/InstallmentPlan.kt` | `shared/rule-cases/installment-plan.json` (both sides), `InstallmentPlanTest` |
 | Interest | `public.create_purchase`, `public.update_purchase` | `domain/Interest.kt` (via `buildPurchase`) | `shared/rule-cases/interest.json` (both sides), `InterestTest`, `purchases.test.mjs`, `DemoEditPurchaseTest` |
 | Payment split | `public.register_payment` | `domain/PaymentAllocator.kt` | `shared/rule-cases/payments.json` (both sides), `PaymentAllocatorTest`, `payments.test.mjs` |
-| Undo payment | `public.delete_payment` | `DemoRepository` | `payments.test.mjs` |
+| Remove payment | `public.delete_payment` | `DemoRepository` | `payments.test.mjs` |
 | Cancel sale | `public.cancel_purchase` | `DemoRepository` | |
 | Edit sale | `public.update_purchase`, `public.update_purchase_details` | `DemoRepository` | `purchases.test.mjs`, `DemoEditPurchaseTest`, `CartOfTest` |
 | Delete sale | `public.delete_purchase` | `DemoRepository` | `purchases.test.mjs`, `DemoDeletePurchaseTest` |
@@ -41,9 +41,9 @@ Read this when a task touches installments, payments, editing, cancelling or del
 - `PaymentAllocator` takes `paidOn`. Callers: `PaymentSheet` (preview) and `DemoRepository`.
 - Payments made before migration 6 keep their old allocation.
 
-## Undo or delete a payment
+## Remove a payment
 
-The installments it paid go back to open (`public.delete_payment`). The snackbar's Desfazer and the payment row's remove both use it, with a `ConfirmDialog` on the row.
+The installments it paid go back to open (`public.delete_payment`). The payment row's remove uses it, with a `ConfirmDialog`. (Until 0.13.4 the message after a payment also had Desfazer; the owner removed it.)
 
 ## Cancel a sale
 

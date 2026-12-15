@@ -8,8 +8,10 @@ import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
@@ -31,6 +33,7 @@ import br.vendas.app.domain.Money
 import br.vendas.app.domain.SHOP_CLOCK
 import br.vendas.app.domain.today
 import br.vendas.app.reminders.ReminderInbox
+import br.vendas.app.ui.design.TOAST_TAG
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertEquals
@@ -115,7 +118,7 @@ class AppFlowTest {
     }
 
     @Test
-    fun paymentCanBeUndoneFromTheMessage() {
+    fun paymentMessageClosesWithTheX() {
         openCustomer("Ana Lima")
         compose.onNodeWithText("Registrar pagamento").performClick()
         compose.onNodeWithText("Valor recebido").performTextClearance()
@@ -124,12 +127,10 @@ class AppFlowTest {
 
         waitForText("Pagamento de R$ 50,00 registrado.")
         waitForText("R$ 35,00", exact = true)
-        compose.onNodeWithText("Desfazer").performClick()
-
-        // Undo removes the payment: the balance is the full R$ 85,00 again.
-        waitForText("Pagamento desfeito.")
-        waitForText("R$ 85,00", exact = true)
-        waitUntilGone("R$ 35,00")
+        // The message has only the X (no Desfazer), and the X puts it away at once.
+        assertTrue(compose.onAllNodesWithText("Desfazer").fetchSemanticsNodes().isEmpty())
+        compose.onNode(hasContentDescription("Fechar") and hasAnyAncestor(hasTestTag(TOAST_TAG))).performClick()
+        waitUntilGone("Pagamento de R$ 50,00 registrado.")
     }
 
     @Test
@@ -208,17 +209,16 @@ class AppFlowTest {
         compose.onNodeWithContentDescription("Mais parcelas").performClick()
 
         compose.onNodeWithText("3x").assertIsDisplayed()
-        // The summary, then one chip per installment ("1ª · 04/01 · R$ 20,00").
-        compose.onNodeWithText("3x de R$ 20,00").assertIsDisplayed()
-        val chips = hasText("ª · ", substring = true) and hasText("R$ 20,00", substring = true)
-        assertEquals(3, compose.onAllNodes(chips).fetchSemanticsNodes().size)
+        // "Como fica": one row per installment, its number and date ("1ª · 04/jan") beside its amount.
+        assertEquals(3, compose.onAllNodes(hasText("ª · ", substring = true)).fetchSemanticsNodes().size)
+        assertEquals(3, compose.onAllNodes(hasText("R$ 20,00")).fetchSemanticsNodes().size)
 
         compose.onNodeWithText("Salvar venda").performClick()
         waitForText("R$ 145,00", exact = true)
     }
 
     @Test
-    fun newSaleFromHomePicksTheCustomerAndCanBeUndone() {
+    fun newSaleFromHomePicksTheCustomer() {
         waitForDescription("Nova venda")
         compose.onNodeWithContentDescription("Nova venda").performClick()
         waitForText("Quem está comprando?")
@@ -230,8 +230,6 @@ class AppFlowTest {
         compose.onNodeWithText("Salvar venda").performClick()
 
         waitForText("Venda de R$ 60,00 registrada.")
-        compose.onNodeWithText("Desfazer").performClick()
-        waitForText("Venda cancelada.")
     }
 
     @Test

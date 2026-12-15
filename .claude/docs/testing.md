@@ -14,7 +14,7 @@ Read this when a task adds or runs tests, or asks what has been verified.
 
 Unit test files: `MoneyTest`, `PhoneNumbersTest`, `InstallmentPlanTest`, `PaymentAllocatorTest`, `PaymentCoverageTest`, `JoinNumbersTest`, `ReportsTest`, `SalesSnapshotTest`, `AuthStateTest`, `CartOfTest`, `UnsavedSaleTest`, `DemoEditPurchaseTest`, `DemoDeletePurchaseTest`, `SharedRuleCasesTest`, `ProductListViewModelTest`, `NewPurchaseViewModelTest`, `NewPurchaseProcessDeathTest`, `PurchaseDetailViewModelTest`, `DashboardViewModelTest`, `CustomerDetailViewModelTest`, `CustomerListViewModelTest`, `CustomerFormViewModelTest`, `ReceivablesViewModelTest`, `ReceiptViewModelTest`, `ReportsViewModelTest`, `NoticesViewModelTest`, `LoginViewModelTest`, `SettingsViewModelTest`, `ShopSetupViewModelTest`, `RootViewModelTest` (in `:app`), `AppUpdateViewModelTest`, `SettingsRepositoryTest`, `CrashScrubberTest`.
 
-UI flows covered: dashboard and late installments, partial payment and undoing a payment, receipt, new customer (and a duplicate number), new sale from home and from a customer (with undo), creating a missing product, editing and deleting a sale without payments, Relatórios (month, year, receivables), the offline banner (with and without a saved copy, gone when the connection returns), and unsent writes (the count, and a refused one explained and discarded).
+UI flows covered: dashboard and late installments, partial payment and closing its message with the X, receipt, new customer (and a duplicate number), new sale from home and from a customer, creating a missing product, editing and deleting a sale without payments, Relatórios (month, year, receivables), the offline banner (with and without a saved copy, gone when the connection returns), and unsent writes (the count, and a refused one explained and discarded).
 
 Database test files: `rls.test.mjs`, `payments.test.mjs`, `purchases.test.mjs`, `shared-cases.test.mjs`, `sync.test.mjs`, `offline.test.mjs`, `rate-limits.test.mjs`, `money-writes.test.mjs` (sellers cannot write the money tables directly), with `helpers.mjs` (which loads every file in `supabase/migrations` by name order, so a new migration is tested without registering it).
 
@@ -31,7 +31,7 @@ ViewModels are tested on the JVM, without Android, with the helpers in the `:cor
 - A ViewModel that reads a navigation route takes the route (or just its id) in an `internal` constructor (as `NewPurchaseViewModel`, `PurchaseDetailViewModel`, `CustomerDetailViewModel`); one that reads `SettingsRepository` (which needs Android storage) takes its `settings` `StateFlow` there instead (`DashboardViewModel`, `ReceiptViewModel`); the `@Inject` constructor reads it from `SavedStateHandle`, which needs Android. The internal constructor can also take a `SavedStateHandle()` (plain constructor, works on the JVM); to simulate process death, copy its values into a new handle and build a new ViewModel (`NewPurchaseProcessDeathTest`).
 - `AppUpdateViewModel` talks to Google Play through `UpdateSource` (`PlayUpdateSource` wraps `AppUpdateManager`, whose `Task` answers need Android's main thread); its test passes a fake source and fake `UpdateOffer`s. `LoginViewModel`'s fields are Compose `TextFieldState`s, which work on the JVM: fill them with `setTextAndPlaceCursorAtEnd`. The 60-second wait for another code is checked with `advanceTimeBy` and `runCurrent`.
 
-Each screen's test covers: loading, an error (and retry), saving, and undo where the screen offers it.
+Each screen's test covers: loading, an error (and retry), and saving.
 
 ## Rules
 

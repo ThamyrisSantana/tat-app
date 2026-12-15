@@ -38,7 +38,10 @@ import br.vendas.app.ui.design.SheetActions
 import br.vendas.app.ui.theme.AppTheme
 import java.time.LocalDate
 
-/** A compact pill with a calendar icon and the date ("20/05"); tapping it opens a calendar. */
+/**
+ * A compact pill with a calendar icon and the date ("20/05"); tapping it opens a calendar. [text]
+ * replaces the date on the pill ("Hoje, 20/05"); TalkBack still reads the full date.
+ */
 @Composable
 fun DateChip(
     date: LocalDate,
@@ -46,6 +49,7 @@ fun DateChip(
     contentDescription: String,
     modifier: Modifier = Modifier,
     background: Color = AppTheme.colors.sunken,
+    text: String = date.formatShort(),
 ) {
     var open by remember { mutableStateOf(false) }
     val description = "$contentDescription: ${date.formatFull()}"
@@ -61,7 +65,7 @@ fun DateChip(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(AppIcons.Calendar, contentDescription = null, tint = AppTheme.colors.inverseCard, modifier = Modifier.size(16.dp))
-        Text(date.formatShort(), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = AppTheme.colors.ink)
+        Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = AppTheme.colors.ink)
     }
     if (open) CalendarDialog(date, onDateChange, onDismiss = { open = false })
 }

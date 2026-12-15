@@ -13,12 +13,15 @@
     <string name="action_saved">Salvo</string>
     <string name="action_search">Buscar</string>
     <string name="action_try_again">Tentar de novo</string>
+    <string name="date_today_short">Hoje, %1$s</string>
+    <string name="interest_optional">Opcional</string>
     <string name="load_failed_title">Não deu para carregar</string>
     <string name="load_offline_title">Sem internet</string>
     <string name="load_gone_title">Isso não está mais aqui</string>
     <string name="loading">Carregando</string>
+    <string name="plan_preview_title">Como fica</string>
+    <string name="plan_row">%1$dª · %2$s</string>
     <string name="refresh_failed">Não deu para atualizar. Os dados podem estar desatualizados.</string>
-    <string name="action_undo">Desfazer</string>
     <string name="add_customer">Cadastrar cliente</string>
     <string name="add_product">Novo item</string>
     <string name="add_customer_short">Cliente</string>
@@ -136,7 +139,6 @@
     <string name="filter_settled">Nada em aberto</string>
     <string name="first_due_date">1º vencimento</string>
     <string name="interest_field">Juros sobre o total</string>
-    <string name="interest_field_hint">Opcional. Ex.: 10 para 10%%.</string>
     <string name="interest_added">+ %1$s de juros</string>
     <string name="interest_invalid">Use um número de 0 a 100, com até 2 casas decimais.</string>
     <string name="sale_interest_invalid">Confira os juros: use um número de 0 a 100, com até 2 casas decimais.</string>
@@ -187,7 +189,7 @@
     <string name="no_installment_purchases">Nenhuma compra a prazo ainda.</string>
     <string name="no_payments">Nenhum pagamento registrado.</string>
     <string name="no_purchases">Nenhuma compra registrada.</string>
-    <string name="notes_add">+ Adicionar observação</string>
+    <string name="notes_add">Adicionar observação</string>
     <string name="notes_prefix">Obs.: %1$s</string>
     <string name="nothing_open">Nada em aberto</string>
     <string name="on_time">Em dia</string>
@@ -220,7 +222,6 @@
     <string name="pay_settles">Quita a parcela</string>
     <string name="pay_subtitle">%1$s · em aberto %2$s</string>
     <string name="pay_this_installment">Esta parcela</string>
-    <string name="pay_undone">Pagamento desfeito.</string>
     <string name="pay_will_remain">Faltarão %1$s</string>
     <string name="payment_cash">À vista</string>
     <string name="payment_installments">A prazo</string>
@@ -248,9 +249,6 @@
     <string name="picker_save_add">Salvar e adicionar</string>
     <string name="picker_save_choose">Salvar e escolher</string>
     <string name="picker_who">Quem está comprando?</string>
-    <string name="plan_chip">%1$dª · %2$s · %3$s</string>
-    <string name="plan_equal">%1$dx de %2$s</string>
-    <string name="plan_first_differs">1x de %1$s + %2$dx de %3$s</string>
     <string name="price_invalid">Preço inválido. Ex.: 59,90</string>
     <string name="product_active_switch">Disponível para venda</string>
     <string name="product_add">Adicionar item</string>
@@ -358,7 +356,6 @@
     <string name="reset_title">Crie uma senha nova</string>
     <string name="sale_add_product">Adicione pelo menos um item.</string>
     <string name="sale_amount_too_low">Valor baixo demais para %1$d parcelas.</string>
-    <string name="sale_canceled">Venda cancelada.</string>
     <string name="sale_deleted">Venda apagada.</string>
     <string name="sale_choose_customer">Escolha quem está comprando.</string>
     <string name="sale_due_before_purchase">O 1º vencimento não pode ser antes da compra.</string>
@@ -428,7 +425,6 @@
     <string name="total_owed">Total devido</string>
     <string name="total_to_receive">Total a receber</string>
     <string name="two_parts">%1$s · %2$s</string>
-    <string name="undo_failed">Não foi possível desfazer: %1$s</string>
     <string name="browser_missing">Não encontrei um navegador neste celular para abrir a página.</string>
     <string name="legal_terms">Termos de uso</string>
     <string name="legal_privacy">Política de privacidade</string>
