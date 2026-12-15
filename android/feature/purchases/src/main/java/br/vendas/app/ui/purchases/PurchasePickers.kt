@@ -34,14 +34,13 @@ import br.vendas.app.domain.PhoneNumbers
 import br.vendas.app.domain.Product
 import br.vendas.app.ui.common.matchesSearch
 import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.AppSheet
 import br.vendas.app.ui.design.Avatar
-import br.vendas.app.ui.design.DialogConfirmButton
-import br.vendas.app.ui.design.DialogDismissButton
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
-import br.vendas.app.ui.design.PickerSheet
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
+import br.vendas.app.ui.design.SheetActions
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.core.designsystem.R as DesignR
@@ -86,16 +85,17 @@ internal fun CustomerPicker(
         }
     }
 
-    PickerSheet(
+    AppSheet(
         title = stringResource(if (formName == null) R.string.picker_who else R.string.add_customer),
         onDismiss = onDismiss,
         footer = {
             if (formName != null) {
-                DialogDismissButton(stringResource(DesignR.string.action_back), onClick = { newName = null }, enabled = !creating)
-                DialogConfirmButton(
-                    stringResource(R.string.picker_save_choose),
-                    onClick = { onCreate(formName, newPhone) },
-                    enabled = formName.isNotBlank() && newPhone.isNotBlank(),
+                SheetActions(
+                    dismissText = stringResource(DesignR.string.action_back),
+                    onDismiss = { newName = null },
+                    confirmText = stringResource(R.string.picker_save_choose),
+                    onConfirm = { onCreate(formName, newPhone) },
+                    confirmEnabled = formName.isNotBlank() && newPhone.isNotBlank(),
                     busy = creating,
                 )
             }
@@ -238,16 +238,17 @@ internal fun ProductPicker(
         if (formError == null && price != null) onCreate(name.trim(), price)
     }
 
-    PickerSheet(
+    AppSheet(
         title = stringResource(if (creatingName == null) R.string.picker_choose_product else R.string.add_product),
         onDismiss = onDismiss,
         footer = {
             if (creatingName != null) {
-                DialogDismissButton(stringResource(DesignR.string.action_back), onClick = { newProductName = null }, enabled = !creating)
-                DialogConfirmButton(
-                    stringResource(R.string.picker_save_add),
-                    onClick = { save(creatingName) },
-                    enabled = creatingName.isNotBlank() && newProductPrice.isNotBlank(),
+                SheetActions(
+                    dismissText = stringResource(DesignR.string.action_back),
+                    onDismiss = { newProductName = null },
+                    confirmText = stringResource(R.string.picker_save_add),
+                    onConfirm = { save(creatingName) },
+                    confirmEnabled = creatingName.isNotBlank() && newProductPrice.isNotBlank(),
                     busy = creating,
                 )
             }

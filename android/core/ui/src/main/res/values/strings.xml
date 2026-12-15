@@ -254,17 +254,17 @@
     <string name="plan_equal">%1$dx de %2$s</string>
     <string name="plan_first_differs">1x de %1$s + %2$dx de %3$s</string>
     <string name="price_invalid">Preço inválido. Ex.: 59,90</string>
-    <string name="product_active_switch">Ativo (aparece nas vendas)</string>
+    <string name="product_active_switch">Disponível para venda</string>
     <string name="product_add">Adicionar item</string>
     <string name="product_disabled">Desativado</string>
     <string name="product_edit">Editar item</string>
     <string name="product_inactive">Inativo</string>
     <string name="product_delete">Apagar item</string>
-    <string name="product_delete_in_sales">Não dá para apagar: este item já aparece em vendas. Desligue \"Ativo\" para ele não aparecer nas vendas novas.</string>
+    <string name="product_delete_in_sales">este item já está em vendas. Desligue “Disponível para venda” para escondê-lo das vendas novas.</string>
     <string name="product_delete_title">Apagar este item?</string>
     <string name="product_delete_body">%1$s sai do seu catálogo. Não dá para desfazer.</string>
     <string name="product_delete_confirm">Apagar para sempre</string>
-    <string name="product_price_note">Mudar o preço não altera compras já registradas.</string>
+    <string name="product_price_note">Mudar o preço não altera vendas já registradas.</string>
     <string name="products_empty">Seu catálogo ainda está vazio. Cadastre seus produtos e serviços.</string>
     <string name="products_search">Buscar no catálogo</string>
     <string name="products_no_match">Nenhum item com esse nome.</string>
@@ -611,4 +611,9 @@
         <item>À vista</item>
         <item>Parcelado</item>
     </string-array>
+    <string name="product_active_supporting">Aparece ao escolher itens numa venda</string>
+    <string name="product_price_label">Preço</string>
+    <string name="product_delete_in_sales_title">Não dá para apagar</string>
+    <string name="price_prefix" translatable="false">R$</string>
+    <string name="date_pick_title">Escolher data</string>
 </resources>

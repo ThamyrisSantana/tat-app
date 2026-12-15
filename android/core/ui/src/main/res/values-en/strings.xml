@@ -253,17 +253,17 @@
     <string name="plan_equal">%1$d × %2$s</string>
     <string name="plan_first_differs">1 × %1$s + %2$d × %3$s</string>
     <string name="price_invalid">Invalid price. E.g. 59.90</string>
-    <string name="product_active_switch">Active (shows in sales)</string>
+    <string name="product_active_switch">Available for sale</string>
     <string name="product_add">Add item</string>
     <string name="product_disabled">Disabled</string>
     <string name="product_edit">Edit item</string>
     <string name="product_inactive">Inactive</string>
     <string name="product_delete">Delete item</string>
-    <string name="product_delete_in_sales">It cannot be deleted: this item is already in sales. Turn off \"Active\" so it does not show in new sales.</string>
+    <string name="product_delete_in_sales">this item is already in sales. Turn off “Available for sale” to hide it from new sales.</string>
     <string name="product_delete_title">Delete this item?</string>
     <string name="product_delete_body">%1$s leaves your catalog. This cannot be undone.</string>
     <string name="product_delete_confirm">Delete for good</string>
-    <string name="product_price_note">Changing the price does not change purchases already recorded.</string>
+    <string name="product_price_note">Changing the price does not change sales already recorded.</string>
     <string name="products_empty">Your catalog is empty. Add your products and services.</string>
     <string name="products_search">Search the catalog</string>
     <string name="products_no_match">No item with that name.</string>
@@ -594,4 +594,8 @@
         <item>Cash</item>
         <item>Installments</item>
     </string-array>
+    <string name="product_active_supporting">Shows when picking items for a sale</string>
+    <string name="product_price_label">Price</string>
+    <string name="product_delete_in_sales_title">It cannot be deleted</string>
+    <string name="date_pick_title">Pick a date</string>
 </resources>
