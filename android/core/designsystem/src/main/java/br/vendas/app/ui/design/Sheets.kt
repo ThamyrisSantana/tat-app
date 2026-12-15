@@ -54,6 +54,11 @@ fun AppSheet(
     dismissible: Boolean = true,
     /** Drawn before the title, on its left ([ConfirmDialog]'s icon). */
     leading: (@Composable () -> Unit)? = null,
+    /**
+     * Drawn instead of the title row, without the X (back, swiping down and tapping outside still
+     * close it): [ConfirmDialog] with the message under the title.
+     */
+    header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -75,7 +80,7 @@ fun AppSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
         ) {
-            SheetTitle(title, onClose = if (dismissible) onDismiss else null, leading = leading)
+            if (header != null) header() else SheetTitle(title, onClose = if (dismissible) onDismiss else null, leading = leading)
             Column(Modifier.padding(top = 16.dp), content = content)
             if (footer != null) {
                 Box(Modifier.fillMaxWidth().padding(top = 20.dp)) { footer() }
@@ -97,7 +102,7 @@ fun SheetTitle(text: String, onClose: (() -> Unit)?, leading: (@Composable () ->
         }
         Text(
             text,
-            style = AppTheme.type.screenTitle.copy(fontSize = AppTheme.type.screenTitle.fontSize * SHEET_TITLE_SCALE),
+            style = sheetTitleStyle(),
             color = AppTheme.colors.ink,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
@@ -110,6 +115,9 @@ fun SheetTitle(text: String, onClose: (() -> Unit)?, leading: (@Composable () ->
 
 /** The sheet title is a little smaller than a screen's (22 instead of 24). */
 private const val SHEET_TITLE_SCALE = 0.92f
+
+@Composable
+internal fun sheetTitleStyle() = AppTheme.type.screenTitle.copy(fontSize = AppTheme.type.screenTitle.fontSize * SHEET_TITLE_SCALE)
 
 /** The X: a 44dp grey rounded square inside a 48dp touch target. */
 @Composable
@@ -126,8 +134,8 @@ private fun SheetCloseButton(icon: ImageVector, contentDescription: String, onCl
 
 /**
  * The buttons at the bottom of a sheet: the way out outlined on the left ("Cancelar", "Voltar")
- * and the action on the right, twice as wide, deep navy like the navigation bar ([danger] makes it
- * red). With large text they stack, the action on top, so neither label gets cut.
+ * and the action on the right, twice as wide unless [evenSplit], deep navy like the navigation
+ * bar ([danger] makes it red). With large text they stack, the action on top, so neither label gets cut.
  */
 @Composable
 fun SheetActions(
@@ -141,6 +149,8 @@ fun SheetActions(
     danger: Boolean = false,
     doneText: String? = null,
     celebrate: Boolean = false,
+    /** Both buttons the same width, for a long way out ("Continuar editando"). */
+    evenSplit: Boolean = false,
 ) {
     val stacked = LocalDensity.current.fontScale > STACK_FROM_FONT_SCALE
     val confirm = @Composable { modifier: Modifier ->
@@ -175,7 +185,7 @@ fun SheetActions(
     } else {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             dismiss(Modifier.weight(1f))
-            confirm(Modifier.weight(2f))
+            confirm(Modifier.weight(if (evenSplit) 1f else 2f))
         }
     }
 }
