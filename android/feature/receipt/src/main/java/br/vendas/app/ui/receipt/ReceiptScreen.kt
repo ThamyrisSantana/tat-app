@@ -44,7 +44,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.vendas.app.core.ui.R
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.sendImageOnWhatsApp
-import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.ScreenHeader
@@ -58,7 +57,7 @@ import java.io.File
  * Shows the purchase as a receipt. The seller can send it straight to the
  * customer's WhatsApp chat, share it with any app, or save it as a PNG.
  * Opened from "Cobrar", it goes to the chat by itself as soon as it is drawn,
- * with a text listing what is still open; the seller only taps send in WhatsApp.
+ * with a short greeting; the seller only taps send in WhatsApp.
  */
 @Composable
 fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewModel()) {
@@ -107,11 +106,10 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                     }
                 }
                 val firstName = data.customer.name.trim().substringBefore(' ')
-                val today = today()
                 suspend fun sendToChat() {
                     val bitmap = capture()
                     val uri = withContext(Dispatchers.IO) { cacheForSharing(context, bitmap, fileName(data, filePrefix)) }
-                    sendToCustomer(context, uri, data.customer.phone, viewModel.caption(data, today))
+                    sendToCustomer(context, uri, data.customer.phone, viewModel.caption(data))
                 }
                 LaunchedEffect(Unit) {
                     if (viewModel.charge && !autoSent) {

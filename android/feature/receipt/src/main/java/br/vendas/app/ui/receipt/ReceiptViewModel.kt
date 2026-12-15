@@ -16,7 +16,6 @@ import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.navigation.ReceiptRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.StateFlow
-import java.time.LocalDate
 import javax.inject.Inject
 
 data class ReceiptData(val purchase: Purchase, val customer: Customer)
@@ -48,27 +47,10 @@ class ReceiptViewModel internal constructor(
         ReceiptData(purchase, snapshot.customer(purchase.customerId))
     }
 
-    /** The text that goes with the image: a thank-you, or a reminder of what is still open when charging. */
-    fun caption(data: ReceiptData, today: LocalDate): String {
+    /** The text that goes with the image: a greeting; when charging, the receipt itself shows what is open. */
+    fun caption(data: ReceiptData): String {
         val firstName = data.customer.name.trim().substringBefore(' ')
         val date = data.purchase.purchaseDate.formatShort()
-        return if (charge) chargeCaption(data, firstName, date, today) else text.get(R.string.receipt_caption, firstName, date)
-    }
-
-    private fun chargeCaption(data: ReceiptData, firstName: String, date: String, today: LocalDate): String {
-        val purchase = data.purchase
-        val lines = purchase.installments
-            .filterNot { it.isPaid }
-            .sortedBy { it.dueDate }
-            .joinToString("\n") { installment ->
-                text.get(
-                    if (installment.isOverdue(today)) R.string.charge_line_overdue else R.string.charge_line,
-                    installment.number,
-                    purchase.installmentCount,
-                    installment.remaining.format(),
-                    installment.dueDate.formatShort(),
-                )
-            }
-        return text.get(R.string.charge_caption, firstName, date, lines, purchase.openAmount.format())
+        return text.get(if (charge) R.string.charge_caption else R.string.receipt_caption, firstName, date)
     }
 }
