@@ -1,6 +1,7 @@
 package br.vendas.app.data
 
 import br.vendas.app.domain.Customer
+import br.vendas.app.domain.InstallmentNotOpenException
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPayment
 import br.vendas.app.domain.NewPurchase
@@ -118,6 +119,55 @@ class OfflineFirstRepositoryTest {
         assertTrue(error is PaymentExceedsOpenAmountException)
         assertTrue(repository.pendingWrites.value.isEmpty())
         assertTrue(server.data.payments.isEmpty())
+    }
+
+    @Test
+    fun offlineTickedInstallmentsArePaidAloneAndSentAsOnePayment() = runTest {
+        goOffline()
+        val saleId = repository.createPurchase(sale)
+        val (first, second, third) = repository.purchase(saleId).installments
+
+        repository.registerPayment(NewPayment("ana", Money(2000), day, installmentIds = listOf(third.id, first.id)))
+
+        val shown = repository.purchase(saleId).installments
+        assertEquals(listOf(Money(1000), Money(0), Money(1000)), shown.map { it.paidAmount })
+        server.online = true
+        repository.sendPending()
+        assertEquals(1, server.data.payments.size)
+        assertEquals(setOf(first.id, third.id), server.data.payments.single().allocations.map { it.installmentId }.toSet())
+        assertEquals(Money(0), repository.purchase(saleId).installments.first { it.id == second.id }.paidAmount)
+    }
+
+    @Test
+    fun aPaymentTickedOnASaleStillInTheQueueIsSentWithTheServersInstallmentIds() = runTest {
+        server.ownInstallmentIds = true
+        goOffline()
+        val saleId = repository.createPurchase(sale)
+        val third = repository.purchase(saleId).installments.last()
+        repository.registerPayment(NewPayment("ana", Money(1000), day, installmentIds = listOf(third.id)))
+
+        server.online = true
+        val result = repository.sendPending()
+
+        assertEquals(2, result.sent)
+        val onServer = server.data.purchases.single().installments
+        assertEquals(listOf(onServer.last().id), server.data.payments.single().allocations.map { it.installmentId })
+        assertEquals(listOf(Money(0), Money(0), Money(1000)), repository.purchase(saleId).installments.map { it.paidAmount })
+    }
+
+    @Test
+    fun aTickedInstallmentThatIsNotOpenIsRefusedBeforeQueueing() = runTest {
+        repository.snapshot()
+        val saleId = repository.createPurchase(sale)
+        val first = repository.purchase(saleId).installments.first()
+        repository.registerPayment(NewPayment("ana", Money(1000), day, installmentIds = listOf(first.id)))
+
+        val error = runCatching {
+            repository.registerPayment(NewPayment("ana", Money(1000), day, installmentIds = listOf(first.id)))
+        }.exceptionOrNull()
+
+        assertTrue(error is InstallmentNotOpenException)
+        assertEquals(1, server.data.payments.size)
     }
 
     @Test

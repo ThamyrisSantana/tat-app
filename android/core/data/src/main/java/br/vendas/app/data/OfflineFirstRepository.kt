@@ -8,6 +8,7 @@ import br.vendas.app.data.supabase.RemoteChanges
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerBalance
 import br.vendas.app.domain.CustomerInput
+import br.vendas.app.domain.InstallmentNotOpenException
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPayment
 import br.vendas.app.domain.NewPurchase
@@ -192,7 +193,13 @@ class OfflineFirstRepository @Inject constructor(
 
     override suspend fun registerPayment(input: NewPayment): String {
         // Checked here too so the message can say how much is open; the server checks again.
-        val open = snapshot().allocationCandidates(input.customerId, input.purchaseId).map { it.remaining }.sum()
+        var candidates = snapshot().allocationCandidates(input.customerId, input.purchaseId)
+        if (input.installmentIds.isNotEmpty()) {
+            val chosen = input.installmentIds.toSet()
+            candidates = candidates.filter { it.installmentId in chosen }
+            if (candidates.size != chosen.size) throw InstallmentNotOpenException()
+        }
+        val open = candidates.map { it.remaining }.sum()
         if (input.amount > open) throw PaymentExceedsOpenAmountException(open)
         val id = newId()
         queue.add(PendingPayment(id, input))
@@ -232,8 +239,33 @@ class OfflineFirstRepository @Inject constructor(
     private suspend fun send(write: PendingWrite) {
         when (write) {
             is PendingSale -> remote.createPurchase(write.input, write.id)
-            is PendingPayment -> remote.registerPayment(write.input, write.id)
+            is PendingPayment -> remote.registerPayment(withServerInstallmentIds(write.input), write.id)
         }
+    }
+
+    /**
+     * Installments of a sale made offline get their ids on the phone ([installmentId]) and other
+     * ids on the server. A payment that names them (ticked, or the one to pay first) while the sale
+     * was still in the queue is sent with the server's ids: the queue goes in order, so the sale is
+     * on the server by now, and a refresh brings its installments, found again by sale and number.
+     * An id still not found is sent as it is, and the server refuses it (`installment_not_open`).
+     *
+     * @throws IOException when the refresh failed for lack of connection, so the payment is retried later.
+     */
+    private suspend fun withServerInstallmentIds(input: NewPayment): NewPayment {
+        val named = (input.installmentIds + listOfNotNull(input.installmentId)).toSet()
+        val known = currentSnapshot().purchases.flatMap { purchase -> purchase.installments.map { it.id } }.toSet()
+        if (known.containsAll(named)) return input
+
+        sync(force = true)
+        if (_syncStatus.value.offline) throw IOException("No connection to look up the sale's installments")
+        val serverIds = currentSnapshot().purchases.flatMap { purchase ->
+            purchase.installments.map { installmentId(purchase.id, it.number) to it.id }
+        }.toMap()
+        return input.copy(
+            installmentId = input.installmentId?.let { serverIds[it] ?: it },
+            installmentIds = input.installmentIds.map { serverIds[it] ?: it },
+        )
     }
 
     /**

@@ -132,6 +132,9 @@ class FakeSalesRemote(var data: SalesSnapshot) : SalesRemote {
     /** The next sale or payment is recorded, but its answer never reaches the phone. */
     var loseNextAnswer = false
     val writeCalls = mutableListOf<String>()
+
+    /** As the real server: a sale's installments get ids of their own, not the ones made on the phone. */
+    var ownInstallmentIds = false
     val deletedPayments = mutableListOf<String>()
 
     override fun currentUserId() = "seller"
@@ -147,7 +150,11 @@ class FakeSalesRemote(var data: SalesSnapshot) : SalesRemote {
     }
 
     override suspend fun createPurchase(input: NewPurchase, id: String): String = write(id) {
-        if (data.purchases.none { it.id == id }) data = data.copy(purchases = data.purchases + data.buildPurchase(id, input, PurchaseSource.APP))
+        if (data.purchases.none { it.id == id }) {
+            val built = data.buildPurchase(id, input, PurchaseSource.APP)
+            val purchase = if (ownInstallmentIds) built.copy(installments = built.installments.map { it.copy(id = "server-${it.number}-$id") }) else built
+            data = data.copy(purchases = data.purchases + purchase)
+        }
     }
 
     override suspend fun registerPayment(input: NewPayment, id: String): String = write(id) {

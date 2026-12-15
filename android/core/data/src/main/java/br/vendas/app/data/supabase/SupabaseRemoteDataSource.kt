@@ -10,6 +10,7 @@ import br.vendas.app.data.SalesSnapshot
 import br.vendas.app.data.SyncChanges
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.CustomerInput
+import br.vendas.app.domain.InstallmentNotOpenException
 import br.vendas.app.domain.Interest
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPayment
@@ -270,12 +271,18 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
             input.purchaseId?.let { put("p_purchase_id", it) }
             input.installmentId?.let { put("p_installment_id", it) }
             input.notes?.let { put("p_notes", it) }
+            if (input.installmentIds.isNotEmpty()) {
+                putJsonArray("p_installment_ids") { input.installmentIds.forEach { add(JsonPrimitive(it)) } }
+            }
         }
         try {
             return rpcWithId("register_payment", parameters, id)
         } catch (e: PostgrestRestException) {
-            if (e.hint == "payment_exceeds_open_amount") throw PaymentExceedsOpenAmountException(null)
-            throw e
+            throw when (e.hint) {
+                "payment_exceeds_open_amount" -> PaymentExceedsOpenAmountException(null)
+                "installment_not_open" -> InstallmentNotOpenException()
+                else -> e
+            }
         }
     }
 

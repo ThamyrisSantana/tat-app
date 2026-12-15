@@ -1,5 +1,6 @@
 package br.vendas.app.data
 
+import br.vendas.app.domain.InstallmentNotOpenException
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPayment
 import br.vendas.app.domain.NewPurchase
@@ -30,7 +31,7 @@ data class PendingPayment(override val id: String, val input: NewPayment) : Pend
 }
 
 /** Why the server refused a write. The seller sees it and decides to discard the write. */
-enum class Refusal { PAYMENT_EXCEEDS_OPEN_AMOUNT, NOT_FOUND, OTHER }
+enum class Refusal { PAYMENT_EXCEEDS_OPEN_AMOUNT, INSTALLMENT_NOT_OPEN, NOT_FOUND, OTHER }
 
 /** A write in the queue, oldest first. With a [refusal] it is not sent again and blocks the ones after it. */
 data class PendingOperation(val write: PendingWrite, val createdAt: Instant, val refusal: Refusal? = null)
@@ -58,7 +59,8 @@ fun SalesSnapshot.withPending(operations: List<PendingOperation>): SalesSnapshot
 
 /** The errors of a write that no longer fits the data, as the server would refuse it. */
 private fun Throwable.isMismatch(): Boolean =
-    this is NoSuchElementException || this is IllegalArgumentException || this is PaymentExceedsOpenAmountException
+    this is NoSuchElementException || this is IllegalArgumentException ||
+        this is PaymentExceedsOpenAmountException || this is InstallmentNotOpenException
 
 fun SalesSnapshot.applying(write: PendingWrite): SalesSnapshot = when (write) {
     is PendingSale -> copy(purchases = purchases + buildPurchase(write.id, write.input, PurchaseSource.APP))
@@ -111,6 +113,7 @@ object PendingWriteCodec {
         val purchaseId: String? = null,
         val installmentId: String? = null,
         val notes: String? = null,
+        val installmentIds: List<String> = emptyList(),
     )
 
     fun kind(write: PendingWrite): String = when (write) {
@@ -136,7 +139,7 @@ object PendingWriteCodec {
         is PendingPayment -> with(write.input) {
             json.encodeToString(
                 PaymentJson.serializer(),
-                PaymentJson(customerId, amount.cents, paidOn.toString(), purchaseId, installmentId, notes),
+                PaymentJson(customerId, amount.cents, paidOn.toString(), purchaseId, installmentId, notes, installmentIds),
             )
         }
     }
@@ -167,6 +170,7 @@ object PendingWriteCodec {
                     purchaseId = it.purchaseId,
                     installmentId = it.installmentId,
                     notes = it.notes,
+                    installmentIds = it.installmentIds,
                 ),
             )
         }
