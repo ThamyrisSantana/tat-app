@@ -276,8 +276,8 @@ fun OverdueStrip(customerCount: Int, total: Money, onClick: () -> Unit, modifier
 }
 
 /**
- * A row of a settings menu: icon, label (with an optional line under it) and, when it opens
- * something, an arrow. [tone] DANGER paints it red, NEUTRAL grey (for "Excluir conta").
+ * A row of a settings menu: icon in a grey square, label (with an optional line under it) and,
+ * when it opens something, an arrow. [tone] DANGER paints it red, NEUTRAL grey (for "Excluir conta").
  */
 @Composable
 fun MenuRow(
@@ -298,17 +298,20 @@ fun MenuRow(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .heightIn(min = 60.dp)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(21.dp))
+        IconTile(icon, tone = tone)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(label, color = color, style = MaterialTheme.typography.labelLarge)
+            Text(label, color = color, style = MaterialTheme.typography.bodyLarge)
             supporting?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.muted) }
         }
         if (showArrow) Icon(AppIcons.ChevronRight, contentDescription = null, tint = colors.faint, modifier = Modifier.size(20.dp))
     }
 }
+
+/** Where a settings row's text starts: past the [IconTile] and its gap, for lines under a row. */
+val MenuRowTextStart = 16.dp + 36.dp + 12.dp
