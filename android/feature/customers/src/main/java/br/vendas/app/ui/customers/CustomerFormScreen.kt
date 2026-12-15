@@ -128,6 +128,7 @@ fun CustomerFormScreen(
                     label = stringResource(R.string.field_name),
                     value = viewModel.name,
                     onValueChange = viewModel::updateName,
+                    placeholder = stringResource(R.string.customer_name_placeholder),
                     error = viewModel.nameError,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 )
@@ -199,7 +200,7 @@ fun CustomerFormScreen(
     }
 }
 
-/** How the customer shows in the list: the initials (or a person while there is no name yet), the name and a caption. */
+/** How the customer shows in the list: the initials (or "?" while there is no name yet), the name and a caption. */
 @Composable
 private fun PreviewCard(name: String) {
     val colors = AppTheme.colors
@@ -207,7 +208,7 @@ private fun PreviewCard(name: String) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (name.isBlank()) {
                 Box(Modifier.size(56.dp).clip(CircleShape).background(colors.infoBg), contentAlignment = Alignment.Center) {
-                    Icon(AppIcons.Person, contentDescription = null, tint = colors.infoText, modifier = Modifier.size(26.dp))
+                    Text("?", style = MaterialTheme.typography.titleLarge, color = colors.infoText)
                 }
             } else {
                 Avatar(name, size = 56.dp)
