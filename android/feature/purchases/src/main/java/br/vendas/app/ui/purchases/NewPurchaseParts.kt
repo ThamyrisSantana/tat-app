@@ -29,16 +29,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.demo.DemoRepository
@@ -49,6 +44,7 @@ import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CardShape
+import br.vendas.app.ui.design.GroupTitle
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.design.PrimaryButton
@@ -117,18 +113,6 @@ private fun Modifier.dashedBorder(color: Color): Modifier = drawBehind {
         pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
     )
     drawRoundRect(color = color, cornerRadius = CornerRadius(size.height / 2), style = stroke)
-}
-
-/** A grey upper-case label over a group of the form ("ITENS", "PAGAMENTO", "COMO FICA"). */
-@Composable
-internal fun GroupTitle(text: String, modifier: Modifier = Modifier) {
-    val locale = LocalLocale.current.platformLocale
-    Text(
-        text.uppercase(locale),
-        style = AppTheme.type.overline.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em),
-        color = AppTheme.colors.muted,
-        modifier = modifier.semantics { heading() },
-    )
 }
 
 /**

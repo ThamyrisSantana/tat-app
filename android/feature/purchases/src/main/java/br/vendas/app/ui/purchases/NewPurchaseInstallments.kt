@@ -42,6 +42,7 @@ import br.vendas.app.domain.InstallmentPlan
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.PlannedInstallment
 import br.vendas.app.ui.common.DateChip
+import br.vendas.app.ui.design.GroupTitle
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.design.RowDivider
