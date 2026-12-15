@@ -45,6 +45,7 @@ Inline `fontSize` or `copy(...)` on text styles in screens is technical debt to 
 - `MenuRow`: a settings row (icon, label, optional line under it, optional arrow; `Tone.DANGER` red, `Tone.NEUTRAL` grey).
 - `Toast(message, onClose, actionLabel, onAction)`: the message at the bottom of the screen ("Venda salva", "Pagamento registrado · Desfazer"), drawn by `VendasApp`'s `SnackbarHost` through `Toast(data)`. Navy bar at 90% opacity (`TOAST_ALPHA`, the owner found it too solid) with white text, the action in lavender and an X ("Fechar", 48dp touch area) that puts it away at once; 14dp corners (`ToastShape`) and a soft shadow, as in the owner's 2026-12-14 reference. Not Material's `Snackbar`, whose dismiss icon and label are not the app's.
 - `SearchField`: the pill search box with an X to clear (Clientes, Produtos); matching through `matchesSearch` (`ui/common/TextSearch.kt`, ignores case and accents).
+- **Nova venda form parts** (after the owner's design of 2026-12-15): grey upper-case group labels over each block (`GroupTitle`: "ITENS", "PAGAMENTO", "COMO FICA"); `Stepper(background = colors.card)` and `DateChip(background = colors.card)` with a `fieldBorder` outline for white controls on a white card; `DateChip(text = …)` shows "Hoje, 09/12" while TalkBack still reads the full date; the save button is navy (`PrimaryButton(dark = true)`) on a flat white bottom bar.
 
 ## Component catalog and screenshots ([ADR 0023](../../docs/adr/0023-component-catalog.md))
 
