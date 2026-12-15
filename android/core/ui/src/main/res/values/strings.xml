@@ -77,7 +77,7 @@
     <string name="customer_removed">Cadastro removido</string>
     <string name="customer_removed_note">Continua na lista até quitar o que está em aberto e não aceita novas vendas.</string>
     <string name="customer_save">Salvar cliente</string>
-    <string name="customer_total_paid">Já pagou %1$s de %2$s em compras</string>
+    <string name="customer_total_paid">Pagou %1$s de %2$s em compras</string>
     <string name="customer_whatsapp">WhatsApp %1$s</string>
     <string name="customers_empty">Sua lista de clientes ainda está vazia.</string>
     <string name="customers_none_found">Nenhum resultado.</string>
