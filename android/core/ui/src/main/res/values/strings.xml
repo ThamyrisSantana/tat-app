@@ -48,9 +48,7 @@
     <string name="bar_in_7_days">Em 7 dias</string>
     <string name="bar_later">Depois</string>
     <string name="cart_each">%1$s cada · %2$s</string>
-    <string name="charge_caption">Oi, %1$s! Tudo bem? Segue o comprovante da sua compra de %2$s. Ficou em aberto:\n%3$s\nTotal em aberto: %4$s</string>
-    <string name="charge_line">• Parcela %1$d/%2$d: %3$s, vence %4$s</string>
-    <string name="charge_line_overdue">• Parcela %1$d/%2$d: %3$s, venceu %4$s</string>
+    <string name="charge_caption">Oi, %1$s! Tudo bem? Segue o comprovante da sua compra de %2$s.</string>
     <string name="charge_pick_open">%1$s · em aberto %2$s</string>
     <string name="charge_pick_title">Qual compra cobrar?</string>
     <string name="close_without_saving">Fechar sem salvar</string>

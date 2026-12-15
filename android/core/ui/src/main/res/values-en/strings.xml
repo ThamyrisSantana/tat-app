@@ -47,9 +47,7 @@
     <string name="bar_in_7_days">In 7 days</string>
     <string name="bar_later">Later</string>
     <string name="cart_each">%1$s each · %2$s</string>
-    <string name="charge_caption">Hi %1$s! Here is the receipt for your purchase on %2$s. Still open:\n%3$s\nTotal open: %4$s</string>
-    <string name="charge_line">• Installment %1$d/%2$d: %3$s, due %4$s</string>
-    <string name="charge_line_overdue">• Installment %1$d/%2$d: %3$s, was due %4$s</string>
+    <string name="charge_caption">Hi %1$s! How are you? Here is the receipt for your purchase on %2$s.</string>
     <string name="charge_pick_open">%1$s · %2$s open</string>
     <string name="charge_pick_title">Which purchase to remind about?</string>
     <string name="close_without_saving">Close without saving</string>
