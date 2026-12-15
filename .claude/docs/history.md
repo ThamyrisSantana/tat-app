@@ -8,6 +8,7 @@ In preparation as 0.13.4 (versionCode 37) on `release/v0.13.4`, branched from `m
 
 | PR | Change | Details in |
 |---|---|---|
+| #97 | The owner found the bottom message covered the buttons' loading state and the payment confetti: the message (toast) now shows at the top of the app, rounder (24dp), with only the X. Desfazer is gone from it: a sale is cancelled from its screen and a payment removed from its row, as before; `UserMessage` lost `undo`/`undoneText` and `RootViewModel.undo` | [design-system.md](design-system.md), [business-rules.md](business-rules.md) |
 | #99 | Comprovante: the "Salvar imagem" button wrapped to two lines; it now reads "Salvar", with "Salvar imagem do comprovante" as its TalkBack description | [product.md](product.md) |
 | #95 | Every modal is now a panel from the bottom, after the owner's reference for Editar item: drag handle, bold title with an X in a grey square, labels above the fields, Cancelar outlined and the action in navy. Covers the catalog item form ("Disponível para venda" row, dashed "Não dá para apagar" box), Trocar/Criar senha, the calendar, the pickers and every confirmation (`AppSheet`, `SheetActions`, `FormField`; `DialogParts` removed) | [design-system.md](design-system.md), [product.md](product.md) |
 | #94 | The add buttons leave the bottom right corner: Clientes and Catálogo show a compact deep navy "+ Cliente" / "+ Item" button in the header, right of the title, as in the owner's design (`HeaderAddButton` replaces the `AddButton` FAB) | [product.md](product.md), [design-system.md](design-system.md) |

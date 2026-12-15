@@ -19,7 +19,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -89,7 +88,7 @@ class NewPurchaseViewModelTest {
     }
 
     @Test
-    fun `saving shows the message with undo, and undo cancels the sale`() = runTest {
+    fun `saving shows the message and closes the sale`() = runTest {
         val ana = repository.givenCustomer("Ana")
         val viewModel = newSale(NewPurchaseRoute(customerId = ana.id))
         advanceUntilIdle()
@@ -107,13 +106,6 @@ class NewPurchaseViewModelTest {
             val sale = repository.data.purchases.single()
             assertEquals(listOf(NewPurchaseItem(batom.id, 2)), repository.lastPurchaseInput?.items)
             assertFalse(sale.isCanceled)
-
-            // The app runs this when the seller taps "Desfazer" (RootViewModel.undo).
-            assertNotNull(message.undo)
-            message.undo?.invoke()
-
-            assertTrue(repository.data.purchase(sale.id).isCanceled)
-            assertEquals(text(R.string.sale_canceled), message.undoneText)
         }
     }
 

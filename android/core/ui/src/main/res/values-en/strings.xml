@@ -21,7 +21,6 @@
     <string name="plan_preview_title">How it splits</string>
     <string name="plan_row">#%1$d · %2$s</string>
     <string name="refresh_failed">Couldn\'t update. The data may be out of date.</string>
-    <string name="action_undo">Undo</string>
     <string name="add_customer">Add customer</string>
     <string name="add_product">New item</string>
     <string name="add_customer_short">Customer</string>
@@ -224,7 +223,6 @@
     <string name="pay_settles">Pays off the installment</string>
     <string name="pay_subtitle">%1$s · %2$s open</string>
     <string name="pay_this_installment">This installment</string>
-    <string name="pay_undone">Payment undone.</string>
     <string name="pay_will_remain">%1$s will remain</string>
     <string name="payment_cash">Upfront</string>
     <string name="payment_installments">Installments</string>
@@ -359,7 +357,6 @@
     <string name="reset_title">Create a new password</string>
     <string name="sale_add_product">Add at least one item.</string>
     <string name="sale_amount_too_low">Amount too low for %1$d installments.</string>
-    <string name="sale_canceled">Sale canceled.</string>
     <string name="sale_deleted">Sale deleted.</string>
     <string name="sale_choose_customer">Choose the customer.</string>
     <string name="sale_due_before_purchase">The first due date cannot be before the purchase.</string>
@@ -429,7 +426,6 @@
     <string name="total_owed">Total owed</string>
     <string name="total_to_receive">Total to receive</string>
     <string name="two_parts">%1$s · %2$s</string>
-    <string name="undo_failed">Could not undo: %1$s</string>
     <string name="browser_missing">No browser on this phone to open the page.</string>
     <string name="legal_terms">Terms of use</string>
     <string name="legal_privacy">Privacy policy</string>

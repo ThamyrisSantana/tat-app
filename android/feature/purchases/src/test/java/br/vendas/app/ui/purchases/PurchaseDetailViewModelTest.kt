@@ -95,7 +95,7 @@ class PurchaseDetailViewModelTest {
     }
 
     @Test
-    fun `a payment shows it is done, closes the sheet after, shows the message with undo, and undo takes it back`() = runTest {
+    fun `a payment shows it is done, closes the sheet after, and shows the message`() = runTest {
         val (viewModel, detail) = loaded()
         viewModel.openPayment(detail, detail.purchase.installments.first())
 
@@ -118,14 +118,6 @@ class PurchaseDetailViewModelTest {
             val reloaded = (viewModel.loader.state.value as LoadState.Ready).data
             assertEquals(Money(5000), reloaded.purchase.openAmount)
             assertEquals(1, reloaded.payments.size)
-
-            // The app runs this when the seller taps "Desfazer".
-            message.undo?.invoke()
-            advanceUntilIdle()
-
-            assertEquals(text(R.string.pay_undone), message.undoneText)
-            assertTrue(repository.data.payments.isEmpty())
-            assertEquals(Money(10000), repository.data.purchase(sale.id).openAmount)
         }
     }
 
