@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,9 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.vendas.app.core.ui.R
 import br.vendas.app.ui.design.AppIcons
-import br.vendas.app.ui.design.DialogConfirmButton
-import br.vendas.app.ui.design.DialogDismissButton
+import br.vendas.app.ui.design.AppSheet
 import br.vendas.app.ui.design.PillShape
+import br.vendas.app.ui.design.SheetActions
 import br.vendas.app.ui.theme.AppTheme
 import java.time.LocalDate
 
@@ -67,8 +67,8 @@ fun DateChip(
 }
 
 /**
- * Material's calendar, without the title and the big date headline: only the month grid and the
- * buttons, so it takes about half the screen. Its texts are sized for the dialog (the app's Sora
+ * Material's calendar in a panel from the bottom, without the title and the big date headline:
+ * only the month grid, then Cancelar and OK. Its texts are sized for the panel (the app's Sora
  * headlines are too wide for it).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,20 +81,31 @@ private fun CalendarDialog(date: LocalDate, onDateChange: (LocalDate) -> Unit, o
         labelLarge = base.labelLarge.copy(fontSize = 14.sp),
         bodyLarge = base.bodyLarge.copy(fontSize = 15.sp),
     )
-    MaterialTheme(colorScheme = MaterialTheme.colorScheme, shapes = MaterialTheme.shapes, typography = typography) {
-        val pickerState = rememberDatePickerState(initialSelectedDateMillis = date.toPickerMillis())
-        DatePickerDialog(
-            onDismissRequest = onDismiss,
-            confirmButton = {
-                DialogConfirmButton(stringResource(R.string.action_ok), onClick = {
+    val pickerState = rememberDatePickerState(initialSelectedDateMillis = date.toPickerMillis())
+    AppSheet(
+        title = stringResource(R.string.date_pick_title),
+        onDismiss = onDismiss,
+        footer = {
+            SheetActions(
+                dismissText = stringResource(R.string.action_cancel),
+                onDismiss = onDismiss,
+                confirmText = stringResource(R.string.action_ok),
+                onConfirm = {
                     pickerState.selectedDateMillis?.let { onDateChange(localDateFromPickerMillis(it)) }
                     onDismiss()
-                })
-            },
-            dismissButton = { DialogDismissButton(stringResource(R.string.action_cancel), onClick = onDismiss) },
-        ) {
+                },
+            )
+        },
+    ) {
+        MaterialTheme(colorScheme = MaterialTheme.colorScheme, shapes = MaterialTheme.shapes, typography = typography) {
             // Calendar only: switching to typed input and back stuttered and left the calendar half drawn.
-            DatePicker(state = pickerState, showModeToggle = false, title = null, headline = null)
+            DatePicker(
+                state = pickerState,
+                showModeToggle = false,
+                title = null,
+                headline = null,
+                colors = DatePickerDefaults.colors(containerColor = AppTheme.colors.card),
+            )
         }
     }
 }

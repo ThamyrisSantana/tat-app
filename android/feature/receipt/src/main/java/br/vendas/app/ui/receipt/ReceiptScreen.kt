@@ -37,6 +37,8 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -145,6 +147,8 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                             },
                             modifier = Modifier.weight(1f),
                         )
+                        // Short label so it fits on one line; TalkBack still says what is saved.
+                        val saveDescription = stringResource(R.string.receipt_save_image_description)
                         SecondaryButton(
                             text = stringResource(R.string.receipt_save_image),
                             icon = AppIcons.Download,
@@ -154,7 +158,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                                     saveLauncher.launch(fileName(data, filePrefix))
                                 }
                             },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).semantics { contentDescription = saveDescription },
                         )
                     }
                 }
