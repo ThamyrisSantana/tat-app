@@ -222,7 +222,7 @@ class AppFlowTest {
         waitForDescription("Nova venda")
         compose.onNodeWithContentDescription("Nova venda").performClick()
         waitForText("Quem está comprando?")
-        compose.onNodeWithText("Nome ou número").performTextInput("maria")
+        compose.onNodeWithText("Buscar por nome ou número").performTextInput("maria")
         compose.onNodeWithText("Maria Silva").performClick()
 
         compose.onNodeWithText("Adicionar item").performClick()
@@ -237,7 +237,7 @@ class AppFlowTest {
         waitForDescription("Nova venda")
         compose.onNodeWithContentDescription("Nova venda").performClick()
         waitForText("Quem está comprando?")
-        compose.onNodeWithText("Nome ou número").performTextInput("carla dias")
+        compose.onNodeWithText("Buscar por nome ou número").performTextInput("carla dias")
         compose.onNodeWithText("Cadastrar \"Carla Dias\"").performClick()
 
         compose.onNodeWithText("WhatsApp com DDD").performTextInput("31 91234-5678")
@@ -253,7 +253,7 @@ class AppFlowTest {
         openCustomer("Ana Lima")
         compose.onNodeWithText("Nova compra").performClick()
         compose.onNodeWithText("Adicionar item").performClick()
-        compose.onNodeWithText("Buscar").performTextInput("blusa")
+        compose.onNodeWithText("Buscar no catálogo").performTextInput("blusa")
         compose.onNodeWithText("Nenhum item encontrado.").assertIsDisplayed()
 
         compose.onNodeWithText("Cadastrar \"Blusa\"").performClick()

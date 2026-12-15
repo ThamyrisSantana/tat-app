@@ -261,7 +261,7 @@ enum class Tone { NEUTRAL, INFO, SUCCESS, WARNING, DANGER }
 
 /** Small rounded status label with a tinted background, and an optional icon before the text. */
 @Composable
-fun StatusPill(text: String, tone: Tone, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+fun StatusPill(text: String, tone: Tone, modifier: Modifier = Modifier, icon: ImageVector? = null, dot: Boolean = false) {
     val colors = AppTheme.colors
     val (background, foreground) = when (tone) {
         Tone.NEUTRAL -> colors.neutralBg to colors.neutralText
@@ -270,7 +270,16 @@ fun StatusPill(text: String, tone: Tone, modifier: Modifier = Modifier, icon: Im
         Tone.WARNING -> colors.warningBg to colors.warningText
         Tone.DANGER -> colors.dangerBg to colors.dangerText
     }
-    if (icon == null) {
+    if (dot) {
+        Row(
+            modifier.clip(ChipShape).background(background).padding(start = 8.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Box(Modifier.size(6.dp).clip(CircleShape).background(foreground))
+            Text(text, style = MaterialTheme.typography.labelMedium, color = foreground, maxLines = 1)
+        }
+    } else if (icon == null) {
         Text(
             text,
             style = MaterialTheme.typography.labelMedium,

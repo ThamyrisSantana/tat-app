@@ -18,7 +18,7 @@ import br.vendas.app.ui.design.TextLink
 @Composable
 private fun Headers(fontScale: Float) = Specimen(fontScale) {
     StateLabel("ScreenHeader · tela principal")
-    ScreenHeader("Clientes", subtitle = "24") {
+    ScreenHeader("Clientes", count = "24") {
         HeaderAddButton("Cliente", description = "Cadastrar cliente", onClick = {})
     }
     StateLabel("ScreenHeader · página aberta de outra (voltar)")
