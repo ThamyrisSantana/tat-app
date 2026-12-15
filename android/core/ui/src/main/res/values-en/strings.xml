@@ -286,7 +286,7 @@
     <string name="purchase_delete_confirm">Delete forever</string>
     <string name="purchase_delete_title">Delete this sale?</string>
     <string name="purchase_cash_suffix">\u0020· Paid upfront</string>
-    <string name="purchase_date">Purchase date</string>
+    <string name="purchase_date">Sale date</string>
     <string name="purchase_fallback">Purchase</string>
     <string name="purchase_installments_x">\u0020· %1$d installments</string>
     <string name="purchase_items">Items</string>
@@ -594,5 +594,9 @@
     <string name="product_active_supporting">Shows when picking items for a sale</string>
     <string name="product_price_label">Price</string>
     <string name="product_delete_in_sales_title">It cannot be deleted</string>
-    <string name="date_pick_title">Pick a date</string>
+    <string name="date_shortcut_today">Today</string>
+    <string name="date_shortcut_yesterday">Yesterday</string>
+    <string name="date_use_today">Use today, %1$s</string>
+    <string name="date_use_yesterday">Use yesterday, %1$s</string>
+    <string name="date_use">Use %1$s</string>
 </resources>

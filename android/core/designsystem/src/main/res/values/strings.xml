@@ -21,4 +21,9 @@
     </plurals>
     <string name="chart_open_bar">Abrir %1$s</string>
     <string name="button_loading">Aguarde</string>
+    <string name="calendar_previous_month">Mês anterior</string>
+    <string name="calendar_next_month">Próximo mês</string>
+    <string name="calendar_pick_year">Escolher o ano</string>
+    <string name="calendar_back_to_days">Voltar para os dias</string>
+    <string name="calendar_today">hoje</string>
 </resources>

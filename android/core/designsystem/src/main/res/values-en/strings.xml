@@ -19,4 +19,9 @@
     </plurals>
     <string name="chart_open_bar">Open %1$s</string>
     <string name="button_loading">Please wait</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_pick_year">Choose the year</string>
+    <string name="calendar_back_to_days">Back to the days</string>
+    <string name="calendar_today">today</string>
 </resources>
