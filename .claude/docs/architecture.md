@@ -24,7 +24,7 @@ Read this when a task touches Kotlin code: packages, ViewModels, repositories, d
 The Kotlin packages are the same as before the split; each package now lives in one Gradle module under `android/`:
 
 ```
-app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate, navigation, FAB, snackbar),
+app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate, navigation, snackbar),
                      ui/AppChrome.kt (nav bar, demo, offline and update banners), RootViewModel, di/DataModule.kt
                      (Hilt: demo or Supabase, reads BuildConfig); src/androidTest (UI tests)
 core/domain/         domain/: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, DailyReminder, Models
@@ -39,7 +39,7 @@ core/reminders/      reminders/: daily charge reminder (ReminderSettingsReposito
 core/updates/        updates/: "Atualização disponível" (AppUpdateViewModel asks Play on every resume, UpdateState,
                      UpdateBanner shown by AppChrome's StatusBanners), UpdateSource / PlayUpdateSource (Play behind an interface), di/UpdateModule (AppUpdateManager), its texts
 core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; fonts in res/font) and
-                     ui/design/ (Shapes, Layout, Cards, Buttons, DialogParts, Choices, Rows, ConfirmDialog,
+                     ui/design/ (Shapes, Layout, Cards, Buttons, Sheets, FormField, Choices, Rows, ConfirmDialog,
                      Charts, AppIcons), with the few texts of these components; ui/design/catalog/ holds a
                      @Preview of every component by category (fed to the catalog and the screenshot tests)
 core/ui/             ui/common/ (AppText, LocalClock, Formatting, Errors (friendlyError), SignInErrors, LoadState/AutoLoader,

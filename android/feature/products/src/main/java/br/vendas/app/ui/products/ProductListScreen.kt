@@ -1,25 +1,25 @@
 package br.vendas.app.ui.products
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,11 +29,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,21 +55,22 @@ import br.vendas.app.ui.common.LoadState
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.matchesSearch
 import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.AppSheet
+import br.vendas.app.ui.design.CardShape
 import br.vendas.app.ui.design.ConfirmDialog
-import br.vendas.app.ui.design.DialogConfirmButton
-import br.vendas.app.ui.design.DialogDismissButton
-import br.vendas.app.ui.design.DialogTitle
 import br.vendas.app.ui.design.ErrorText
-import br.vendas.app.ui.design.FieldShape
+import br.vendas.app.ui.design.FormField
+import br.vendas.app.ui.design.HeaderAddButton
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PillTabs
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SearchField
+import br.vendas.app.ui.design.SheetActions
 import br.vendas.app.ui.design.StatusPill
 import br.vendas.app.ui.design.Tone
-import br.vendas.app.ui.design.fieldColors
+import br.vendas.app.ui.design.switchColors
 import br.vendas.app.ui.theme.AppTheme
 
 /** The product being created (id null) or edited in the dialog; [inSales] turns its delete button off. */
@@ -73,13 +85,15 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             val count = (state as? LoadState.Ready)?.data?.count { it.product.active }
-            ScreenHeader(stringResource(R.string.nav_products), subtitle = count?.let { pluralStringResource(R.plurals.products_active_count, it, it) })
+            ScreenHeader(stringResource(R.string.nav_products), subtitle = count?.let { pluralStringResource(R.plurals.products_active_count, it, it) }) {
+                HeaderAddButton(stringResource(R.string.add_product_short), stringResource(R.string.add_product), viewModel::startNew)
+            }
             LoadStateContent(state, onRetry = viewModel.loader::retry) { rows ->
                 val visible = remember(rows, showInactive, query) {
                     rows.filter { (showInactive || it.product.active) && matchesSearch(it.product.name, query) }
                 }
                 LazyColumn(
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 180.dp),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (rows.size > SEARCH_FROM) {
@@ -157,6 +171,10 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
 /** Above this many products the list gets a search box. */
 private const val SEARCH_FROM = 8
 
+/**
+ * Creating or editing a catalog item, in a panel from the bottom: name, price, and for an item
+ * that already exists the "Disponível para venda" switch and the way to delete it (ADR 0016).
+ */
 @Composable
 private fun ProductDialog(
     initial: ProductDraft,
@@ -172,6 +190,7 @@ private fun ProductDialog(
     var error by remember { mutableStateOf<String?>(null) }
     val nameRequired = stringResource(R.string.name_required)
     val priceInvalid = stringResource(R.string.price_invalid)
+    val colors = AppTheme.colors
 
     fun save() {
         val parsedPrice = Money.parse(price)
@@ -183,96 +202,108 @@ private fun ProductDialog(
         if (error == null && parsedPrice != null) onSave(name, parsedPrice, active)
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = AppTheme.colors.card,
-        title = { DialogTitle(stringResource(if (initial.id == null) R.string.add_product else R.string.product_edit), onClose = if (saving) null else onDismiss) },
-        text = {
-            Column {
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    modifier = Modifier.fillMaxWidth(),
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.field_name)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                )
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    value = price,
-                    onValueChange = { price = it },
-                    label = { Text(stringResource(R.string.field_price)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                )
-                if (initial.id != null) {
-                    // The whole row toggles, so the target is large and TalkBack reads label and state together.
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .padding(top = 8.dp)
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .toggleable(value = active, role = Role.Switch, onValueChange = { active = it }),
-                    ) {
-                        Text(stringResource(R.string.product_active_switch), color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
-                        Switch(
-                            checked = active,
-                            onCheckedChange = null,
-                            colors = SwitchDefaults.colors(checkedTrackColor = AppTheme.colors.inverseCard),
-                        )
+    AppSheet(
+        title = stringResource(if (initial.id == null) R.string.add_product else R.string.product_edit),
+        onDismiss = onDismiss,
+        dismissible = !saving,
+        footer = {
+            SheetActions(
+                dismissText = stringResource(R.string.action_cancel),
+                onDismiss = onDismiss,
+                confirmText = stringResource(R.string.action_save),
+                onConfirm = ::save,
+                confirmEnabled = name.isNotBlank() && price.isNotBlank(),
+                busy = saving,
+            )
+        },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            FormField(
+                label = stringResource(R.string.field_name),
+                value = name,
+                onValueChange = { name = it },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            )
+            FormField(
+                label = stringResource(R.string.product_price_label),
+                value = price,
+                onValueChange = { price = it },
+                prefix = stringResource(R.string.price_prefix),
+                hint = if (initial.id != null) stringResource(R.string.product_price_note) else null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            )
+            if (initial.id != null) {
+                // The whole box toggles, so the target is large and TalkBack reads label and state together.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clip(CardShape)
+                        .background(colors.sunken)
+                        .toggleable(value = active, role = Role.Switch, onValueChange = { active = it })
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.product_active_switch), style = MaterialTheme.typography.titleSmall, color = colors.ink)
+                        Text(stringResource(R.string.product_active_supporting), style = MaterialTheme.typography.bodySmall, color = colors.muted)
                     }
-                    Text(
-                        stringResource(R.string.product_price_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.colors.muted,
-                    )
-                    DeleteProductRow(inSales = initial.inSales, enabled = !saving, onClick = onDelete)
+                    Spacer(Modifier.width(12.dp))
+                    Switch(checked = active, onCheckedChange = null, colors = switchColors())
                 }
-                (error ?: serverError)?.let { ErrorText(it, Modifier.padding(top = 8.dp)) }
+                DeleteProductBox(inSales = initial.inSales, enabled = !saving, onClick = onDelete)
             }
-        },
-        confirmButton = {
-            DialogConfirmButton(stringResource(R.string.action_save), onClick = ::save, enabled = name.isNotBlank() && price.isNotBlank(), busy = saving)
-        },
-        dismissButton = { DialogDismissButton(stringResource(R.string.action_cancel), onClick = onDismiss, enabled = !saving) },
-    )
+            (error ?: serverError)?.let { ErrorText(it) }
+        }
+    }
 }
 
 /**
- * "Apagar produto", in red, at the bottom of the edit dialog; it asks before deleting. For a product already in a
- * sale it is off and grey, with the reason under it, read together by TalkBack ("desativado" included) (ADR 0016).
+ * The way to delete an item, in a dashed box at the bottom of the sheet; it asks before deleting.
+ * For an item already in a sale it is not a button: a grey trash and the reason, so the seller
+ * knows to turn "Disponível para venda" off instead (ADR 0016).
  */
 @Composable
-private fun DeleteProductRow(inSales: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val color = if (inSales) AppTheme.colors.muted else AppTheme.colors.dangerText
-    Column(
+private fun DeleteProductBox(inSales: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val colors = AppTheme.colors
+    Row(
         modifier = Modifier
-            .padding(top = 8.dp)
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clickable(enabled = enabled && !inSales, role = Role.Button, onClick = onClick),
-        verticalArrangement = Arrangement.Center,
+            .clip(CardShape)
+            .dashedBorder(colors.fieldBorder)
+            .then(if (inSales) Modifier.semantics(mergeDescendants = true) {} else Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = if (inSales) Alignment.Top else Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(AppIcons.Trash, contentDescription = null, tint = if (inSales) AppTheme.colors.faint else color, modifier = Modifier.size(18.dp))
-            Text(
-                stringResource(R.string.product_delete),
-                style = MaterialTheme.typography.labelLarge,
-                color = color,
-                modifier = Modifier.padding(start = 8.dp),
-            )
-        }
+        Icon(
+            AppIcons.Trash,
+            contentDescription = null,
+            tint = if (inSales) colors.muted else colors.dangerText,
+            modifier = Modifier.padding(top = if (inSales) 2.dp else 0.dp).size(18.dp),
+        )
+        Spacer(Modifier.width(12.dp))
         if (inSales) {
+            val title = stringResource(R.string.product_delete_in_sales_title)
+            val reason = stringResource(R.string.product_delete_in_sales)
             Text(
-                stringResource(R.string.product_delete_in_sales),
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.colors.muted,
+                buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(title) }
+                    append(": ")
+                    append(reason)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.muted,
             )
+        } else {
+            Text(stringResource(R.string.product_delete), style = MaterialTheme.typography.labelLarge, color = colors.dangerText)
         }
     }
+}
+
+/** A dashed rounded outline, with the corners of [CardShape]. */
+private fun Modifier.dashedBorder(color: Color): Modifier = drawBehind {
+    val stroke = Stroke(width = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())))
+    val radius = CardShape.topStart.toPx(size, this)
+    drawRoundRect(color = color, cornerRadius = CornerRadius(radius), style = stroke)
 }

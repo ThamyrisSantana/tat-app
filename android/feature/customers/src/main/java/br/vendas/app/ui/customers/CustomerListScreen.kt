@@ -47,6 +47,7 @@ import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AmountWithPill
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CardShape
+import br.vendas.app.ui.design.HeaderAddButton
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PillTabs
 import br.vendas.app.ui.design.ScreenHeader
@@ -61,6 +62,7 @@ private enum class CustomerSort(@StringRes val label: Int) { AMOUNT(R.string.sor
 fun CustomerListScreen(
     onOpenCustomer: (String) -> Unit,
     onBack: (() -> Unit)? = null,
+    onAddCustomer: () -> Unit = {},
     viewModel: CustomerListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
@@ -74,7 +76,9 @@ fun CustomerListScreen(
         if (onBack != null) {
             ScreenHeader(stringResource(R.string.customers_overdue_title), subtitle = ready?.count { it.isOverdue }?.let { pluralStringResource(R.plurals.customers_overdue_subtitle, it, it) }, onBack = onBack)
         } else {
-            ScreenHeader(stringResource(R.string.nav_customers), subtitle = ready?.size?.toString())
+            ScreenHeader(stringResource(R.string.nav_customers), subtitle = ready?.size?.toString()) {
+                HeaderAddButton(stringResource(R.string.add_customer_short), stringResource(R.string.add_customer), onAddCustomer)
+            }
         }
         LoadStateContent(state, onRetry = viewModel.loader::retry) { all ->
             val visible = remember(all, query, filter, sort) {
@@ -92,7 +96,7 @@ fun CustomerListScreen(
 
             PullToRefreshBox(isRefreshing = viewModel.refreshing, onRefresh = viewModel::refresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 190.dp),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     item {
