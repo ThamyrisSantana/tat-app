@@ -9,6 +9,9 @@ android/captures/
 *.aab
 *.keystore
 *.jks
+**/build/
+**/.gradle/
+**/.kotlin/
 
 # IDEs
 .idea/
