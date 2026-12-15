@@ -19,6 +19,8 @@
     <string name="refresh_failed">Couldn\'t update. The data may be out of date.</string>
     <string name="add_customer">Add customer</string>
     <string name="add_product">New item</string>
+    <string name="add_customer_short">Customer</string>
+    <string name="add_product_short">Item</string>
     <string name="add_sale">New sale</string>
     <string name="amount_overdue">%1$s overdue</string>
     <string name="banner_demo">Demo mode: sample data, erased when the app closes.</string>

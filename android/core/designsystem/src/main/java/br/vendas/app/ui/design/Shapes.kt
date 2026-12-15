@@ -12,6 +12,9 @@ val TileShape = RoundedCornerShape(24.dp)
 val HeroShape = RoundedCornerShape(28.dp)
 val ButtonShape = RoundedCornerShape(50)
 val PillShape = RoundedCornerShape(50)
+
+/** The compact add button beside a section title: a rounded rectangle, not a pill. */
+val HeaderButtonShape = RoundedCornerShape(12.dp)
 val FieldShape = RoundedCornerShape(16.dp)
 internal val ChipShape = RoundedCornerShape(10.dp)
 
