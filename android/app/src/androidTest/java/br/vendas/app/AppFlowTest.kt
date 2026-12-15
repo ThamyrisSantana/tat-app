@@ -182,8 +182,8 @@ class AppFlowTest {
     @Test
     fun newCustomerWithAnExistingNumberIsRejected() {
         openNewCustomerForm()
-        compose.onNodeWithText("Nome *").performTextInput("Carla Dias")
-        compose.onNodeWithText("WhatsApp com DDD *").performTextInput("(21) 97777-6666")
+        compose.onNodeWithText("Nome").performTextInput("Carla Dias")
+        compose.onNodeWithText("WhatsApp com DDD").performTextInput("(21) 97777-6666")
         compose.onNodeWithText("Salvar cliente").performClick()
 
         waitForText("Este número de WhatsApp já está no cadastro de Ana Lima.")
@@ -192,8 +192,8 @@ class AppFlowTest {
     @Test
     fun newCustomerOpensTheirPage() {
         openNewCustomerForm()
-        compose.onNodeWithText("Nome *").performTextInput("Carla Dias")
-        compose.onNodeWithText("WhatsApp com DDD *").performTextInput("31 91234-5678")
+        compose.onNodeWithText("Nome").performTextInput("Carla Dias")
+        compose.onNodeWithText("WhatsApp com DDD").performTextInput("31 91234-5678")
         compose.onNodeWithText("Salvar cliente").performClick()
 
         waitForText("(31) 91234-5678")
@@ -378,7 +378,7 @@ class AppFlowTest {
         compose.onNodeWithContentDescription("Clientes").performClick()
         waitForContentDescription("Cadastrar cliente")
         compose.onNodeWithContentDescription("Cadastrar cliente").performClick()
-        waitForText("As iniciais aparecem na lista de clientes")
+        waitForText("Assim aparece na sua lista")
     }
 
     /** Where the app's coroutine threads are, to tell a screen that never loads from one that is slow. */
