@@ -41,7 +41,6 @@ import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
-import br.vendas.app.ui.design.TextLink
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 import kotlinx.coroutines.delay
@@ -130,7 +129,7 @@ fun NewPurchaseScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
-                        TextLink(stringResource(R.string.notes_add), onClick = { showNotes = true })
+                        AddNoteRow(onClick = { showNotes = true })
                     }
                     viewModel.saveError?.let { ErrorText(it) }
                     Spacer(Modifier.height(8.dp))
