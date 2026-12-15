@@ -13,10 +13,14 @@
     <string name="action_saved">Salvo</string>
     <string name="action_search">Buscar</string>
     <string name="action_try_again">Tentar de novo</string>
+    <string name="date_today_short">Hoje, %1$s</string>
+    <string name="interest_optional">Opcional</string>
     <string name="load_failed_title">Não deu para carregar</string>
     <string name="load_offline_title">Sem internet</string>
     <string name="load_gone_title">Isso não está mais aqui</string>
     <string name="loading">Carregando</string>
+    <string name="plan_preview_title">Como fica</string>
+    <string name="plan_row">%1$dª · %2$s</string>
     <string name="refresh_failed">Não deu para atualizar. Os dados podem estar desatualizados.</string>
     <string name="action_undo">Desfazer</string>
     <string name="add_customer">Cadastrar cliente</string>
@@ -136,7 +140,6 @@
     <string name="filter_settled">Nada em aberto</string>
     <string name="first_due_date">1º vencimento</string>
     <string name="interest_field">Juros sobre o total</string>
-    <string name="interest_field_hint">Opcional. Ex.: 10 para 10%%.</string>
     <string name="interest_added">+ %1$s de juros</string>
     <string name="interest_invalid">Use um número de 0 a 100, com até 2 casas decimais.</string>
     <string name="sale_interest_invalid">Confira os juros: use um número de 0 a 100, com até 2 casas decimais.</string>
@@ -187,7 +190,7 @@
     <string name="no_installment_purchases">Nenhuma compra a prazo ainda.</string>
     <string name="no_payments">Nenhum pagamento registrado.</string>
     <string name="no_purchases">Nenhuma compra registrada.</string>
-    <string name="notes_add">+ Adicionar observação</string>
+    <string name="notes_add">Adicionar observação</string>
     <string name="notes_prefix">Obs.: %1$s</string>
     <string name="nothing_open">Nada em aberto</string>
     <string name="on_time">Em dia</string>
@@ -248,9 +251,6 @@
     <string name="picker_save_add">Salvar e adicionar</string>
     <string name="picker_save_choose">Salvar e escolher</string>
     <string name="picker_who">Quem está comprando?</string>
-    <string name="plan_chip">%1$dª · %2$s · %3$s</string>
-    <string name="plan_equal">%1$dx de %2$s</string>
-    <string name="plan_first_differs">1x de %1$s + %2$dx de %3$s</string>
     <string name="price_invalid">Preço inválido. Ex.: 59,90</string>
     <string name="product_active_switch">Ativo (aparece nas vendas)</string>
     <string name="product_add">Adicionar item</string>
