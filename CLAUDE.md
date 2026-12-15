@@ -4,7 +4,7 @@ TAT is an Android "crediário digital": a self-employed person who sells product
 
 This file is short on purpose. It holds the rules that apply to every task and an index of topic files. **Before starting a task, open the topic files its row in the index names, and only those.** `README.md` is the public overview and `docs/SETUP.md` has the setup steps (Supabase, Google sign-in, release key); neither is repeated here.
 
-Last updated: 2026-12-14. App version 0.13.4 (versionCode 37), in preparation on `release/v0.13.4`. Every change goes to `master` through a pull request.
+Last updated: 2026-12-15. App version 0.13.4 (versionCode 37), in preparation on `release/v0.13.4`. Every change goes to `master` through a pull request.
 
 ---
 
@@ -21,7 +21,7 @@ Last updated: 2026-12-14. App version 0.13.4 (versionCode 37), in preparation on
 | Building, signing, the APK or `.aab`, CI, CD, Play Store upload | [`.claude/docs/build-and-release.md`](.claude/docs/build-and-release.md) |
 | Threat model, rate limits, backups and restore drills, account deletion (LGPD) | [`docs/security.md`](docs/security.md) |
 | What is planned, pending or waiting on the owner | [`.claude/docs/roadmap.md`](.claude/docs/roadmap.md) |
-| What changed in which version or PR, and why | [`.claude/docs/history.md`](.claude/docs/history.md) |
+| What changed in which version or PR, and why | [`docs/releases/`](docs/releases/README.md) per version, the PRs and `git log`; [`docs/adr/`](docs/adr/README.md) for the reasons. [`.claude/docs/history.md`](.claude/docs/history.md) is frozen (up to 0.13.4) |
 | Why a big design decision was made, or a new one of that size | [`docs/adr/`](docs/adr/README.md) (one record per decision; add a new one instead of rewriting) |
 
 Nested `CLAUDE.md` files load by themselves when you work in that folder: [`android/CLAUDE.md`](android/CLAUDE.md) (code conventions) and [`supabase/CLAUDE.md`](supabase/CLAUDE.md) (migration rules).
@@ -47,7 +47,7 @@ Skills for repeated procedures (`.claude/skills/` in this repo, except the last)
 | `tat-play-notes` | The Play Console "What's new" text (pt-BR and en-US) for a version, written when the owner publishes |
 | `tat-store-release` (owner's account skill) | Building the signed `.aab` and test APK for a Play Store upload, after the release PR merges |
 
-Keep this layout when you change docs: a fact lives in exactly one topic file, this file only points to it. When a task changes a fact on purpose, update its topic file in the same PR and add a line to `history.md` (`tat-docs-sync`). When it changes an important decision about business rules, technology or architecture, update the decision records in the same PR (`tat-adr`). Before calling a change ready, run `tat-code-review` on it.
+Keep this layout when you change docs: a fact lives in exactly one topic file, this file only points to it. When a task changes a fact on purpose, update its topic file in the same PR (`tat-docs-sync`). Do not add lines to `history.md`: it is frozen since 2026-12-15, and what changed lives in the PRs, `git log` and the version's notes in `docs/releases/`. When it changes an important decision about business rules, technology or architecture, update the decision records in the same PR (`tat-adr`). Before calling a change ready, run `tat-code-review` on it.
 
 ---
 

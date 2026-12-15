@@ -1,6 +1,6 @@
 ---
 name: tat-docs-sync
-description: Bring TAT's docs in line after a rule, decision, screen, migration, command or status changes on purpose - the right topic file in .claude/docs, the folder CLAUDE.md files, the index, history, README and SETUP. Use whenever a change alters a documented fact, after a decision from the owner, or when asked to update the docs.
+description: Bring TAT's docs in line after a rule, decision, screen, migration, command or status changes on purpose - the right topic file in .claude/docs, the folder CLAUDE.md files, the index, release notes, README and SETUP. Use whenever a change alters a documented fact, after a decision from the owner, or when asked to update the docs.
 ---
 
 # TAT docs sync
@@ -26,7 +26,7 @@ Docs are retrieved by topic: `CLAUDE.md` holds the rules and an index, each fact
 | Build, signing, CI/CD, version, store upload | `.claude/docs/build-and-release.md` |
 | Something planned, done, or waiting on the owner | `.claude/docs/roadmap.md` (also tick the launch checklist artifact if an item changed) |
 | Why a choice of technology, architecture or rule enforcement was made, or that choice changing | `docs/adr/` (follow `tat-adr`) |
-| Anything above | one line in `.claude/docs/history.md` (PR number, what, link to the topic file) |
+| A change the seller will notice, on a `release/v*` branch | a line in that version's `docs/releases/<versionName>.md` ("What's new", English, public) |
 | A rule for every task, a fixed identifier, a command, a new topic file or skill | `CLAUDE.md` (index, rules, commands) |
 | Public facing features, stack, setup | `README.md`, `docs/SETUP.md` |
 
@@ -53,3 +53,4 @@ Docs are retrieved by topic: `CLAUDE.md` holds the rules and an index, each fact
   ```
 - Names in the docs exist in the code (`rg -n "<ClassOrFunction>" android supabase`).
 - Commit as `docs: …` in the same PR as the change when possible.
+- Never add a line to `.claude/docs/history.md`: it is frozen since 2026-12-15 (owner's decision). What changed is in the PR, `git log` and the version's release notes; why is in the PR body or an ADR.

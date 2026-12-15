@@ -1,6 +1,13 @@
-# History
+# History (frozen)
 
-Read this when a task asks what changed, when, or why. Newest first. Add a line here in every PR that changes behaviour; keep the details in the topic file the change belongs to.
+> **No longer updated since 2026-12-15** (owner's decision): a line per PR repeated `git log` and the PRs, and made every PR into a release branch conflict here. It stays as the record up to 0.13.4 (PR #110). For later changes look at:
+>
+> - **What changed in a version**: its release notes in [`docs/releases/`](../../docs/releases/README.md) (and the GitHub release made from them).
+> - **What changed in a PR**: the pull request itself and `git log`.
+> - **Why a big choice was made**: the decision records in [`docs/adr/`](../../docs/adr/README.md).
+> - **How things are now**: the topic files in this folder.
+
+Newest first.
 
 ## Pull requests in 0.13.4
 
