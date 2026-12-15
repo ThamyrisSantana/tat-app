@@ -105,12 +105,13 @@ class AppFlowTest {
     fun partialPaymentCoversOneInstallmentAndPartOfTheNext() {
         openCustomer("Ana Lima")
         compose.onNodeWithText("Registrar pagamento").performClick()
+        compose.onNodeWithText("Outro valor").performClick()
         compose.onNodeWithText("Valor recebido").performTextClearance()
         compose.onNodeWithText("Valor recebido").performTextInput("50")
 
         waitForText("Quita a parcela")
         compose.onNodeWithText("Faltarão R$ 35,00").assertIsDisplayed()
-        compose.onNodeWithText("Registrar R$ 50,00").performScrollTo().performClick()
+        compose.onNodeWithText("Registrar R$ 50,00").performClick()
 
         // The balance tile shows exactly what is left: 85,00 - 50,00.
         waitForText("R$ 35,00", exact = true)
@@ -121,9 +122,10 @@ class AppFlowTest {
     fun paymentMessageClosesWithTheX() {
         openCustomer("Ana Lima")
         compose.onNodeWithText("Registrar pagamento").performClick()
+        compose.onNodeWithText("Outro valor").performClick()
         compose.onNodeWithText("Valor recebido").performTextClearance()
         compose.onNodeWithText("Valor recebido").performTextInput("50")
-        compose.onNodeWithText("Registrar R$ 50,00").performScrollTo().performClick()
+        compose.onNodeWithText("Registrar R$ 50,00").performClick()
 
         waitForText("Pagamento de R$ 50,00 registrado.")
         waitForText("R$ 35,00", exact = true)
