@@ -48,10 +48,11 @@ import br.vendas.app.ui.design.AmountWithPill
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CardShape
 import br.vendas.app.ui.design.HeaderAddButton
+import br.vendas.app.ui.design.OverdueStrip
 import br.vendas.app.ui.design.Panel
-import br.vendas.app.ui.design.PillTabs
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SearchField
+import br.vendas.app.ui.design.SegmentedChoice
 import br.vendas.app.ui.design.Tone
 import br.vendas.app.ui.theme.AppTheme
 
@@ -63,6 +64,7 @@ fun CustomerListScreen(
     onOpenCustomer: (String) -> Unit,
     onBack: (() -> Unit)? = null,
     onAddCustomer: () -> Unit = {},
+    onOpenOverdue: () -> Unit = {},
     viewModel: CustomerListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
@@ -76,7 +78,7 @@ fun CustomerListScreen(
         if (onBack != null) {
             ScreenHeader(stringResource(R.string.customers_overdue_title), subtitle = ready?.count { it.isOverdue }?.let { pluralStringResource(R.plurals.customers_overdue_subtitle, it, it) }, onBack = onBack)
         } else {
-            ScreenHeader(stringResource(R.string.nav_customers), subtitle = ready?.size?.toString()) {
+            ScreenHeader(stringResource(R.string.nav_customers), count = ready?.size?.toString()) {
                 HeaderAddButton(stringResource(R.string.add_customer_short), stringResource(R.string.add_customer), onAddCustomer)
             }
         }
@@ -94,6 +96,10 @@ fun CustomerListScreen(
                     }
             }
 
+            // The strip shows on the main list only: the late customers' own list is what it opens.
+            val late = remember(all) { all.filter { it.isOverdue } }
+            val lateTotal = remember(late) { late.fold(Money.ZERO) { sum, customer -> sum + customer.overdueAmount } }
+
             PullToRefreshBox(isRefreshing = viewModel.refreshing, onRefresh = viewModel::refresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 120.dp),
@@ -102,15 +108,18 @@ fun CustomerListScreen(
                     item {
                         SearchField(query, onQueryChange = { query = it }, placeholder = stringResource(R.string.customers_search))
                     }
-                    item {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 4.dp)) {
-                            Text(stringResource(R.string.sort_label), style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted, modifier = Modifier.padding(end = 8.dp))
-                            PillTabs(
-                                options = CustomerSort.entries.map { it to stringResource(it.label) },
-                                selected = sort,
-                                onSelect = { sort = it },
-                            )
+                    if (onBack == null && late.isNotEmpty()) {
+                        item {
+                            OverdueStrip(late.size, lateTotal, onClick = onOpenOverdue)
                         }
+                    }
+                    item {
+                        SegmentedChoice(
+                            options = CustomerSort.entries.map { it to stringResource(it.label) },
+                            selected = sort,
+                            onSelect = { sort = it },
+                            modifier = Modifier.padding(bottom = 2.dp),
+                        )
                     }
                     if (visible.isEmpty()) {
                         item {
@@ -161,26 +170,29 @@ private fun CustomerCard(customer: CustomerBalance, today: java.time.LocalDate, 
             )
             Spacer(Modifier.width(AVATAR_GAP))
             val nextDueDate = customer.nextDueDate
+            val lateSince = customer.oldestOverdueDate?.takeIf { customer.isOverdue }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(customer.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     when {
-                        nextDueDate != null -> stringResource(R.string.installment_due, nextDueDate.formatShort())
+                        lateSince != null -> stringResource(R.string.customer_was_due, lateSince.formatShort())
+                        nextDueDate != null -> stringResource(R.string.customer_next_due, nextDueDate.formatShort())
                         owes -> PhoneNumbers.format(customer.phone)
                         else -> stringResource(R.string.nothing_open)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = colors.muted,
+                    color = if (lateSince != null) colors.dangerText else colors.muted,
                 )
             }
             Spacer(Modifier.width(8.dp))
             when {
                 customer.isOverdue -> AmountWithPill(
                     customer.openAmount.format(),
-                    stringResource(R.string.amount_overdue, customer.overdueAmount.format()),
+                    stringResource(R.string.amount_late, customer.overdueAmount.format()),
                     Tone.DANGER,
+                    dot = true,
                 )
-                owes -> AmountWithPill(customer.openAmount.format(), stringResource(R.string.on_time), Tone.SUCCESS)
+                owes -> AmountWithPill(customer.openAmount.format(), stringResource(R.string.on_time), Tone.SUCCESS, dot = true)
                 else -> Text(customer.openAmount.format(), style = AppTheme.type.amount, color = colors.muted)
             }
         }
