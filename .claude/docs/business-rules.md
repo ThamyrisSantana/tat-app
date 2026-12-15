@@ -8,7 +8,7 @@ Read this when a task touches installments, payments, editing, cancelling or del
 |---|---|---|---|
 | Installment plan | `public.create_purchase` | `domain/InstallmentPlan.kt` | `shared/rule-cases/installment-plan.json` (both sides), `InstallmentPlanTest` |
 | Interest | `public.create_purchase`, `public.update_purchase` | `domain/Interest.kt` (via `buildPurchase`) | `shared/rule-cases/interest.json` (both sides), `InterestTest`, `purchases.test.mjs`, `DemoEditPurchaseTest` |
-| Payment split | `public.register_payment` | `domain/PaymentAllocator.kt` | `shared/rule-cases/payments.json` (both sides), `PaymentAllocatorTest`, `payments.test.mjs` |
+| Payment split, ticked installments | `public.register_payment` | `domain/PaymentAllocator.kt` | `shared/rule-cases/payments.json` (both sides), `PaymentAllocatorTest`, `payments.test.mjs` |
 | Remove payment | `public.delete_payment` | `DemoRepository` | `payments.test.mjs` |
 | Cancel sale | `public.cancel_purchase` | `DemoRepository` | |
 | Edit sale | `public.update_purchase`, `public.update_purchase_details` | `DemoRepository` | `purchases.test.mjs`, `DemoEditPurchaseTest`, `CartOfTest` |
@@ -38,8 +38,18 @@ Read this when a task touches installments, payments, editing, cancelling or del
 
 - Order: chosen installment first, then due date, purchase order, installment number.
 - A payment can never exceed what is open.
-- `PaymentAllocator` takes `paidOn`. Callers: `PaymentSheet` (preview) and `DemoRepository`.
+- `PaymentAllocator` takes `paidOn`. Callers: `PaymentSheet` (preview) and `SalesSnapshot.withPayment` (demo mode, the offline copy).
 - Payments made before migration 6 keep their old allocation.
+
+### Ticked installments (decided 2026-12-15, migration 17, [ADR 0026](../../docs/adr/0026-pay-ticked-installments.md))
+
+Under "Por parcela" the seller ticks any open installments, in any order, and the payment is their total. `register_payment(p_installment_ids => …)` and `PaymentAllocator.allocate(chosenInstallmentIds = …)`:
+
+- Only the ticked installments get money, in order of due date, sale and number, each in full before the next. Nothing is split over the others, and overdue installments that were not ticked stay as they are. Example: 3 x R$ 20,00, ticking 1 and 3 with R$ 40,00 pays 1 and 3 and leaves 2 open.
+- The amount cannot exceed what the ticked ones still owe; a smaller amount leaves the last one partly open.
+- A ticked installment that is no longer open for that customer (paid meanwhile, another customer's or seller's, of a cancelled sale) refuses the whole payment (`installment_not_open`, `InstallmentNotOpenException`). A list together with an installment to pay first is refused.
+- It is still one payment, one row ("Pagou parcelas 1 e 3"), one queued write offline.
+- Without the list (Outro valor, older builds) the two steps above apply as before.
 
 ## Remove a payment
 
