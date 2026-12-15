@@ -3,14 +3,12 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_change">Change</string>
     <string name="action_charge">Remind</string>
-    <string name="action_clear">Clear</string>
     <string name="action_collapse">Collapse</string>
     <string name="action_expand">Expand</string>
     <string name="action_ok">OK</string>
     <string name="action_remove">Remove</string>
     <string name="action_save">Save</string>
     <string name="action_saved">Saved</string>
-    <string name="action_search">Search</string>
     <string name="action_try_again">Try again</string>
     <string name="date_today_short">Today, %1$s</string>
     <string name="interest_optional">Optional</string>
@@ -50,9 +48,7 @@
     <string name="bar_in_7_days">In 7 days</string>
     <string name="bar_later">Later</string>
     <string name="cart_each">%1$s each · %2$s</string>
-    <string name="charge_caption">Hi %1$s! Here is the receipt for your purchase on %2$s. Still open:\n%3$s\nTotal open: %4$s</string>
-    <string name="charge_line">• Installment %1$d/%2$d: %3$s, due %4$s</string>
-    <string name="charge_line_overdue">• Installment %1$d/%2$d: %3$s, was due %4$s</string>
+    <string name="charge_caption">Hi %1$s! How are you? Here is the receipt for your purchase on %2$s.</string>
     <string name="charge_pick_open">%1$s · %2$s open</string>
     <string name="charge_pick_title">Which purchase to remind about?</string>
     <string name="close_without_saving">Close without saving</string>
@@ -252,9 +248,8 @@
     <string name="payment_remove_body_purchase">The payment of %1$s will be removed and the installments it paid will be open again.</string>
     <string name="payment_remove_title">Remove payment?</string>
     <string name="phone_invalid">Invalid number. Use area code + number, e.g. 11 99999-8888.</string>
-    <string name="picker_choose_product">Choose the product or service</string>
+    <string name="picker_create_product">Create item</string>
     <string name="picker_customer_saved_note">The customer is saved to your list and added to this sale.</string>
-    <string name="picker_name_or_number">Name or number</string>
     <string name="picker_product_saved_note">The item is saved to your catalog and added to this purchase.</string>
     <string name="picker_save_add">Save and add</string>
     <string name="picker_save_choose">Save and choose</string>

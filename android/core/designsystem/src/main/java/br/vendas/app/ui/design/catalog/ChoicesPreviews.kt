@@ -32,6 +32,8 @@ private fun Choices(fontScale: Float) = Specimen(fontScale) {
     StateLabel("SearchField · vazio e com texto")
     SearchField("", onQueryChange = {}, placeholder = "Buscar cliente")
     SearchField("Ana", onQueryChange = {}, placeholder = "Buscar cliente")
+    StateLabel("SearchField · cinza, dentro de um painel (escolher cliente ou item)")
+    SearchField("", onQueryChange = {}, placeholder = "Buscar por nome ou número", filled = true)
 }
 
 @Preview(name = "Escolhas e busca", group = CatalogGroup.CHOICES, widthDp = PREVIEW_WIDTH)

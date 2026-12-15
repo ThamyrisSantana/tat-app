@@ -1,6 +1,8 @@
 package br.vendas.app.ui.purchases
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,9 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,10 +24,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import br.vendas.app.core.ui.R
 import br.vendas.app.domain.CustomerBalance
@@ -40,10 +45,14 @@ import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
+import br.vendas.app.ui.design.SearchField
 import br.vendas.app.ui.design.SheetActions
 import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.core.designsystem.R as DesignR
+
+/** The lists in the pickers scroll inside the sheet once they are taller than this. */
+private val PICKER_LIST_MAX_HEIGHT = 420.dp
 
 /**
  * Lets the user pick who is buying by name or number or, when the customer
@@ -98,51 +107,7 @@ internal fun CustomerPicker(
                     confirmEnabled = formName.isNotBlank() && newPhone.isNotBlank(),
                     busy = creating,
                 )
-            }
-        },
-    ) {
-        if (formName == null) {
-            Column {
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(stringResource(R.string.picker_name_or_number)) },
-                    leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = stringResource(R.string.action_clear)) }
-                        }
-                    },
-                    singleLine = true,
-                )
-                if (visible.isEmpty()) {
-                    Text(
-                        stringResource(if (customers.isEmpty()) R.string.customers_empty else R.string.customers_none_found),
-                        color = AppTheme.colors.muted,
-                        modifier = Modifier.padding(top = 16.dp),
-                    )
-                }
-                LazyColumn(Modifier.heightIn(max = 360.dp).padding(top = 8.dp)) {
-                    items(visible, key = { it.customerId }) { customer ->
-                        Row(
-                            Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(customer) }.padding(vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Avatar(customer.name, size = 36.dp)
-                            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                                Text(customer.name, color = AppTheme.colors.ink)
-                                Text(
-                                    PhoneNumbers.format(customer.phone),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = AppTheme.colors.muted,
-                                )
-                            }
-                        }
-                        RowDivider()
-                    }
-                }
+            } else {
                 PrimaryButton(
                     text = if (trimmed.isNotEmpty() && !queryIsNumber && visible.none { it.name.equals(trimmed, ignoreCase = true) }) {
                         stringResource(R.string.register_named, suggestedName)
@@ -150,9 +115,59 @@ internal fun CustomerPicker(
                         stringResource(R.string.add_customer)
                     },
                     icon = AppIcons.Plus,
+                    dark = true,
                     onClick = ::startCreating,
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 )
+            }
+        },
+    ) {
+        if (formName == null) {
+            Column {
+                SearchField(query, onQueryChange = { query = it }, placeholder = stringResource(R.string.customers_search), filled = true)
+                if (visible.isEmpty()) {
+                    Text(
+                        stringResource(if (customers.isEmpty()) R.string.customers_empty else R.string.customers_none_found),
+                        color = AppTheme.colors.muted,
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
+                }
+                LazyColumn(Modifier.heightIn(max = PICKER_LIST_MAX_HEIGHT).padding(top = 8.dp)) {
+                    items(visible, key = { it.customerId }) { customer ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 64.dp)
+                                .clickable(role = Role.Button) { onPick(customer) }
+                                .padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Avatar(customer.name, size = 44.dp)
+                            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                Text(
+                                    customer.name,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    color = AppTheme.colors.ink,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    PhoneNumbers.format(customer.phone),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = AppTheme.colors.muted,
+                                )
+                            }
+                            Icon(
+                                AppIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = AppTheme.colors.faint,
+                                modifier = Modifier.padding(start = 8.dp).size(18.dp),
+                            )
+                        }
+                        RowDivider()
+                    }
+                }
             }
         } else {
             Column {
@@ -239,7 +254,7 @@ internal fun ProductPicker(
     }
 
     AppSheet(
-        title = stringResource(if (creatingName == null) R.string.picker_choose_product else R.string.add_product),
+        title = stringResource(if (creatingName == null) R.string.product_add else R.string.add_product),
         onDismiss = onDismiss,
         footer = {
             if (creatingName != null) {
@@ -251,24 +266,30 @@ internal fun ProductPicker(
                     confirmEnabled = creatingName.isNotBlank() && newProductPrice.isNotBlank(),
                     busy = creating,
                 )
+            } else {
+                val exactMatch = products.any { it.name.equals(query.trim(), ignoreCase = true) }
+                PrimaryButton(
+                    text = if (query.isNotBlank() && !exactMatch) {
+                        stringResource(R.string.register_named, query.trim().replaceFirstChar { it.uppercase() })
+                    } else {
+                        stringResource(R.string.picker_create_product)
+                    },
+                    icon = AppIcons.Plus,
+                    dark = true,
+                    onClick = ::startCreating,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         },
     ) {
         if (creatingName == null) {
             Column {
-                OutlinedTextField(
+                SearchField(
+                    query,
+                    onQueryChange = { query = it },
+                    placeholder = stringResource(R.string.products_search),
+                    filled = true,
                     shape = FieldShape,
-                    colors = fieldColors(),
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(stringResource(R.string.action_search)) },
-                    leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { query = "" }) { Icon(AppIcons.Close, contentDescription = stringResource(R.string.action_clear)) }
-                        }
-                    },
-                    singleLine = true,
                 )
                 if (visible.isEmpty()) {
                     Text(
@@ -277,26 +298,41 @@ internal fun ProductPicker(
                         modifier = Modifier.padding(top = 16.dp),
                     )
                 }
-                LazyColumn(Modifier.heightIn(max = 360.dp).padding(top = 8.dp)) {
+                val addLabel = stringResource(R.string.product_add)
+                LazyColumn(Modifier.heightIn(max = PICKER_LIST_MAX_HEIGHT).padding(top = 8.dp)) {
                     items(visible, key = { it.id }) { product ->
-                        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(product) }.padding(vertical = 14.dp)) {
-                            Text(product.name, color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
-                            Text(product.price.format(), color = AppTheme.colors.ink)
+                        // The whole row adds the item; the round + only shows it, so TalkBack reads one button.
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 64.dp)
+                                .clickable(role = Role.Button, onClickLabel = addLabel) { onPick(product) }
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                product.name,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = AppTheme.colors.ink,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                product.price.format(),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = AppTheme.colors.ink,
+                                modifier = Modifier.padding(start = 12.dp),
+                            )
+                            Box(
+                                Modifier.padding(start = 12.dp).size(40.dp).clip(CircleShape).background(AppTheme.colors.sunken),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(AppIcons.Plus, contentDescription = null, tint = AppTheme.colors.ink, modifier = Modifier.size(20.dp))
+                            }
                         }
                         RowDivider()
                     }
                 }
-                val exactMatch = products.any { it.name.equals(query.trim(), ignoreCase = true) }
-                PrimaryButton(
-                    text = if (query.isNotBlank() && !exactMatch) {
-                        stringResource(R.string.register_named, query.trim().replaceFirstChar { it.uppercase() })
-                    } else {
-                        stringResource(R.string.add_product)
-                    },
-                    icon = AppIcons.Plus,
-                    onClick = ::startCreating,
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                )
             }
         } else {
             Column {
