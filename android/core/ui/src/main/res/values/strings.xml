@@ -262,6 +262,10 @@
     <string name="product_delete_title">Apagar este item?</string>
     <string name="product_delete_body">%1$s sai do seu catálogo. Não dá para desfazer.</string>
     <string name="product_delete_confirm">Apagar para sempre</string>
+    <string name="product_name_placeholder">Ex.: Camiseta estampada</string>
+    <string name="product_price_placeholder">0,00</string>
+    <string name="product_fill_to_save">Preencha o nome e o preço para salvar.</string>
+    <string name="product_save_new">Salvar item</string>
     <string name="product_price_note">Mudar o preço não altera vendas já registradas.</string>
     <string name="products_empty">Seu catálogo ainda está vazio. Cadastre seus produtos e serviços.</string>
     <string name="products_search">Buscar no catálogo</string>

@@ -261,6 +261,10 @@
     <string name="product_delete_title">Delete this item?</string>
     <string name="product_delete_body">%1$s leaves your catalog. This cannot be undone.</string>
     <string name="product_delete_confirm">Delete for good</string>
+    <string name="product_name_placeholder">E.g. Printed T-shirt</string>
+    <string name="product_price_placeholder">0.00</string>
+    <string name="product_fill_to_save">Fill in the name and the price to save.</string>
+    <string name="product_save_new">Save item</string>
     <string name="product_price_note">Changing the price does not change sales already recorded.</string>
     <string name="products_empty">Your catalog is empty. Add your products and services.</string>
     <string name="products_search">Search the catalog</string>
