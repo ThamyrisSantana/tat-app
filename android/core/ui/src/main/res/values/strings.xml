@@ -311,7 +311,8 @@
     <string name="receipt_payment_cash">PAGAMENTO · À VISTA</string>
     <string name="receipt_payment_installments">PAGAMENTO · A PRAZO EM %1$dX</string>
     <string name="receipt_save_failed">Não foi possível salvar.</string>
-    <string name="receipt_save_image">Salvar imagem</string>
+    <string name="receipt_save_image">Salvar</string>
+    <string name="receipt_save_image_description">Salvar imagem do comprovante</string>
     <string name="receipt_saved">Comprovante salvo.</string>
     <string name="receipt_send_other">Outro app</string>
     <string name="receipt_send_to">Enviar para %1$s</string>
