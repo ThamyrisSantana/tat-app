@@ -9,6 +9,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.ConfirmDialogCard
+import br.vendas.app.ui.design.ConfirmSummary
 import br.vendas.app.ui.design.FormField
 import br.vendas.app.ui.design.SheetActions
 import br.vendas.app.ui.design.SheetCard
@@ -28,6 +29,18 @@ private fun Confirmations(fontScale: Float) = Specimen(fontScale) {
         onConfirm = {},
         onDismiss = {},
         icon = AppIcons.Trash,
+    )
+    StateLabel("ConfirmDialog · texto ao lado do ícone, com resumo")
+    ConfirmDialogCard(
+        title = "Descartar esta venda?",
+        message = "Os itens e as informações que você adicionou serão perdidos.",
+        confirmText = "Descartar",
+        dismissText = "Continuar editando",
+        onConfirm = {},
+        onDismiss = {},
+        icon = AppIcons.Trash,
+        messageBesideIcon = true,
+        summary = { ConfirmSummary("Lita · 1 item", "A prazo em 7x", "R$ 25,00", avatarName = "Lita") },
     )
     StateLabel("ConfirmDialog · neutro, ocupado e com erro")
     ConfirmDialogCard(
