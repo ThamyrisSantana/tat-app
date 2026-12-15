@@ -27,8 +27,8 @@ val SheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 /** Buttons and the X inside a sheet: rounded squares, as in the owner's reference of 2026-12-14. */
 val SheetButtonShape = RoundedCornerShape(14.dp)
 
-/** The message bar at the bottom of the screen ([Toast]): rounded but not a pill, as in the owner's reference. */
-val ToastShape = RoundedCornerShape(14.dp)
+/** The message bar at the top of the screen ([Toast]): rounder than a card, almost a pill on one line. */
+val ToastShape = RoundedCornerShape(24.dp)
 
 /** Text fields: white with a light border that turns violet when focused. */
 @Composable
