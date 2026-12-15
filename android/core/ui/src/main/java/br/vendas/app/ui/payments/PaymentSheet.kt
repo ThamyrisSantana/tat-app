@@ -1,34 +1,15 @@
 package br.vendas.app.ui.payments
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,18 +18,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.SalesSnapshot
 import br.vendas.app.domain.AllocationCandidate
@@ -57,21 +30,30 @@ import br.vendas.app.domain.PaymentAllocator
 import br.vendas.app.domain.PaymentExceedsOpenAmountException
 import br.vendas.app.domain.sum
 import br.vendas.app.ui.common.AppText
-import br.vendas.app.ui.common.DateChip
 import br.vendas.app.ui.common.UserMessage
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.today
 import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.BUTTON_DONE_HOLD_MILLIS
-import br.vendas.app.ui.design.CircleIconButton
-import br.vendas.app.ui.design.FieldShape
-import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
-import br.vendas.app.ui.design.fieldColors
+import br.vendas.app.ui.design.SegmentedChoice
+import br.vendas.app.ui.design.SheetShape
+import br.vendas.app.ui.design.SheetTitle
 import br.vendas.app.ui.theme.AppTheme
 import kotlinx.coroutines.delay
 import java.time.LocalDate
-import br.vendas.app.core.designsystem.R as DesignR
+
+/** An open installment as the sheet lists it under "Por parcela", with what is still owed on it. */
+data class PayableInstallment(
+    val id: String,
+    val number: Int,
+    val count: Int,
+    val dueDate: LocalDate,
+    val remaining: Money,
+    /** The purchase's date when the sheet lists more than one purchase; null otherwise. */
+    val purchaseDate: LocalDate?,
+)
 
 /** Everything the payment sheet needs: where the money can go and the amounts to suggest. */
 data class PaymentContext(
@@ -86,6 +68,8 @@ data class PaymentContext(
     val labels: Map<String, String>,
     /** Quick amounts, e.g. "Parcela" to R$ 20,00. */
     val suggestions: List<Pair<String, Money>>,
+    /** The open installments in the order a payment reaches them (the chosen one first). */
+    val installments: List<PayableInstallment> = emptyList(),
 ) {
     val openAmount: Money get() = candidates.map { it.remaining }.sum()
 
@@ -112,7 +96,12 @@ data class PaymentContext(
                     )
                 }
             }.toMap()
-            val ordered = candidates.sortedWith(compareBy({ it.dueDate }, { it.purchaseOrder }, { it.number }))
+            val ordered = candidates.sortedWith(
+                compareByDescending<AllocationCandidate> { it.installmentId == installmentId }
+                    .thenBy { it.dueDate }
+                    .thenBy { it.purchaseOrder }
+                    .thenBy { it.number },
+            )
             val chosen = candidates.firstOrNull { it.installmentId == installmentId } ?: ordered.firstOrNull()
             val overdue = candidates.filter { it.dueDate.isBefore(today) }.map { it.remaining }.sum()
             val total = candidates.map { it.remaining }.sum()
@@ -121,6 +110,20 @@ data class PaymentContext(
                 if (overdue > Money.ZERO) add(text.get(R.string.overdue) to overdue)
                 if (total > Money.ZERO) add(text.get(R.string.pay_all_open) to total)
             }.distinctBy { it.second }
+            val purchaseOf = purchases.flatMap { purchase -> purchase.installments.map { it.id to purchase } }.toMap()
+            val open = ordered.filter { it.remaining > Money.ZERO }
+            val severalPurchases = open.mapNotNull { purchaseOf[it.installmentId]?.id }.distinct().size > 1
+            val installments = open.mapNotNull { candidate ->
+                val purchase = purchaseOf[candidate.installmentId] ?: return@mapNotNull null
+                PayableInstallment(
+                    id = candidate.installmentId,
+                    number = candidate.number,
+                    count = purchase.installmentCount,
+                    dueDate = candidate.dueDate,
+                    remaining = candidate.remaining,
+                    purchaseDate = if (severalPurchases) purchase.purchaseDate else null,
+                )
+            }
             return PaymentContext(
                 customerId = customerId,
                 customerName = snapshot.customer(customerId).name,
@@ -129,14 +132,25 @@ data class PaymentContext(
                 candidates = candidates,
                 labels = labels,
                 suggestions = suggestions,
+                installments = installments,
             )
         }
     }
 }
 
+/** The two ways to say what is being paid: tick installments, or type any amount. */
+internal enum class PayMode { BY_INSTALLMENT, OTHER_AMOUNT }
+
 /**
- * Bottom sheet to record money received. Any amount up to what is open is
- * accepted; the preview shows which installments it pays before confirming.
+ * Bottom sheet to record money received, after the owner's design of 2026-12-15: the customer's
+ * avatar with "Pagamento de <nome>", a "Por parcela / Outro valor" switch, and at the bottom the
+ * date, the note and the navy button.
+ *
+ * "Por parcela" lists the open installments; tapping one pays exactly that one (it goes to the
+ * database as the installment to pay first, so the split rule gives it the whole amount) and
+ * "Marcar todas" pays everything open. "Outro valor" is the free amount, with the quick amounts
+ * and the "Como o valor será aplicado" preview of [PaymentAllocator], as before. No rule changes:
+ * any amount still goes through `register_payment`.
  *
  * While [busy] the button shows its loading dots. Once the payment is recorded ([done]) the button
  * says so, with confetti, and after [BUTTON_DONE_HOLD_MILLIS] the sheet calls [onDismiss].
@@ -148,7 +162,7 @@ fun PaymentSheet(
     busy: Boolean,
     error: String?,
     onDismiss: () -> Unit,
-    onConfirm: (amount: Money, paidOn: LocalDate, notes: String?) -> Unit,
+    onConfirm: (amount: Money, paidOn: LocalDate, notes: String?, installmentId: String?) -> Unit,
     done: Boolean = false,
 ) {
     // The screen's data reloads as soon as the payment is saved; the sheet keeps showing what was
@@ -162,186 +176,112 @@ fun PaymentSheet(
             dismiss()
         }
     }
+    // "Outro valor" on a sale opens on the free amount; everything else starts on the installments.
+    val startOnAmount = (shown.purchaseId != null && shown.installmentId == null) || shown.installments.isEmpty()
+    var mode by remember { mutableStateOf(if (startOnAmount) PayMode.OTHER_AMOUNT else PayMode.BY_INSTALLMENT) }
+    var selectedId by remember { mutableStateOf(shown.installments.firstOrNull()?.id) }
+    var allSelected by remember { mutableStateOf(false) }
     var amountText by remember { mutableStateOf(shown.suggestions.firstOrNull()?.second?.toInputText().orEmpty()) }
-    val today = today()
-    var paidOn by remember { mutableStateOf(today) }
+    var paidOn by remember { mutableStateOf(today()) }
     var notes by remember { mutableStateOf("") }
-    val amount = Money.parse(amountText)
 
-    val preview = remember(amount, paidOn, shown) {
-        if (amount == null || amount <= Money.ZERO) {
+    val typed = Money.parse(amountText)
+    val preview = remember(typed, paidOn, shown) {
+        if (typed == null || typed <= Money.ZERO) {
             null
         } else {
             try {
-                Result.success(PaymentAllocator.allocate(amount, shown.candidates, paidOn, shown.installmentId))
+                Result.success(PaymentAllocator.allocate(typed, shown.candidates, paidOn, shown.installmentId))
             } catch (e: PaymentExceedsOpenAmountException) {
                 Result.failure(e)
             }
         }
     }
+    val byInstallment = mode == PayMode.BY_INSTALLMENT
+    val amount: Money? = when {
+        !byInstallment -> typed?.takeIf { preview?.isSuccess == true }
+        allSelected -> shown.openAmount
+        else -> shown.installments.firstOrNull { it.id == selectedId }?.remaining
+    }?.takeIf { it > Money.ZERO }
+    val firstPaid = if (byInstallment && !allSelected) selectedId else shown.installmentId
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = AppTheme.colors.canvas,
+        shape = SheetShape,
+        containerColor = AppTheme.colors.card,
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .imePadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .navigationBarsPadding(),
         ) {
-            Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.payment_register), style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp), color = AppTheme.colors.ink)
-                    Text(
-                        stringResource(R.string.pay_subtitle, shown.customerName, shown.openAmount.format()),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.colors.muted,
-                    )
-                }
-                CircleIconButton(AppIcons.Close, stringResource(DesignR.string.action_close), onDismiss)
-            }
-
-            if (shown.suggestions.isNotEmpty()) {
-                SuggestionCards(shown.suggestions, selected = amount, onSelect = { amountText = it.toInputText() })
-            }
-
-            OutlinedTextField(
-                shape = RoundedCornerShape(20.dp),
-                colors = fieldColors().copy(unfocusedIndicatorColor = AppTheme.colors.card),
-                value = amountText,
-                onValueChange = { amountText = it },
-                label = { Text(stringResource(R.string.pay_amount)) },
-                prefix = { Text("R$ ", style = MaterialTheme.typography.titleLarge, color = AppTheme.colors.muted) },
-                // Big amount, in the brand's display font.
-                textStyle = AppTheme.type.heroAmount.copy(color = AppTheme.colors.ink, fontSize = 28.sp, lineHeight = 34.sp),
-                singleLine = true,
-                isError = amountText.isNotBlank() && amount == null,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.pay_date), style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp), color = AppTheme.colors.ink, modifier = Modifier.weight(1f))
-                DateChip(paidOn, onDateChange = { paidOn = it }, contentDescription = stringResource(R.string.pay_date), background = AppTheme.colors.card)
-            }
-
-            val howApplied = stringResource(R.string.pay_how_applied)
-            Panel(contentPadding = PaddingValues(16.dp)) {
-                Text(
-                    stringResource(R.string.pay_how_applied_caps),
-                    style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.5.sp),
-                    color = AppTheme.colors.muted,
-                    modifier = Modifier.clearAndSetSemantics { contentDescription = howApplied },
+            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                SheetTitle(
+                    text = stringResource(R.string.pay_title, shown.customerName),
+                    onClose = onDismiss,
+                    leading = { Avatar(shown.customerName, size = 44.dp) },
+                    subtitle = pluralStringResource(R.plurals.pay_open_summary, shown.installments.size, shown.openAmount.format(), shown.installments.size),
+                    roundClose = true,
                 )
-                when {
-                    preview == null -> Text(
-                        stringResource(R.string.pay_explainer),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.colors.muted,
-                        modifier = Modifier.padding(top = 6.dp),
+                if (shown.installments.isNotEmpty()) {
+                    SegmentedChoice(
+                        options = listOf(
+                            PayMode.BY_INSTALLMENT to stringResource(R.string.pay_by_installment),
+                            PayMode.OTHER_AMOUNT to stringResource(R.string.payment_other_amount),
+                        ),
+                        selected = mode,
+                        onSelect = { mode = it },
                     )
-                    preview.isFailure -> Text(
-                        stringResource(R.string.error_payment_exceeds_amount, shown.openAmount.format()),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.colors.dangerText,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                    else -> preview.getOrThrow().forEach { allocation ->
-                        val candidate = shown.candidates.first { it.installmentId == allocation.installmentId }
-                        val settles = allocation.amount >= candidate.remaining
-                        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                Modifier.size(24.dp).clip(CircleShape).background(if (settles) AppTheme.colors.successBg else AppTheme.colors.warningBg),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    AppIcons.Check,
-                                    contentDescription = null,
-                                    tint = if (settles) AppTheme.colors.successText else AppTheme.colors.warningText,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                            }
-                            Spacer(Modifier.width(10.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    shown.labels[allocation.installmentId].orEmpty().replaceFirstChar { it.uppercase() },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = AppTheme.colors.ink,
-                                )
-                                Text(
-                                    if (settles) stringResource(R.string.pay_settles) else stringResource(R.string.pay_will_remain, (candidate.remaining - allocation.amount).format()),
-                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                    color = if (settles) AppTheme.colors.successText else AppTheme.colors.warningText,
-                                )
-                            }
-                            Text(allocation.amount.format(), style = MaterialTheme.typography.titleSmall, color = AppTheme.colors.ink)
-                        }
-                    }
                 }
             }
 
-            OutlinedTextField(
-                shape = FieldShape,
-                colors = fieldColors(),
-                value = notes,
-                onValueChange = { notes = it },
-                label = { Text(stringResource(R.string.pay_note)) },
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            error?.let { Text(it, color = AppTheme.colors.dangerText, style = MaterialTheme.typography.bodyMedium) }
-
-            PrimaryButton(
-                text = if (amount != null && preview?.isSuccess == true) stringResource(R.string.pay_register_amount, amount.format()) else stringResource(R.string.payment_register),
-                onClick = { if (amount != null) onConfirm(amount, paidOn, notes.trim().ifEmpty { null }) },
-                enabled = preview?.isSuccess == true,
-                loading = busy,
-                doneText = if (done) stringResource(R.string.pay_done) else null,
-                celebrate = true,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-            )
-        }
-    }
-}
-
-/** Two cards side by side ("Próxima parcela", "Tudo em aberto"); the chosen one turns green. */
-@Composable
-private fun SuggestionCards(suggestions: List<Pair<String, Money>>, selected: Money?, onSelect: (Money) -> Unit) {
-    val colors = AppTheme.colors
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        maxItemsInEachRow = 3,
-    ) {
-        suggestions.forEach { (label, value) ->
-            val isSelected = value == selected
             Column(
                 Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(if (isSelected) colors.inverseCard else colors.card)
-                    .border(1.5.dp, if (isSelected) colors.inverseCard else colors.fieldBorder, RoundedCornerShape(18.dp))
-                    .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(value) }
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.Center,
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(
-                    label.replaceFirstChar { it.uppercase() },
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = if (isSelected) colors.onInverseMuted else colors.muted,
-                )
-                Text(
-                    value.format(),
-                    style = AppTheme.type.amount.copy(fontWeight = FontWeight.Bold),
-                    color = if (isSelected) colors.onInverseCard else colors.ink,
+                if (byInstallment) {
+                    InstallmentChoice(
+                        installments = shown.installments,
+                        selectedId = selectedId,
+                        allSelected = allSelected,
+                        onSelect = {
+                            selectedId = it
+                            allSelected = false
+                        },
+                        onToggleAll = { allSelected = !allSelected },
+                    )
+                } else {
+                    OtherAmount(
+                        context = shown,
+                        amountText = amountText,
+                        onAmountChange = { amountText = it },
+                        preview = preview,
+                    )
+                }
+            }
+
+            PaymentFooter(
+                paidOn = paidOn,
+                onDateChange = { paidOn = it },
+                notes = notes,
+                onNotesChange = { notes = it },
+                error = error,
+            ) {
+                PrimaryButton(
+                    text = amount?.let { stringResource(R.string.pay_register_amount, it.format()) } ?: stringResource(R.string.payment_register),
+                    onClick = { if (amount != null) onConfirm(amount, paidOn, notes.trim().ifEmpty { null }, firstPaid) },
+                    icon = AppIcons.Check,
+                    enabled = amount != null,
+                    dark = true,
+                    loading = busy,
+                    doneText = if (done) stringResource(R.string.pay_done) else null,
+                    celebrate = true,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

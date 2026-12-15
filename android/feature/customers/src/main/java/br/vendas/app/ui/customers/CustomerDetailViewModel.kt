@@ -111,13 +111,14 @@ class CustomerDetailViewModel internal constructor(
         pendingPaidOff = null
     }
 
-    fun registerPayment(amount: Money, paidOn: LocalDate, notes: String?) {
+    /** [installmentId] is paid first: the one picked under "Por parcela" (null: the oldest). */
+    fun registerPayment(amount: Money, paidOn: LocalDate, notes: String?, installmentId: String? = null) {
         if (paymentDone) return
-        act { record(amount, paidOn, notes) }
+        act { record(amount, paidOn, notes, installmentId) }
     }
 
-    private suspend fun record(amount: Money, paidOn: LocalDate, notes: String?) {
-        val paymentId = repository.registerPayment(NewPayment(customerId, amount, paidOn, notes = notes))
+    private suspend fun record(amount: Money, paidOn: LocalDate, notes: String?, installmentId: String?) {
+        val paymentId = repository.registerPayment(NewPayment(customerId, amount, paidOn, installmentId = installmentId, notes = notes))
         messages.show(paymentRegisteredMessage(amount, text))
         pendingPaidOff = PaidOff.of(repository.snapshot(), paymentId)
         paymentDone = true
