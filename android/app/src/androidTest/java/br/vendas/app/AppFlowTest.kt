@@ -208,10 +208,9 @@ class AppFlowTest {
         compose.onNodeWithContentDescription("Mais parcelas").performClick()
 
         compose.onNodeWithText("3x").assertIsDisplayed()
-        // The summary, then one chip per installment ("1ª · 04/01 · R$ 20,00").
-        compose.onNodeWithText("3x de R$ 20,00").assertIsDisplayed()
-        val chips = hasText("ª · ", substring = true) and hasText("R$ 20,00", substring = true)
-        assertEquals(3, compose.onAllNodes(chips).fetchSemanticsNodes().size)
+        // "Como fica": one row per installment, its number and date ("1ª · 04/jan") beside its amount.
+        assertEquals(3, compose.onAllNodes(hasText("ª · ", substring = true)).fetchSemanticsNodes().size)
+        assertEquals(3, compose.onAllNodes(hasText("R$ 20,00")).fetchSemanticsNodes().size)
 
         compose.onNodeWithText("Salvar venda").performClick()
         waitForText("R$ 145,00", exact = true)
