@@ -4,14 +4,12 @@
     <string name="action_cancel">Cancelar</string>
     <string name="action_change">Trocar</string>
     <string name="action_charge">Cobrar</string>
-    <string name="action_clear">Limpar</string>
     <string name="action_collapse">Recolher</string>
     <string name="action_expand">Expandir</string>
     <string name="action_ok">OK</string>
     <string name="action_remove">Remover</string>
     <string name="action_save">Salvar</string>
     <string name="action_saved">Salvo</string>
-    <string name="action_search">Buscar</string>
     <string name="action_try_again">Tentar de novo</string>
     <string name="date_today_short">Hoje, %1$s</string>
     <string name="interest_optional">Opcional</string>
@@ -244,9 +242,8 @@
     <string name="payment_remove_body_purchase">O pagamento de %1$s será removido e as parcelas que ele pagou voltam a ficar em aberto.</string>
     <string name="payment_remove_title">Remover pagamento?</string>
     <string name="phone_invalid">Número inválido. Use DDD + número, ex.: 11 99999-8888.</string>
-    <string name="picker_choose_product">Escolha o produto ou serviço</string>
+    <string name="picker_create_product">Criar item</string>
     <string name="picker_customer_saved_note">Entra na lista de clientes e nesta venda.</string>
-    <string name="picker_name_or_number">Nome ou número</string>
     <string name="picker_product_saved_note">Entra no seu catálogo e nesta compra.</string>
     <string name="picker_save_add">Salvar e adicionar</string>
     <string name="picker_save_choose">Salvar e escolher</string>
