@@ -287,7 +287,7 @@
     <string name="purchase_delete_confirm">Apagar para sempre</string>
     <string name="purchase_delete_title">Apagar esta venda?</string>
     <string name="purchase_cash_suffix">\u0020· À vista</string>
-    <string name="purchase_date">Data da compra</string>
+    <string name="purchase_date">Data da venda</string>
     <string name="purchase_fallback">Compra</string>
     <string name="purchase_installments_x">\u0020· A prazo em %1$dx</string>
     <string name="purchase_items">Itens</string>
@@ -611,5 +611,9 @@
     <string name="product_price_label">Preço</string>
     <string name="product_delete_in_sales_title">Não dá para apagar</string>
     <string name="price_prefix" translatable="false">R$</string>
-    <string name="date_pick_title">Escolher data</string>
+    <string name="date_shortcut_today">Hoje</string>
+    <string name="date_shortcut_yesterday">Ontem</string>
+    <string name="date_use_today">Usar hoje, %1$s</string>
+    <string name="date_use_yesterday">Usar ontem, %1$s</string>
+    <string name="date_use">Usar %1$s</string>
 </resources>
