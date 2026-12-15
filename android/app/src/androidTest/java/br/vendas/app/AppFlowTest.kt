@@ -93,8 +93,8 @@ class AppFlowTest {
 
     @Test
     fun lateTileOpensOnlyLateCustomers() {
-        waitForText("parcelas vencidas")
-        compose.onNodeWithText("parcelas vencidas", substring = true).performClick()
+        waitForText("Em atraso")
+        compose.onNodeWithText("Em atraso").performClick()
 
         waitForText("Pedro Alves")
         compose.onNodeWithText("Ana Lima").assertIsDisplayed()
@@ -292,8 +292,8 @@ class AppFlowTest {
 
     @Test
     fun receivablesShowTotalsByMonth() {
-        waitForText("Vence em 7 dias")
-        compose.onNodeWithText("Vence em 7 dias").performClick()
+        waitForText("Em 7 dias")
+        compose.onNodeWithText("Em 7 dias").performClick()
         waitForText("Previsão de recebimento")
         compose.onNodeWithText("Total a receber").assertIsDisplayed()
     }

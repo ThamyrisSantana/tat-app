@@ -82,10 +82,9 @@
     <string name="customers_none_found">No customer found.</string>
     <string name="customers_overdue_title">Overdue customers</string>
     <string name="customers_search">Search by name or number</string>
-    <string name="dashboard_due_7_days">Due in 7 days</string>
+    <string name="dashboard_due_today">Due today</string>
+    <string name="dashboard_later_caption">not due yet</string>
     <string name="dashboard_due_next_7_days">Due in the next 7 days</string>
-    <string name="dashboard_hello">Hello!</string>
-    <string name="dashboard_hello_name">Hello, %1$s!</string>
     <string name="dashboard_nothing_due">Nothing is due in the next 7 days.</string>
     <string name="dashboard_nothing_overdue">Nothing overdue</string>
     <string name="dashboard_overdue_installments">Overdue installments</string>
@@ -159,11 +158,10 @@
     <string name="hero_line2">TAT takes care\nof business.</string>
     <string name="hero_tagline">Sales, services, customers, collections and profit.\nAll in one place.</string>
     <string name="installment_due">Due %1$s</string>
-    <string name="installment_due_line">%1$d/%2$d · due %3$s</string>
     <string name="installment_late_due">Overdue · was due %1$s</string>
     <string name="installment_mark_paid">Mark paid</string>
     <string name="installment_number">Installment %1$d/%2$d</string>
-    <string name="installment_overdue_line">%1$d/%2$d · was due %3$s · %4$s</string>
+    <string name="installment_overdue_line">%1$d/%2$d · was due %3$s</string>
     <string name="installment_paid">Paid</string>
     <string name="installment_paid_of">Paid %1$s of %2$s</string>
     <string name="installment_paid_on">Paid on %1$s</string>
@@ -468,10 +466,6 @@
     <plurals name="overdue_days">
         <item quantity="one">Overdue for %1$d day</item>
         <item quantity="other">Overdue for %1$d days</item>
-    </plurals>
-    <plurals name="overdue_installments_count">
-        <item quantity="one">%1$d overdue installment</item>
-        <item quantity="other">%1$d overdue installments</item>
     </plurals>
     <plurals name="plan_more">
         <item quantity="one">+ %1$d installment</item>

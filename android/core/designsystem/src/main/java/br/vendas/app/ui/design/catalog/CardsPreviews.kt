@@ -2,7 +2,10 @@ package br.vendas.app.ui.design.catalog
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +16,7 @@ import br.vendas.app.domain.Money
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.HeroCard
 import br.vendas.app.ui.design.HeroFigure
+import br.vendas.app.ui.design.HeroStat
 import br.vendas.app.ui.design.HeroStyle
 import br.vendas.app.ui.design.KpiRow
 import br.vendas.app.ui.design.KpiTile
@@ -40,6 +44,14 @@ private fun HeroCards(fontScale: Float) = Specimen(fontScale) {
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             HeroFigure("Atrasado", "R$ 540,00")
             HeroFigure("Esta semana", "R$ 820,00")
+        }
+    }
+    StateLabel("HeroCard · NAVY_CIRCLES + HeroStat")
+    HeroCard(label = "Total a receber", amount = "R$ 625,00", actionLabel = "Relatório", actionIcon = AppIcons.BarChart, onAction = {}, style = HeroStyle.NAVY_CIRCLES) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HeroStat("Em atraso", "R$ 102,50", AppTheme.colors.gold, Modifier.weight(1f), caption = "3 parcelas", onClick = {})
+            HeroStat("Em 7 dias", "R$ 42,50", AppTheme.colors.onInverseCard, Modifier.weight(1f), caption = "1 parcela", onClick = {})
+            HeroStat("Depois", "R$ 480,00", AppTheme.colors.onDarkCardMuted, Modifier.weight(1f), caption = "a vencer", onClick = {})
         }
     }
 }

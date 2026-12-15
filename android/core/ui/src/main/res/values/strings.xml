@@ -83,10 +83,9 @@
     <string name="customers_none_found">Nenhum resultado.</string>
     <string name="customers_overdue_title">Clientes com atraso</string>
     <string name="customers_search">Buscar por nome ou número</string>
-    <string name="dashboard_due_7_days">Vence em 7 dias</string>
+    <string name="dashboard_due_today">Vence hoje</string>
+    <string name="dashboard_later_caption">a vencer</string>
     <string name="dashboard_due_next_7_days">Vencem nos próximos 7 dias</string>
-    <string name="dashboard_hello">Olá!</string>
-    <string name="dashboard_hello_name">Olá, %1$s!</string>
     <string name="dashboard_nothing_due">Nada vence nos próximos 7 dias.</string>
     <string name="dashboard_nothing_overdue">Nada atrasado</string>
     <string name="dashboard_overdue_installments">Parcelas atrasadas</string>
@@ -160,11 +159,10 @@
     <string name="hero_line2">O TAT cuida\ndo negócio.</string>
     <string name="hero_tagline">Vendas, serviços, clientes, cobranças e lucro.\nTudo num lugar só.</string>
     <string name="installment_due">Vence %1$s</string>
-    <string name="installment_due_line">%1$d/%2$d · vence %3$s</string>
     <string name="installment_late_due">Atrasada · venceu %1$s</string>
     <string name="installment_mark_paid">Marcar paga</string>
     <string name="installment_number">Parcela %1$d/%2$d</string>
-    <string name="installment_overdue_line">%1$d/%2$d · venceu %3$s · %4$s</string>
+    <string name="installment_overdue_line">%1$d/%2$d · venceu %3$s</string>
     <string name="installment_paid">Paga</string>
     <string name="installment_paid_of">Pago %1$s de %2$s</string>
     <string name="installment_paid_on">Paga em %1$s</string>
@@ -478,11 +476,6 @@
         <item quantity="one">Em atraso há %1$d dia</item>
         <item quantity="many">Em atraso há %1$d dias</item>
         <item quantity="other">Em atraso há %1$d dias</item>
-    </plurals>
-    <plurals name="overdue_installments_count">
-        <item quantity="one">%1$d parcela vencida</item>
-        <item quantity="many">%1$d parcelas vencidas</item>
-        <item quantity="other">%1$d parcelas vencidas</item>
     </plurals>
     <plurals name="plan_more">
         <item quantity="one">+ %1$d parcela</item>
