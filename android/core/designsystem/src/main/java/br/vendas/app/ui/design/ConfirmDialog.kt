@@ -191,6 +191,8 @@ fun SheetCard(
     leading: (@Composable () -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
+    subtitle: String? = null,
+    roundClose: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -200,7 +202,11 @@ fun SheetCard(
             .background(AppTheme.colors.card)
             .padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 16.dp),
     ) {
-        if (header != null) header() else SheetTitle(title, onClose = onClose, leading = leading)
+        if (header != null) {
+            header()
+        } else {
+            SheetTitle(title, onClose = onClose, leading = leading, subtitle = subtitle, roundClose = roundClose)
+        }
         Column(Modifier.padding(top = 16.dp), content = content)
         if (footer != null) {
             Spacer(Modifier.height(20.dp))

@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -29,12 +31,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import br.vendas.app.core.designsystem.R
 import br.vendas.app.ui.theme.AppTheme
 
@@ -60,6 +64,10 @@ fun AppSheet(
      */
     header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
+    /** A grey line under the title (the calendar's chosen date). */
+    subtitle: String? = null,
+    /** The X in a grey circle instead of a rounded square (the calendar, after the owner's design). */
+    roundClose: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val canDismiss by rememberUpdatedState(dismissible)
@@ -80,7 +88,11 @@ fun AppSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
         ) {
-            if (header != null) header() else SheetTitle(title, onClose = if (dismissible) onDismiss else null, leading = leading)
+            if (header != null) {
+                header()
+            } else {
+                SheetTitle(title, onClose = if (dismissible) onDismiss else null, leading = leading, subtitle = subtitle, roundClose = roundClose)
+            }
             Column(Modifier.padding(top = 16.dp), content = content)
             if (footer != null) {
                 Box(Modifier.fillMaxWidth().padding(top = 20.dp)) { footer() }
@@ -91,24 +103,46 @@ fun AppSheet(
 
 /**
  * The sheet's bold title, with the X in a grey rounded square on the right ([onClose] null hides
- * it, while saving). Public so the component catalog can draw a sheet without its window.
+ * it, while saving), or in a grey circle with [roundClose]; [subtitle] is a grey line under the
+ * title. Public so the component catalog can draw a sheet without its window.
  */
 @Composable
-fun SheetTitle(text: String, onClose: (() -> Unit)?, leading: (@Composable () -> Unit)? = null) {
+fun SheetTitle(
+    text: String,
+    onClose: (() -> Unit)?,
+    leading: (@Composable () -> Unit)? = null,
+    subtitle: String? = null,
+    roundClose: Boolean = false,
+) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (leading != null) {
             leading()
             Spacer(Modifier.width(12.dp))
         }
-        Text(
-            text,
-            style = sheetTitleStyle(),
-            color = AppTheme.colors.ink,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                text,
+                style = sheetTitleStyle(),
+                color = AppTheme.colors.ink,
+                modifier = Modifier.semantics { heading() },
+            )
+            if (subtitle != null) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                    color = AppTheme.colors.muted,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
         if (onClose != null) {
             Spacer(Modifier.width(8.dp))
-            SheetCloseButton(AppIcons.Close, stringResource(R.string.action_close), onClose)
+            SheetCloseButton(
+                AppIcons.Close,
+                stringResource(R.string.action_close),
+                onClose,
+                shape = if (roundClose) CircleShape else SheetButtonShape,
+            )
         }
     }
 }
@@ -119,12 +153,12 @@ private const val SHEET_TITLE_SCALE = 0.92f
 @Composable
 internal fun sheetTitleStyle() = AppTheme.type.screenTitle.copy(fontSize = AppTheme.type.screenTitle.fontSize * SHEET_TITLE_SCALE)
 
-/** The X: a 44dp grey rounded square inside a 48dp touch target. */
+/** The X: a 44dp grey rounded square (or circle) inside a 48dp touch target. */
 @Composable
-private fun SheetCloseButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit) {
+private fun SheetCloseButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit, shape: Shape) {
     IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
         Box(
-            Modifier.size(44.dp).clip(SheetButtonShape).background(AppTheme.colors.sunken),
+            Modifier.size(44.dp).clip(shape).background(AppTheme.colors.sunken),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, contentDescription = contentDescription, tint = AppTheme.colors.ink, modifier = Modifier.size(20.dp))
@@ -151,7 +185,10 @@ fun SheetActions(
     celebrate: Boolean = false,
     /** Both buttons the same width, for a long way out ("Continuar editando"). */
     evenSplit: Boolean = false,
+    /** Pill-shaped buttons instead of the 14dp corners (the calendar, after the owner's design). */
+    pill: Boolean = false,
 ) {
+    val shape = if (pill) PillShape else SheetButtonShape
     val stacked = LocalDensity.current.fontScale > STACK_FROM_FONT_SCALE
     val confirm = @Composable { modifier: Modifier ->
         PrimaryButton(
@@ -163,7 +200,7 @@ fun SheetActions(
             dark = !danger,
             doneText = doneText,
             celebrate = celebrate,
-            shape = SheetButtonShape,
+            shape = shape,
             modifier = modifier,
         )
     }
@@ -173,7 +210,7 @@ fun SheetActions(
             onClick = onDismiss,
             enabled = !busy && doneText == null,
             outlined = true,
-            shape = SheetButtonShape,
+            shape = shape,
             modifier = modifier.heightIn(min = 52.dp),
         )
     }
