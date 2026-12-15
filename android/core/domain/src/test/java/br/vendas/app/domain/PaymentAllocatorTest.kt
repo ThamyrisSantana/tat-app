@@ -88,4 +88,39 @@ class PaymentAllocatorTest {
     fun `paying more than what is open is refused`() {
         allocate(6001, listOf(first, second, third))
     }
+
+    private fun allocateChosen(cents: Long, candidates: List<AllocationCandidate>, vararg chosen: String) =
+        PaymentAllocator.allocate(Money(cents), candidates, paidOn = today, chosenInstallmentIds = chosen.toSet())
+            .associate { it.installmentId to it.amount.cents }
+
+    @Test
+    fun `chosen installments are paid out of order and the others are left alone`() {
+        assertEquals(mapOf("i1" to 2000L, "i3" to 2000L), allocateChosen(4000, listOf(first, second, third), "i3", "i1"))
+    }
+
+    @Test
+    fun `less than the chosen total leaves the last chosen one partly open`() {
+        assertEquals(mapOf("i2" to 2000L, "i4" to 1000L), allocateChosen(3000, listOf(first, second, third, fourth), "i4", "i2"))
+    }
+
+    @Test
+    fun `a chosen future installment is paid even with older ones overdue`() {
+        val overdue = installment(1, due = today.minusDays(30))
+        assertEquals(mapOf("i3" to 2000L), allocateChosen(2000, listOf(overdue, second, third), "i3"))
+    }
+
+    @Test(expected = PaymentExceedsOpenAmountException::class)
+    fun `paying more than the chosen installments owe is refused`() {
+        allocateChosen(4001, listOf(first, second, third), "i1", "i3")
+    }
+
+    @Test(expected = InstallmentNotOpenException::class)
+    fun `a chosen installment that is not open is refused`() {
+        allocateChosen(2000, listOf(first, second), "i3")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `a preferred installment and chosen ones together are refused`() {
+        PaymentAllocator.allocate(Money(2000), listOf(first, second), today, "i1", setOf("i2"))
+    }
 }

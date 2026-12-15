@@ -26,16 +26,27 @@ object PaymentAllocator {
      *    smaller. One that needs less than its share is settled and the others share the rest;
      *    cents that do not divide evenly go to the earliest ones.
      *
-     * @throws PaymentExceedsOpenAmountException when [amount] is more than what is open.
+     * With [chosenInstallmentIds] (the installments the seller ticked) neither step applies:
+     * only those installments get money, in due order, each in full before the next, and the
+     * others are left as they are. [preferredInstallmentId] cannot be given with them.
+     *
+     * @throws PaymentExceedsOpenAmountException when [amount] is more than what is open
+     *   (or than what the chosen installments owe).
+     * @throws InstallmentNotOpenException when a chosen installment is not among the open [candidates].
      */
     fun allocate(
         amount: Money,
         candidates: List<AllocationCandidate>,
         paidOn: LocalDate,
         preferredInstallmentId: String? = null,
+        chosenInstallmentIds: Set<String> = emptySet(),
     ): List<PaymentAllocation> {
         require(amount > Money.ZERO) { "amount must be positive" }
+        require(preferredInstallmentId == null || chosenInstallmentIds.isEmpty()) {
+            "give either a preferred installment or chosen installments"
+        }
         val open = candidates.filter { it.remaining > Money.ZERO }
+        if (chosenInstallmentIds.isNotEmpty()) return allocateChosen(amount, open, chosenInstallmentIds)
         val totalOpen = open.map { it.remaining }.sum()
         if (amount > totalOpen) throw PaymentExceedsOpenAmountException(totalOpen)
 
@@ -82,4 +93,21 @@ object PaymentAllocator {
             .filter { taken[it] > 0 }
             .map { PaymentAllocation(ordered[it].installmentId, Money(taken[it])) }
     }
+
+    /** Only the chosen installments, in due order, each in full; nothing is split. */
+    private fun allocateChosen(amount: Money, open: List<AllocationCandidate>, chosen: Set<String>): List<PaymentAllocation> {
+        val picked = open.filter { it.installmentId in chosen }
+        if (picked.size != chosen.size) throw InstallmentNotOpenException()
+        val totalChosen = picked.map { it.remaining }.sum()
+        if (amount > totalChosen) throw PaymentExceedsOpenAmountException(totalChosen)
+
+        var left = amount.cents
+        return picked.sortedWith(dueOrder).mapNotNull { candidate ->
+            val take = minOf(left, candidate.remaining.cents)
+            left -= take
+            if (take > 0) PaymentAllocation(candidate.installmentId, Money(take)) else null
+        }
+    }
+
+    private val dueOrder = compareBy<AllocationCandidate>({ it.dueDate }, { it.purchaseOrder }, { it.number })
 }

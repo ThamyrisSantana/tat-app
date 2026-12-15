@@ -190,6 +190,8 @@ data class NewPayment(
     /** Installment to pay first. */
     val installmentId: String? = null,
     val notes: String? = null,
+    /** Installments the seller ticked: the payment goes only to them. Empty: the usual split. */
+    val installmentIds: List<String> = emptyList(),
 )
 
 /** An open installment with its customer, for the dashboard and receivables. */
@@ -219,3 +221,6 @@ data class NewPurchase(
 
 /** [openAmount] is what could still be paid, when known. */
 class PaymentExceedsOpenAmountException(val openAmount: Money?) : Exception("Payment is larger than the open amount")
+
+/** A ticked installment is no longer open for this customer (paid, cancelled or removed meanwhile). */
+class InstallmentNotOpenException : Exception("An installment is not open for this customer")

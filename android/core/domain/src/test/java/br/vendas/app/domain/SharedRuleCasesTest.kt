@@ -90,6 +90,8 @@ class SharedRuleCasesTest {
                     candidates = candidates,
                     paidOn = today,
                     preferredInstallmentId = payment.intOrNull("installment")?.let { "i$it" },
+                    chosenInstallmentIds = payment["installments"]?.jsonArray.orEmpty()
+                        .map { "i${it.jsonPrimitive.int}" }.toSet(),
                 ).forEach { allocation ->
                     paid[allocation.installmentId.removePrefix("i").toInt() - 1] += allocation.amount.cents
                 }
