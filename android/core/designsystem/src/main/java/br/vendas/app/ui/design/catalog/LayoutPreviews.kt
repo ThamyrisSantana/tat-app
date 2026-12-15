@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.CircleIconButton
+import br.vendas.app.ui.design.HeaderAddButton
 import br.vendas.app.ui.design.Overline
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SectionHeader
@@ -18,7 +19,7 @@ import br.vendas.app.ui.design.TextLink
 private fun Headers(fontScale: Float) = Specimen(fontScale) {
     StateLabel("ScreenHeader · tela principal")
     ScreenHeader("Clientes", subtitle = "24") {
-        CircleIconButton(AppIcons.Search, contentDescription = "Buscar", onClick = {})
+        HeaderAddButton("Cliente", description = "Cadastrar cliente", onClick = {})
     }
     StateLabel("ScreenHeader · página aberta de outra (voltar)")
     ScreenHeader("Detalhes da venda", subtitle = "Ana Souza", onBack = {}) {
