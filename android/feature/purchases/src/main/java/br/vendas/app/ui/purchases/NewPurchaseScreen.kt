@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +40,7 @@ import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.BUTTON_DONE_HOLD_MILLIS
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
+import br.vendas.app.ui.design.ConfirmSummary
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.fieldColors
@@ -152,6 +154,12 @@ fun NewPurchaseScreen(
                 onBack()
             },
             onDismiss = { confirmingDiscard = false },
+            messageBesideIcon = true,
+            summary = if (viewModel.customer != null || viewModel.cart.isNotEmpty()) {
+                { DiscardSummary(viewModel) }
+            } else {
+                null
+            },
         )
     }
 
@@ -184,4 +192,22 @@ fun NewPurchaseScreen(
             onDismiss = { pickingCustomer = false },
         )
     }
+}
+
+/** What leaving would lose, under the question: who buys, how many items, how they pay and the total. */
+@Composable
+private fun DiscardSummary(viewModel: NewPurchaseViewModel) {
+    val units = viewModel.cart.sumOf { it.quantity }
+    val name = viewModel.customer?.name
+    val title = listOfNotNull(name, if (units > 0) pluralStringResource(R.plurals.items_count, units, units) else null).joinToString(" · ")
+    ConfirmSummary(
+        title = title,
+        subtitle = if (viewModel.onInstallments) {
+            stringResource(R.string.sale_plan_installments, viewModel.installmentCount)
+        } else {
+            stringResource(R.string.payment_cash)
+        },
+        amount = viewModel.total.format(),
+        avatarName = name,
+    )
 }

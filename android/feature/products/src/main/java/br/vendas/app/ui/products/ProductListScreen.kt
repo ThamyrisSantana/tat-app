@@ -131,7 +131,6 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
                                             )
                                         }
                                     },
-                                    showArrow = true,
                                     onClick = { viewModel.edit(row) },
                                 )
                             }
@@ -191,6 +190,7 @@ private fun ProductDialog(
     val nameRequired = stringResource(R.string.name_required)
     val priceInvalid = stringResource(R.string.price_invalid)
     val colors = AppTheme.colors
+    val canSave = name.isNotBlank() && price.isNotBlank()
 
     fun save() {
         val parsedPrice = Money.parse(price)
@@ -210,9 +210,9 @@ private fun ProductDialog(
             SheetActions(
                 dismissText = stringResource(R.string.action_cancel),
                 onDismiss = onDismiss,
-                confirmText = stringResource(R.string.action_save),
+                confirmText = stringResource(if (initial.id == null) R.string.product_save_new else R.string.action_save),
                 onConfirm = ::save,
-                confirmEnabled = name.isNotBlank() && price.isNotBlank(),
+                confirmEnabled = canSave,
                 busy = saving,
             )
         },
@@ -222,14 +222,20 @@ private fun ProductDialog(
                 label = stringResource(R.string.field_name),
                 value = name,
                 onValueChange = { name = it },
+                placeholder = stringResource(R.string.product_name_placeholder),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             )
             FormField(
                 label = stringResource(R.string.product_price_label),
                 value = price,
                 onValueChange = { price = it },
+                placeholder = stringResource(R.string.product_price_placeholder),
                 prefix = stringResource(R.string.price_prefix),
-                hint = if (initial.id != null) stringResource(R.string.product_price_note) else null,
+                hint = when {
+                    initial.id != null -> stringResource(R.string.product_price_note)
+                    !canSave -> stringResource(R.string.product_fill_to_save)
+                    else -> null
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             )
             if (initial.id != null) {
