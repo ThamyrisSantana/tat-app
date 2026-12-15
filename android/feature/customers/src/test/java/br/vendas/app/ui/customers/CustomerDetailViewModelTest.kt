@@ -144,6 +144,27 @@ class CustomerDetailViewModelTest {
     }
 
     @Test
+    fun `picking one installment under Por parcela pays exactly that one`() = runTest {
+        // R$ 100,00 in two installments of R$ 50,00, the first due next month.
+        repository.givenPurchase(sale(ana.id, bolsa.id, 2, today))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        val listed = ready(viewModel).paymentContext.installments
+        assertEquals(listOf(1, 2), listed.map { it.number })
+        assertEquals(listOf(2, 2), listed.map { it.count })
+        assertNull(listed.first().purchaseDate)
+        viewModel.openSheet()
+
+        viewModel.registerPayment(Money(5000), today, notes = null, installmentId = listed[1].id)
+        advanceUntilIdle()
+
+        // Without the chosen installment the split rule would pay the first one instead.
+        val left = ready(viewModel).paymentContext.installments
+        assertEquals(listOf(1), left.map { it.number })
+        assertEquals(Money(5000), left.single().remaining)
+    }
+
+    @Test
     fun `a payment that fails keeps the sheet open with the reason, and opening it again clears it`() = runTest {
         repository.givenPurchase(sale(ana.id, batom.id, 1, today))
         val viewModel = viewModel()

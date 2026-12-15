@@ -225,7 +225,17 @@
     <string name="pay_registered">Pagamento de %1$s registrado.</string>
     <string name="pay_done">Pagamento registrado</string>
     <string name="pay_settles">Quita a parcela</string>
-    <string name="pay_subtitle">%1$s · em aberto %2$s</string>
+    <string name="pay_title">Pagamento de %1$s</string>
+    <string name="pay_by_installment">Por parcela</string>
+    <string name="pay_what_is_paid">O que está sendo pago?</string>
+    <string name="pay_mark_all">Marcar todas</string>
+    <string name="pay_unmark_all">Desmarcar todas</string>
+    <string name="pay_row_title">Parcela %1$d/%2$d</string>
+    <string name="pay_row_due">Vence %1$s</string>
+    <string name="pay_row_overdue">Venceu %1$s</string>
+    <string name="pay_row_next">próxima</string>
+    <string name="pay_row_purchase">Compra de %1$s</string>
+    <string name="pay_note_chip">Observação</string>
     <string name="pay_this_installment">Esta parcela</string>
     <string name="pay_will_remain">Faltarão %1$s</string>
     <string name="payment_cash">À vista</string>
@@ -616,4 +626,9 @@
     <string name="date_use_today">Usar hoje, %1$s</string>
     <string name="date_use_yesterday">Usar ontem, %1$s</string>
     <string name="date_use">Usar %1$s</string>
+    <plurals name="pay_open_summary">
+        <item quantity="one">Em aberto %1$s · %2$d parcela</item>
+        <item quantity="many">Em aberto %1$s · %2$d parcelas</item>
+        <item quantity="other">Em aberto %1$s · %2$d parcelas</item>
+    </plurals>
 </resources>

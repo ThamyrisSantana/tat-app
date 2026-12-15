@@ -12,7 +12,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
@@ -69,11 +68,12 @@ class DemoTourTest {
             screenshot("2-customer")
             compose.onNodeWithText("Registrar pagamento").performClick()
             pause()
+            compose.onNodeWithText("Outro valor").performClick()
             compose.onNodeWithText("Valor recebido").performTextClearance()
             compose.onNodeWithText("Valor recebido").performTextInput("50")
             waitForText("Quita a parcela")
             pause(2_500)
-            compose.onNodeWithText("Registrar R$ 50,00").performScrollTo().performClick()
+            compose.onNodeWithText("Registrar R$ 50,00").performClick()
             waitUntilGone("Valor recebido")
             pause(2_000)
             letTheMessageGo()

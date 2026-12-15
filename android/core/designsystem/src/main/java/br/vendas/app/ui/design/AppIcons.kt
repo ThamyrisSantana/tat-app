@@ -99,6 +99,9 @@ object AppIcons {
     /** A paper slip with a torn edge: the receipt. */
     val Receipt by icon("M6 2h12v20l-3-2-3 2-3-2-3 2z", "M9 7h6M9 11h6M9 15h3")
 
+    /** A sticky note with a folded corner: a note on a payment. */
+    val Note by icon("M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v9.5l-6 6H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z", "M14.5 20.5v-6h6")
+
     /** A banknote: money received. */
     val Cash by icon(
         "M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
