@@ -59,7 +59,11 @@ for (const c of cases('payments.json')) {
   for (const [i, payment] of c.payments.entries()) {
     const chosen = payment.installment === null ? null
       : (await rows(db, `select id from installments where purchase_id = $1 and number = $2`, [p, payment.installment]))[0].id;
-    await db.query(`select register_payment($1, $2, null, $3, $4)`, [customer.id, payment.amount, p, chosen]);
+    const ticked = payment.installments === undefined ? null
+      : (await rows(db, `select id from installments where purchase_id = $1 and number = any($2::int[])`,
+        [p, payment.installments])).map((r) => r.id);
+    await db.query(`select register_payment($1, $2, null, $3, $4, p_installment_ids => $5::uuid[])`,
+      [customer.id, payment.amount, p, chosen, ticked]);
     const paid = (await installments(p)).map((r) => r.paid);
     ok(JSON.stringify(paid) === JSON.stringify(payment.expect_paid),
       `payments: ${c.name} (payment ${i + 1}: got ${JSON.stringify(paid)})`);
