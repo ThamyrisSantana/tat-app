@@ -3,6 +3,7 @@ package br.vendas.app.ui.settings
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -55,15 +56,14 @@ import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.FormField
+import br.vendas.app.ui.design.GroupTitle
 import br.vendas.app.ui.design.MenuRow
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
-import br.vendas.app.ui.design.SectionHeader
 import br.vendas.app.ui.design.SheetActions
 import br.vendas.app.ui.design.Tone
-import br.vendas.app.ui.design.fieldColors
 import br.vendas.app.ui.theme.AppTheme
 import java.io.File
 import java.text.DecimalFormatSymbols
@@ -114,129 +114,159 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Panel {
-                SectionHeader(stringResource(R.string.settings_your_shop))
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    value = viewModel.name,
-                    onValueChange = { viewModel.name = it },
-                    label = { Text(stringResource(R.string.field_shop_name)) },
-                    placeholder = { Text(stringResource(R.string.field_shop_name_placeholder)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                )
-                Row(Modifier.padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(AppIcons.Receipt, contentDescription = null, tint = AppTheme.colors.muted, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(8.dp))
-                    val onReceipt = stringResource(R.string.settings_on_receipt)
-                    val nameFallback = stringResource(R.string.settings_shop_name_fallback)
-                    Text(
-                        buildAnnotatedString {
-                            append(onReceipt)
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = AppTheme.colors.inverseCard)) {
-                                append(viewModel.name.trim().ifEmpty { nameFallback })
-                            }
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.colors.muted,
-                    )
-                }
-                OutlinedTextField(
-                    shape = FieldShape,
-                    colors = fieldColors(),
-                    value = viewModel.phone,
-                    onValueChange = viewModel::updatePhone,
-                    label = { Text(stringResource(R.string.field_shop_phone)) },
-                    isError = viewModel.phoneError != null,
-                    supportingText = viewModel.phoneError?.let { { Text(it) } },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                )
-                viewModel.error?.let { ErrorText(it, Modifier.padding(start = 4.dp, top = 8.dp)) }
-                PrimaryButton(
-                    stringResource(if (viewModel.saved) R.string.action_saved else R.string.action_save),
-                    onClick = viewModel::save,
-                    loading = viewModel.saving,
-                    icon = if (viewModel.saved && !viewModel.saving) AppIcons.Check else null,
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                )
+            SettingsGroup(stringResource(R.string.settings_your_shop)) {
+                ShopPanel(viewModel)
             }
-            val reminder by viewModel.reminder.collectAsStateWithLifecycle()
-            ReminderPanel(reminder, onEnabledChange = viewModel::setReminderEnabled, onHourChange = viewModel::changeReminderHour)
+            SettingsGroup(stringResource(R.string.reminder_section)) {
+                val reminder by viewModel.reminder.collectAsStateWithLifecycle()
+                ReminderPanel(reminder, onEnabledChange = viewModel::setReminderEnabled, onHourChange = viewModel::changeReminderHour)
+            }
             if (onSignOut != null) {
-                Panel(contentPadding = PaddingValues(top = 16.dp, bottom = 4.dp)) {
-                    SectionHeader(stringResource(R.string.settings_account), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-                    MenuRow(
-                        icon = AppIcons.Lock,
-                        label = stringResource(if (viewModel.hasPassword) R.string.password_change else R.string.password_create),
-                        supporting = viewModel.passwordNotice,
-                        showArrow = true,
-                        onClick = { editPassword = true },
-                    )
-                    RowDivider()
-                    MenuRow(
-                        icon = AppIcons.Download,
-                        label = stringResource(if (viewModel.exporting) R.string.settings_exporting else R.string.settings_export_data),
-                        supporting = viewModel.exportError ?: stringResource(R.string.settings_export_data_hint),
-                        onClick = { exportData(context, viewModel, today) },
-                    )
-                    RowDivider()
-                    MenuRow(icon = AppIcons.SignOut, label = stringResource(R.string.settings_sign_out), tone = Tone.DANGER, onClick = onSignOut)
-                    if (onDeleteAccount != null) {
+                SettingsGroup(stringResource(R.string.settings_account)) {
+                    Panel(contentPadding = PaddingValues(0.dp)) {
+                        MenuRow(
+                            icon = AppIcons.Lock,
+                            label = stringResource(if (viewModel.hasPassword) R.string.password_change else R.string.password_create),
+                            supporting = viewModel.passwordNotice,
+                            showArrow = true,
+                            onClick = { editPassword = true },
+                        )
                         RowDivider()
                         MenuRow(
-                            icon = AppIcons.Trash,
-                            label = stringResource(R.string.settings_delete_account),
-                            tone = Tone.NEUTRAL,
-                            onClick = { confirmDelete = true },
+                            icon = AppIcons.Download,
+                            label = stringResource(if (viewModel.exporting) R.string.settings_exporting else R.string.settings_export_data),
+                            supporting = viewModel.exportError ?: stringResource(R.string.settings_export_data_hint),
+                            showArrow = true,
+                            onClick = { exportData(context, viewModel, today) },
                         )
+                        RowDivider()
+                        MenuRow(icon = AppIcons.SignOut, label = stringResource(R.string.settings_sign_out), tone = Tone.DANGER, onClick = onSignOut)
+                        if (onDeleteAccount != null) {
+                            RowDivider()
+                            MenuRow(
+                                icon = AppIcons.Trash,
+                                label = stringResource(R.string.settings_delete_account),
+                                tone = Tone.NEUTRAL,
+                                onClick = { confirmDelete = true },
+                            )
+                        }
                     }
                 }
             }
-            Panel {
-                SectionHeader(stringResource(R.string.settings_about))
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BrandLogo(height = 34.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        stringResource(R.string.brand_line),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.colors.muted,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(stringResource(R.string.settings_version, viewModel.versionName), style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.muted)
-                }
-                if (onSignOut == null) {
-                    Text(
-                        stringResource(R.string.settings_demo),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.colors.muted,
-                        modifier = Modifier.padding(top = 12.dp),
-                    )
-                }
-            }
-            Panel(contentPadding = PaddingValues(vertical = 4.dp)) {
-                MenuRow(
-                    icon = AppIcons.Info,
-                    label = stringResource(R.string.legal_terms),
-                    showArrow = true,
-                    onClick = { openWebPage(context, LegalPages.TERMS) },
-                )
-                RowDivider()
-                MenuRow(
-                    icon = AppIcons.Lock,
-                    label = stringResource(R.string.legal_privacy),
-                    showArrow = true,
-                    onClick = { openWebPage(context, LegalPages.PRIVACY) },
-                )
+            SettingsGroup(stringResource(R.string.settings_about)) {
+                AboutPanel(viewModel.versionName, demo = onSignOut == null)
             }
         }
+    }
+}
+
+/** A grey upper-case title ("SEU NEGÓCIO") over its white card, as in the owner's design. */
+@Composable
+private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        GroupTitle(title, Modifier.padding(start = 4.dp))
+        content()
+    }
+}
+
+/** The business name and WhatsApp that go on the receipt, with a grey line showing the name as it will appear. */
+@Composable
+private fun ShopPanel(viewModel: SettingsViewModel) {
+    val colors = AppTheme.colors
+    Panel {
+        FormField(
+            label = stringResource(R.string.field_shop_name),
+            value = viewModel.name,
+            onValueChange = { viewModel.name = it },
+            placeholder = stringResource(R.string.field_shop_name_placeholder),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+        )
+        Row(
+            Modifier
+                .padding(top = 12.dp)
+                .fillMaxWidth()
+                .clip(FieldShape)
+                .background(colors.sunken)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(AppIcons.Receipt, contentDescription = null, tint = colors.inkSoft, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(10.dp))
+            val onReceipt = stringResource(R.string.settings_on_receipt)
+            val nameFallback = stringResource(R.string.settings_shop_name_fallback)
+            Text(
+                buildAnnotatedString {
+                    append(onReceipt)
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = colors.ink)) {
+                        append(viewModel.name.trim().ifEmpty { nameFallback })
+                    }
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.inkSoft,
+            )
+        }
+        FormField(
+            label = stringResource(R.string.field_shop_phone),
+            value = viewModel.phone,
+            onValueChange = viewModel::updatePhone,
+            error = viewModel.phoneError,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+            modifier = Modifier.padding(top = 16.dp),
+        )
+        viewModel.error?.let { ErrorText(it, Modifier.padding(start = 4.dp, top = 8.dp)) }
+        PrimaryButton(
+            stringResource(if (viewModel.saved) R.string.action_saved else R.string.action_save),
+            onClick = viewModel::save,
+            loading = viewModel.saving,
+            dark = true,
+            icon = if (viewModel.saved && !viewModel.saving) AppIcons.Check else null,
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        )
+    }
+}
+
+/** The logo, the brand line and the version, then the terms and the privacy policy. */
+@Composable
+private fun AboutPanel(versionName: String, demo: Boolean) {
+    val context = LocalContext.current
+    val colors = AppTheme.colors
+    Panel(contentPadding = PaddingValues(0.dp)) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            BrandLogo(height = 34.dp)
+            Spacer(Modifier.width(12.dp))
+            Text(
+                stringResource(R.string.brand_line),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.muted,
+                modifier = Modifier.weight(1f),
+            )
+            Text(stringResource(R.string.settings_version, versionName), style = MaterialTheme.typography.labelMedium, color = colors.muted)
+        }
+        if (demo) {
+            Text(
+                stringResource(R.string.settings_demo),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.muted,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            )
+        }
+        RowDivider()
+        MenuRow(
+            icon = AppIcons.Info,
+            label = stringResource(R.string.legal_terms),
+            showArrow = true,
+            onClick = { openWebPage(context, LegalPages.TERMS) },
+        )
+        RowDivider()
+        MenuRow(
+            icon = AppIcons.Lock,
+            label = stringResource(R.string.legal_privacy),
+            showArrow = true,
+            onClick = { openWebPage(context, LegalPages.PRIVACY) },
+        )
     }
 }
 

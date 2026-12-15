@@ -393,7 +393,7 @@
     <string name="export_share">Send my data</string>
     <string name="export_file_prefix">tat-my-data</string>
     <string name="settings_demo">Demo mode: connect Supabase to keep real data.</string>
-    <string name="settings_on_receipt">On the receipt:\u0020</string>
+    <string name="settings_on_receipt">Shown on the receipt:\u0020</string>
     <string name="settings_shop_name_fallback">your business name</string>
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_title">Settings</string>

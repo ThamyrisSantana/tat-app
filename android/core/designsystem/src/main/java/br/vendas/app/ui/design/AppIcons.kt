@@ -56,6 +56,9 @@ object AppIcons {
     /** A bell: the "Avisos" screen. */
     val Bell by icon("M18 8a6 6 0 0 0-12 0c0 7-3 9.5-3 9.5h18S18 15 18 8", "M10.3 21a1.9 1.9 0 0 0 3.4 0")
 
+    /** A phone: the phone's own settings ("Notificações do TAT no celular"). */
+    val Phone by icon("M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z", "M11 18h2")
+
     val Back by icon("M19 12H5M12 19l-7-7 7-7")
     val ChevronRight by icon("M9 18l6-6-6-6")
     val ChevronLeft by icon("M15 18l-6-6 6-6")

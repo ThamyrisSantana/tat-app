@@ -394,7 +394,7 @@
     <string name="export_share">Enviar meus dados</string>
     <string name="export_file_prefix">tat-meus-dados</string>
     <string name="settings_demo">Modo demonstração: conecte o Supabase para guardar os dados de verdade.</string>
-    <string name="settings_on_receipt">No comprovante:\u0020</string>
+    <string name="settings_on_receipt">No comprovante aparece:\u0020</string>
     <string name="settings_shop_name_fallback">nome do seu negócio</string>
     <string name="settings_sign_out">Sair da conta</string>
     <string name="settings_title">Ajustes</string>
