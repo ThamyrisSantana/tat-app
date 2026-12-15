@@ -12,7 +12,15 @@
     <string name="action_saved">Saved</string>
     <string name="action_search">Search</string>
     <string name="action_try_again">Try again</string>
+    <string name="customer_anonymize_summary">Changes the name to \"Cliente anônimo\" (anonymous customer) and erases the WhatsApp number and notes. This cannot be undone.</string>
+    <string name="customer_new_name">Type the name</string>
+    <string name="customer_notes_placeholder">E.g. prefers reminders in the evening</string>
+    <string name="customer_other_actions">Other actions</string>
+    <string name="customer_preview_hint">This is how it shows in your list</string>
+    <string name="customer_remove_summary">Leaves the list and takes no new sales. With something still owed, stays until it is paid off.</string>
+    <string name="customer_save_changes">Save changes</string>
     <string name="date_today_short">Today, %1$s</string>
+    <string name="field_optional">(optional)</string>
     <string name="interest_optional">Optional</string>
     <string name="load_failed_title">Couldn\'t load this</string>
     <string name="load_offline_title">No internet</string>
@@ -63,9 +71,8 @@
     <string name="confirm_title">Confirm your e-mail</string>
     <string name="customer_edit">Edit customer</string>
     <string name="customer_fallback_title">Customer</string>
-    <string name="customer_initials_hint">The initials show in the customer list</string>
     <string name="customer_label">Customer</string>
-    <string name="customer_phone_hint">Payment reminders go to this number. Each customer has a different number.</string>
+    <string name="customer_phone_hint">Payment reminders go to this number. Each customer needs a different number.</string>
     <string name="customer_anonymize">Erase personal data</string>
     <string name="customer_anonymize_body">Use it when the person asks to have their data erased. The name becomes \"Cliente anônimo\" (anonymous customer) and the WhatsApp number, the customer\'s notes and the notes of their purchases and payments are erased. The amounts stay in the reports. This cannot be undone.</string>
     <string name="customer_anonymize_confirm">Erase for good</string>
@@ -122,7 +129,6 @@
     <string name="field_email">E-mail</string>
     <string name="field_email_placeholder">you@email.com</string>
     <string name="field_name">Name</string>
-    <string name="field_name_required">Name *</string>
     <string name="field_new_password">New password</string>
     <string name="field_notes">Notes</string>
     <string name="field_password">Password</string>
@@ -134,7 +140,6 @@
     <string name="field_shop_phone_hint">Shown on the receipt so customers can reach you.</string>
     <string name="field_whatsapp">WhatsApp with area code</string>
     <string name="field_whatsapp_placeholder">11 99999-8888</string>
-    <string name="field_whatsapp_required">WhatsApp with area code *</string>
     <string name="filter_all">All</string>
     <string name="filter_overdue">Overdue</string>
     <string name="filter_settled">Nothing open</string>
