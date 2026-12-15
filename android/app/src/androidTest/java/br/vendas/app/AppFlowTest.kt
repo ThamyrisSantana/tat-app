@@ -195,7 +195,7 @@ class AppFlowTest {
         compose.onNodeWithText("WhatsApp com DDD *").performTextInput("31 91234-5678")
         compose.onNodeWithText("Salvar cliente").performClick()
 
-        waitForText("WhatsApp (31) 91234-5678")
+        waitForText("(31) 91234-5678")
     }
 
     @Test

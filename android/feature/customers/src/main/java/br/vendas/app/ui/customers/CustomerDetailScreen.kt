@@ -71,7 +71,7 @@ fun CustomerDetailScreen(
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(
             ready?.customer?.name ?: stringResource(R.string.customer_fallback_title),
-            subtitle = ready?.let { stringResource(R.string.customer_whatsapp, PhoneNumbers.format(it.customer.phone)) },
+            subtitle = ready?.let { PhoneNumbers.format(it.customer.phone) },
             onBack = onBack,
         ) {
             CircleIconButton(AppIcons.Edit, stringResource(R.string.customer_edit), onEdit)
