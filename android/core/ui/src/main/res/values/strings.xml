@@ -39,6 +39,7 @@
     <string name="pending_refused_sale_no_amount">Venda para %1$s</string>
     <string name="pending_someone">alguém</string>
     <string name="pending_reason_exceeds">O valor é maior do que o que está em aberto agora. Talvez esse pagamento já tenha sido registrado em outro celular.</string>
+    <string name="pending_reason_installment_not_open">Uma das parcelas marcadas já foi paga ou não está mais em aberto. Talvez esse pagamento já tenha sido registrado em outro celular.</string>
     <string name="pending_reason_not_found">Cliente, compra ou item não existe mais.</string>
     <string name="pending_reason_other">O servidor recusou este registro.</string>
     <string name="pending_refused_message">%1$s. %2$s Descarte para enviar os próximos registros. Se precisar, registre de novo.</string>
@@ -113,6 +114,7 @@
     <string name="error_no_google_account">Nenhuma conta Google neste celular. Adicione uma nas configurações do Android ou use e-mail e senha.</string>
     <string name="error_not_found">Registro não encontrado. Ele pode ter sido removido.</string>
     <string name="error_offline">Sem conexão com a internet. Verifique e tente de novo.</string>
+    <string name="error_installment_not_open">Uma das parcelas marcadas já foi paga ou não está mais em aberto. Feche e abra o pagamento de novo.</string>
     <string name="error_payment_exceeds">O valor é maior que o total em aberto.</string>
     <string name="error_payment_exceeds_amount">O valor é maior que o total em aberto (%1$s).</string>
     <string name="error_provider_disabled">Entrar com Google ainda não está disponível. Use e-mail e senha.</string>
@@ -230,6 +232,7 @@
     <string name="pay_what_is_paid">O que está sendo pago?</string>
     <string name="pay_mark_all">Marcar todas</string>
     <string name="pay_unmark_all">Desmarcar todas</string>
+    <string name="pay_select_hint">Marque as parcelas que estão sendo pagas.</string>
     <string name="pay_row_title">Parcela %1$d/%2$d</string>
     <string name="pay_row_due">Vence %1$s</string>
     <string name="pay_row_overdue">Venceu %1$s</string>
@@ -626,6 +629,11 @@
     <string name="date_use_today">Usar hoje, %1$s</string>
     <string name="date_use_yesterday">Usar ontem, %1$s</string>
     <string name="date_use">Usar %1$s</string>
+    <plurals name="pay_selected_summary">
+        <item quantity="one">%2$d parcela marcada · total %1$s</item>
+        <item quantity="many">%2$d parcelas marcadas · total %1$s</item>
+        <item quantity="other">%2$d parcelas marcadas · total %1$s</item>
+    </plurals>
     <plurals name="pay_open_summary">
         <item quantity="one">Em aberto %1$s · %2$d parcela</item>
         <item quantity="many">Em aberto %1$s · %2$d parcelas</item>

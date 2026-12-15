@@ -144,24 +144,24 @@ class CustomerDetailViewModelTest {
     }
 
     @Test
-    fun `picking one installment under Por parcela pays exactly that one`() = runTest {
-        // R$ 100,00 in two installments of R$ 50,00, the first due next month.
-        repository.givenPurchase(sale(ana.id, bolsa.id, 2, today))
+    fun `ticking installments 1 and 3 under Por parcela pays exactly those`() = runTest {
+        // R$ 100,00 in four installments of R$ 25,00, the first due next month.
+        repository.givenPurchase(sale(ana.id, bolsa.id, 4, today))
         val viewModel = viewModel()
         advanceUntilIdle()
         val listed = ready(viewModel).paymentContext.installments
-        assertEquals(listOf(1, 2), listed.map { it.number })
-        assertEquals(listOf(2, 2), listed.map { it.count })
+        assertEquals(listOf(1, 2, 3, 4), listed.map { it.number })
+        assertEquals(listOf(4, 4, 4, 4), listed.map { it.count })
         assertNull(listed.first().purchaseDate)
         viewModel.openSheet()
 
-        viewModel.registerPayment(Money(5000), today, notes = null, installmentId = listed[1].id)
+        viewModel.registerPayment(Money(5000), today, notes = null, installmentIds = listOf(listed[0].id, listed[2].id))
         advanceUntilIdle()
 
-        // Without the chosen installment the split rule would pay the first one instead.
+        // With the usual split the second R$ 25,00 would be spread over 2, 3 and 4 instead.
         val left = ready(viewModel).paymentContext.installments
-        assertEquals(listOf(1), left.map { it.number })
-        assertEquals(Money(5000), left.single().remaining)
+        assertEquals(listOf(2, 4), left.map { it.number })
+        assertEquals(listOf(Money(2500), Money(2500)), left.map { it.remaining })
     }
 
     @Test

@@ -110,13 +110,22 @@ class PurchaseDetailViewModel internal constructor(
         pendingPaidOff = null
     }
 
-    /** [installmentId] is paid first: the one picked under "Por parcela", else the one tapped. */
-    fun registerPayment(amount: Money, paidOn: LocalDate, notes: String?, installmentId: String? = paymentContext?.installmentId) {
+    /**
+     * [installmentIds] are the installments ticked under "Por parcela": only those are paid. Without
+     * them (Outro valor) the amount is split as usual, starting with [installmentId] (the one tapped).
+     */
+    fun registerPayment(
+        amount: Money,
+        paidOn: LocalDate,
+        notes: String?,
+        installmentId: String? = paymentContext?.installmentId,
+        installmentIds: List<String> = emptyList(),
+    ) {
         val context = paymentContext ?: return
         if (paymentDone) return
         act {
             val paymentId = repository.registerPayment(
-                NewPayment(context.customerId, amount, paidOn, context.purchaseId, installmentId, notes),
+                NewPayment(context.customerId, amount, paidOn, context.purchaseId, installmentId, notes, installmentIds),
             )
             messages.show(paymentRegisteredMessage(amount, text))
             pendingPaidOff = PaidOff.of(repository.snapshot(), paymentId)

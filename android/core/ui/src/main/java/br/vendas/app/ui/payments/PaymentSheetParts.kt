@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import br.vendas.app.core.ui.R
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.PaymentAllocation
+import br.vendas.app.domain.sum
 import br.vendas.app.ui.common.DateChip
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.today
@@ -62,17 +65,18 @@ import java.time.LocalDate
 private val RowShape = RoundedCornerShape(14.dp)
 
 /**
- * "Por parcela": "O que está sendo pago?" with "Marcar todas", then one row per open installment.
- * A tap picks that one installment; "Marcar todas" ticks every row (everything open).
+ * "Por parcela": "O que está sendo pago?" with "Marcar todas", then one row per open installment
+ * and the ticked count and total. A tap ticks or clears that row, in any order; "Marcar todas"
+ * ticks every row, and "Desmarcar todas" clears them.
  */
 @Composable
 internal fun InstallmentChoice(
     installments: List<PayableInstallment>,
-    selectedId: String?,
-    allSelected: Boolean,
-    onSelect: (String) -> Unit,
+    selectedIds: Set<String>,
+    onToggle: (String) -> Unit,
     onToggleAll: () -> Unit,
 ) {
+    val allSelected = installments.isNotEmpty() && installments.all { it.id in selectedIds }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(R.string.pay_what_is_paid),
@@ -89,12 +93,23 @@ internal fun InstallmentChoice(
     installments.forEach { installment ->
         InstallmentRow(
             installment = installment,
-            selected = allSelected || installment.id == selectedId,
+            selected = installment.id in selectedIds,
             overdue = installment.dueDate.isBefore(today),
             isNext = installment.id == next,
-            onClick = { onSelect(installment.id) },
+            onClick = { onToggle(installment.id) },
         )
     }
+    val ticked = installments.filter { it.id in selectedIds }
+    Text(
+        if (ticked.isEmpty()) {
+            stringResource(R.string.pay_select_hint)
+        } else {
+            pluralStringResource(R.plurals.pay_selected_summary, ticked.size, ticked.map { it.remaining }.sum().format(), ticked.size)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = AppTheme.colors.muted,
+        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+    )
 }
 
 @Composable
@@ -117,7 +132,7 @@ private fun InstallmentRow(installment: PayableInstallment, selected: Boolean, o
             .clip(RowShape)
             .background(if (selected) colors.infoBg else colors.card)
             .border(if (selected) 1.5.dp else 1.dp, if (selected) colors.inverseCard else colors.cardBorder, RowShape)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onClick() })
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

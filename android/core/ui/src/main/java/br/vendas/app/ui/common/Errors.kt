@@ -22,6 +22,7 @@ import br.vendas.app.data.TooManyRequestsException
 import br.vendas.app.data.WaitingToBeSentException
 import br.vendas.app.data.WeakPasswordException
 import br.vendas.app.data.isNetworkError
+import br.vendas.app.domain.InstallmentNotOpenException
 import br.vendas.app.domain.PaymentExceedsOpenAmountException
 
 private const val TAG = "Vendas"
@@ -67,6 +68,7 @@ fun AppText.friendlyError(error: Throwable): String = when (error) {
         error.openAmount
             ?.let { get(R.string.error_payment_exceeds_amount, it.format()) }
             ?: get(R.string.error_payment_exceeds)
+    is InstallmentNotOpenException -> get(R.string.error_installment_not_open)
     is NotFoundException -> get(R.string.error_not_found)
     else -> if (error.isNetworkError()) {
         get(R.string.error_offline)
