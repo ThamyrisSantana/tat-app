@@ -47,4 +47,4 @@ Known causes to rule out first: migration not run on the server (6 and 8 pending
 
 - Reply in pt-BR: what was wrong in one or two sentences without jargon, what changed, and a 2 to 5 step re-test (`tat-phone-test-plan`), including the original steps.
 - If she needs a new APK, follow `build-and-release.md` (build on her PC; never an emulator).
-- Add a `history.md` line, and a known gap in `roadmap.md` if the root cause is not fully fixed.
+- Add a known gap in `roadmap.md` if the root cause is not fully fixed. A fix the seller will notice gets a line in the version's `docs/releases/<versionName>.md`.

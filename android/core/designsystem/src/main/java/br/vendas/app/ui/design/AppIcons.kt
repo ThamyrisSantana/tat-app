@@ -37,6 +37,7 @@ object AppIcons {
     private const val CALENDAR = "M5 4.5h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM16 2.5v4M8 2.5v4M3 10h18"
 
     val Calendar by icon(CALENDAR)
+    val Clock by icon("M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", "M12 7v5l3 2")
 
     /** Installments to receive. */
     val CalendarCheck by icon(CALENDAR, "M9 15.5l2 2 4-4")
@@ -55,6 +56,9 @@ object AppIcons {
 
     /** A bell: the "Avisos" screen. */
     val Bell by icon("M18 8a6 6 0 0 0-12 0c0 7-3 9.5-3 9.5h18S18 15 18 8", "M10.3 21a1.9 1.9 0 0 0 3.4 0")
+
+    /** A phone: the phone's own settings ("Notificações do TAT no celular"). */
+    val Phone by icon("M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z", "M11 18h2")
 
     val Back by icon("M19 12H5M12 19l-7-7 7-7")
     val ChevronRight by icon("M9 18l6-6-6-6")

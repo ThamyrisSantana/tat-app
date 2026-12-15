@@ -24,7 +24,7 @@ Read this when a task touches Kotlin code: packages, ViewModels, repositories, d
 The Kotlin packages are the same as before the split; each package now lives in one Gradle module under `android/`:
 
 ```
-app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate, navigation, FAB, snackbar),
+app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate, navigation, snackbar),
                      ui/AppChrome.kt (nav bar, demo, offline and update banners), RootViewModel, di/DataModule.kt
                      (Hilt: demo or Supabase, reads BuildConfig); src/androidTest (UI tests)
 core/domain/         domain/: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, DailyReminder, Models
@@ -39,7 +39,7 @@ core/reminders/      reminders/: daily charge reminder (ReminderSettingsReposito
 core/updates/        updates/: "Atualização disponível" (AppUpdateViewModel asks Play on every resume, UpdateState,
                      UpdateBanner shown by AppChrome's StatusBanners), UpdateSource / PlayUpdateSource (Play behind an interface), di/UpdateModule (AppUpdateManager), its texts
 core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; fonts in res/font) and
-                     ui/design/ (Shapes, Layout, Cards, Buttons, DialogParts, Choices, Rows, ConfirmDialog,
+                     ui/design/ (Shapes, Layout, Cards, Buttons, Sheets, FormField, Choices, Rows, ConfirmDialog,
                      Charts, AppIcons), with the few texts of these components; ui/design/catalog/ holds a
                      @Preview of every component by category (fed to the catalog and the screenshot tests)
 core/ui/             ui/common/ (AppText, LocalClock, Formatting, Errors (friendlyError), SignInErrors, LoadState/AutoLoader,
@@ -70,6 +70,7 @@ A new repository operation goes into `SalesRepository`, then `OfflineFirstReposi
 - Screens build their data off the main thread (`AutoLoader` on `Dispatchers.Default`).
 - **Offline**: the saved copy is shown, with a red banner giving the last update time. New sales and payments still work (below); every other write needs internet.
 - **New sales and payments** (offline writes, [ADR 0009](../../docs/adr/0009-offline-writes.md)): the repository makes the sale's or payment's id (`newId()`), puts it in `PendingQueue` and sends it right away when online. The queue lives in its own Room database, `outbox.db` (`data/local/Outbox.kt`), never dropped on a schema change, unlike the copy. Reads apply the queue over the copy with the shared rules in `data/SnapshotWrites.kt` (`withPending`, the same code demo mode uses), so a write shows at once; a sale in the queue gets stable installment ids (`installmentId`). Sending goes oldest first, one at a time, through `create_purchase` / `register_payment` with `p_id` (migration 10), which return the same id without recording twice when a write is sent again. A network failure, a 5xx, 401/403, 408 or 429 keeps the write and schedules `SendPendingWorker` (WorkManager, connected network, exponential backoff from 30 s); offline the save only schedules it, so it never waits for a timeout. Any other error marks the write refused and stops the queue: the banner says so and `RefusedWriteDialog` explains why and offers Descartar. A refusal of the write being saved right now is thrown to the form, as before, and the write leaves the queue. Undoing a payment still in the queue removes it (waiting for a send in progress first); a sale still in the queue can be deleted but not edited or canceled (`WaitingToBeSentException`). Signing out with writes in the queue asks first (`SignOutWithPendingDialog`), since signing out erases them. A server without migration 10 answers PGRST202 and the call goes without `p_id`, as before.
+- **Room schemas**: `core/data/schemas/` keeps the exported JSON of every version of both databases (`AppDatabase` 1 to 5, `OutboxDatabase` 1) and is committed. The build writes the current one; commit it in the PR that raises a `version`. The copy is rebuilt on a version change, but `outbox.db` needs a real `Migration`, and Room checks it against these files.
 - **Other writes** go to Supabase first (RPC functions), then the local copy is refreshed.
 - **Sign out** deletes the local copy. The copy records its owner account and is wiped if a different account signs in.
 
@@ -113,7 +114,7 @@ Customer names typed by the seller only reach a message through those patterns, 
 - One `@HiltViewModel` per screen; the screen observes `loader` (`AutoLoader`/`LoadState`) through `LoadStateContent`.
 - Loading, errors and empty screens follow [ADR 0015](../../docs/adr/0015-screen-states.md): `LoadState.Failed` carries an `ErrorKind` (`OFFLINE`, `GONE`, `PROBLEM`, from `errorKind(e)`; build it with `failureOf(e)`); `AutoLoader` keeps data on screen when a reload fails (`Ready.refreshError`, shown as `RefreshFailedBar`) or is retried; `LoadingBox` waits 300 ms before its spinner. A form that loads by hand keeps a `LoadState.Failed?` and shows `ErrorBox`.
 - "Today" and texts are injected ([ADR 0020](../../docs/adr/0020-injected-clock-and-texts.md)): a ViewModel, repository or worker takes `Clock` (Hilt gives `SHOP_CLOCK`) and calls `clock.today()`, and takes `AppText` for messages; a composable calls `today()` from `ui.common` (reads `LocalClock`, set in `MainActivity`) and `rememberAppText()` for a text built outside `stringResource`. Never `LocalDate.now()` directly.
-- Errors go through `text.friendlyError(e)`; an action's error is drawn with `ErrorText`; messages go through `UserMessages` (with optional undo).
+- Errors go through `text.friendlyError(e)`; an action's error is drawn with `ErrorText`; messages go through `UserMessages` (text only; shown at the top with an X).
 - Business rules live in `domain/` or `SalesSnapshot` as pure functions with unit tests. Composables only format.
 - Style is checked by ktlint (`android/.editorconfig`, `scripts/ktlint.sh`): imports sorted with java/javax/kotlin last, no fully qualified names inline.
 - Every ViewModel lives in its own `<Name>ViewModel.kt`, next to its screen, so it can be read and unit tested without the UI. Keep files small enough to read in one go: a screen file stays under 300 lines, with its pieces in `<Name>Parts.kt` / `<Name>Forms.kt` files (as `PurchasePickers.kt`, `NewPurchaseParts.kt`, `PurchaseDetailParts.kt`, `CustomerDetailParts.kt`, `ReportsParts.kt`, `ReceiptPaper.kt`, `LoginParts.kt`; the nav bar and banners of `VendasApp.kt` are in `AppChrome.kt`). Pieces get `@Preview` functions fed with the demo data (`DemoRepository().snapshot()`, or a real ViewModel over `DemoAuthGateway`), never typed-in personal data.

@@ -19,7 +19,7 @@ Read `.claude/docs/architecture.md` first. Report to the owner in pt-BR. Users a
 
 - Build on the PC (`tat-tests` / `build-and-release.md` for the commands), then `& "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\apkanalyzer.bat" apk summary app-release.apk` and `apkanalyzer files list` sorted by size; or unzip and list (`Expand-Archive`, then sizes per folder).
 - Usual suspects: `res/font/inter.ttf` (about 860 KB; subsetting to Latin needs the owner's OK to download `subset-font`), unused `material-icons-extended`, duplicate Ktor engines, non-pt/en resources (`localeFilters` already keeps pt + en), PNGs that could be vectors or WebP.
-- Compare with the previous release size in `history.md`; record the new size there.
+- Compare with `master`: CI's `scripts/apk-size.mjs` already does it on every PR (the `size` artifact, and `apk-size.json` on the `badges` branch). Put the before/after in the PR body.
 
 ## 2. Startup
 

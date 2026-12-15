@@ -1,14 +1,17 @@
 package br.vendas.app.ui.design
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,8 +19,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
@@ -28,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -44,6 +50,9 @@ enum class HeroStyle {
 
     /** Deep navy with the coloured arcs large and translucent in the corner ("Resumo do dia"). */
     NAVY,
+
+    /** Deep navy with an orange and a violet circle, translucent, cut by the right edge (Início). */
+    NAVY_CIRCLES,
 }
 
 /**
@@ -67,7 +76,7 @@ fun HeroCard(
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val colors = AppTheme.colors
-    val navy = style == HeroStyle.NAVY
+    val navy = style != HeroStyle.VIOLET
     val secondary = if (navy) colors.onDarkCardMuted else colors.onInverseMuted
     Box(
         modifier
@@ -76,10 +85,10 @@ fun HeroCard(
             .background(if (navy) colors.darkCard else colors.inverseCard)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
     ) {
-        if (navy) {
-            BrandColorWatermark()
-        } else {
-            BrandWatermark(Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = (-50).dp))
+        when (style) {
+            HeroStyle.VIOLET -> BrandWatermark(Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = (-50).dp))
+            HeroStyle.NAVY -> BrandColorWatermark()
+            HeroStyle.NAVY_CIRCLES -> HeroCircles()
         }
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -124,6 +133,58 @@ fun HeroCard(
         }
     }
 }
+
+/** The two translucent circles of [HeroStyle.NAVY_CIRCLES]; fills the card without changing its size. */
+@Composable
+private fun BoxScope.HeroCircles() {
+    val orange = AppTheme.colors.gold.copy(alpha = 0.34f)
+    val violet = AppTheme.colors.inverseCard.copy(alpha = 0.42f)
+    Canvas(Modifier.matchParentSize()) {
+        drawCircle(violet, radius = 130.dp.toPx(), center = Offset(size.width, size.height))
+        drawCircle(orange, radius = 36.dp.toPx(), center = Offset(size.width - 4.dp.toPx(), size.height * 0.6f))
+    }
+}
+
+/**
+ * A small translucent tile on a navy [HeroCard]: a coloured dot and a label, a value and a caption.
+ * Several sit side by side, each with `Modifier.weight(1f)`, in a row of `IntrinsicSize.Min` height.
+ */
+@Composable
+fun HeroStat(
+    label: String,
+    value: String,
+    dotColor: Color,
+    modifier: Modifier = Modifier,
+    caption: String? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    val colors = AppTheme.colors
+    Column(
+        modifier
+            .fillMaxHeight()
+            .clip(HeroStatShape)
+            .background(colors.onInverseCard.copy(alpha = 0.08f))
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(dotColor))
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.onDarkCardMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        // Three tiles share the row: the amount shrinks to fit instead of being cut.
+        BasicText(
+            value,
+            style = AppTheme.type.amount.copy(color = colors.onInverseCard, fontWeight = FontWeight.Bold),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 16.sp, stepSize = 0.5.sp),
+        )
+        caption?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onDarkCardMuted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    }
+}
+
+private val HeroStatShape = RoundedCornerShape(16.dp)
 
 /** A label and a value on the violet hero card, for side-by-side figures. */
 @Composable
@@ -200,7 +261,7 @@ enum class Tone { NEUTRAL, INFO, SUCCESS, WARNING, DANGER }
 
 /** Small rounded status label with a tinted background, and an optional icon before the text. */
 @Composable
-fun StatusPill(text: String, tone: Tone, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+fun StatusPill(text: String, tone: Tone, modifier: Modifier = Modifier, icon: ImageVector? = null, dot: Boolean = false) {
     val colors = AppTheme.colors
     val (background, foreground) = when (tone) {
         Tone.NEUTRAL -> colors.neutralBg to colors.neutralText
@@ -209,7 +270,16 @@ fun StatusPill(text: String, tone: Tone, modifier: Modifier = Modifier, icon: Im
         Tone.WARNING -> colors.warningBg to colors.warningText
         Tone.DANGER -> colors.dangerBg to colors.dangerText
     }
-    if (icon == null) {
+    if (dot) {
+        Row(
+            modifier.clip(ChipShape).background(background).padding(start = 8.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Box(Modifier.size(6.dp).clip(CircleShape).background(foreground))
+            Text(text, style = MaterialTheme.typography.labelMedium, color = foreground, maxLines = 1)
+        }
+    } else if (icon == null) {
         Text(
             text,
             style = MaterialTheme.typography.labelMedium,

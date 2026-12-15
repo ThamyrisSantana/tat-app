@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import br.vendas.app.core.designsystem.R
 import br.vendas.app.ui.theme.AppTheme
@@ -55,6 +57,8 @@ fun ScreenHeader(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    /** A short number in a grey pill beside a top-level title ("Clientes 7"). */
+    count: String? = null,
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -96,6 +100,15 @@ fun ScreenHeader(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.semantics { heading() },
                 )
+                count?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.neutralText,
+                        maxLines = 1,
+                        modifier = Modifier.padding(bottom = 4.dp).clip(PillShape).background(colors.neutralBg).padding(horizontal = 10.dp, vertical = 2.dp),
+                    )
+                }
                 subtitle?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = colors.muted, maxLines = 1, modifier = Modifier.padding(bottom = 5.dp))
                 }
@@ -203,6 +216,21 @@ fun SectionHeader(
         }
         action?.invoke()
     }
+}
+
+/**
+ * A grey upper-case label over a group of cards or fields ("ITENS", "SEU NEGÓCIO", "CONTA").
+ * Read as a heading, so TalkBack can jump from group to group.
+ */
+@Composable
+fun GroupTitle(text: String, modifier: Modifier = Modifier) {
+    val locale = LocalLocale.current.platformLocale
+    Text(
+        text.uppercase(locale),
+        style = AppTheme.type.overline.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em),
+        color = AppTheme.colors.muted,
+        modifier = modifier.semantics { heading() },
+    )
 }
 
 /** A text link in violet. */

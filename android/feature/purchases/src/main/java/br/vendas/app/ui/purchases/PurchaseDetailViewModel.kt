@@ -117,7 +117,7 @@ class PurchaseDetailViewModel internal constructor(
             val paymentId = repository.registerPayment(
                 NewPayment(context.customerId, amount, paidOn, context.purchaseId, context.installmentId, notes),
             )
-            messages.show(paymentRegisteredMessage(repository, paymentId, amount, text))
+            messages.show(paymentRegisteredMessage(amount, text))
             pendingPaidOff = PaidOff.of(repository.snapshot(), paymentId)
             paymentDone = true
         }

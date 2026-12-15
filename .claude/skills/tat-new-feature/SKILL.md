@@ -39,6 +39,6 @@ Write down in pt-BR, in 3 to 6 lines, what the seller sees and can do, and the e
 
 ## 6. Finish
 
-- `tat-docs-sync`: `product.md` row for the screen, rules, history line, roadmap item ticked.
+- `tat-docs-sync`: `product.md` row for the screen, rules, roadmap item ticked, and a line in the version's `docs/releases/<versionName>.md` when the PR goes to a `release/v*` branch.
 - Commits: `feat(db)`, `feat(data)`, `feat(<area>)`, `test`, `docs`. PR to `master` with what to test on the phone (`tat-phone-test-plan`).
 - Run `tat-code-review` on the branch before saying it is ready.

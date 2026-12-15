@@ -8,6 +8,12 @@
     <string name="overdue_see_customers">Ver clientes com atraso</string>
     <string name="stepper_decrease">Diminuir</string>
     <string name="stepper_increase">Aumentar</string>
+    <string name="amount_past_due">%1$s vencidos</string>
+    <plurals name="customers_with_overdue">
+        <item quantity="one">%1$d cliente com atraso</item>
+        <item quantity="many">%1$d clientes com atraso</item>
+        <item quantity="other">%1$d clientes com atraso</item>
+    </plurals>
     <plurals name="overdue_customers_count">
         <item quantity="one">%1$d cliente com pagamento atrasado</item>
         <item quantity="many">%1$d clientes com pagamento atrasado</item>
@@ -15,4 +21,9 @@
     </plurals>
     <string name="chart_open_bar">Abrir %1$s</string>
     <string name="button_loading">Aguarde</string>
+    <string name="calendar_previous_month">Mês anterior</string>
+    <string name="calendar_next_month">Próximo mês</string>
+    <string name="calendar_pick_year">Escolher o ano</string>
+    <string name="calendar_back_to_days">Voltar para os dias</string>
+    <string name="calendar_today">hoje</string>
 </resources>

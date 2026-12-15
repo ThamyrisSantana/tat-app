@@ -34,12 +34,12 @@ import br.vendas.app.ui.common.formatFull
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.rememberAppText
 import br.vendas.app.ui.design.AppIcons
+import br.vendas.app.ui.design.AppSheet
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.NoteBox
-import br.vendas.app.ui.design.PickerSheet
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
@@ -71,7 +71,7 @@ fun CustomerDetailScreen(
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(
             ready?.customer?.name ?: stringResource(R.string.customer_fallback_title),
-            subtitle = ready?.let { stringResource(R.string.customer_whatsapp, PhoneNumbers.format(it.customer.phone)) },
+            subtitle = ready?.let { PhoneNumbers.format(it.customer.phone) },
             onBack = onBack,
         ) {
             CircleIconButton(AppIcons.Edit, stringResource(R.string.customer_edit), onEdit)
@@ -208,7 +208,7 @@ private fun openPurchases(detail: CustomerDetail): List<Purchase> =
 @Composable
 private fun ChargePickerSheet(purchases: List<Purchase>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val appText = rememberAppText()
-    PickerSheet(title = stringResource(R.string.charge_pick_title), onDismiss = onDismiss) {
+    AppSheet(title = stringResource(R.string.charge_pick_title), onDismiss = onDismiss) {
         purchases.forEachIndexed { index, purchase ->
             if (index > 0) RowDivider()
             ListRow(

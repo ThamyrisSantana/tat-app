@@ -106,7 +106,7 @@ class DemoTourTest {
         compose.onNodeWithContentDescription("Nova venda").performClick()
         waitForText("Quem está comprando?")
         pause()
-        compose.onNodeWithText("Nome ou número").performTextInput("maria")
+        compose.onNodeWithText("Buscar por nome ou número").performTextInput("maria")
         pause()
         compose.onNodeWithText("Maria Silva").performClick()
         pause()

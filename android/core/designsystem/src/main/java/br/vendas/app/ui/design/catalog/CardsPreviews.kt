@@ -2,7 +2,10 @@ package br.vendas.app.ui.design.catalog
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,10 +16,12 @@ import br.vendas.app.domain.Money
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.HeroCard
 import br.vendas.app.ui.design.HeroFigure
+import br.vendas.app.ui.design.HeroStat
 import br.vendas.app.ui.design.HeroStyle
 import br.vendas.app.ui.design.KpiRow
 import br.vendas.app.ui.design.KpiTile
 import br.vendas.app.ui.design.OverdueAlert
+import br.vendas.app.ui.design.OverdueStrip
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.StatusPill
 import br.vendas.app.ui.design.TileStyle
@@ -42,6 +47,14 @@ private fun HeroCards(fontScale: Float) = Specimen(fontScale) {
             HeroFigure("Esta semana", "R$ 820,00")
         }
     }
+    StateLabel("HeroCard · NAVY_CIRCLES + HeroStat")
+    HeroCard(label = "Total a receber", amount = "R$ 625,00", actionLabel = "Relatório", actionIcon = AppIcons.BarChart, onAction = {}, style = HeroStyle.NAVY_CIRCLES) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HeroStat("Em atraso", "R$ 102,50", AppTheme.colors.gold, Modifier.weight(1f), caption = "3 parcelas", onClick = {})
+            HeroStat("Em 7 dias", "R$ 42,50", AppTheme.colors.onInverseCard, Modifier.weight(1f), caption = "1 parcela", onClick = {})
+            HeroStat("Depois", "R$ 480,00", AppTheme.colors.onDarkCardMuted, Modifier.weight(1f), caption = "a vencer", onClick = {})
+        }
+    }
 }
 
 @Composable
@@ -63,6 +76,8 @@ private fun Tiles(fontScale: Float) = Specimen(fontScale) {
         StatusPill("Em aberto", Tone.INFO)
         StatusPill("Cancelada", Tone.NEUTRAL)
         StatusPill("Cadastro removido", Tone.WARNING, icon = AppIcons.PersonRemoved)
+        StatusPill("Em dia", Tone.SUCCESS, dot = true)
+        StatusPill("R$ 42,50 atrasado", Tone.DANGER, dot = true)
     }
     StateLabel("Panel")
     Panel {
@@ -75,6 +90,8 @@ private fun Tiles(fontScale: Float) = Specimen(fontScale) {
         names = listOf("Ana Souza", "Bruno Lima", "Carla Dias", "Davi Rocha"),
         onClick = {},
     )
+    StateLabel("OverdueStrip")
+    OverdueStrip(customerCount = 2, total = Money(10_250), onClick = {})
 }
 
 @Preview(name = "HeroCard", group = CatalogGroup.CARDS, widthDp = PREVIEW_WIDTH)
