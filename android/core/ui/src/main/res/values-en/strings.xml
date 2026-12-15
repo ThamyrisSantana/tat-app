@@ -312,7 +312,8 @@
     <string name="receipt_payment_cash">PAYMENT · UPFRONT</string>
     <string name="receipt_payment_installments">PAYMENT · %1$d INSTALLMENTS</string>
     <string name="receipt_save_failed">Could not save.</string>
-    <string name="receipt_save_image">Save image</string>
+    <string name="receipt_save_image">Save</string>
+    <string name="receipt_save_image_description">Save receipt image</string>
     <string name="receipt_saved">Receipt saved.</string>
     <string name="receipt_send_other">Other app</string>
     <string name="receipt_send_to">Send to %1$s</string>
