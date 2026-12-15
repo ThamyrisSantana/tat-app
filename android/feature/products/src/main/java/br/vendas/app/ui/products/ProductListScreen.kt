@@ -60,6 +60,7 @@ import br.vendas.app.ui.design.CardShape
 import br.vendas.app.ui.design.ConfirmDialog
 import br.vendas.app.ui.design.ErrorText
 import br.vendas.app.ui.design.FormField
+import br.vendas.app.ui.design.HeaderAddButton
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PillTabs
@@ -84,13 +85,15 @@ fun ProductListScreen(viewModel: ProductListViewModel = hiltViewModel()) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             val count = (state as? LoadState.Ready)?.data?.count { it.product.active }
-            ScreenHeader(stringResource(R.string.nav_products), subtitle = count?.let { pluralStringResource(R.plurals.products_active_count, it, it) })
+            ScreenHeader(stringResource(R.string.nav_products), subtitle = count?.let { pluralStringResource(R.plurals.products_active_count, it, it) }) {
+                HeaderAddButton(stringResource(R.string.add_product_short), stringResource(R.string.add_product), viewModel::startNew)
+            }
             LoadStateContent(state, onRetry = viewModel.loader::retry) { rows ->
                 val visible = remember(rows, showInactive, query) {
                     rows.filter { (showInactive || it.product.active) && matchesSearch(it.product.name, query) }
                 }
                 LazyColumn(
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 180.dp),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (rows.size > SEARCH_FROM) {

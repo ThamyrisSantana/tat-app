@@ -24,7 +24,7 @@ Read this when a task touches Kotlin code: packages, ViewModels, repositories, d
 The Kotlin packages are the same as before the split; each package now lives in one Gradle module under `android/`:
 
 ```
-app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate, navigation, FAB, snackbar),
+app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate, navigation, snackbar),
                      ui/AppChrome.kt (nav bar, demo, offline and update banners), RootViewModel, di/DataModule.kt
                      (Hilt: demo or Supabase, reads BuildConfig); src/androidTest (UI tests)
 core/domain/         domain/: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, DailyReminder, Models
