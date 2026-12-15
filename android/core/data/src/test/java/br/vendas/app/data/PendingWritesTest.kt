@@ -91,10 +91,20 @@ class PendingWritesTest {
             NewPayment("ana", Money(1234), day, purchaseId = "sale-1", installmentId = "i-2", notes = "pix"),
         )
         val withInterest = sale.copy(input = sale.input.copy(interestBasisPoints = 250))
-        listOf(sale, payment, sale.copy(input = sale.input.copy(firstDueDate = day.plusDays(10), notes = null)), withInterest).forEach { write ->
+        val ticked = PendingPayment("pay-2", NewPayment("ana", Money(4000), day, installmentIds = listOf("i-1", "i-3")))
+        listOf(sale, payment, ticked, sale.copy(input = sale.input.copy(firstDueDate = day.plusDays(10), notes = null)), withInterest).forEach { write ->
             val text = PendingWriteCodec.encode(write)
             assertEquals(write, PendingWriteCodec.decode(write.id, PendingWriteCodec.kind(write), text))
         }
+    }
+
+    @Test
+    fun aPaymentQueuedBeforeTickedInstallmentsStillReads() {
+        val old = """{"customerId":"ana","amountCents":1000,"paidOn":"$day"}"""
+
+        val write = PendingWriteCodec.decode("pay-1", PendingWriteCodec.PAYMENT, old) as PendingPayment
+
+        assertEquals(emptyList<String>(), write.input.installmentIds)
     }
 
     @Test

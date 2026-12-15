@@ -72,6 +72,7 @@ internal fun RefusedWriteDialog(write: PendingWriteInfo, onDiscard: () -> Unit, 
     }
     val why = when (write.refusal) {
         Refusal.PAYMENT_EXCEEDS_OPEN_AMOUNT -> stringResource(R.string.pending_reason_exceeds)
+        Refusal.INSTALLMENT_NOT_OPEN -> stringResource(R.string.pending_reason_installment_not_open)
         Refusal.NOT_FOUND -> stringResource(R.string.pending_reason_not_found)
         else -> stringResource(R.string.pending_reason_other)
     }

@@ -32,8 +32,9 @@ The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is w
 | 13 | `20261208200000_money_writes_only_through_functions.sql` | Sellers can only read purchases, items, installments, payments and allocations (select-only policy, insert/update/delete/truncate revoked); `create_purchase`, `update_purchase`, `update_purchase_details`, `cancel_purchase`, `delete_purchase`, `register_payment` and `delete_payment` become `security definer` and check the seller through the new `money_caller()`. Same rules and messages. Run after 12 ([ADR 0019](../../docs/adr/0019-money-writes-only-through-functions.md)) | **pending** |
 | 14 | `20261208210000_anonymize_customer.sql` | `anonymized_at` on customers; the phone check accepts `''` only for an anonymised customer; `anonymize_customer(id)` (security definer, only `auth.uid()`'s rows; hint `customer_has_open_balance`) ([ADR 0021](../../docs/adr/0021-forget-a-customer-and-export.md)) | **pending** |
 | 15 | `20261209000000_balances_keep_removed_debtors.sql` | The `customer_balances` view keeps a removed customer who still owes, with the new column `removed`, until paid off. Read only; no app build depends on it ([ADR 0024](../../docs/adr/0024-removed-customers-who-owe.md)) | yes (2026-12-11) |
+| 17 | `20261215000000_pay_chosen_installments.sql` | `p_installment_ids uuid[]` on `register_payment` (the 7-argument version is dropped): with the list, only the ticked installments are paid, in due order, nothing split; hint `installment_not_open` for an id that is not open for that customer. Without it, the old rule. Run after 13 (16 is the plans migration, already on the server) ([ADR 0026](../../docs/adr/0026-pay-ticked-installments.md)) | **pending** |
 
-Copies of migrations 6 to 10 and 12 to 15 were also put in the project files (`migrations/`) for the owner to paste.
+Copies of migrations 6 to 10, 12 to 15 and 17 were also put in the project files (`migrations/`) for the owner to paste.
 
 ## Backups
 

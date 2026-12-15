@@ -38,6 +38,7 @@
     <string name="pending_refused_sale_no_amount">Sale to %1$s</string>
     <string name="pending_someone">a customer</string>
     <string name="pending_reason_exceeds">The amount is more than what is open now. This payment may have been recorded on another phone already.</string>
+    <string name="pending_reason_installment_not_open">One of the ticked installments is already paid or no longer open. This payment may have been recorded on another phone already.</string>
     <string name="pending_reason_not_found">The customer, the purchase or an item no longer exists.</string>
     <string name="pending_reason_other">The server refused this record.</string>
     <string name="pending_refused_message">%1$s. %2$s Discard it to send the next records. Record it again if needed.</string>
@@ -112,6 +113,7 @@
     <string name="error_no_google_account">No Google account on this phone. Add one in the Android settings or use e-mail and password.</string>
     <string name="error_not_found">Record not found. It may have been removed.</string>
     <string name="error_offline">No internet connection. Check it and try again.</string>
+    <string name="error_installment_not_open">One of the ticked installments is already paid or no longer open. Close the payment and open it again.</string>
     <string name="error_payment_exceeds">The amount is more than the open total.</string>
     <string name="error_payment_exceeds_amount">The amount is more than the open total (%1$s).</string>
     <string name="error_provider_disabled">Google sign-in is not available yet. Use e-mail and password.</string>
@@ -228,6 +230,7 @@
     <string name="pay_by_installment">By installment</string>
     <string name="pay_what_is_paid">What is being paid?</string>
     <string name="pay_mark_all">Select all</string>
+    <string name="pay_select_hint">Tick the installments being paid.</string>
     <string name="pay_unmark_all">Clear all</string>
     <string name="pay_row_title">Installment %1$d/%2$d</string>
     <string name="pay_row_due">Due %1$s</string>
@@ -609,6 +612,10 @@
     <string name="date_use_today">Use today, %1$s</string>
     <string name="date_use_yesterday">Use yesterday, %1$s</string>
     <string name="date_use">Use %1$s</string>
+    <plurals name="pay_selected_summary">
+        <item quantity="one">%2$d installment ticked · total %1$s</item>
+        <item quantity="other">%2$d installments ticked · total %1$s</item>
+    </plurals>
     <plurals name="pay_open_summary">
         <item quantity="one">%1$s open · %2$d installment</item>
         <item quantity="other">%1$s open · %2$d installments</item>

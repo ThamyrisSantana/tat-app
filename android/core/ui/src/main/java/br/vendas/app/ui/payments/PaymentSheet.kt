@@ -146,11 +146,11 @@ internal enum class PayMode { BY_INSTALLMENT, OTHER_AMOUNT }
  * avatar with "Pagamento de <nome>", a "Por parcela / Outro valor" switch, and at the bottom the
  * date, the note and the navy button.
  *
- * "Por parcela" lists the open installments; tapping one pays exactly that one (it goes to the
- * database as the installment to pay first, so the split rule gives it the whole amount) and
- * "Marcar todas" pays everything open. "Outro valor" is the free amount, with the quick amounts
- * and the "Como o valor será aplicado" preview of [PaymentAllocator], as before. No rule changes:
- * any amount still goes through `register_payment`.
+ * "Por parcela" lists the open installments, each with a tick; any of them can be ticked, in any
+ * order ("Marcar todas" ticks or clears them all), and the button says the ticked total. They go
+ * to the database as the list of installments to pay, so exactly those are paid and nothing is
+ * split over the others (ADR 0025). "Outro valor" is the free amount, with the quick amounts and
+ * the "Como o valor será aplicado" preview of [PaymentAllocator]: the usual split.
  *
  * While [busy] the button shows its loading dots. Once the payment is recorded ([done]) the button
  * says so, with confetti, and after [BUTTON_DONE_HOLD_MILLIS] the sheet calls [onDismiss].
@@ -162,7 +162,7 @@ fun PaymentSheet(
     busy: Boolean,
     error: String?,
     onDismiss: () -> Unit,
-    onConfirm: (amount: Money, paidOn: LocalDate, notes: String?, installmentId: String?) -> Unit,
+    onConfirm: (amount: Money, paidOn: LocalDate, notes: String?, installmentId: String?, installmentIds: List<String>) -> Unit,
     done: Boolean = false,
 ) {
     // The screen's data reloads as soon as the payment is saved; the sheet keeps showing what was
@@ -179,8 +179,8 @@ fun PaymentSheet(
     // "Outro valor" on a sale opens on the free amount; everything else starts on the installments.
     val startOnAmount = (shown.purchaseId != null && shown.installmentId == null) || shown.installments.isEmpty()
     var mode by remember { mutableStateOf(if (startOnAmount) PayMode.OTHER_AMOUNT else PayMode.BY_INSTALLMENT) }
-    var selectedId by remember { mutableStateOf(shown.installments.firstOrNull()?.id) }
-    var allSelected by remember { mutableStateOf(false) }
+    // Starts with the installment tapped, or the first in line (the list puts the tapped one first).
+    var selectedIds by remember { mutableStateOf(setOfNotNull(shown.installments.firstOrNull()?.id)) }
     var amountText by remember { mutableStateOf(shown.suggestions.firstOrNull()?.second?.toInputText().orEmpty()) }
     var paidOn by remember { mutableStateOf(today()) }
     var notes by remember { mutableStateOf("") }
@@ -198,12 +198,13 @@ fun PaymentSheet(
         }
     }
     val byInstallment = mode == PayMode.BY_INSTALLMENT
-    val amount: Money? = when {
-        !byInstallment -> typed?.takeIf { preview?.isSuccess == true }
-        allSelected -> shown.openAmount
-        else -> shown.installments.firstOrNull { it.id == selectedId }?.remaining
+    // In list order (the order a payment reaches them), so the request is the same every time.
+    val ticked = shown.installments.filter { it.id in selectedIds }
+    val amount: Money? = if (byInstallment) {
+        ticked.map { it.remaining }.sum()
+    } else {
+        typed?.takeIf { preview?.isSuccess == true }
     }?.takeIf { it > Money.ZERO }
-    val firstPaid = if (byInstallment && !allSelected) selectedId else shown.installmentId
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -247,13 +248,12 @@ fun PaymentSheet(
                 if (byInstallment) {
                     InstallmentChoice(
                         installments = shown.installments,
-                        selectedId = selectedId,
-                        allSelected = allSelected,
-                        onSelect = {
-                            selectedId = it
-                            allSelected = false
+                        selectedIds = selectedIds,
+                        onToggle = { id -> selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id },
+                        onToggleAll = {
+                            val all = shown.installments.map { it.id }.toSet()
+                            selectedIds = if (selectedIds.containsAll(all)) emptySet() else all
                         },
-                        onToggleAll = { allSelected = !allSelected },
                     )
                 } else {
                     OtherAmount(
@@ -274,7 +274,16 @@ fun PaymentSheet(
             ) {
                 PrimaryButton(
                     text = amount?.let { stringResource(R.string.pay_register_amount, it.format()) } ?: stringResource(R.string.payment_register),
-                    onClick = { if (amount != null) onConfirm(amount, paidOn, notes.trim().ifEmpty { null }, firstPaid) },
+                    onClick = {
+                        if (amount != null) {
+                            val note = notes.trim().ifEmpty { null }
+                            if (byInstallment) {
+                                onConfirm(amount, paidOn, note, null, ticked.map { it.id })
+                            } else {
+                                onConfirm(amount, paidOn, note, shown.installmentId, emptyList())
+                            }
+                        }
+                    },
                     icon = AppIcons.Check,
                     enabled = amount != null,
                     dark = true,

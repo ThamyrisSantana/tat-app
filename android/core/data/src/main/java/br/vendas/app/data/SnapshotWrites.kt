@@ -89,6 +89,7 @@ fun SalesSnapshot.withPayment(paymentId: String, input: NewPayment): SalesSnapsh
         candidates = allocationCandidates(input.customerId, input.purchaseId),
         paidOn = input.paidOn,
         preferredInstallmentId = input.installmentId,
+        chosenInstallmentIds = input.installmentIds.toSet(),
     )
     val received = allocations.associate { it.installmentId to it.amount }
     val noon = input.paidOn.atTime(LocalTime.NOON)

@@ -1,5 +1,6 @@
 package br.vendas.app.data
 
+import br.vendas.app.domain.InstallmentNotOpenException
 import br.vendas.app.domain.PaymentExceedsOpenAmountException
 import io.github.jan.supabase.exceptions.RestException
 import kotlinx.coroutines.CancellationException
@@ -147,6 +148,7 @@ fun Throwable.isRetryable(): Boolean =
 
 private fun Throwable.toRefusal(): Refusal = when (this) {
     is PaymentExceedsOpenAmountException -> Refusal.PAYMENT_EXCEEDS_OPEN_AMOUNT
+    is InstallmentNotOpenException -> Refusal.INSTALLMENT_NOT_OPEN
     is NotFoundException -> Refusal.NOT_FOUND
     is RestException -> if (statusCode == NOT_FOUND) Refusal.NOT_FOUND else Refusal.OTHER
     else -> Refusal.OTHER
