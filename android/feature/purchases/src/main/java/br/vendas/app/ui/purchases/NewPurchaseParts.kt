@@ -44,7 +44,6 @@ import br.vendas.app.ui.common.DateChip
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.CardShape
-import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PillShape
 import br.vendas.app.ui.design.PrimaryButton
@@ -56,25 +55,39 @@ import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.ui.theme.VendasTheme
 import kotlinx.coroutines.runBlocking
 
+/**
+ * One product in the cart: name and price on the left, quantity on the right. A plain row with no
+ * side padding of its own, so it lines up with the card edge like the rows of the payment card.
+ */
 @Composable
 private fun CartRow(item: CartItem, onChange: (CartItem, Int) -> Unit, editable: Boolean) {
-    ListRow(
-        title = item.product.name,
-        subtitle = stringResource(R.string.cart_each, item.unitPrice.format(), item.subtotal.format()),
-        trailing = {
-            if (editable) {
-                Stepper(
-                    value = "${item.quantity}",
-                    onDecrease = { onChange(item, -1) },
-                    onIncrease = { onChange(item, +1) },
-                    decreaseLabel = stringResource(R.string.quantity_decrease),
-                    increaseLabel = stringResource(R.string.quantity_increase),
-                )
-            } else {
-                Text("${item.quantity}×", style = MaterialTheme.typography.titleSmall, color = AppTheme.colors.ink)
-            }
-        },
-    )
+    val colors = AppTheme.colors
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(item.product.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.cart_each, item.unitPrice.format(), item.subtotal.format()),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.muted,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (editable) {
+            Stepper(
+                value = "${item.quantity}",
+                onDecrease = { onChange(item, -1) },
+                onIncrease = { onChange(item, +1) },
+                decreaseLabel = stringResource(R.string.quantity_decrease),
+                increaseLabel = stringResource(R.string.quantity_increase),
+            )
+        } else {
+            Text("${item.quantity}×", style = MaterialTheme.typography.titleSmall, color = colors.ink)
+        }
+    }
 }
 
 /** Says why only the date and the note can change in a purchase that has payments. */
@@ -128,7 +141,8 @@ internal fun WhoAndWhen(viewModel: NewPurchaseViewModel, onPickCustomer: () -> U
 @Composable
 internal fun CartPanel(viewModel: NewPurchaseViewModel, onAddProduct: () -> Unit) {
     val colors = AppTheme.colors
-    Panel(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 12.dp)) {
+    // Same side insets as the payment card; rows bring 10dp of their own above and below.
+    Panel(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 14.dp)) {
         viewModel.cart.forEachIndexed { index, item ->
             CartRow(item, viewModel::changeQuantity, editable = !viewModel.locked)
             if (!viewModel.locked || index < viewModel.cart.lastIndex) RowDivider()
@@ -229,7 +243,7 @@ internal fun TotalBar(viewModel: NewPurchaseViewModel) {
 private fun CartRowsPreview() {
     val products = runBlocking { DemoRepository().snapshot() }.products.take(2)
     VendasTheme {
-        Panel(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
+        Panel(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp)) {
             CartRow(CartItem(products[0], quantity = 2), onChange = { _, _ -> }, editable = true)
             RowDivider()
             CartRow(CartItem(products[1], quantity = 1), onChange = { _, _ -> }, editable = false)
