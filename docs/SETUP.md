@@ -150,6 +150,14 @@ Until a release key is configured, the release build is signed with the debug ke
 
 Secrets are never shown in the logs and are not available to pull requests from forks. The workflow refuses to run when one is missing, so it never publishes a demo-mode or debug-signed build. It also uploads R8's `mapping.txt`, so crash reports in Play Console show readable stack traces.
 
+## Selling TAT Pro (optional)
+
+Not needed to run TAT: until all of this is done and `pro_enabled` is switched on, the app shows nothing about plans. The app is not connected to a store yet ([ADR 0025](adr/0025-free-and-pro-plans.md)); this covers the server side with RevenueCat.
+
+1. In Supabase, **Edge Functions → Secrets**, add `REVENUECAT_WEBHOOK_SECRET` with a long random text you make up. It is a password: never put it in the repository or in a chat.
+2. **Edge Functions → Deploy a new function → Via editor**, named exactly `revenuecat-webhook`: paste `supabase/functions/revenuecat-webhook/index.ts`, deploy, and turn **Verify JWT** off in the function's settings (RevenueCat has no Supabase session; the function checks the secret). With the Supabase CLI, `supabase functions deploy revenuecat-webhook` does the same.
+3. In RevenueCat, set the transfer behaviour to **Keep with original App User ID**, then **Integrations → Webhooks**: the URL is `https://<project>.supabase.co/functions/v1/revenuecat-webhook` and the Authorization header is the text from step 1. Send a test event: it must answer 200.
+
 ## Crash reports (Sentry, optional)
 
 Release builds can send crash reports to [Sentry](https://sentry.io) without personal data (what is sent: `.claude/docs/architecture.md`, "Crash reports"). Without a DSN the app sends nothing.

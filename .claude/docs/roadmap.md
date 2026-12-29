@@ -40,11 +40,15 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 | Define price, trial and limits | owner |
 | Payments profile and bank account in Play Console | owner |
 | Check MEI or CNPJ with an accountant | owner |
-| Plans and subscriptions tables | Claude |
-| Server function that verifies each purchase with Google | Claude |
+| ~~Plans and subscriptions tables~~ (migration 16) | Claude |
+| ~~Server function that records each purchase~~ (built 2026-12-29, not deployed) | Claude |
+| Choose RevenueCat or our own check with Google, then connect it to `BillingSource` | owner, then Claude |
+| Name the billing service in the privacy policy, and the subscription in the terms, before switching Pro on | both |
+| Confirm `trial_days = 15` on the server (`select * from plan_settings`) | owner |
 | Real-time developer notifications (Google Cloud) | both |
-| Plan limits enforced in the DB through RLS | Claude |
-| Plans, trial and restore-purchase screens, with a pending-payment notice | Claude |
+| ~~Customer limit enforced in the DB~~ (migration 16) | Claude |
+| ~~Plans, trial and restore-purchase screens, with a pending-payment notice~~ (built 2026-12-29, hidden while Pro is off) | Claude |
+| Pix QR code and custom receipt (Pro) | Claude |
 
 ### Phase 4: security and LGPD (the seller is the data controller, TAT is the processor)
 

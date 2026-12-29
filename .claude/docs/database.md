@@ -36,6 +36,12 @@ The owner runs each one by hand in the Supabase SQL Editor. "Run on server" is w
 
 Copies of migrations 6 to 10 and 12 to 16 were also put in the project files (`migrations/`) for the owner to paste.
 
+## Edge Functions (`supabase/functions/`)
+
+| Function | What it does | Deployed? |
+|---|---|---|
+| `revenuecat-webhook` | Records the store's subscription notices through `apply_billing_event`. Own shared secret instead of a session (`verify_jwt = false` in `supabase/config.toml`). Steps: [`docs/SETUP.md`](../../docs/SETUP.md) | no (needed only to sell TAT Pro) |
+
 ## Backups
 
 Nightly, encrypted, with a restore drill every night, in the private repository `ThamyrisSantana/tat-backups` ([ADR 0011](../../docs/adr/0011-nightly-backups.md)). How it works, how long backups are kept, and the log of restore drills: [`docs/security.md`](../../docs/security.md#backups-and-the-restore-drill). Changes follow the `tat-db-backup` skill.
@@ -58,4 +64,4 @@ Nightly, encrypted, with a restore drill every night, in the private repository 
 
 ## Tests
 
-PGlite (Postgres in WebAssembly) in Node, in `supabase/tests`: `rls.test.mjs` (access rules), `payments.test.mjs` (payment split), `purchases.test.mjs` (edit and delete), `sync.test.mjs` (what incremental sync relies on), `offline.test.mjs` (a sale or payment sent twice with the same `p_id` is recorded once), `rate-limits.test.mjs` (write limits per seller), `plans.test.mjs` (plans, trial, customer limit, billing events), shared setup in `helpers.mjs`. Run `npm test`; they work in the cloud container.
+PGlite (Postgres in WebAssembly) in Node, in `supabase/tests`: `rls.test.mjs` (access rules), `payments.test.mjs` (payment split), `purchases.test.mjs` (edit and delete), `sync.test.mjs` (what incremental sync relies on), `offline.test.mjs` (a sale or payment sent twice with the same `p_id` is recorded once), `rate-limits.test.mjs` (write limits per seller), `plans.test.mjs` (plans, trial, customer limit, billing events), `webhook.test.mjs` (the Edge Function), shared setup in `helpers.mjs`. Run `npm test`; they work in the cloud container.

@@ -23,4 +23,11 @@ Option 3. A free plan (customer limit, default 30) and TAT Pro. The receipt sent
 - `pro_enabled` starts false: everyone is treated as Pro until the owner switches it on, so the code can ship before the launch date.
 - Features the phone computes from data it already holds (reports, the Pix QR) are gated in the app only; a modified APK could unlock them, which is accepted.
 - Deleting the account removes the plan rows but does not cancel a Play subscription: the app must say so.
-- Still to come: the webhook Edge Function, the billing module and screens in the app, the terms of use and privacy policy, the Play Console products. Plan: `planos/construir-planos.md` in the project files.
+- Still to come: the terms of use and privacy policy, the Play Console products, and connecting a store to the app (see the update below).
+
+## Update, 2026-12-29: the server function and the app side
+
+- `supabase/functions/revenuecat-webhook` receives the store's notices and calls `apply_billing_event`. It checks a shared secret, answers 500 only when a retry can help, and is one file without imports, so it can be deployed from the Supabase dashboard. The RevenueCat project must keep a purchase with the account that made it ("Keep with original App User ID"), because transfers are ignored.
+- The app asks the server for the plan (`PlanRepository`, `current_plan()`), keeps a copy for offline use, and lets a saved Pro last 3 days past its end. When the plan is unknown, nothing is locked. A purchase never makes an account Pro in the app: after paying, the screen asks the server again for about 20 seconds, so there is no second function to refresh the plan.
+- The app talks to a store only through `BillingSource` (`:core:billing`). Today it is bound to `NoBilling`, which sells nothing, so no store library or account is needed yet and the RevenueCat choice can still change without touching the screens. The store is never opened while `pro_enabled` is false.
+- The Pix QR code and the custom receipt are not built yet, so the TAT Pro screen does not promise them.

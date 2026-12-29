@@ -25,12 +25,13 @@ The Kotlin packages are the same as before the split; each package now lives in 
 
 ```
 app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate, navigation, snackbar),
-                     ui/AppChrome.kt (nav bar, demo, offline and update banners), RootViewModel, di/DataModule.kt
+                     ui/AppChrome.kt (nav bar, demo, offline and update banners), RootViewModel, di/DataModule.kt and di/PlanModule.kt
                      (Hilt: demo or Supabase, reads BuildConfig); src/androidTest (UI tests)
 core/domain/         domain/: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, DailyReminder, Models
                      (pure Kotlin JVM module, no Android)
 core/data/           data/: SalesRepository (interface), OfflineFirstRepository, SalesSnapshot (indexes + shared
-                     rules), SettingsRepository (shop; phone copy via ShopSettingsStore), AuthGateway, PendingQueue, SendPendingWorker;
+                     rules), SettingsRepository (shop; phone copy via ShopSettingsStore), PlanRepository
+                     (free or Pro; phone copy via PlanStore), AuthGateway, PendingQueue, SendPendingWorker;
                      local/ (Room), supabase/ (remote data source, SupabaseAuthGateway), demo/ (DemoRepository);
                      di/AppConfig (build-time settings the app module fills from BuildConfig); schemas/ (Room)
 core/crash/          crash/: CrashReporting (starts Sentry), CrashScrubber (removes personal data)
@@ -38,6 +39,8 @@ core/reminders/      reminders/: daily charge reminder (ReminderSettingsReposito
                      ReminderNotifications, ReminderInbox), di/ReminderModule, the notification's icon and texts
 core/updates/        updates/: "Atualização disponível" (AppUpdateViewModel asks Play on every resume, UpdateState,
                      UpdateBanner shown by AppChrome's StatusBanners), UpdateSource / PlayUpdateSource (Play behind an interface), di/UpdateModule (AppUpdateManager), its texts
+core/billing/        billing/: BillingSource (prices, buy, restore, behind an interface), NoBilling (sells nothing; the one in
+                     use until a store is connected), di/BillingModule ([ADR 0025](../../docs/adr/0025-free-and-pro-plans.md))
 core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; fonts in res/font) and
                      ui/design/ (Shapes, Layout, Cards, Buttons, Sheets, FormField, Choices, Rows, ConfirmDialog,
                      Charts, AppIcons), with the few texts of these components; ui/design/catalog/ holds a
@@ -45,10 +48,11 @@ core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; 
 core/ui/             ui/common/ (AppText, LocalClock, Formatting, Errors (friendlyError), SignInErrors, LoadState/AutoLoader,
                      LoadStates, UserMessages, WhatsApp, DateField, TextSearch), ui/navigation/Routes.kt,
                      ui/payments/ (PaymentSheet, PaidOffCelebration, coverage text: used by two features),
+                     ui/plan/ (plan name and status text, ProLockedCard, PlanLimitDialog),
                      and the app's texts (res/values/strings.xml, res/values-en/strings.xml)
 core/testing/        testing/: FakeSalesRepository, OfflineFakes, MainDispatcherRule, TestTexts, TestClock (test dependency only)
 feature/<area>/      ui/<area>/: login, dashboard, customers, purchases, receipt, receivables, reports, products,
-                     notices, settings, each with <Name>Screen.kt + <Name>ViewModel.kt
+                     notices, settings, plan (TAT Pro), each with <Name>Screen.kt + <Name>ViewModel.kt
 catalog/             the component catalog app (Showkase over core/designsystem's previews), debug only,
                      app.tat.catalog; never part of the store app ([ADR 0023](../../docs/adr/0023-component-catalog.md))
 build-logic/         convention plugins: tat.jvm.library, tat.android.library, tat.android.compose,
@@ -73,6 +77,10 @@ A new repository operation goes into `SalesRepository`, then `OfflineFirstReposi
 - **Room schemas**: `core/data/schemas/` keeps the exported JSON of every version of both databases (`AppDatabase` 1 to 5, `OutboxDatabase` 1) and is committed. The build writes the current one; commit it in the PR that raises a `version`. The copy is rebuilt on a version change, but `outbox.db` needs a real `Migration`, and Room checks it against these files.
 - **Other writes** go to Supabase first (RPC functions), then the local copy is refreshed.
 - **Sign out** deletes the local copy. The copy records its owner account and is wiped if a different account signs in.
+
+## Plan (free or TAT Pro)
+
+The server decides ([ADR 0025](../../docs/adr/0025-free-and-pro-plans.md)). `PlanRepository.plan` is a `Plan` from `current_plan()` plus the seller's own row in `entitlements`, refreshed at sign-in, when the app comes back and the copy is over an hour old, and on Ajustes and TAT Pro. Screens ask `plan.allows(ProFeature.X)`; `Plan.OPEN` (nothing locked, nothing shown) stands for "Pro is off" and "not known yet". The customer limit is enforced by the database only (hint `plan_limit` → `PlanLimitException`). A new Pro feature: a row in `plan_features` (migration), a `ProFeature` entry with the same key, and `ProLockedCard` where it would be.
 
 ## Auth state
 
