@@ -235,6 +235,7 @@ val appModules = listOf(
     ":core:ui",
     ":core:reminders",
     ":core:updates",
+    ":core:billing",
     ":feature:login",
     ":feature:dashboard",
     ":feature:customers",
