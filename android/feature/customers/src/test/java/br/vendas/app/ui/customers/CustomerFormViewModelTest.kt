@@ -1,6 +1,7 @@
 package br.vendas.app.ui.customers
 
 import br.vendas.app.core.ui.R
+import br.vendas.app.data.PlanLimitException
 import br.vendas.app.domain.Customer
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.NewPurchase
@@ -121,6 +122,26 @@ class CustomerFormViewModelTest {
         assertEquals(text(R.string.error_offline), viewModel.generalError)
         assertNull(viewModel.finished)
         assertFalse(viewModel.saving)
+    }
+
+    @Test
+    fun `the free plan's limit offers TAT Pro and keeps what was typed`() = runTest {
+        val viewModel = form()
+        viewModel.updateName("Ana")
+        viewModel.updatePhone("21 99999-8888")
+
+        repository.failNext = PlanLimitException()
+        viewModel.save()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.limitReached)
+        assertNull(viewModel.generalError)
+        assertNull(viewModel.finished)
+        assertFalse(viewModel.saving)
+        assertEquals("Ana", viewModel.name)
+
+        viewModel.dismissLimit()
+        assertFalse(viewModel.limitReached)
     }
 
     @Test

@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.DuplicatePhoneException
+import br.vendas.app.data.PlanLimitException
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.domain.CustomerInput
 import br.vendas.app.domain.PhoneNumbers
@@ -42,6 +43,14 @@ class CustomerFormViewModel internal constructor(
     var nameError by mutableStateOf<String?>(null)
     var phoneError by mutableStateOf<String?>(null)
     var generalError by mutableStateOf<String?>(null)
+
+    /** The free plan has no room for this customer: the screen offers TAT Pro and keeps what was typed. */
+    var limitReached by mutableStateOf(false)
+        private set
+
+    fun dismissLimit() {
+        limitReached = false
+    }
 
     /** Typing again clears an error as soon as the field holds a valid value, without waiting for Save. */
     fun updateName(value: String) {
@@ -105,6 +114,8 @@ class CustomerFormViewModel internal constructor(
                 }
             } catch (e: DuplicatePhoneException) {
                 phoneError = text.friendlyError(e)
+            } catch (ignored: PlanLimitException) {
+                limitReached = true
             } catch (e: Exception) {
                 generalError = text.friendlyError(e)
             } finally {

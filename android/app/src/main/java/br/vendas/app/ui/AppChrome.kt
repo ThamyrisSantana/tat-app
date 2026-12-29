@@ -38,6 +38,7 @@ import androidx.navigation.NavDestination
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.PendingWriteInfo
 import br.vendas.app.data.SyncStatus
+import br.vendas.app.domain.PlanNotice
 import br.vendas.app.domain.SHOP_ZONE
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.design.AppIcons
@@ -131,6 +132,8 @@ internal fun StatusBanners(
     pendingWrites: List<PendingWriteInfo> = emptyList(),
     onOpenRefused: () -> Unit = {},
     updates: AppUpdates? = null,
+    planNotice: PlanNotice? = null,
+    onOpenPro: () -> Unit = {},
 ) {
     val colors = AppTheme.colors
     val connection = when {
@@ -152,7 +155,7 @@ internal fun StatusBanners(
     val waiting = pendingWrites.count { it.refusal == null }
     val update = updates?.takeIf { it.state != UpdateState.Hidden }
     val nothingPending = !refused && waiting == 0
-    if (connection == null && nothingPending && update == null) return
+    if (listOfNotNull(connection, update, planNotice).isEmpty() && nothingPending) return
     Column(Modifier.fillMaxWidth().statusBarsPadding()) {
         if (connection != null) {
             val (background, foreground) = if (isDemo) colors.warningBg to colors.warningText else colors.dangerSolid to colors.onDangerSolid
@@ -170,8 +173,20 @@ internal fun StatusBanners(
         } else if (waiting > 0) {
             BannerLine(pluralStringResource(R.plurals.banner_pending, waiting, waiting), colors.warningBg, colors.warningText)
         }
+        if (planNotice != null) PlanBanner(planNotice, onOpenPro)
         if (update != null) UpdateBanner(update)
     }
+}
+
+/** The trial is ending or the card was refused; the whole line opens TAT Pro. */
+@Composable
+private fun PlanBanner(notice: PlanNotice, onClick: () -> Unit) {
+    val text = when (notice) {
+        is PlanNotice.TrialEnding -> stringResource(R.string.banner_trial_ending, notice.lastDay.formatShort())
+        PlanNotice.PaymentProblem -> stringResource(R.string.banner_payment_problem)
+    }
+    val colors = AppTheme.colors
+    BannerLine(text, colors.warningBg, colors.warningText, Modifier.clickable(role = Role.Button, onClick = onClick), verticalPadding = 16.dp)
 }
 
 @Composable

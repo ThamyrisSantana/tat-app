@@ -67,6 +67,7 @@ import br.vendas.app.ui.design.IconBadge
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.Tone
+import br.vendas.app.ui.plan.PlanLimitDialog
 import br.vendas.app.ui.theme.AppTheme
 
 /**
@@ -78,6 +79,7 @@ fun CustomerFormScreen(
     onBack: () -> Unit,
     onSaved: (String) -> Unit,
     onRemoved: () -> Unit,
+    onOpenPro: () -> Unit,
     viewModel: CustomerFormViewModel = hiltViewModel(),
 ) {
     val customerId = viewModel.customerId
@@ -167,6 +169,16 @@ fun CustomerFormScreen(
             text = stringResource(if (customerId == null) R.string.customer_save else R.string.customer_save_changes),
             onClick = viewModel::save,
             loading = viewModel.saving,
+        )
+    }
+
+    if (viewModel.limitReached) {
+        PlanLimitDialog(
+            onSeePro = {
+                viewModel.dismissLimit()
+                onOpenPro()
+            },
+            onDismiss = viewModel::dismissLimit,
         )
     }
 

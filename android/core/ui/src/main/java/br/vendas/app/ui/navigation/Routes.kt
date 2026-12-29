@@ -23,6 +23,10 @@ data object ProductsRoute
 @Serializable
 data object SettingsRoute
 
+/** "TAT Pro": the plan, its prices and the subscription. */
+@Serializable
+data object ProRoute
+
 /** "Avisos": the daily reminders received on this phone. */
 @Serializable
 data object NoticesRoute

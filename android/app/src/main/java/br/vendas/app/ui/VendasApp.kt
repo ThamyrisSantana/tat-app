@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
@@ -39,7 +40,9 @@ import androidx.navigation.toRoute
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthState
 import br.vendas.app.data.ShopStatus
+import br.vendas.app.domain.notice
 import br.vendas.app.ui.common.LoadingBox
+import br.vendas.app.ui.common.LocalClock
 import br.vendas.app.ui.customers.CustomerDetailScreen
 import br.vendas.app.ui.customers.CustomerFormScreen
 import br.vendas.app.ui.customers.CustomerListScreen
@@ -52,6 +55,7 @@ import br.vendas.app.ui.navigation.CustomersRoute
 import br.vendas.app.ui.navigation.DashboardRoute
 import br.vendas.app.ui.navigation.NewPurchaseRoute
 import br.vendas.app.ui.navigation.NoticesRoute
+import br.vendas.app.ui.navigation.ProRoute
 import br.vendas.app.ui.navigation.ProductsRoute
 import br.vendas.app.ui.navigation.PurchaseRoute
 import br.vendas.app.ui.navigation.ReceiptRoute
@@ -59,6 +63,7 @@ import br.vendas.app.ui.navigation.ReceivablesRoute
 import br.vendas.app.ui.navigation.ReportsRoute
 import br.vendas.app.ui.navigation.SettingsRoute
 import br.vendas.app.ui.notices.NoticesScreen
+import br.vendas.app.ui.plan.ProScreen
 import br.vendas.app.ui.products.ProductListScreen
 import br.vendas.app.ui.purchases.NewPurchaseScreen
 import br.vendas.app.ui.purchases.PurchaseDetailScreen
@@ -98,6 +103,8 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
     val destination = backStack?.destination
     val syncStatus by root.syncStatus.collectAsStateWithLifecycle()
     val pendingWrites by root.pendingWrites.collectAsStateWithLifecycle()
+    val plan by root.plan.collectAsStateWithLifecycle()
+    val openPro = { navController.navigate(ProRoute) { launchSingleTop = true } }
     val dialogs = remember { PendingWriteDialogState() }
     val signOut: (() -> Unit)? = if (root.isDemo) null else ({ dialogs.signOut(pendingWrites, root::signOut) })
     val snackbarHostState = remember { SnackbarHostState() }
@@ -111,6 +118,12 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
         }
     }
 
+    // Back from Google Play, or opened after a while: the plan may have changed.
+    LifecycleResumeEffect(Unit) {
+        root.refreshPlan()
+        onPauseOrDispose {}
+    }
+
     LaunchedEffect(Unit) {
         // A new message replaces the one on screen.
         root.messages.collectLatest { message -> snackbarHostState.showSnackbar(message.text) }
@@ -118,7 +131,18 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
 
     Scaffold(
         containerColor = AppTheme.colors.canvas,
-        topBar = { StatusBanners(root.isDemo, syncStatus, pendingWrites, onOpenRefused = { dialogs.showRefused = true }, updates = updates) },
+        topBar = {
+            StatusBanners(
+                root.isDemo,
+                syncStatus,
+                pendingWrites,
+                onOpenRefused = { dialogs.showRefused = true },
+                updates = updates,
+                // Not over the screen it leads to.
+                planNotice = plan.notice(LocalClock.current).takeUnless { destination.isOn(ProRoute::class) },
+                onOpenPro = openPro,
+            )
+        },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             NavHost(
@@ -161,14 +185,17 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                     ReportsScreen(
                         onOpenCustomer = { navController.navigate(CustomerRoute(it)) },
                         onOpenReceivables = { navController.navigate(ReceivablesRoute) },
+                        onOpenPro = openPro,
                     )
                 }
+                screen<ProRoute> { ProScreen(onBack = { navController.popBackStack() }) }
                 screen<ProductsRoute> { ProductListScreen() }
                 screen<SettingsRoute> {
                     SettingsScreen(
                         onBack = { navController.popBackStack() },
                         onSignOut = signOut,
                         onDeleteAccount = if (root.isDemo) null else root::deleteAccount,
+                        onOpenPro = openPro,
                     )
                 }
                 screen<NoticesRoute> {
@@ -202,6 +229,7 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                             }
                         },
                         onRemoved = { navController.popBackStack<CustomerRoute>(inclusive = true) },
+                        onOpenPro = openPro,
                     )
                 }
                 screen<NewPurchaseRoute> {

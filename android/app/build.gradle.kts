@@ -246,6 +246,7 @@ val appModules = listOf(
     ":feature:products",
     ":feature:notices",
     ":feature:settings",
+    ":feature:plan",
 )
 
 dependencies {
