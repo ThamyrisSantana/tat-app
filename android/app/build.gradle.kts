@@ -15,6 +15,7 @@ plugins {
 //   google.webClientId=<Web client ID>.apps.googleusercontent.com   (optional: "Entrar com Google")
 //   sentry.dsn=https://<key>@<org>.ingest.<region>.sentry.io/<project>   (optional: crash reports)
 //   sentry.proguardUuid=<UUID>   (set by release.yml: ties the build to the R8 mapping it uploads)
+//   revenuecat.apiKey=goog_...   (optional: selling TAT Pro; the public Google Play key, never a secret one)
 //   release.storeFile=C:/chaves/tat-upload.jks
 //   release.storePassword=...
 //   release.keyAlias=tat-upload
@@ -38,6 +39,11 @@ val releaseStoreFile: String? = localProperties.getProperty("release.storeFile")
 val demoBuild = providers.gradleProperty("tat.demo").orNull == "true"
 
 fun localSetting(key: String): String = if (demoBuild) "" else localProperties.getProperty(key, "")
+
+// Whatever is built into the APK can be read by anyone, so only the public key may go in.
+val revenueCatKey = localSetting("revenuecat.apiKey").also {
+    require(it.isEmpty() || it.startsWith("goog_")) { "revenuecat.apiKey must be the public Google Play key (goog_...)" }
+}
 
 android {
     namespace = "br.vendas.app"
@@ -74,6 +80,11 @@ android {
             buildConfigString(localSetting("google.webClientId")),
         )
         // Empty turns crash reporting off (demo builds, CI, UI tests).
+        buildConfigField(
+            "String",
+            "REVENUECAT_API_KEY",
+            buildConfigString(revenueCatKey),
+        )
         buildConfigField(
             "String",
             "SENTRY_DSN",
