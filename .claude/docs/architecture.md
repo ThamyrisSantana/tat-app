@@ -16,6 +16,7 @@ Read this when a task touches Kotlin code: packages, ViewModels, repositories, d
 | Google sign-in | `androidx.credentials` + `googleid` (`GetSignInWithGoogleOption` with a nonce), then `signInWith(IDToken)` |
 | Fonts | Sora (titles, amounts) and Inter (text) |
 | App updates | Google Play In-App Updates (`com.google.android.play:app-update` 2.1.0), flexible flow, in `:core:updates` ([ADR 0017](../../docs/adr/0017-in-app-updates.md)) |
+| Selling TAT Pro | RevenueCat (`com.revenuecat.purchases:purchases` 11.12, Play Billing 9.2), in `:core:billing`; only in builds with its public key, and never started while Pro is off ([ADR 0025](../../docs/adr/0025-free-and-pro-plans.md)) |
 | Crash reports | Sentry (`sentry-android-core` 8.67), only in builds with a DSN, without personal data (see below) |
 | Startup | Baseline Profile in `app/src/release/generated/baselineProfiles/` (made by `android/baselineprofile`, installed by `profileinstaller` 1.4.1 outside the Play Store); measured in CI ([ADR 0012](../../docs/adr/0012-measured-performance.md)) |
 
@@ -25,7 +26,7 @@ The Kotlin packages are the same as before the split; each package now lives in 
 
 ```
 app/                 VendasApplication, MainActivity, ui/VendasApp.kt (auth gate, navigation, snackbar),
-                     ui/AppChrome.kt (nav bar, demo, offline and update banners), RootViewModel, di/DataModule.kt and di/PlanModule.kt
+                     ui/AppChrome.kt (nav bar, demo, offline and update banners), RootViewModel, di/ (DataModule, PlanModule, BillingModule)
                      (Hilt: demo or Supabase, reads BuildConfig); src/androidTest (UI tests)
 core/domain/         domain/: Money, PhoneNumbers, InstallmentPlan, PaymentAllocator, Reports, DailyReminder, Models
                      (pure Kotlin JVM module, no Android)
@@ -39,8 +40,8 @@ core/reminders/      reminders/: daily charge reminder (ReminderSettingsReposito
                      ReminderNotifications, ReminderInbox), di/ReminderModule, the notification's icon and texts
 core/updates/        updates/: "Atualização disponível" (AppUpdateViewModel asks Play on every resume, UpdateState,
                      UpdateBanner shown by AppChrome's StatusBanners), UpdateSource / PlayUpdateSource (Play behind an interface), di/UpdateModule (AppUpdateManager), its texts
-core/billing/        billing/: BillingSource (prices, buy, restore, behind an interface), NoBilling (sells nothing; the one in
-                     use until a store is connected), di/BillingModule ([ADR 0025](../../docs/adr/0025-free-and-pro-plans.md))
+core/billing/        billing/: BillingSource (prices, buy, restore, behind an interface), RevenueCatBilling (Google Play
+                     through RevenueCat), NoBilling (demo, or a build without the RevenueCat key) ([ADR 0025](../../docs/adr/0025-free-and-pro-plans.md))
 core/designsystem/   ui/theme/ (Theme.kt: AppColors tokens, typography, shapes; fonts in res/font) and
                      ui/design/ (Shapes, Layout, Cards, Buttons, Sheets, FormField, Choices, Rows, ConfirmDialog,
                      Charts, AppIcons), with the few texts of these components; ui/design/catalog/ holds a

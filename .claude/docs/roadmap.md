@@ -42,7 +42,10 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 | Check MEI or CNPJ with an accountant | owner |
 | ~~Plans and subscriptions tables~~ (migration 16) | Claude |
 | ~~Server function that records each purchase~~ (built 2026-12-29, not deployed) | Claude |
-| Choose RevenueCat or our own check with Google, then connect it to `BillingSource` | owner, then Claude |
+| ~~Connect the app to RevenueCat~~ (built 2026-12-29; not tried with a real purchase) | Claude |
+| RevenueCat account, Play subscription products, webhook and key ([SETUP](../../docs/SETUP.md), "Selling TAT Pro") | owner |
+| Buy, cancel and restore with a Play license tester before switching Pro on | owner |
+| Play Console Data safety form: purchase history and account id, shared with RevenueCat | owner |
 | Name the billing service in the privacy policy, and the subscription in the terms, before switching Pro on | both |
 | Confirm `trial_days = 15` on the server (`select * from plan_settings`) | owner |
 | Real-time developer notifications (Google Cloud) | both |

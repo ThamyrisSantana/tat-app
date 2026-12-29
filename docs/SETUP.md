@@ -139,6 +139,7 @@ Until a release key is configured, the release build is signed with the debug ke
    | `SUPABASE_ANON_KEY` | Same as `supabase.anonKey` |
    | `GOOGLE_WEB_CLIENT_ID` | Same as `google.webClientId` |
    | `PLAY_SERVICE_ACCOUNT_JSON` | The whole content of the service account's JSON file |
+   | `REVENUECAT_API_KEY` | Optional: the public key from "Selling TAT Pro" below |
    | `SENTRY_DSN` | Optional: the DSN from "Crash reports" below |
    | `SENTRY_AUTH_TOKEN` | Optional: the Sentry organization token from "Crash reports" below (step 6), with the `SENTRY_ORG` and `SENTRY_PROJECT` variables |
 
@@ -152,11 +153,15 @@ Secrets are never shown in the logs and are not available to pull requests from 
 
 ## Selling TAT Pro (optional)
 
-Not needed to run TAT: until all of this is done and `pro_enabled` is switched on, the app shows nothing about plans. The app is not connected to a store yet ([ADR 0025](adr/0025-free-and-pro-plans.md)); this covers the server side with RevenueCat.
+Not needed to run TAT: until all of this is done and `pro_enabled` is switched on, the app shows nothing about plans. How it works: [ADR 0025](adr/0025-free-and-pro-plans.md).
 
-1. In Supabase, **Edge Functions → Secrets**, add `REVENUECAT_WEBHOOK_SECRET` with a long random text you make up. It is a password: never put it in the repository or in a chat.
-2. **Edge Functions → Deploy a new function → Via editor**, named exactly `revenuecat-webhook`: paste `supabase/functions/revenuecat-webhook/index.ts`, deploy, and turn **Verify JWT** off in the function's settings (RevenueCat has no Supabase session; the function checks the secret). With the Supabase CLI, `supabase functions deploy revenuecat-webhook` does the same.
-3. In RevenueCat, set the transfer behaviour to **Keep with original App User ID**, then **Integrations → Webhooks**: the URL is `https://<project>.supabase.co/functions/v1/revenuecat-webhook` and the Authorization header is the text from step 1. Send a test event: it must answer 200.
+1. In Play Console, create the subscription with two base plans, monthly and yearly, both renewing by themselves. Do not add a free trial or a discount offer: TAT's trial comes from the server and the app always sells the base plan.
+2. In RevenueCat, create a project with a **Google Play** app for the package `app.tat` and connect Play with a service account (RevenueCat's guide shows how). Import the two products, and put them in the **current offering** as the **Monthly** and **Annual** packages.
+3. Copy the app's **public** key (starts with `goog_`) to `android/local.properties` as `revenuecat.apiKey=goog_...`, and to the `REVENUECAT_API_KEY` repository secret for `release.yml`. A key that starts with `sk_` is secret and must never go into the app: the build refuses it.
+4. In Supabase, **Edge Functions → Secrets**, add `REVENUECAT_WEBHOOK_SECRET` with a long random text you make up. It is a password: never put it in the repository or in a chat.
+5. **Edge Functions → Deploy a new function → Via editor**, named exactly `revenuecat-webhook`: paste `supabase/functions/revenuecat-webhook/index.ts`, deploy, and turn **Verify JWT** off in the function's settings (RevenueCat has no Supabase session; the function checks the secret). With the Supabase CLI, `supabase functions deploy revenuecat-webhook` does the same.
+6. In RevenueCat, set the transfer behaviour to **Keep with original App User ID**, then **Integrations → Webhooks**: the URL is `https://<project>.supabase.co/functions/v1/revenuecat-webhook` and the Authorization header is the text from step 4. Send a test event: it must answer 200.
+7. Before switching Pro on, buy, cancel and restore with a Play **license tester** account. The app shows the TAT Pro screen only while `pro_enabled` is on.
 
 ## Crash reports (Sentry, optional)
 
