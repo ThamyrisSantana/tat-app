@@ -7,13 +7,13 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 1. **Register the upload key SHA-1** as a Google Android OAuth client, and later the Play App Signing SHA-1.
 2. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.
 3. **Permission to download the npm package `subset-font`** to shrink the Inter font (about 300 KB).
-4. **Subscription model**: price, free trial and free-tier limits (proposal in the project files, `planos/monetizacao.md`; recommended 30 customers, R$ 14,90/month, R$ 119,90/year; trial decided: 15 days).
+4. **Selling TAT Pro without showing her home address**: Google Play shows the full address of an account that sells ([Play help](https://support.google.com/googleplay/android-developer/answer/13634081)). Do not create the payments profile before this is settled. Also declare the trader status in Play Console by 2027-02-01 ([Play help](https://support.google.com/googleplay/android-developer/answer/17594752)).
 
 ## Launch checklist
 
 The source of truth for what is ticked is the artifact https://claude.ai/artifact/GyP4C71RrSJoNAd1Y37KHU. Update it when an item changes.
 
-**Done:** applicationId; sign-up, password reset, first access, shop on the server, Google sign-in; per-seller RLS with tests; no secrets in the repo; R8; Play subscription product; developer account; CI on GitHub Actions; upload key created (2026-12-03); `feature/payments-reports-redesign` merged into `master`.
+**Done:** applicationId; sign-up, password reset, first access, shop on the server, Google sign-in; per-seller RLS with tests; no secrets in the repo; R8; developer account; CI on GitHub Actions; upload key created (2026-12-03); `feature/payments-reports-redesign` merged into `master`.
 
 ### Phase 1: technical base
 
@@ -37,13 +37,13 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 
 | Task | Owner |
 |---|---|
-| Define price, trial and limits | owner |
+| ~~Define price, trial and limits~~ (2026-12-29: R$ 14,90/month, R$ 119,90/year, 15 days, 30 customers) | owner |
 | Payments profile and bank account in Play Console | owner |
 | Check MEI or CNPJ with an accountant | owner |
 | ~~Plans and subscriptions tables~~ (migration 16) | Claude |
 | ~~Server function that records each purchase~~ (built 2026-12-29, not deployed) | Claude |
 | ~~Connect the app to RevenueCat~~ (built 2026-12-29; not tried with a real purchase) | Claude |
-| RevenueCat account, Play subscription products, webhook and key ([SETUP](../../docs/SETUP.md), "Selling TAT Pro") | owner |
+| Play subscription products (Play only allows them after a build with Play Billing is uploaded), RevenueCat account, webhook and key ([SETUP](../../docs/SETUP.md), "Selling TAT Pro") | owner |
 | Buy, cancel and restore with a Play license tester before switching Pro on | owner |
 | Play Console Data safety form: purchase history and account id, shared with RevenueCat | owner |
 | Name the billing service in the privacy policy, and the subscription in the terms, before switching Pro on | both |

@@ -1,6 +1,6 @@
 # 0025. Free and Pro plans, enforced in the database
 
-- **Status:** Proposed (RevenueCat and the 15-day trial chosen by the owner; limit and price still to be confirmed)
+- **Status:** Accepted (owner, 2026-12-29: RevenueCat, 30 free customers, R$ 14,90 a month or R$ 119,90 a year, 15-day trial)
 - **Date:** 2026-12-11
 
 ## Context
