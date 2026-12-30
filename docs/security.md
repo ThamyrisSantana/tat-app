@@ -31,6 +31,7 @@ Who could attack, what they could try, and what stops them. "Likely" is judged f
 | T8 | Personal data leaks through crash reports or logs | Low | Sentry only in builds with a DSN, `CrashScrubber` removes emails, phone numbers, quoted values and tokens before sending ([ADR 0008](adr/0008-crash-reports-without-personal-data.md)); the four `Log` calls write only to the phone's own logcat, which other apps cannot read | `CrashScrubberTest` |
 | T9 | A malicious pull request or dependency steals CI secrets | Low | CI runs with `contents: read`, no `pull_request_target`; signing and store secrets only in the manual `release.yml`; Dependabot PRs go through CI | `.github/workflows/` |
 | T10 | Someone deletes a seller's account | Low | `delete_my_account()` acts only on `auth.uid()`; anon cannot call it | `rls.test.mjs` |
+| T11 | Someone fakes a purchase to get TAT Pro | Low: not on sale yet | Only the service role writes plans; the webhook refuses calls without its shared secret; the customer limit is a database trigger. The APK holds only RevenueCat's public key, and the build refuses any other. Reports are locked in the app only, an accepted risk ([ADR 0025](adr/0025-free-and-pro-plans.md)) | `plans.test.mjs`, `webhook.test.mjs` |
 
 Out of scope for now: a compromised Supabase or Google account of the owner (covered by 2FA, an owner task), attacks on the seller's phone itself, and denial of service against Supabase's network (their responsibility).
 

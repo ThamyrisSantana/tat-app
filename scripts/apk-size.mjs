@@ -3,7 +3,8 @@
 //   - lists the APK's size (what a seller downloads) split into code, resources, assets,
 //     native libraries and the rest, in the job log and the job summary;
 //   - compares with master's last measure (apk-size.json on the "badges" branch);
-//   - fails when the APK grows more than MAX_GROWTH over master, and warns from WARN_GROWTH;
+//   - fails when the APK grows more than MAX_GROWTH over master and is past the size the owner
+//     accepted (ACCEPTED_BYTES), and warns from WARN_GROWTH;
 //   - writes apk-size.json (sizes in bytes plus a Shields badge) for the "badges" branch.
 // Run by CI: node scripts/apk-size.mjs <apk> [output-json]
 import { execFileSync } from 'node:child_process';
@@ -11,6 +12,9 @@ import { appendFileSync, statSync, writeFileSync } from 'node:fs';
 
 const MAX_GROWTH = 0.1;
 const WARN_GROWTH = 0.02;
+// A bigger jump the owner approved, up to this size only. 2026-12-29: 4.77 MB with the RevenueCat
+// and Play Billing libraries (ADR 0025). Has no effect once master is about this size.
+const ACCEPTED_BYTES = 4.85 * 1024 * 1024;
 const MASTER_URL = 'https://raw.githubusercontent.com/ThamyrisSantana/tat-app/badges/apk-size.json';
 
 const [apk, out = 'apk-size.json'] = process.argv.slice(2);
@@ -88,7 +92,7 @@ writeFileSync(
   JSON.stringify({ schemaVersion: 1, label: 'APK', message: mb(total), color: 'blue', bytes: total, parts: groups }) + '\n',
 );
 
-if (growth > MAX_GROWTH) {
+if (growth > MAX_GROWTH && total > ACCEPTED_BYTES) {
   console.log(`::error title=APK size::The release APK grew ${(growth * 100).toFixed(1)}% over master (limit ${MAX_GROWTH * 100}%). ${compare}`);
   process.exit(1);
 }

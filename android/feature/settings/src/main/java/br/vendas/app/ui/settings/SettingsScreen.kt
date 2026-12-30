@@ -46,6 +46,7 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.export.DataExport
 import br.vendas.app.data.export.ExportLabels
+import br.vendas.app.domain.SubscriptionStatus
 import br.vendas.app.ui.common.LegalPages
 import br.vendas.app.ui.common.openWebPage
 import br.vendas.app.ui.common.today
@@ -58,12 +59,17 @@ import br.vendas.app.ui.design.FieldShape
 import br.vendas.app.ui.design.FormField
 import br.vendas.app.ui.design.GroupTitle
 import br.vendas.app.ui.design.MenuRow
+import br.vendas.app.ui.design.NoteBox
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.ScreenHeader
 import br.vendas.app.ui.design.SheetActions
+import br.vendas.app.ui.design.TextLink
 import br.vendas.app.ui.design.Tone
+import br.vendas.app.ui.plan.PLAY_SUBSCRIPTIONS_URL
+import br.vendas.app.ui.plan.planName
+import br.vendas.app.ui.plan.planStatusText
 import br.vendas.app.ui.theme.AppTheme
 import java.io.File
 import java.text.DecimalFormatSymbols
@@ -76,10 +82,12 @@ fun SettingsScreen(
     onSignOut: (() -> Unit)?,
     /** Null in demo mode. Calls back with a message when the deletion fails. */
     onDeleteAccount: (((String) -> Unit) -> Unit)?,
+    onOpenPro: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val today = today()
+    val plan by viewModel.plan.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
     var editPassword by remember { mutableStateOf(false) }
     if (editPassword) {
@@ -96,6 +104,8 @@ fun SettingsScreen(
         DeleteAccountDialog(
             deleting = deleting,
             error = deleteError,
+            // Only one that would go on being charged.
+            subscribed = plan.subscription?.let { it.status != SubscriptionStatus.CANCELED } == true,
             onConfirm = {
                 deleting = true
                 deleteError = null
@@ -119,6 +129,19 @@ fun SettingsScreen(
         ) {
             SettingsGroup(stringResource(R.string.settings_your_shop)) {
                 ShopPanel(viewModel)
+            }
+            if (plan.proEnabled) {
+                SettingsGroup(stringResource(R.string.plan_section)) {
+                    Panel(contentPadding = PaddingValues(0.dp)) {
+                        MenuRow(
+                            icon = AppIcons.Wallet,
+                            label = planName(plan),
+                            supporting = planStatusText(plan),
+                            showArrow = true,
+                            onClick = onOpenPro,
+                        )
+                    }
+                }
             }
             SettingsGroup(stringResource(R.string.reminder_section)) {
                 val reminder by viewModel.reminder.collectAsStateWithLifecycle()
@@ -350,7 +373,14 @@ private fun exportData(context: Context, viewModel: SettingsViewModel, today: Lo
 }
 
 @Composable
-private fun DeleteAccountDialog(deleting: Boolean, error: String?, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun DeleteAccountDialog(
+    deleting: Boolean,
+    error: String?,
+    subscribed: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
     ConfirmDialog(
         title = stringResource(R.string.delete_account_title),
         message = stringResource(R.string.delete_account_body),
@@ -359,6 +389,16 @@ private fun DeleteAccountDialog(deleting: Boolean, error: String?, onConfirm: ()
         icon = AppIcons.Trash,
         busy = deleting,
         error = error,
+        summary = if (subscribed) {
+            {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    NoteBox(stringResource(R.string.delete_account_subscription), tone = Tone.WARNING, icon = AppIcons.Warning)
+                    TextLink(stringResource(R.string.plan_manage), onClick = { openWebPage(context, PLAY_SUBSCRIPTIONS_URL) })
+                }
+            }
+        } else {
+            null
+        },
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     )

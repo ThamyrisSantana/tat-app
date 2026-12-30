@@ -9,6 +9,11 @@ plugins {
 
 android {
     namespace = "br.vendas.app.data"
+
+    testOptions {
+        // android.util.Log does nothing in unit tests instead of throwing, so failures can be tested.
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 room {

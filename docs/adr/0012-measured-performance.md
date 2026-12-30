@@ -28,4 +28,5 @@ Option 2. A `:baselineprofile` module (Macrobenchmark 1.5.0 and the `androidx.ba
 ## Updates
 
 - 2026-12-07: the stability file moved to `android/config/compose-stability.conf` and is read by every module; the Compose reports are written per module to `android/build/compose-reports/<module>/` ([ADR 0014](0014-modules.md)).
+- 2026-12-29: the owner accepted one jump past the 10% limit, for the libraries that sell TAT Pro (4.17 to 4.77 MB). `ACCEPTED_BYTES` in `apk-size.mjs` allows it up to 4.85 MB; the 10% limit still holds above that.
 - 2026-12-08: the Performance workflow also runs every Monday on `master`, so the `master` folder of `perf-results` is a recent baseline to compare a branch with.

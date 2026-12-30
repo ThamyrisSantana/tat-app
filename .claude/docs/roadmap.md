@@ -7,16 +7,13 @@ Read this when a task asks what is planned, pending or waiting on the owner, or 
 1. **Register the upload key SHA-1** as a Google Android OAuth client, and later the Play App Signing SHA-1.
 2. **Test on the phone** what [testing.md](testing.md) lists as not yet checked.
 3. **Permission to download the npm package `subset-font`** to shrink the Inter font (about 300 KB).
-4. **Subscription model**: price, free trial and free-tier limits.
-5. **Run migration 12** (`20261208180000_purchase_interest.sql`, interest on installments) in the Supabase SQL Editor before installing the build that has the interest field.
-6. **Run migration 13** (`20261208200000_money_writes_only_through_functions.sql`, money tables written only by the functions) in the Supabase SQL Editor, after 12. No app build depends on it; installed apps keep working.
-7. **Run migration 14** (`20261208210000_anonymize_customer.sql`, "Apagar dados pessoais") in the Supabase SQL Editor before installing the 0.13.0 build. Run it after 13 (file name order); the two do not conflict.
+4. **Selling TAT Pro without showing her home address**: Google Play shows the full address of an account that sells ([Play help](https://support.google.com/googleplay/android-developer/answer/13634081)). Do not create the payments profile before this is settled. Also declare the trader status in Play Console by 2027-02-01 ([Play help](https://support.google.com/googleplay/android-developer/answer/17594752)).
 
 ## Launch checklist
 
 The source of truth for what is ticked is the artifact https://claude.ai/artifact/GyP4C71RrSJoNAd1Y37KHU. Update it when an item changes.
 
-**Done:** applicationId; sign-up, password reset, first access, shop on the server, Google sign-in; per-seller RLS with tests; no secrets in the repo; R8; Play subscription product; developer account; CI on GitHub Actions; upload key created (2026-12-03); `feature/payments-reports-redesign` merged into `master`.
+**Done:** applicationId; sign-up, password reset, first access, shop on the server, Google sign-in; per-seller RLS with tests; no secrets in the repo; R8; developer account; CI on GitHub Actions; upload key created (2026-12-03); `feature/payments-reports-redesign` merged into `master`.
 
 ### Phase 1: technical base
 
@@ -40,14 +37,21 @@ The source of truth for what is ticked is the artifact https://claude.ai/artifac
 
 | Task | Owner |
 |---|---|
-| Define price, trial and limits | owner |
+| ~~Define price, trial and limits~~ (2026-12-29: R$ 14,90/month, R$ 119,90/year, 15 days, 30 customers) | owner |
 | Payments profile and bank account in Play Console | owner |
 | Check MEI or CNPJ with an accountant | owner |
-| Plans and subscriptions tables | Claude |
-| Server function that verifies each purchase with Google | Claude |
+| ~~Plans and subscriptions tables~~ (migration 16) | Claude |
+| ~~Server function that records each purchase~~ (built 2026-12-29, not deployed) | Claude |
+| ~~Connect the app to RevenueCat~~ (built 2026-12-29; not tried with a real purchase) | Claude |
+| Play subscription products (Play only allows them after a build with Play Billing is uploaded), RevenueCat account, webhook and key ([SETUP](../../docs/SETUP.md), "Selling TAT Pro") | owner |
+| Buy, cancel and restore with a Play license tester before switching Pro on | owner |
+| Play Console Data safety form: purchase history and account id, shared with RevenueCat | owner |
+| Name the billing service in the privacy policy, and the subscription in the terms, before switching Pro on | both |
+| Confirm `trial_days = 15` on the server (`select * from plan_settings`) | owner |
 | Real-time developer notifications (Google Cloud) | both |
-| Plan limits enforced in the DB through RLS | Claude |
-| Plans, trial and restore-purchase screens, with a pending-payment notice | Claude |
+| ~~Customer limit enforced in the DB~~ (migration 16) | Claude |
+| ~~Plans, trial and restore-purchase screens, with a pending-payment notice~~ (built 2026-12-29, hidden while Pro is off) | Claude |
+| Pix QR code and custom receipt (Pro) | Claude |
 
 ### Phase 4: security and LGPD (the seller is the data controller, TAT is the processor)
 

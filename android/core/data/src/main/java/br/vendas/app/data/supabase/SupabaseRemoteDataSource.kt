@@ -3,6 +3,7 @@ package br.vendas.app.data.supabase
 import br.vendas.app.data.CustomerHasOpenBalanceException
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
+import br.vendas.app.data.PlanLimitException
 import br.vendas.app.data.ProductInUseException
 import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.SalesRemote
@@ -120,11 +121,16 @@ class SupabaseRemoteDataSource @Inject constructor(private val client: SupabaseC
 
     override suspend fun createCustomer(input: CustomerInput): Customer {
         ensurePhoneFree(input.phone, exceptId = null)
-        return translateUniqueViolation({ DuplicatePhoneException(null) }) {
-            client.from("customers")
-                .insert(CustomerWriteDto(input.name.trim(), input.phone, input.notes)) { select() }
-                .decodeSingle<CustomerDto>()
-                .toDomain()
+        return try {
+            translateUniqueViolation({ DuplicatePhoneException(null) }) {
+                client.from("customers")
+                    .insert(CustomerWriteDto(input.name.trim(), input.phone, input.notes)) { select() }
+                    .decodeSingle<CustomerDto>()
+                    .toDomain()
+            }
+        } catch (e: PostgrestRestException) {
+            if (e.hint == "plan_limit") throw PlanLimitException()
+            throw e
         }
     }
 

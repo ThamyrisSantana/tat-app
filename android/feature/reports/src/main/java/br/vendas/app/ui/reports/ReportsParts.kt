@@ -33,6 +33,7 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.data.demo.DemoRepository
 import br.vendas.app.domain.Money
 import br.vendas.app.domain.PeriodReport
+import br.vendas.app.domain.ProFeature
 import br.vendas.app.domain.Reports
 import br.vendas.app.domain.SHOP_CLOCK
 import br.vendas.app.domain.today
@@ -49,6 +50,7 @@ import br.vendas.app.ui.design.ProgressLine
 import br.vendas.app.ui.design.RowDivider
 import br.vendas.app.ui.design.SectionHeader
 import br.vendas.app.ui.design.Tone
+import br.vendas.app.ui.plan.ProLockedCard
 import br.vendas.app.ui.theme.AppTheme
 import br.vendas.app.ui.theme.VendasTheme
 import kotlinx.coroutines.runBlocking
@@ -162,6 +164,17 @@ internal fun TopCustomers(report: PeriodReport, onOpenCustomer: (String) -> Unit
             )
         }
     }
+}
+
+/** What this report would show, on a plan that does not have it. */
+@Composable
+internal fun LockedReport(feature: ProFeature, onOpenPro: () -> Unit) {
+    val (title, body) = when (feature) {
+        ProFeature.YEAR_REPORT -> R.string.reports_locked_year to R.string.reports_locked_year_body
+        ProFeature.OLD_MONTHS -> R.string.reports_locked_month to R.string.reports_locked_month_body
+        else -> R.string.reports_locked_rankings to R.string.reports_locked_rankings_body
+    }
+    ProLockedCard(stringResource(title), stringResource(body), onSeePro = onOpenPro)
 }
 
 @Composable
