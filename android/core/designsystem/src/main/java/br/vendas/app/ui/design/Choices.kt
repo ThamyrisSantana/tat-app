@@ -109,7 +109,10 @@ fun <T> SegmentedChoice(
     }
 }
 
-/** − value + in a bordered group, for quantities and number of installments. */
+/**
+ * − value + in a bordered group, for quantities and number of installments. [background] is the
+ * fill inside the border: grey by default, white where the stepper sits on a white card (Nova venda).
+ */
 @Composable
 fun Stepper(
     value: String,
@@ -120,12 +123,13 @@ fun Stepper(
     canIncrease: Boolean = true,
     decreaseLabel: String = stringResource(R.string.stepper_decrease),
     increaseLabel: String = stringResource(R.string.stepper_increase),
+    background: Color = AppTheme.colors.sunken,
 ) {
     val colors = AppTheme.colors
     Row(
         modifier
             .clip(PillShape)
-            .background(colors.sunken)
+            .background(background)
             .border(1.dp, colors.fieldBorder, PillShape),
         verticalAlignment = Alignment.CenterVertically,
     ) {

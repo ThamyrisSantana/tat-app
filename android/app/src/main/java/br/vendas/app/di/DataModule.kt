@@ -53,6 +53,7 @@ object DataModule {
         AppConfig(
             isDemo = BuildConfig.SUPABASE_URL.isBlank() || BuildConfig.SUPABASE_ANON_KEY.isBlank(),
             googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
+            revenueCatKey = BuildConfig.REVENUECAT_API_KEY,
             versionName = BuildConfig.VERSION_NAME,
         )
 

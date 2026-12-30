@@ -33,3 +33,20 @@ fun IconBadge(icon: ImageVector, tone: Tone, modifier: Modifier = Modifier, size
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.46f))
     }
 }
+
+/**
+ * An icon in a small grey rounded square, at the start of a settings row ("Criar senha",
+ * "Lembrete diário"). Decorative: the row's label says what it means. [tone] DANGER tints it red.
+ */
+@Composable
+fun IconTile(icon: ImageVector, modifier: Modifier = Modifier, tone: Tone? = null, size: Dp = 36.dp) {
+    val colors = AppTheme.colors
+    val (background, tint) = when (tone) {
+        Tone.DANGER -> colors.dangerBg to colors.dangerText
+        Tone.NEUTRAL -> colors.sunken to colors.muted
+        else -> colors.sunken to colors.ink
+    }
+    Box(modifier.size(size).clip(ChipShape).background(background), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.52f))
+    }
+}

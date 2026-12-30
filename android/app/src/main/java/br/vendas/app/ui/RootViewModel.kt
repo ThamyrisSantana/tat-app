@@ -1,12 +1,16 @@
 package br.vendas.app.ui
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import br.vendas.app.core.ui.R
+import br.vendas.app.billing.BillingException
+import br.vendas.app.billing.BillingSource
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.AuthState
+import br.vendas.app.data.PlanRepository
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SettingsRepository
+import br.vendas.app.data.ShopStatus
 import br.vendas.app.di.AppConfig
 import br.vendas.app.reminders.ReminderInbox
 import br.vendas.app.reminders.ReminderSettingsRepository
@@ -16,6 +20,7 @@ import br.vendas.app.ui.common.UserMessages
 import br.vendas.app.ui.common.friendlyError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import java.time.Duration
 import javax.inject.Inject
 
 @HiltViewModel
@@ -26,6 +31,8 @@ class RootViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val reminders: ReminderSettingsRepository,
     private val reminderInbox: ReminderInbox,
+    private val plans: PlanRepository,
+    private val billing: BillingSource,
     config: AppConfig,
     private val text: AppText,
 ) : ViewModel() {
@@ -35,6 +42,7 @@ class RootViewModel @Inject constructor(
     val syncStatus = repository.syncStatus
     val pendingWrites = repository.pendingWrites
     val messages = userMessages.messages
+    val plan = plans.plan
 
     init {
         // Each time someone signs in, bring her shop from the server and put the daily reminder back.
@@ -46,19 +54,28 @@ class RootViewModel @Inject constructor(
                 }
             }
         }
+        // The free trial starts with the shop, so a new account has no plan before it.
+        viewModelScope.launch {
+            settings.status.collect { if (it == ShopStatus.READY) refreshPlan() }
+        }
     }
 
-    /** Runs the undo here, so it finishes even if the snackbar or the screen that sent it goes away. */
-    fun undo(message: UserMessage) {
-        val undo = message.undo ?: return
+    /**
+     * Brings the plan from the server when the one here is getting old, and opens the store so it
+     * finishes a purchase the app did not see the end of. While Pro is switched off the store is
+     * never opened, so nothing reaches it.
+     */
+    fun refreshPlan() {
         viewModelScope.launch {
-            val result = try {
-                undo()
-                message.undoneText
-            } catch (e: Exception) {
-                text.get(R.string.undo_failed, text.friendlyError(e))
+            plans.refresh(ifOlderThan = PLAN_AGE)
+            val account = auth.userId
+            if (account == null || !billing.available || !plan.value.proEnabled) return@launch
+            try {
+                billing.start(account)
+            } catch (e: BillingException) {
+                // Offline or no Play on this phone: the TAT Pro screen tries again and says so.
+                Log.w(TAG, "Could not open the store", e)
             }
-            result?.let { userMessages.show(UserMessage(it)) }
         }
     }
 
@@ -80,6 +97,7 @@ class RootViewModel @Inject constructor(
             // The saved copy belongs to the signed-in shop: do not leave it on the phone.
             repository.clearLocalData()
             settings.clear()
+            plans.clear()
         }
     }
 
@@ -96,6 +114,12 @@ class RootViewModel @Inject constructor(
             reminderInbox.clear()
             repository.clearLocalData()
             settings.clear()
+            plans.clear()
         }
+    }
+
+    private companion object {
+        const val TAG = "Vendas"
+        val PLAN_AGE: Duration = Duration.ofHours(1)
     }
 }

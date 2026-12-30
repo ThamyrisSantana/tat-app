@@ -3,6 +3,7 @@ package br.vendas.app.ui.settings
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthGateway
 import br.vendas.app.data.AuthState
+import br.vendas.app.data.PlanRepository
 import br.vendas.app.data.ReauthenticationNeededException
 import br.vendas.app.data.SettingsRepository
 import br.vendas.app.data.ShopSettings
@@ -13,13 +14,17 @@ import br.vendas.app.reminders.ReminderScheduler
 import br.vendas.app.reminders.ReminderSettings
 import br.vendas.app.reminders.ReminderSettingsRepository
 import br.vendas.app.reminders.ReminderStore
+import br.vendas.app.testing.FREE_PLAN
 import br.vendas.app.testing.FakeAuthGateway
+import br.vendas.app.testing.FakePlanRemote
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.FakeShopRemote
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.MemoryPlanStore
 import br.vendas.app.testing.MemoryShopSettingsStore
 import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
+import br.vendas.app.testing.fixedClock
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -81,7 +86,22 @@ class SettingsViewModelTest {
     private val reminders = ReminderSettingsRepository(MemoryReminderStore(), scheduler)
     private val sales = FakeSalesRepository()
 
-    private fun viewModel() = SettingsViewModel(shop, auth, reminders, sales, AppConfig(isDemo = false, versionName = "0.13.1"), TestTexts)
+    private val planRemote = FakePlanRemote()
+    private val plans = PlanRepository(MemoryPlanStore(), planRemote, auth, fixedClock())
+
+    private fun viewModel() =
+        SettingsViewModel(shop, auth, reminders, sales, plans, AppConfig(isDemo = false, versionName = "0.13.1"), TestTexts)
+
+    @Test
+    fun `opening it brings the plan, with today's number of customers`() = runTest {
+        plans.refresh()
+        planRemote.plan = FREE_PLAN.copy(customerCount = 13)
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(13, viewModel.plan.value.customerCount)
+    }
 
     @Test
     fun `opens with the shop's name, its WhatsApp written the Brazilian way, and the app version`() {

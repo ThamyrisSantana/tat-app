@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,10 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,17 +38,16 @@ import br.vendas.app.core.ui.R
 import br.vendas.app.domain.OpenInstallment
 import br.vendas.app.ui.common.LoadStateContent
 import br.vendas.app.ui.common.RemovedCustomerTag
-import br.vendas.app.ui.common.formatLong
 import br.vendas.app.ui.common.formatShort
 import br.vendas.app.ui.common.today
+import br.vendas.app.ui.design.AmountWithPill
 import br.vendas.app.ui.design.AppIcons
 import br.vendas.app.ui.design.Avatar
 import br.vendas.app.ui.design.BrandLogo
 import br.vendas.app.ui.design.CircleIconButton
 import br.vendas.app.ui.design.HeroCard
+import br.vendas.app.ui.design.HeroStat
 import br.vendas.app.ui.design.HeroStyle
-import br.vendas.app.ui.design.KpiRow
-import br.vendas.app.ui.design.KpiTile
 import br.vendas.app.ui.design.ListRow
 import br.vendas.app.ui.design.Panel
 import br.vendas.app.ui.design.PrimaryButton
@@ -77,7 +73,6 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
     val unreadNotices by viewModel.unreadNotices.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
@@ -86,18 +81,7 @@ fun DashboardScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BrandLogo(height = 40.dp)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(today().formatLong(), style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted)
-                Text(
-                    if (settings.name.isBlank()) stringResource(R.string.dashboard_hello) else stringResource(R.string.dashboard_hello_name, settings.name),
-                    style = MaterialTheme.typography.titleLarge.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize * 1.1f),
-                    color = AppTheme.colors.ink,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.semantics { heading() },
-                )
-            }
+            Spacer(Modifier.weight(1f))
             NoticesButton(unreadNotices, onOpenNotices)
             Spacer(Modifier.width(8.dp))
             CircleIconButton(AppIcons.Settings, stringResource(R.string.settings_title), onOpenSettings)
@@ -117,39 +101,14 @@ fun DashboardScreen(
                             actionIcon = AppIcons.BarChart,
                             onAction = onOpenReports,
                             onClick = onOpenReceivables,
-                            style = HeroStyle.NAVY,
+                            style = HeroStyle.NAVY_CIRCLES,
                         ) {
                             OpenAmountBar(data)
-                        }
-                    }
-                    item {
-                        KpiRow {
-                            KpiTile(
-                                label = stringResource(R.string.overdue),
-                                value = data.overdueTotal.format(),
-                                caption = if (data.overdue.isEmpty()) stringResource(R.string.dashboard_nothing_overdue)
-                                else pluralStringResource(R.plurals.overdue_installments_count, data.overdue.size, data.overdue.size),
-                                valueColor = if (data.overdue.isEmpty()) null else AppTheme.colors.dangerText,
-                                icon = AppIcons.Info,
-                                iconTint = AppTheme.colors.dangerText,
-                                iconBackground = AppTheme.colors.dangerBg,
-                                onClick = onOpenOverdueCustomers,
-                                modifier = Modifier.weight(1f),
-                            )
-                            KpiTile(
-                                label = stringResource(R.string.dashboard_due_7_days),
-                                value = data.dueSoonTotal.format(),
-                                caption = pluralStringResource(R.plurals.installments_count, data.upcoming.size, data.upcoming.size),
-                                icon = AppIcons.Calendar,
-                                iconBackground = AppTheme.colors.card,
-                                containerColor = AppTheme.colors.infoBg,
-                                onClick = onOpenReceivables,
-                                modifier = Modifier.weight(1f),
-                            )
+                            OpenAmountStats(data, onOpenOverdueCustomers = onOpenOverdueCustomers, onOpenReceivables = onOpenReceivables)
                         }
                     }
                     if (data.overdue.isNotEmpty()) {
-                        item { ListTitle(stringResource(R.string.dashboard_overdue_installments), data.overdue.size) }
+                        item { ListTitle(stringResource(R.string.dashboard_overdue_installments)) }
                         item {
                             InstallmentList(data.overdue) { item ->
                                 ListRow(
@@ -159,25 +118,27 @@ fun DashboardScreen(
                                         item.installment.number,
                                         item.installmentCount,
                                         item.installment.dueDate.formatShort(),
-                                        item.installment.remaining.format(),
                                     ),
                                     subtitleColor = AppTheme.colors.dangerText,
                                     leading = { Avatar(item.customerName, tone = Tone.DANGER) },
                                     tag = if (item.customerRemoved) ({ RemovedCustomerTag() }) else null,
                                     trailing = {
-                                        PrimaryButton(
-                                            stringResource(R.string.action_charge),
-                                            onClick = { onCharge(item.installment.purchaseId) },
-                                            dark = true,
-                                            compact = true,
-                                        )
+                                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Text(item.installment.remaining.format(), style = AppTheme.type.amount, color = AppTheme.colors.ink, maxLines = 1)
+                                            PrimaryButton(
+                                                stringResource(R.string.action_charge),
+                                                onClick = { onCharge(item.installment.purchaseId) },
+                                                dark = true,
+                                                compact = true,
+                                            )
+                                        }
                                     },
                                     onClick = { onOpenCustomer(item.customerId) },
                                 )
                             }
                         }
                     }
-                    item { ListTitle(stringResource(R.string.dashboard_due_next_7_days), data.upcoming.size) }
+                    item { ListTitle(stringResource(R.string.dashboard_due_next_7_days)) }
                     item {
                         if (data.upcoming.isEmpty()) {
                             Panel { Text(stringResource(R.string.dashboard_nothing_due), style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.muted) }
@@ -185,11 +146,18 @@ fun DashboardScreen(
                             InstallmentList(data.upcoming) { item ->
                                 ListRow(
                                     title = item.customerName,
-                                    subtitle = stringResource(R.string.installment_due_line, item.installment.number, item.installmentCount, weekdayAndDate(item.installment.dueDate)) +
+                                    subtitle = stringResource(R.string.installment_number, item.installment.number, item.installmentCount) +
                                         if (item.installment.isPartiallyPaid) stringResource(R.string.installment_paid_part, item.installment.paidAmount.format()) else "",
                                     leading = { Avatar(item.customerName) },
                                     tag = if (item.customerRemoved) ({ RemovedCustomerTag() }) else null,
-                                    trailing = { Text(item.installment.remaining.format(), style = AppTheme.type.amount, color = AppTheme.colors.ink) },
+                                    trailing = {
+                                        val dueToday = item.installment.dueDate == today()
+                                        AmountWithPill(
+                                            amount = item.installment.remaining.format(),
+                                            pill = if (dueToday) stringResource(R.string.dashboard_due_today) else weekdayAndDate(item.installment.dueDate),
+                                            tone = if (dueToday) Tone.WARNING else Tone.NEUTRAL,
+                                        )
+                                    },
                                     onClick = { onOpenCustomer(item.customerId) },
                                 )
                             }
@@ -201,38 +169,61 @@ fun DashboardScreen(
     }
 }
 
-/** Splits what is open into late (orange), due in 7 days (white) and later (faint), with a legend. */
+/** Splits what is open into late (orange), due in 7 days (white) and later (faint). */
 @Composable
 private fun OpenAmountBar(data: DashboardData) {
     val colors = AppTheme.colors
-    val later = data.totalOpen.cents - data.overdueTotal.cents - data.dueSoonTotal.cents
     val parts = listOf(
-        Triple(stringResource(R.string.overdue), data.overdueTotal.cents, colors.gold),
-        Triple(stringResource(R.string.bar_in_7_days), data.dueSoonTotal.cents, colors.onInverseCard),
-        Triple(stringResource(R.string.bar_later), later, colors.onInverseTrack),
+        data.overdueTotal.cents to colors.gold,
+        data.dueSoonTotal.cents to colors.onInverseCard,
+        data.laterTotal.cents to colors.onInverseTrack,
     )
-    Row(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    Row(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (data.totalOpen.cents == 0L) {
             Box(Modifier.weight(1f).fillMaxHeight().background(colors.onInverseTrack))
         }
-        parts.filter { it.second > 0 }.forEach { (_, cents, color) ->
+        parts.filter { it.first > 0 }.forEach { (cents, color) ->
             Box(Modifier.weight(cents.toFloat()).fillMaxHeight().background(color))
-        }
-    }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        parts.forEach { (label, _, color) ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(if (color == colors.onInverseTrack) colors.onInverseMuted else color))
-                Spacer(Modifier.width(6.dp))
-                Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = colors.onInverseMuted)
-            }
         }
     }
 }
 
+/** The three parts of the bar side by side, each with its amount: the legend of the bar. */
 @Composable
-private fun ListTitle(title: String, count: Int) {
-    SectionHeader(title, action = { Text("$count", style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.muted) })
+private fun OpenAmountStats(data: DashboardData, onOpenOverdueCustomers: () -> Unit, onOpenReceivables: () -> Unit) {
+    val colors = AppTheme.colors
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        HeroStat(
+            label = stringResource(R.string.overdue),
+            value = data.overdueTotal.format(),
+            dotColor = colors.gold,
+            caption = if (data.overdue.isEmpty()) stringResource(R.string.dashboard_nothing_overdue)
+            else pluralStringResource(R.plurals.installments_count, data.overdue.size, data.overdue.size),
+            onClick = onOpenOverdueCustomers,
+            modifier = Modifier.weight(1f),
+        )
+        HeroStat(
+            label = stringResource(R.string.bar_in_7_days),
+            value = data.dueSoonTotal.format(),
+            dotColor = colors.onInverseCard,
+            caption = pluralStringResource(R.plurals.installments_count, data.upcoming.size, data.upcoming.size),
+            onClick = onOpenReceivables,
+            modifier = Modifier.weight(1f),
+        )
+        HeroStat(
+            label = stringResource(R.string.bar_later),
+            value = data.laterTotal.format(),
+            dotColor = colors.onDarkCardMuted,
+            caption = stringResource(R.string.dashboard_later_caption),
+            onClick = onOpenReceivables,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun ListTitle(title: String) {
+    SectionHeader(title)
 }
 
 @Composable

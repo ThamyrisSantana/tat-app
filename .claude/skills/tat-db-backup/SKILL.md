@@ -40,7 +40,7 @@ Chosen on 2026-12-07: route **B**, repository `ThamyrisSantana/tat-backups`, wit
 1. Stop writes if possible (tell the sellers to wait); do not run more migrations.
 2. Find the last good dump; restore into a scratch project first and check it.
 3. With the owner's explicit OK, restore into production (she runs it). Payments recorded after the dump must be re-entered: list them from sellers' receipts.
-4. Write a short incident note in `history.md`.
+4. Write a short incident note in `docs/security.md` ("Restore drill log").
 
 ## 5. Output
 

@@ -416,15 +416,8 @@ class NewPurchaseViewModel internal constructor(
         val total = total
         viewModelScope.launch {
             try {
-                val purchaseId = repository.createPurchase(newPurchase(customer))
-                // Undoing cancels the sale: it stays in the customer's history as canceled.
-                messages.show(
-                    UserMessage(
-                        text = text.get(R.string.sale_recorded, total.format()),
-                        undoneText = text.get(R.string.sale_canceled),
-                        undo = { repository.cancelPurchase(purchaseId) },
-                    ),
-                )
+                repository.createPurchase(newPurchase(customer))
+                messages.show(UserMessage(text.get(R.string.sale_recorded, total.format())))
                 saved = true
             } catch (e: Exception) {
                 saveError = text.friendlyError(e)

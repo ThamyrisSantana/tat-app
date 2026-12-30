@@ -29,6 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.vendas.app.core.ui.R
 import br.vendas.app.domain.PeriodReport
+import br.vendas.app.domain.ProFeature
 import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.Reports
 import br.vendas.app.domain.sum
@@ -58,11 +59,15 @@ private const val CHART_MONTHS = 6
 fun ReportsScreen(
     onOpenCustomer: (String) -> Unit,
     onOpenReceivables: () -> Unit,
+    onOpenPro: () -> Unit,
     viewModel: ReportsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.loader.state.collectAsStateWithLifecycle()
 
+    val plan by viewModel.plan.collectAsStateWithLifecycle()
+
     val isYear = viewModel.period == ReportPeriod.YEAR
+    val locked = viewModel.lockedBy(plan)
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(
@@ -96,7 +101,9 @@ fun ReportsScreen(
                     )
                 }
                 item { PeriodSelector(viewModel) }
-                if (isYear) {
+                if (locked != null) {
+                    item { LockedReport(locked, onOpenPro) }
+                } else if (isYear) {
                     item { YearHero(summary, report, viewModel.currentMonth, onOpenMonth = viewModel::openMonth) }
                 } else {
                     item { MonthHero(snapshot.purchases, report, month, viewModel.currentMonth, onSelect = viewModel::select) }
@@ -114,14 +121,19 @@ fun ReportsScreen(
                         )
                     }
                 }
+                if (locked != null) return@LazyColumn
                 if (report.purchaseCount == 0) {
                     item { if (isYear) EmptyPeriod(year.toString(), R.string.reports_empty_hint_year) else EmptyMonth(month) }
                 } else {
                     item { Kpis(report, isYear) }
                     if (isYear) item { YearKpis(summary, onOpenMonth = viewModel::openMonth) }
                     item { PaymentSplit(report) }
-                    item { TopProducts(report) }
-                    item { TopCustomers(report, onOpenCustomer) }
+                    if (plan.allows(ProFeature.RANKINGS)) {
+                        item { TopProducts(report) }
+                        item { TopCustomers(report, onOpenCustomer) }
+                    } else {
+                        item { LockedReport(ProFeature.RANKINGS, onOpenPro) }
+                    }
                 }
             }
         }

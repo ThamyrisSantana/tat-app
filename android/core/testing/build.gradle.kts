@@ -12,6 +12,7 @@ dependencies {
     api(project(":core:domain"))
     api(project(":core:data"))
     api(project(":core:ui"))
+    api(project(":core:billing"))
     api(libs.junit)
     api(libs.kotlinx.coroutines.test)
 }

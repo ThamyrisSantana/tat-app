@@ -5,7 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import br.vendas.app.data.PlanRepository
 import br.vendas.app.data.SalesRepository
+import br.vendas.app.domain.Plan
+import br.vendas.app.domain.ProFeature
 import br.vendas.app.domain.today
 import br.vendas.app.ui.common.AppText
 import br.vendas.app.ui.common.AutoLoader
@@ -22,7 +25,10 @@ class ReportsViewModel @Inject constructor(
     repository: SalesRepository,
     private val text: AppText,
     private val clock: Clock,
+    plans: PlanRepository,
 ) : ViewModel() {
+    val plan = plans.plan
+
     val loader = AutoLoader(viewModelScope, repository.changes, text) { repository.snapshot() }
 
     var period by mutableStateOf(ReportPeriod.MONTH)
@@ -38,6 +44,16 @@ class ReportsViewModel @Inject constructor(
 
     val canGoForward: Boolean
         get() = if (period == ReportPeriod.MONTH) month < currentMonth else year < currentMonth.year
+
+    /** The Pro feature the period on screen needs and [plan] does not have; null when the report can be shown. */
+    fun lockedBy(plan: Plan): ProFeature? {
+        val needed = when {
+            period == ReportPeriod.YEAR -> ProFeature.YEAR_REPORT
+            month < currentMonth.minusMonths(1) -> ProFeature.OLD_MONTHS
+            else -> null
+        }
+        return needed?.takeUnless(plan::allows)
+    }
 
     fun choose(period: ReportPeriod) {
         // Switching to the year shows the year of the month being looked at.

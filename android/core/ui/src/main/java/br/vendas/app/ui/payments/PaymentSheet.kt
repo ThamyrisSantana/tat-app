@@ -50,7 +50,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.vendas.app.core.ui.R
-import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SalesSnapshot
 import br.vendas.app.domain.AllocationCandidate
 import br.vendas.app.domain.Money
@@ -349,9 +348,5 @@ private fun SuggestionCards(suggestions: List<Pair<String, Money>>, selected: Mo
     }
 }
 
-/** "Pagamento registrado · Desfazer": undoing deletes the payment, so its installments are open again. */
-fun paymentRegisteredMessage(repository: SalesRepository, paymentId: String, amount: Money, text: AppText) = UserMessage(
-    text = text.get(R.string.pay_registered, amount.format()),
-    undoneText = text.get(R.string.pay_undone),
-    undo = { repository.deletePayment(paymentId) },
-)
+/** "Pagamento registrado". A payment typed by mistake is removed from its row in the sale. */
+fun paymentRegisteredMessage(amount: Money, text: AppText) = UserMessage(text.get(R.string.pay_registered, amount.format()))

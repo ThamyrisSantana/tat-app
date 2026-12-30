@@ -96,9 +96,8 @@ private fun Notices(fontScale: Float) = Specimen(fontScale) {
     ProgressLine(0f)
     ProgressLine(0.4f)
     ProgressLine(1f, color = AppTheme.colors.successSolid)
-    StateLabel("Toast · só a mensagem, com Desfazer, texto longo")
-    Toast("Venda salva", onClose = {})
-    Toast("Pagamento registrado", onClose = {}, actionLabel = "Desfazer")
+    StateLabel("Toast · curto e com texto longo")
+    Toast("Pagamento registrado", onClose = {})
     Toast("Sem internet: a venda fica guardada e é enviada quando a conexão voltar.", onClose = {})
 }
 

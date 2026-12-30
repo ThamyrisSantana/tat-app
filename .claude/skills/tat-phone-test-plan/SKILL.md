@@ -9,7 +9,7 @@ The owner tests every build on her own phone (never an emulator). This skill tur
 
 ## 1. Collect what to test
 
-- Changes since her last tested build: `git log <last-tested-commit-or-tag>..HEAD --oneline` and `.claude/docs/history.md`.
+- Changes since her last tested build: `git log <last-tested-commit-or-tag>..HEAD --oneline`, the merged PRs and the version's `docs/releases/<versionName>.md`.
 - Still unchecked items from `.claude/docs/testing.md` ("Not yet checked on a phone").
 - Migrations the build needs (`.claude/docs/database.md`): if one is not confirmed as run, the first line of the plan is to run it in the Supabase SQL Editor.
 

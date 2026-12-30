@@ -1,16 +1,21 @@
 package br.vendas.app.ui.reports
 
+import br.vendas.app.domain.Plan
+import br.vendas.app.domain.ProFeature
+import br.vendas.app.testing.FREE_PLAN
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.MainDispatcherRule
 import br.vendas.app.testing.TEST_TODAY
 import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.fixedClock
+import br.vendas.app.testing.planRepository
 import br.vendas.app.ui.common.LoadState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -26,7 +31,7 @@ class ReportsViewModelTest {
     private val thisMonth = YearMonth.from(TEST_TODAY)
     private val repository = FakeSalesRepository()
 
-    private fun viewModel() = ReportsViewModel(repository, TestTexts, fixedClock())
+    private fun viewModel() = ReportsViewModel(repository, TestTexts, fixedClock(), planRepository())
 
     @Test
     fun `opens on this month, with the sales loaded`() = runTest {
@@ -88,5 +93,23 @@ class ReportsViewModelTest {
         viewModel.openMonth(thisMonth.minusMonths(3))
         assertEquals(ReportPeriod.MONTH, viewModel.period)
         assertEquals(thisMonth.minusMonths(3), viewModel.month)
+    }
+
+    @Test
+    fun `the free plan has this month and the previous one, and Pro has everything`() {
+        val viewModel = viewModel()
+        assertNull(viewModel.lockedBy(FREE_PLAN))
+
+        viewModel.previous()
+        assertNull(viewModel.lockedBy(FREE_PLAN))
+
+        viewModel.previous()
+        assertEquals(ProFeature.OLD_MONTHS, viewModel.lockedBy(FREE_PLAN))
+        assertNull(viewModel.lockedBy(FREE_PLAN.copy(pro = true)))
+        assertNull(viewModel.lockedBy(Plan.OPEN))
+
+        viewModel.choose(ReportPeriod.YEAR)
+        assertEquals(ProFeature.YEAR_REPORT, viewModel.lockedBy(FREE_PLAN))
+        assertNull(viewModel.lockedBy(Plan.OPEN))
     }
 }

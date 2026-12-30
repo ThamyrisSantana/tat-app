@@ -6,6 +6,8 @@ data class AppConfig(
     val isDemo: Boolean,
     /** OAuth Web client ID for "Entrar com Google"; empty hides the button. */
     val googleWebClientId: String = "",
+    /** RevenueCat's public key for Google Play; empty means TAT Pro cannot be bought in this build. */
+    val revenueCatKey: String = "",
     /** The app's version name, shown in Settings. */
     val versionName: String = "",
 )

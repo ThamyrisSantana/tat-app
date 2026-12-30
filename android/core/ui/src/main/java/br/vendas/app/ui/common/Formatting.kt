@@ -4,11 +4,9 @@ import android.text.format.DateFormat
 import androidx.annotation.VisibleForTesting
 import br.vendas.app.core.ui.R
 import br.vendas.app.domain.SHOP_ZONE
-import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.YearMonth
-import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
@@ -38,6 +36,9 @@ private class DateFormats(val locale: Locale) {
     /** "quarta-feira, 25 de novembro" / "Wednesday, November 25" */
     val long: DateTimeFormatter = best("EEEEdMMMM")
 
+    /** "terça-feira, 15 de dezembro de 2026" / "Tuesday, December 15, 2026" */
+    val withWeekday: DateTimeFormatter = best("EEEEdMMMMyyyy")
+
     /** "novembro de 2026" / "November 2026" */
     val monthYear: DateTimeFormatter = best("MMMMyyyy")
 }
@@ -57,6 +58,12 @@ fun LocalDate.formatShort(): String = format(formats().short)
 /** "Quarta-feira, 25 de novembro" */
 fun LocalDate.formatLong(): String = format(formats().long).replaceFirstChar { it.uppercase() }
 
+/**
+ * "Terça, 15 de dezembro de 2026" / "Tuesday, December 15, 2026": the calendar's chosen date. The
+ * Portuguese weekday drops "-feira", as in the owner's design of 2026-12-15.
+ */
+fun LocalDate.formatWithWeekday(): String = format(formats().withWeekday).replace("-feira", "").replaceFirstChar { it.uppercase() }
+
 fun OffsetDateTime.formatFull(): String = atZoneSameInstant(SHOP_ZONE).toLocalDate().formatFull()
 
 /** "Nov" */
@@ -69,12 +76,6 @@ fun YearMonth.longName(): String = atDay(1).format(formats().monthYear).replaceF
 /** "nov/2026" */
 fun YearMonth.compactName(): String =
     month.getDisplayName(TextStyle.SHORT, Locale.getDefault()).removeSuffix(".") + "/$year"
-
-/** Material date pickers work with UTC midnight milliseconds. */
-fun LocalDate.toPickerMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-
-fun localDateFromPickerMillis(millis: Long): LocalDate =
-    Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
 
 /** "R$ 1,2 mil" for tight spots such as chart labels. */
 fun br.vendas.app.domain.Money.formatCompact(text: AppText): String {

@@ -76,6 +76,8 @@ class DashboardViewModelTest {
         assertEquals(Money(12500), data.totalOpen)
         assertEquals(Money(5000), data.overdueTotal)
         assertEquals(Money(2500), data.dueSoonTotal)
+        // Ana's second installment, weeks away.
+        assertEquals(Money(5000), data.laterTotal)
         assertEquals(listOf("Ana"), data.overdue.map { it.customerName })
         assertEquals(listOf(today.minusDays(10)), data.overdue.map { it.installment.dueDate })
         assertEquals(listOf("Bia"), data.upcoming.map { it.customerName })
@@ -92,6 +94,7 @@ class DashboardViewModelTest {
         val data = (viewModel.loader.state.value as LoadState.Ready).data
         assertEquals(Money(2500), data.totalOpen)
         assertEquals(Money.ZERO, data.dueSoonTotal)
+        assertEquals(Money(2500), data.laterTotal)
         assertTrue(data.upcoming.isEmpty())
         assertTrue(data.overdue.isEmpty())
     }

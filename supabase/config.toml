@@ -1,0 +1,7 @@
+# Settings of the Edge Functions (read by `supabase functions deploy`). The rest of the
+# project is set up in the dashboard; see docs/SETUP.md.
+project_id = "tat"
+
+# RevenueCat has no Supabase session: the function checks its own shared secret instead.
+[functions.revenuecat-webhook]
+verify_jwt = false

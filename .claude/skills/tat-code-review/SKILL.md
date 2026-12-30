@@ -28,14 +28,14 @@ Goal: find real bugs and every place the change breaks a rule the owner has fixe
 | 3 | No old migration edited; new migration has `search_path = ''`, revoke/grant, RLS by `owner_id`, hints mapped in `SupabaseRemoteDataSource` | supabase/CLAUDE.md |
 | 4 | Money only through SQL functions; `Money.format()` for display; no `Double` for money | architecture.md |
 | 5 | Tokens only: no `Color(0x…)`, `Color.White`, inline `fontSize` in screens | design-system.md |
-| 6 | Confirmations use `ConfirmDialog`; form dialogs use `DialogTitle`/`DialogConfirmButton`/`DialogDismissButton`; save buttons show busy and disabled | design-system.md |
+| 6 | Every modal is a bottom panel: confirmations use `ConfirmDialog`, forms and pickers `AppSheet` + `FormField` + `SheetActions`, no centred dialogs; save buttons show busy and disabled | design-system.md |
 | 7 | Accessibility: roles, `selectable`, 48dp, `contentDescription`, headings (run `tat-a11y-audit` on the changed files) | design-system.md |
 | 8 | Every new text in `values/strings.xml` **and** `values-en/strings.xml` (in `core/ui`, or `core/designsystem` for a component), counts with `<plurals>`, no hard-coded user text, `stringResource` in composables | android/CLAUDE.md |
 | 9 | Dates with `formatFull/Short/Long`, locale from `LocalLocale.current.platformLocale` | architecture.md |
 | 10 | One `@HiltViewModel` per screen; business logic in `domain/` or `SalesSnapshot` with tests; composables only format; module rules: no Android in `core/domain`, no feature importing another feature, shared build settings in `build-logic` | architecture.md, ADR 0014 |
 | 11 | No secrets, no `local.properties`, no personal data in logs (run the quick part of `tat-security-audit`) | CLAUDE.md |
 | 12 | "Credit sale, not a loan" wording in any user or store text | product.md |
-| 13 | Docs updated in the same PR for every changed fact, plus a `history.md` line (`tat-docs-sync`) | CLAUDE.md |
+| 13 | Docs updated in the same PR for every changed fact (`tat-docs-sync`); no per-PR changelog file | CLAUDE.md |
 | 14 | Commits small, Conventional Commits, English, attribution lines; version bump in its own commit | CLAUDE.md |
 | 15 | A new migration is called out in the PR body and in `roadmap.md` as an owner step | CLAUDE.md |
 | 16 | CI green on the head commit | build-and-release.md |

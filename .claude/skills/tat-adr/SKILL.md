@@ -47,7 +47,7 @@ Add at the end of the old record, never rewriting earlier text:
 ## 3. Keep the rest in line
 
 - The current fact still lives in its topic file under `.claude/docs/` (`tat-docs-sync`); the record keeps the reasons and links to it, without copying details that will drift.
-- Add the record to the `history.md` line of the PR.
+- Name the record in the PR body.
 - If the record changes a rule every task must follow, update `CLAUDE.md` too.
 
 ## 4. Check

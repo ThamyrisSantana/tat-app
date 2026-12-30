@@ -3,6 +3,7 @@ package br.vendas.app.ui
 import app.cash.turbine.test
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthState
+import br.vendas.app.data.PlanRepository
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SettingsRepository
 import br.vendas.app.data.ShopSettings
@@ -10,6 +11,7 @@ import br.vendas.app.data.ShopStatus
 import br.vendas.app.di.AppConfig
 import br.vendas.app.domain.DailyReminder
 import br.vendas.app.domain.Money
+import br.vendas.app.domain.Plan
 import br.vendas.app.reminders.ReminderEntry
 import br.vendas.app.reminders.ReminderInbox
 import br.vendas.app.reminders.ReminderInboxStore
@@ -17,14 +19,18 @@ import br.vendas.app.reminders.ReminderScheduler
 import br.vendas.app.reminders.ReminderSettings
 import br.vendas.app.reminders.ReminderSettingsRepository
 import br.vendas.app.reminders.ReminderStore
+import br.vendas.app.testing.FREE_PLAN
 import br.vendas.app.testing.FakeAuthGateway
+import br.vendas.app.testing.FakeBilling
+import br.vendas.app.testing.FakePlanRemote
 import br.vendas.app.testing.FakeSalesRepository
 import br.vendas.app.testing.FakeShopRemote
 import br.vendas.app.testing.MainDispatcherRule
+import br.vendas.app.testing.MemoryPlanStore
 import br.vendas.app.testing.MemoryShopSettingsStore
 import br.vendas.app.testing.TestTexts
 import br.vendas.app.testing.TestTexts.text
-import br.vendas.app.ui.common.UserMessage
+import br.vendas.app.testing.fixedClock
 import br.vendas.app.ui.common.UserMessages
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -86,9 +92,13 @@ class RootViewModelTest {
     private val inbox = ReminderInbox(MemoryInboxStore())
     private val sales = FakeSalesRepository()
     private val userMessages = UserMessages()
+    private val planRemote = FakePlanRemote()
+    private val planStore = MemoryPlanStore()
+    private val plans = PlanRepository(planStore, planRemote, auth, fixedClock())
+    private val billing = FakeBilling()
 
     private fun viewModel(repository: SalesRepository = sales) =
-        RootViewModel(auth, repository, userMessages, shop, reminders, inbox, AppConfig(isDemo = false), TestTexts)
+        RootViewModel(auth, repository, userMessages, shop, reminders, inbox, plans, billing, AppConfig(isDemo = false), TestTexts)
 
     private suspend fun signIn() {
         auth.signIn("ana@email.com", "senha-boa-1")
@@ -111,39 +121,48 @@ class RootViewModelTest {
     }
 
     @Test
-    fun `undo runs the change back and confirms it`() = runTest {
+    fun `signing in brings the plan and opens the store for this account`() = runTest {
+        planRemote.plan = FREE_PLAN
         val viewModel = viewModel()
-        var undone = false
+        signIn()
+        advanceUntilIdle()
 
-        viewModel.messages.test {
-            viewModel.undo(UserMessage("Pagamento apagado", undoneText = "Pagamento de volta", undo = { undone = true }))
-
-            assertEquals("Pagamento de volta", awaitItem().text)
-        }
-        assertTrue(undone)
+        assertEquals(FREE_PLAN, viewModel.plan.value)
+        assertEquals(listOf("start:seller-1"), billing.calls)
     }
 
     @Test
-    fun `an undo that fails says why`() = runTest {
+    fun `while Pro is switched off the store is never opened`() = runTest {
         val viewModel = viewModel()
+        signIn()
+        advanceUntilIdle()
 
-        viewModel.messages.test {
-            viewModel.undo(UserMessage("Pagamento apagado", "Pagamento de volta") { throw IOException("no route to host") })
-
-            assertEquals(text(R.string.undo_failed, text(R.string.error_offline)), awaitItem().text)
-        }
+        assertEquals(1, planRemote.loads)
+        assertEquals(Plan.OPEN, viewModel.plan.value)
+        assertTrue(billing.calls.isEmpty())
     }
 
     @Test
-    fun `a message without undo does nothing`() = runTest {
+    fun `a build that cannot sell does not open the store`() = runTest {
+        planRemote.plan = FREE_PLAN
+        val noStore = FakeBilling(available = false)
+        RootViewModel(auth, sales, userMessages, shop, reminders, inbox, plans, noStore, AppConfig(isDemo = false), TestTexts)
+        signIn()
+        advanceUntilIdle()
+
+        assertTrue(noStore.calls.isEmpty())
+    }
+
+    @Test
+    fun `coming back to the app does not ask for a plan that is still fresh`() = runTest {
         val viewModel = viewModel()
+        signIn()
+        advanceUntilIdle()
 
-        viewModel.messages.test {
-            viewModel.undo(UserMessage("Venda salva"))
-            advanceUntilIdle()
+        viewModel.refreshPlan()
+        advanceUntilIdle()
 
-            expectNoEvents()
-        }
+        assertEquals(1, planRemote.loads)
     }
 
     @Test
@@ -162,6 +181,7 @@ class RootViewModelTest {
 
     @Test
     fun `signing out stops the reminder and leaves nothing of the shop on the phone`() = runTest {
+        planRemote.plan = FREE_PLAN
         val viewModel = viewModel()
         signIn()
         advanceUntilIdle()
@@ -178,6 +198,8 @@ class RootViewModelTest {
         assertTrue(sales.data.customers.isEmpty())
         assertEquals(ShopSettings(), shop.settings.value)
         assertNull(shopStore.owner)
+        assertNull(planStore.saved)
+        assertEquals(Plan.OPEN, viewModel.plan.value)
     }
 
     @Test

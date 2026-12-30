@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
@@ -41,12 +40,13 @@ import androidx.navigation.toRoute
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthState
 import br.vendas.app.data.ShopStatus
+import br.vendas.app.domain.notice
 import br.vendas.app.ui.common.LoadingBox
+import br.vendas.app.ui.common.LocalClock
 import br.vendas.app.ui.customers.CustomerDetailScreen
 import br.vendas.app.ui.customers.CustomerFormScreen
 import br.vendas.app.ui.customers.CustomerListScreen
 import br.vendas.app.ui.dashboard.DashboardScreen
-import br.vendas.app.ui.design.AddButton
 import br.vendas.app.ui.design.Toast
 import br.vendas.app.ui.login.LoginScreen
 import br.vendas.app.ui.navigation.CustomerFormRoute
@@ -55,6 +55,7 @@ import br.vendas.app.ui.navigation.CustomersRoute
 import br.vendas.app.ui.navigation.DashboardRoute
 import br.vendas.app.ui.navigation.NewPurchaseRoute
 import br.vendas.app.ui.navigation.NoticesRoute
+import br.vendas.app.ui.navigation.ProRoute
 import br.vendas.app.ui.navigation.ProductsRoute
 import br.vendas.app.ui.navigation.PurchaseRoute
 import br.vendas.app.ui.navigation.ReceiptRoute
@@ -62,8 +63,8 @@ import br.vendas.app.ui.navigation.ReceivablesRoute
 import br.vendas.app.ui.navigation.ReportsRoute
 import br.vendas.app.ui.navigation.SettingsRoute
 import br.vendas.app.ui.notices.NoticesScreen
+import br.vendas.app.ui.plan.ProScreen
 import br.vendas.app.ui.products.ProductListScreen
-import br.vendas.app.ui.products.ProductListViewModel
 import br.vendas.app.ui.purchases.NewPurchaseScreen
 import br.vendas.app.ui.purchases.PurchaseDetailScreen
 import br.vendas.app.ui.receipt.ReceiptScreen
@@ -102,6 +103,8 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
     val destination = backStack?.destination
     val syncStatus by root.syncStatus.collectAsStateWithLifecycle()
     val pendingWrites by root.pendingWrites.collectAsStateWithLifecycle()
+    val plan by root.plan.collectAsStateWithLifecycle()
+    val openPro = { navController.navigate(ProRoute) { launchSingleTop = true } }
     val dialogs = remember { PendingWriteDialogState() }
     val signOut: (() -> Unit)? = if (root.isDemo) null else ({ dialogs.signOut(pendingWrites, root::signOut) })
     val snackbarHostState = remember { SnackbarHostState() }
@@ -115,22 +118,31 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
         }
     }
 
-    val undoLabel = stringResource(R.string.action_undo)
+    // Back from Google Play, or opened after a while: the plan may have changed.
+    LifecycleResumeEffect(Unit) {
+        root.refreshPlan()
+        onPauseOrDispose {}
+    }
+
     LaunchedEffect(Unit) {
         // A new message replaces the one on screen.
-        root.messages.collectLatest { message ->
-            val result = snackbarHostState.showSnackbar(
-                message = message.text,
-                actionLabel = if (message.undo != null) undoLabel else null,
-                duration = if (message.undo != null) SnackbarDuration.Long else SnackbarDuration.Short,
-            )
-            if (result == SnackbarResult.ActionPerformed) root.undo(message)
-        }
+        root.messages.collectLatest { message -> snackbarHostState.showSnackbar(message.text) }
     }
 
     Scaffold(
         containerColor = AppTheme.colors.canvas,
-        topBar = { StatusBanners(root.isDemo, syncStatus, pendingWrites, onOpenRefused = { dialogs.showRefused = true }, updates = updates) },
+        topBar = {
+            StatusBanners(
+                root.isDemo,
+                syncStatus,
+                pendingWrites,
+                onOpenRefused = { dialogs.showRefused = true },
+                updates = updates,
+                // Not over the screen it leads to.
+                planNotice = plan.notice(LocalClock.current).takeUnless { destination.isOn(ProRoute::class) },
+                onOpenPro = openPro,
+            )
+        },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             NavHost(
@@ -159,6 +171,8 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                     CustomerListScreen(
                         onOpenCustomer = { navController.navigate(CustomerRoute(it)) },
                         onBack = if (filtered) ({ navController.popBackStack() }) else null,
+                        onAddCustomer = { navController.navigate(CustomerFormRoute()) },
+                        onOpenOverdue = { navController.navigate(CustomersRoute(overdueOnly = true)) },
                     )
                 }
                 screen<ReceivablesRoute> {
@@ -171,14 +185,17 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                     ReportsScreen(
                         onOpenCustomer = { navController.navigate(CustomerRoute(it)) },
                         onOpenReceivables = { navController.navigate(ReceivablesRoute) },
+                        onOpenPro = openPro,
                     )
                 }
+                screen<ProRoute> { ProScreen(onBack = { navController.popBackStack() }) }
                 screen<ProductsRoute> { ProductListScreen() }
                 screen<SettingsRoute> {
                     SettingsScreen(
                         onBack = { navController.popBackStack() },
                         onSignOut = signOut,
                         onDeleteAccount = if (root.isDemo) null else root::deleteAccount,
+                        onOpenPro = openPro,
                     )
                 }
                 screen<NoticesRoute> {
@@ -212,6 +229,7 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                             }
                         },
                         onRemoved = { navController.popBackStack<CustomerRoute>(inclusive = true) },
+                        onOpenPro = openPro,
                     )
                 }
                 screen<NewPurchaseRoute> {
@@ -233,23 +251,8 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
 
             val showNavBar = TOP_LEVEL.any { destination.isOn(it.routeClass) } &&
                 !(destination.isOn(CustomersRoute::class) && backStack?.toRoute<CustomersRoute>()?.overdueOnly == true)
-            // Bottom of the screen, from top to bottom: the add button (Clientes, Catálogo), messages, navigation bar with "Nova venda".
+            // Bottom of the screen: the navigation bar with "Nova venda".
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                // The products dialog lives in that screen's ViewModel, so the button reaches it there.
-                val productsViewModel = backStack
-                    ?.takeIf { destination.isOn(ProductsRoute::class) }
-                    ?.let { hiltViewModel<ProductListViewModel>(it) }
-                val addAction: Pair<Int, () -> Unit>? = when {
-                    showNavBar && destination.isOn(CustomersRoute::class) -> R.string.add_customer to { navController.navigate(CustomerFormRoute()) }
-                    productsViewModel != null -> R.string.add_product to productsViewModel::startNew
-                    else -> null
-                }
-                addAction?.let { (text, onClick) ->
-                    AddButton(stringResource(text), onClick, Modifier.align(Alignment.End).padding(end = 16.dp, bottom = 12.dp))
-                }
-                SnackbarHost(snackbarHostState) { data ->
-                    Toast(data, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
-                }
                 if (showNavBar) {
                     NavBar(
                         destination = destination,
@@ -259,6 +262,11 @@ private fun MainNavigation(root: RootViewModel, openInbox: Boolean, onInboxOpene
                 } else {
                     Spacer(Modifier.navigationBarsPadding())
                 }
+            }
+            // Messages at the top, over the screen's header, so they never cover a screen's
+            // bottom buttons (a save in progress, the payment celebration) or the navigation bar.
+            SnackbarHost(snackbarHostState, Modifier.align(Alignment.TopCenter)) { data ->
+                Toast(data, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
             }
         }
     }

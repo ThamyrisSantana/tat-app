@@ -13,6 +13,7 @@ import br.vendas.app.data.InvalidCodeException
 import br.vendas.app.data.InvalidCredentialsException
 import br.vendas.app.data.InvalidEmailException
 import br.vendas.app.data.NotFoundException
+import br.vendas.app.data.PlanLimitException
 import br.vendas.app.data.ProductInUseException
 import br.vendas.app.data.ProviderDisabledException
 import br.vendas.app.data.PurchaseHasPaymentsException
@@ -62,6 +63,7 @@ fun AppText.friendlyError(error: Throwable): String = when (error) {
     is PurchaseHasPaymentsException -> get(R.string.error_purchase_has_payments)
     is CustomerHasOpenBalanceException -> get(R.string.error_customer_has_open_balance)
     is ProductInUseException -> get(R.string.error_product_in_use)
+    is PlanLimitException -> get(R.string.error_plan_limit)
     is WaitingToBeSentException -> get(R.string.error_waiting_to_be_sent)
     is PaymentExceedsOpenAmountException ->
         error.openAmount

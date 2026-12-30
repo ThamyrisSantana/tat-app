@@ -118,7 +118,7 @@ class CustomerDetailViewModel internal constructor(
 
     private suspend fun record(amount: Money, paidOn: LocalDate, notes: String?) {
         val paymentId = repository.registerPayment(NewPayment(customerId, amount, paidOn, notes = notes))
-        messages.show(paymentRegisteredMessage(repository, paymentId, amount, text))
+        messages.show(paymentRegisteredMessage(amount, text))
         pendingPaidOff = PaidOff.of(repository.snapshot(), paymentId)
         paymentDone = true
     }

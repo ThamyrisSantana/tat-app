@@ -32,7 +32,7 @@ Before starting, read `.claude/docs/business-rules.md` and `.claude/docs/databas
    - Texts in both `core/ui/src/main/res/values/strings.xml` and `values-en/strings.xml`; confirmations through `ConfirmDialog`.
    - The cloud cannot build Android: rely on CI, or build on the owner's PC through Remote Control (`.claude/docs/build-and-release.md`).
 
-5. **Docs, same PR**: the rule in `business-rules.md`, the migration row (status **pending**) in `database.md`, the owner's step in `roadmap.md` ("Waiting on the owner"), a line in `history.md`, and the screen in `product.md` if it changed.
+5. **Docs, same PR**: the rule in `business-rules.md`, the migration row (status **pending**) in `database.md`, the owner's step in `roadmap.md` ("Waiting on the owner"), and the screen in `product.md` if it changed.
 
 6. **PR**: commits split as `feat(db): …`, `feat(data): …`, `feat(<area>): …`, `docs: …`. In the PR body, say plainly that **the owner must run the migration in the Supabase SQL Editor before installing the build**, and put a copy of the `.sql` in the project files under `migrations/` so she can paste it.
 

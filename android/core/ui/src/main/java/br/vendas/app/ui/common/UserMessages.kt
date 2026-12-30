@@ -5,15 +5,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * A short message shown above the navigation bar. With [undo] it offers
- * "Desfazer" (Undo); [undoneText] confirms that the change was taken back.
- */
-class UserMessage(
-    val text: String,
-    val undoneText: String? = null,
-    val undo: (suspend () -> Unit)? = null,
-)
+/** A short message shown at the top of the app, with an X to close it. */
+class UserMessage(val text: String)
 
 /**
  * Carries messages from any screen to the snackbar drawn by the app, so a

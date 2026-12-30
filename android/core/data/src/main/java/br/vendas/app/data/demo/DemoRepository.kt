@@ -6,6 +6,7 @@ import br.vendas.app.data.CustomerHasOpenBalanceException
 import br.vendas.app.data.CustomerRecord
 import br.vendas.app.data.DuplicatePhoneException
 import br.vendas.app.data.DuplicateProductException
+import br.vendas.app.data.PlanRemote
 import br.vendas.app.data.ProductInUseException
 import br.vendas.app.data.PurchaseHasPaymentsException
 import br.vendas.app.data.SalesRepository
@@ -25,6 +26,7 @@ import br.vendas.app.domain.NewPurchase
 import br.vendas.app.domain.NewPurchaseItem
 import br.vendas.app.domain.OpenInstallment
 import br.vendas.app.domain.Payment
+import br.vendas.app.domain.Plan
 import br.vendas.app.domain.Product
 import br.vendas.app.domain.Purchase
 import br.vendas.app.domain.PurchaseSource
@@ -332,4 +334,9 @@ class DemoShopRemote : ShopRemote {
     override suspend fun save(settings: ShopSettings) {
         shop = settings
     }
+}
+
+/** Demo mode has everything open, like the server while Pro is switched off. */
+class DemoPlanRemote(private val plan: Plan = Plan.OPEN) : PlanRemote {
+    override suspend fun load(): Plan = plan
 }

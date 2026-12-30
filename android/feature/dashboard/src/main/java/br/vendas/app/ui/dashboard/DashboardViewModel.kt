@@ -33,7 +33,10 @@ data class DashboardData(
     val overdue: List<OpenInstallment>,
     /** Installments due in the next 7 days. */
     val upcoming: List<OpenInstallment>,
-)
+) {
+    /** What is open and due after the next 7 days: "Depois" on Início. */
+    val laterTotal: Money get() = totalOpen - overdueTotal - dueSoonTotal
+}
 
 @HiltViewModel
 class DashboardViewModel internal constructor(

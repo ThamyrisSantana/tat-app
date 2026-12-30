@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.vendas.app.core.ui.R
 import br.vendas.app.data.AuthGateway
+import br.vendas.app.data.PlanRepository
 import br.vendas.app.data.SalesRepository
 import br.vendas.app.data.SettingsRepository
 import br.vendas.app.data.ShopSettings
@@ -30,6 +31,7 @@ class SettingsViewModel @Inject constructor(
     private val auth: AuthGateway,
     private val reminders: ReminderSettingsRepository,
     private val sales: SalesRepository,
+    private val plans: PlanRepository,
     config: AppConfig,
     private val text: AppText,
 ) : ViewModel() {
@@ -63,6 +65,14 @@ class SettingsViewModel @Inject constructor(
                 exporting = false
             }
         }
+    }
+
+    /** Shown under "Seu plano" once Pro is switched on. */
+    val plan = plans.plan
+
+    init {
+        // The number of customers changes all the time, and a purchase may have just been confirmed.
+        viewModelScope.launch { plans.refresh() }
     }
 
     /** The app's version, shown under "Sobre". */
